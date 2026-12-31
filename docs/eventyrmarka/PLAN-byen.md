@@ -48,7 +48,9 @@ Hver bydel viser sin egen tid i byens historie (Eirik 31.12.2026: «Distriktene 
 | **Sølvsmiene**  | Bygd opp igjen etter kampen      | Gammel mur nederst, nye bord over, store piper som gløder            | Smie, ovn, arbeidsbenk, garver, glassblåser                    |
 | **Kongshøyden** | Lyktevaktenes tid, den peneste   | Lys, hel stein, grønne tak, lys i vinduene og faner på alle husene   | Varden, bibliotek, kartrom, vaktene                            |
 
-Det som binder byen sammen, er kveldslyset, gatene av brostein, jernlyktene og muren. Husene lages i `scene/lyktehus.ts`, og tidene står i `TIDER` der.
+Det som binder byen sammen, er kveldslyset, lyset fra ild og stearin, og muren. Husene lages i `scene/lyktehus.ts`, og tidene står i `TIDER` der. Hver bydel har også sitt eget gatedekke (`scene/gatedekke.ts`), sine egne lyktestolper og sine egne ting langs veggene og i bakgårdene (`scene/bydelspynt.ts`).
+
+**Fart:** langt borte tegnes bare tak og vinduer (`lyktefjern`), pynten bare innen 48 meter, og torget bare når du kan se det. Målt på Enkel 31.12.2026: høyst 315 000 trekanter i byen, mot 302 000 i Klokkeheim.
 
 - Kongstorget blir nesten 80 meter bredt, mot under 40 mellom lyktene i dag. På hovedgata er det rundt 14 meter mellom husene.
 - Trangt er det bare i Krokene, og der er det med vilje.

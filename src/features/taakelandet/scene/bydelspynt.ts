@@ -610,7 +610,7 @@ export const gardstre = (b: Bygg, id: Bydel, r: () => number) => {
             ];
         stang(b, topp, e, 0.12, 0.04, f.length ? '#5a4436' : '#2f282c', 4);
         if (f.length)
-            ball(b, 0.85 + r() * 0.35, f[i % 2], ...e, r() * 3, r() * 3, 0, [1, 0.75, 1], 1);
+            ball(b, 0.85 + r() * 0.35, f[i % 2], ...e, r() * 3, r() * 3, 0, [1, 0.75, 1], 0);
     }
 };
 /** Det som er bak et hus: et skjul, en kjøkkenhage eller en gårdsplass. Tar rundt 5 x 4 meter. */

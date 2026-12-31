@@ -282,6 +282,42 @@ export const fane = (b: Bygg, x: number, y: number, z: number, ry: number, l = 1
     b.del(d, x, y, z, ry);
 };
 
+/** Huset langt borte: bare taket og noen lys i vinduene. Veggene står der alt. */
+export const lyktefjern = (h: Byhus): Bygg => {
+    N = tidI(h);
+    const b = ny(),
+        { l, b: br, h: H } = h,
+        slag = nr(h, 13) % 3,
+        ruin = !h.navn && !h.aapen && nr(h, 23) % N.ruin === 0,
+        f = N.tak[nr(h, 11) % N.tak.length];
+    if (N.saltak)
+        b.gavl(l + 0.9, br + 1.2, br * (h.bydel === 'krokene' ? 0.55 : 0.65), f, 0, H, 0.2);
+    else if (!ruin) {
+        if (slag === 1)
+            b.gavl(br + 0.9, l + 0.7, Math.min(l * 1.25, 15), f, 0, H, 0.2, Math.PI / 2);
+        else {
+            kloss4(b, [l + 0.9, br + 1.3], [l * 0.62, br * 0.62], 2, f, 0, H, 0.2);
+            const hs = (slag ? 8.5 : 6) * (h.bydel === 'hagene' ? 1.35 : 1);
+            b.kjegle(l * 0.42, hs, 4, f, 0, H + 2 + hs / 2, 0.2, 0, Math.PI / 4);
+        }
+    }
+    const n = h.lykt!,
+        etg = (H - 0.5) / n;
+    for (let e = 0; e < n; e++)
+        for (const s of [-1, 1]) {
+            const g = new T.PlaneGeometry(1, 1.5);
+            if ((nr(h, 97) + e * 5 + s) % 10 < N.lys * 11)
+                b.legg(
+                    g,
+                    N.glass[(e + (s > 0 ? 1 : 0)) % 3],
+                    s * l * 0.28,
+                    (e + 0.45) * etg,
+                    br / 2 + 0.65
+                );
+        }
+    return b;
+};
+
 /** Alt utenpå et av de høye husene, i husets egne mål: fronten er mot +z, gulvet på 0. */
 export const lyktepynt = (h: Byhus): Bygg => {
     N = tidI(h);
