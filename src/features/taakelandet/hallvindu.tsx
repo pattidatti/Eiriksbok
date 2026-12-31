@@ -291,7 +291,7 @@ export const Hallen = ({ s, ikon }: Felles) => {
                                 key={t}
                                 type="button"
                                 className={`taake-rute ${TING[t].slag}`}
-                                title={TING[t].navn}
+                                data-ting={t}
                                 aria-label={TING[t].navn}
                                 onClick={() => velg({ slag: 'kjop', t })}
                             >

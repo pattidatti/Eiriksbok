@@ -176,7 +176,7 @@ export const Byttevindu = ({ s, ikon }: Felles) => {
                                     className={`taake-rute ${TING[t].slag}`}
                                     disabled={n < 1}
                                     aria-label={`Gi ${TING[t].navn}`}
-                                    title={TING[t].navn}
+                                    data-ting={t}
                                     onClick={() => {
                                         velg(t);
                                         b.leggFram(t, 1);

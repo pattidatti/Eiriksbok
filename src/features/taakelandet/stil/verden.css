@@ -742,6 +742,10 @@
     .taake-vindu .taake-krukkevalg button {
         padding-inline: 0;
     }
+    /* Ingen rygg her. Uten dette lager Åte en egen kolonne og klemmer de andre. */
+    .taake-vindu .taake-krukkevalg button:nth-child(4) {
+        grid-column: auto;
+    }
     .taake-forbi li {
         grid-template-columns: 6.5em 1fr 6em;
     }

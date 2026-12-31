@@ -64,7 +64,8 @@ export const Byggerad = ({
                     <button
                         key={navn}
                         type="button"
-                        title={navn}
+                        data-navn={navn}
+                        data-mus
                         aria-label={navn}
                         className={i === fane && v !== 'riv' ? 'paa' : ''}
                         onClick={() => {
@@ -77,7 +78,8 @@ export const Byggerad = ({
                 ))}
                 <button
                     type="button"
-                    title="Ta bort"
+                    data-navn="Ta bort"
+                    data-mus
                     aria-label="Ta bort"
                     className={`riv ${v === 'riv' ? 'paa' : ''}`}
                     onClick={() => b.velg(v === 'riv' ? liste[0] : 'riv')}
@@ -87,11 +89,21 @@ export const Byggerad = ({
                 <strong>{vare?.navn ?? 'Ta bort'}</strong>
                 {!beroring && (
                     <>
-                        <button type="button" title="Vri" onClick={() => s.trykk('vri')}>
+                        <button
+                            type="button"
+                            data-navn="Vri"
+                            data-mus
+                            onClick={() => s.trykk('vri')}
+                        >
                             <kbd>R</kbd>
                             <Tegn n="vri" />
                         </button>
-                        <button type="button" title="Angre" onClick={() => s.trykk('angre')}>
+                        <button
+                            type="button"
+                            data-navn="Angre"
+                            data-mus
+                            onClick={() => s.trykk('angre')}
+                        >
                             <kbd>Z</kbd>
                             <Tegn n="angre" />
                         </button>

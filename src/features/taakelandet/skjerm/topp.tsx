@@ -101,7 +101,7 @@ export const Skilt = ({ s }: { s: Spill }) => {
                 <Tegn n={natta(s) ? 'maane' : 'sol'} />
                 <Klokke s={s} />
                 {hvile > 0 && (
-                    <span title={`Uthvilt i ${hvile} minutter`}>
+                    <span data-navn={`Uthvilt i ${hvile} minutter`} data-mus>
                         <Tegn n="seng" />
                         {hvile}
                     </span>
@@ -111,7 +111,8 @@ export const Skilt = ({ s }: { s: Spill }) => {
                         type="button"
                         className="hvor-mange"
                         aria-label="Hvem er her?"
-                        title="Hvem er her?"
+                        data-navn="Hvem er her?"
+                        data-mus
                         onClick={(e) => {
                             s.vindu('folk');
                             e.currentTarget.blur();

@@ -2,7 +2,7 @@
 // kan du gjøre noe med den, og høyreklikk gjør det nærmeste: selger ved disken, legger inn i banken,
 // eller spiser. Drar du en ting ut av sekken, legger du den fra deg.
 
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
@@ -20,19 +20,21 @@ const SLINGRING = 7;
 
 /** Kortet ved siden av ruta. */
 const Tips = ({ boks, children }: { boks: DOMRect; children: ReactNode }) => {
+    const kort = useRef<HTMLDivElement>(null);
+    // Til siden for ruta, men aldri utenfor skjermen.
+    useLayoutEffect(() => {
+        const el = kort.current;
+        if (!el) return;
+        const w = el.offsetWidth,
+            x = boks.left > window.innerWidth / 2 ? boks.left - w - 8 : boks.right + 8,
+            y = Math.min(boks.top, window.innerHeight - el.offsetHeight - 8);
+        el.style.left = `${Math.max(8, Math.min(x, window.innerWidth - w - 8))}px`;
+        el.style.top = `${Math.max(8, y)}px`;
+    });
     const rom = document.querySelector('.taake');
     if (!rom) return null;
-    const tilVenstre = boks.left > window.innerWidth / 2;
     return createPortal(
-        <div
-            className="taake-tips-kort"
-            role="tooltip"
-            style={{
-                left: tilVenstre ? undefined : boks.right + 8,
-                right: tilVenstre ? window.innerWidth - boks.left + 8 : undefined,
-                top: Math.max(8, Math.min(boks.top, window.innerHeight - 190)),
-            }}
-        >
+        <div ref={kort} className="taake-tips-kort" role="tooltip">
             {children}
         </div>,
         rom
