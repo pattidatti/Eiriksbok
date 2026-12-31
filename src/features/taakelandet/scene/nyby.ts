@@ -56,7 +56,9 @@ const TAK = '#8f8c88',
     PLANKE = '#a87443',
     KOBBER = '#4f9a88',
     TAARN = 34,
-    RUTE = 45;
+    RUTE = 45,
+    /** Lyktehusene står tett og har mye på seg. Derfor er bare de aller nærmeste fine. */
+    LYKTERUTE = 20;
 
 /** Et rundt skinn som er sterkest i midten. */
 const skinnbilde = (r: number, g: number, b: number) => {
@@ -92,7 +94,7 @@ export class Nyby {
     /** Det som synes hele veien. */
     private tarn = new Set<T.Object3D>();
     /** Det fine tegnes bare i bydelene nær deg. Langt borte står en enkel utgave. */
-    private avstand: { fin: T.Mesh; enkel: T.Mesh }[] = [];
+    private avstand: { fin: T.Mesh; enkel: T.Mesh; naer: number; lykt: boolean }[] = [];
     private ruter = new Map<string, { naer: Bygg; fjern: Bygg }>();
     private klynger: Klynge[] = [];
     readonly tjenester: Tjenester;
@@ -296,7 +298,8 @@ export class Nyby {
             this.flate(px, gulv, pz, 2.8, 2.8, r, -ned);
         }
         // Rutene er små nok til at bare husene nær deg er fine.
-        const rute = `${Math.floor(x / RUTE)},${Math.floor(z / RUTE)}`,
+        const m = h.lykt ? LYKTERUTE : RUTE,
+            rute = `${h.lykt ? 'lykt' : ''}${Math.floor(x / m)},${Math.floor(z / m)}`,
             q = this.ruter.get(rute) ?? { naer: ny(), fjern: ny() };
         this.ruter.set(rute, q);
         if (h.lykt) {
@@ -1037,15 +1040,17 @@ export class Nyby {
             this.ting.push(m);
             return m;
         };
-        for (const { naer, fjern } of this.ruter.values()) {
+        for (const [navn, { naer, fjern }] of this.ruter) {
+            const lykt = navn.startsWith('lykt');
             const fin = modell(naer);
-            fin.castShadow = true;
+            // Veggene bak lyktehusene kaster skygge alt.
+            fin.castShadow = !lykt;
             // Ingen av dem vises før steg() har valgt hvilken.
             fin.visible = false;
             yield;
             const enkel = modell(fjern);
             enkel.visible = false;
-            this.avstand.push({ fin, enkel });
+            this.avstand.push({ fin, enkel, naer: lykt ? 10 : 30, lykt });
             yield;
         }
         this.ruter.clear();
@@ -1158,12 +1163,26 @@ export class Nyby {
         (this.glorie.material as T.PointsMaterial).opacity = 0.8 * felles.natt.value;
         // Langveisfra ser du bare tårnet og lyset. Resten ligger bak disen og koster ingenting.
         const borte = Math.hypot(kam.position.x - BYMIDT.x, kam.position.z - BYMIDT.z) > 470;
-        for (const t of this.ting) if (!this.tarn.has(t)) t.visible = !borte;
         this.glorie.visible &&= !borte;
-        for (const { fin, enkel } of this.avstand) {
+        // Mellom de høye lyktehusene ser du ikke de lave husene langt bak dem.
+        const jx = jeg.x - BYMIDT.x,
+            jz = jeg.z - BYMIDT.z,
+            lukket = Math.hypot(jx - TORG.x, jz - TORG.z) < TORG.r || vedParaden(jx, jz) < 7;
+        for (const t of this.ting) {
+            if (this.tarn.has(t)) continue;
+            // Båter, boder og verksteder er små, og synes ikke langt unna.
+            const b = (t.geometry.boundingSphere ??
+                (t.geometry.computeBoundingSphere(), t.geometry.boundingSphere))!;
+            t.visible =
+                !borte &&
+                (b.radius > 12 ||
+                    t.position.distanceTo(kam.position) < (lukket ? 75 : 220) ||
+                    !t.position.lengthSq());
+        }
+        for (const { fin, enkel, naer, lykt } of this.avstand) {
             const langt = fin.geometry.boundingSphere!.distanceToPoint(kam.position);
-            fin.visible = langt < 30;
-            enkel.visible = !fin.visible && langt < 500;
+            fin.visible = langt < naer;
+            enkel.visible = !fin.visible && langt < (lukket && !lykt ? 60 : 500);
         }
         for (const k of this.klynger) k.velg(kam);
         const b = bydelVed(jeg.x - BYMIDT.x, jeg.z - BYMIDT.z);

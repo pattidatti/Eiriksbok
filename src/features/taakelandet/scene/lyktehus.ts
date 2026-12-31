@@ -82,19 +82,20 @@ const vindu = (
     w: number,
     h: number,
     f: string,
-    r = 0
+    r = 0,
+    fin = K.fin
 ) => {
     const c = Math.cos(r),
         s = Math.sin(r),
         q = (dx: number, dy: number, dz: number, a: number, e: number, d: number, g: string) =>
             b.boks(a, e, d, g, x + dx * c + dz * s, y + dy, z - dx * s + dz * c, 0, r);
-    q(0, 0, 0, w + 0.24, h + 0.24, 0.08, TRE);
+    if (K.fin) q(0, 0, 0, w + 0.24, h + 0.24, 0.08, TRE);
     q(0, 0, 0.05, w, h, 0.06, f);
-    if (!K.fin) return;
+    if (!fin) return;
     q(0, h / 2 + 0.2, 0.1, w + 0.5, 0.14, 0.3, LIST);
     q(0, -h / 2 - 0.16, 0.12, w + 0.4, 0.12, 0.3, TRE);
     q(0, 0, 0.09, 0.05, h, 0.05, TRE);
-    for (const e of [-0.2, 0.2]) q(0, e * h, 0.09, w, 0.05, 0.05, TRE);
+    q(0, h * 0.16, 0.09, w, 0.05, 0.05, TRE);
 };
 
 /** Alt utenpå lyktehuset, i husets egne mål: fronten er mot +z, gulvet på 0. */
@@ -179,10 +180,12 @@ export const lyktepynt = (h: Byhus): Bygg => {
                     0.9,
                     1.5,
                     varm[1],
-                    (s * Math.PI) / 2
+                    (s * Math.PI) / 2,
+                    false
                 );
         }
-        if (e % 2 === 0) vindu(b, 0, y + etg * 0.52, -front - 0.03, 0.9, 1.5, varm[2], Math.PI);
+        if (e % 2 === 0)
+            vindu(b, 0, y + etg * 0.52, -front - 0.03, 0.9, 1.5, varm[2], Math.PI, false);
     }
     // Karnappet: en søyle av farget glass fra andre etasje og opp til taket.
     {
