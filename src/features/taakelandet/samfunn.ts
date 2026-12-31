@@ -207,6 +207,7 @@ export class Samfunn {
         if (this.visTeiger()) endret = true;
         if (endret) s.nyeVegger();
         this.sjekkSkjote();
+        this.ryddTomta();
     }
     /** Lar verden gå videre. */
     gaaFram(minst = 0.004) {
@@ -215,7 +216,6 @@ export class Samfunn {
             dt = this.samlet;
         this.samlet = 0;
         stegVerden(w, dt, FOLK);
-        this.ryddTomta();
         if (this.s.sp.teig) besokTeig(this.s.sp.teig, w, dt);
     }
     /** Eleven har vært borte. Verden har gått videre, men ikke lenger enn tre dager. */
@@ -580,6 +580,7 @@ export class Samfunn {
         this.s.tavle.endret();
     }
     private ryddet = new Map<string, string>();
+    private provdTomt: Teig | null = null;
     private gulvene = new Map<string, { t: Teig; r: Set<string> }>();
     /** Ligger det et gulv her? Da skal det ikke vokse gress. */
     paaGulv = (x: number, z: number) => {
@@ -693,7 +694,9 @@ export class Samfunn {
     private ryddTomta() {
         const { s } = this,
             t = s.sp.teig;
-        if (!t) return;
+        // Det koster litt å se etter, så hver tomt sjekkes bare én gang.
+        if (!t || t === this.provdTomt) return;
+        this.provdTomt = t;
         const ny = !s.nett && flyttBort(t, naboene());
         if (ny) return this.flyttet(ny, 0);
         const sett = t.fra && `flyttet:${Math.round(t.x)},${Math.round(t.z)}`;
