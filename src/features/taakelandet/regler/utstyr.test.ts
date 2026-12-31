@@ -30,7 +30,6 @@ import {
     tomSekk,
     toppen,
     vernAv,
-    xpFor,
     xpTil,
     type Trinn,
     type Utstyr,
