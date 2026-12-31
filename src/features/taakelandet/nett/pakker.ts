@@ -1,11 +1,13 @@
 // Det som går mellom elevene og tjeneren. Hver pakke er en liste av korte beskjeder.
 
+import type { Bunke } from '../regler/bytte';
+import type { Budslag, Kasse } from '../regler/hallen';
 import { LANDENE } from '../regler/kart';
 import { ARTER, VERV, type Dyr, type Kryp, type Tilstand } from '../regler/kryp';
 import type { Manus } from '../regler/manus';
 import type { Spiller } from '../regler/spiller';
 import type { Bygd, Hvem, Teig } from '../regler/teig';
-import type { Krukke, Sekk } from '../regler/ting';
+import type { Krukke, Sekk, Tingen } from '../regler/ting';
 import type { Handelsvare, Verden } from '../regler/verden';
 
 /** Hva eleven driver med, som biter i et tall. */
@@ -95,7 +97,26 @@ export type Inn =
     | ['forfra']
     /** Hvem er inne akkurat nå? */
     | ['inne']
-    | ['flyttet', kode: string];
+    | ['flyttet', kode: string]
+    /** Bytte: spør en elev, si nei takk, legg fram noe, og godta budet med dette nummeret. */
+    | ['bytte', id: number]
+    | ['byttneitakk', id: number]
+    | ['bud', gir: Bunke[], penger: number]
+    /** Rett før denne må eleven ha sendt seg selv med `lagre`, med det hen gir låst. */
+    | ['godta', bud: number]
+    | ['byttslutt']
+    /** Hva ble det av byttet jeg har låst noe i? */
+    | ['utfall', bud: number]
+    /** Handelshallen: hva ligger ute? */
+    | ['hall']
+    /** Legg ut noe. `laas` er nummeret på det eleven har låst. Med `naa` skal ingenting bli liggende. */
+    | ['hallbud', laas: number, slag: Budslag, t: Tingen, n: number, pris: number, naa: 0 | 1]
+    | ['hallhent', laas: number]
+    | ['hallslett', bud: number];
+/** Et bud slik elevene ser det. `min` er 1 på dine egne. Ingen ser hvem som eier de andre. */
+export type Vistbud = [id: number, slag: Budslag, t: Tingen, n: number, pris: number, min: 0 | 1];
+/** Det en av dere legger fram, og om hen har godtatt. */
+export type Budside = [gir: Bunke[], penger: number, ja: 0 | 1];
 /** Det flere kan klare sammen. */
 export type Bragd = 'kjempe' | 'troll' | 'gard';
 export type Krypdata = [
@@ -214,6 +235,18 @@ export type Ut =
     | ['nokkel', nokkel: string]
     /** Hvor lenge du bør vente mellom pakkene. Høyere når dagen er travel. */
     | ['takt', sek: number]
+    | ['byttspor', id: number, navn: string]
+    | ['handel', bud: number, med: number, navn: string, mitt: Budside, ditt: Budside]
+    | ['handelslutt', hvorfor: string]
+    /** Byttet er gjort. */
+    | ['byttet', bud: number, faar: Bunke[], penger: number]
+    /** Det budet blir det aldri noe av. */
+    | ['byttnei', bud: number]
+    | ['hall', bud: Vistbud[], kasse: Kasse]
+    /** Noen handlet med budet ditt. Det du fikk, ligger i kassa. */
+    | ['hallsolgt', slag: Budslag, t: Tingen, n: number, kobber: number]
+    /** Du har noe å hente i kassa. */
+    | ['hallkasse']
     | ['hviler'];
 
 const DYR = Object.keys(ARTER) as Dyr[],

@@ -2,6 +2,7 @@
 
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import type { Laas } from './bytte';
 import { HUSBOKA, HUSNIVA } from './husfolk';
 import type { Teig } from './teig';
 import { BRYGGA, START } from './oya';
@@ -52,6 +53,9 @@ export type Spiller = {
     skjote: boolean;
     /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
     hauger?: Haug[];
+    /** Det du har låst i et bytte, og hvor mange ganger låsen er lukket og åpnet. Se bytte.ts. */
+    bytte?: Laas;
+    byttenr?: number;
     x: number;
     z: number;
 };
