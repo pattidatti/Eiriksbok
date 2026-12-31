@@ -7,7 +7,8 @@ import { Livstrek } from '../drakt/blekk';
 import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal, skyssVei } from '../maalene';
 import type { Mester } from '../regler/prover';
-import { harFaatt, maksLiv, niva } from '../regler/spiller';
+import { harFaatt, maksLiv } from '../regler/spiller';
+import { MAKSNIVA, kampnivaFor, kampxpFor } from '../regler/ting';
 import type { Spill } from '../spill';
 
 const klokka = (s: Spill) => {
@@ -29,13 +30,36 @@ const Klokke = ({ s }: { s: Spill }) => {
 };
 const livet = (s: Spill) => Math.max(0, Math.ceil(s.sp.liv));
 const hvilen = (s: Spill) => Math.ceil((s.sp.gjort.hvile ?? 0) / 60);
+/** Nivået ditt og hvor langt det er til det neste. Står alltid framme. */
+const XpLinje = ({ s }: { s: Spill }) => {
+    const xp = useVelg(s, (q) => q.sp.xp.slaas),
+        n = kampnivaFor(xp),
+        har = xp - kampxpFor(n),
+        trengs = kampxpFor(n + 1) - kampxpFor(n),
+        andel = n >= MAKSNIVA ? 1 : har / trengs;
+    return (
+        <div className="taake-kampniva">
+            <span>
+                Nivå <b>{n}</b>
+            </span>
+            <i role="meter" aria-label="XP" aria-valuenow={har} aria-valuemax={trengs}>
+                {/* Ny nøkkel for hver gang, så linja blinker. */}
+                <b key={xp} style={{ width: `${andel * 100}%` }} />
+            </i>
+            {n < MAKSNIVA && (
+                <small>
+                    {har.toLocaleString('nb-NO')} / {trengs.toLocaleString('nb-NO')} XP
+                </small>
+            )}
+        </div>
+    );
+};
 /** Livet er borte når du er hel og trygg. Det kommer fram når du blir slått eller noe farlig er nær. */
 export const Liv = ({ s }: { s: Spill }) => {
     const liv = useVelg(s, livet),
         maks = useVelg(s, (q) => maksLiv(q.sp)),
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
         lavt = liv > 0 && liv / maks < 0.3,
-        kamp = useVelg(s, (q) => niva(q.sp, 'slaas')),
         faatt = useVelg(s, (q) => harFaatt(q.sp, 'liv')),
         ny = useNy(s, (q) => harFaatt(q.sp, 'liv'));
     if (!faatt) return null;
@@ -51,9 +75,7 @@ export const Liv = ({ s }: { s: Spill }) => {
                     <b>{liv}</b>
                 </div>
             </section>
-            <p className="taake-kampniva">
-                Nivå <b>{kamp}</b>
-            </p>
+            <XpLinje s={s} />
         </>
     );
 };
@@ -79,7 +101,7 @@ export const Skilt = ({ s }: { s: Spill }) => {
                 <Tegn n={natta(s) ? 'maane' : 'sol'} />
                 <Klokke s={s} />
                 {hvile > 0 && (
-                    <span title={`Uthvilt i ${hvile} minutter`}>
+                    <span data-navn={`Uthvilt i ${hvile} minutter`} data-mus>
                         <Tegn n="seng" />
                         {hvile}
                     </span>
@@ -89,7 +111,8 @@ export const Skilt = ({ s }: { s: Spill }) => {
                         type="button"
                         className="hvor-mange"
                         aria-label="Hvem er her?"
-                        title="Hvem er her?"
+                        data-navn="Hvem er her?"
+                        data-mus
                         onClick={(e) => {
                             s.vindu('folk');
                             e.currentTarget.blur();

@@ -106,6 +106,8 @@ export type Stand = {
     xp: { id: number; f: Ferdighet; n: number; opp?: number }[];
     /** Et nivå som ga deg noe nytt. `fra` er nivået du kom fra. */
     niva: { f: Ferdighet; n: number; fra: number; id: number } | null;
+    /** Et nytt kampnivå akkurat nå. */
+    opp: { n: number; fra: number; id: number } | null;
     sted: { navn: string; under: string; id: number; fest: boolean; ikon?: string } | null;
     /** Du får noe å pynte deg med, akkurat nå. Figuren holder den over hodet. */
     skatt: Skattenytt | null;
@@ -126,6 +128,8 @@ export type Stand = {
     tips: string;
     /** Det du holder på å bygge. */
     bygger: Valg | null;
+    /** Det du står og lager: nummer `nr` av `av`. */
+    lager: { navn: string; ikon: string; nr: number; av: number } | null;
     /** Knappen som passer akkurat nå. Den lyser, og på maskin vises tasten. */
     vink: Vink | null;
     /** Sist skjoldet ble løftet: nummeret, og hvor lenge det er til neste gang. */
@@ -152,6 +156,7 @@ export class Tavle {
         bruk: '',
         xp: [],
         niva: null,
+        opp: null,
         sted: null,
         skatt: null,
         sjef: null,
@@ -163,6 +168,7 @@ export class Tavle {
         trackpad: false,
         tips: '',
         bygger: null,
+        lager: null,
         vink: null,
         vern: null,
         slaar: 'vaapen',
@@ -322,13 +328,18 @@ export class Tavle {
             Math.min(6500, m.slag === 'nyhet' ? ms * 1.4 : ms) * (this.ko.length > 1 ? 0.75 : 1)
         );
     };
-    fikkXp(f: Ferdighet, n: number, ms = 1500, opp?: number) {
+    fikkXp(f: Ferdighet, n: number, ms = 5000, opp?: number) {
         if (this.s.sjef) {
             const q = this.spart.xp.get(f);
             return void this.spart.xp.set(f, { n: (q?.n ?? 0) + n, opp: opp ?? q?.opp });
         }
-        const id = ++this.nr;
-        this.s.xp = [...this.s.xp, { id, f, n: Math.round(n), opp }].slice(-4);
+        // Det du fikk av det samme nettopp, legges sammen, så du rekker å se hva du har fått.
+        const for_ = this.s.xp.find((x) => x.f === f),
+            id = ++this.nr;
+        this.s.xp = [
+            ...this.s.xp.filter((x) => x !== for_),
+            { id, f, n: Math.round(n) + (for_?.n ?? 0), opp: opp ?? for_?.opp },
+        ].slice(-4);
         this.endret();
         setTimeout(() => this.sett({ xp: this.s.xp.filter((x) => x.id !== id) }), ms);
     }
@@ -336,7 +347,7 @@ export class Tavle {
     nyttNiva(f: Ferdighet, n: number, fra = n - 1) {
         // Bare et nivå som gir deg noe nytt, er verdt å stoppe opp for. Resten er ei lita linje.
         const nytt = !this.rolig() && belonninger(f).some((b) => b.niva > fra && b.niva <= n);
-        if (!nytt || this.travelt()) this.fikkXp(f, 0, 3000, n);
+        if (!nytt || this.travelt()) this.fikkXp(f, 0, 5000, n);
         if (!nytt) return;
         const venter = this.stort.find((q) => 'niva' in q && q.niva.f === f);
         if (venter && 'niva' in venter) fra = Math.min(fra, venter.niva.fra);
@@ -359,8 +370,9 @@ export class Tavle {
     private visStort = () => {
         const q = this.stort[0];
         if (!q || this.s.sted || this.s.niva) return;
+        const opp = !!this.s.opp;
         // En skatt du nettopp har fått, skal ingen beskjed ligge oppå.
-        if (this.s.skatt || this.faarSkatt() || ('niva' in q && this.travelt())) {
+        if (opp || this.s.skatt || this.faarSkatt() || ('niva' in q && this.travelt())) {
             if (this.venterStort) return;
             this.venterStort = true;
             setTimeout(() => {

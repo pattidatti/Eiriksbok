@@ -593,7 +593,7 @@ export class Oya {
     private leggPlanke() {
         const { s } = this,
             g = this.g;
-        if (!this.ta('tre', 1)) return;
+        if (!this.ta('planke', 1)) return;
         const n = gjor(s.sp, 'oy:planke'),
             v = BRUA.sor - (n - 0.5) * BIT,
             p = paa(BRUA.u, v);
@@ -1108,14 +1108,24 @@ export class Oya {
             sted: `oy:${sted}`,
             n: ['oy:-', 1],
         });
-        // Til brua trenger du én stokk for hver bit som er igjen. Har du begynt å legge, bruker du opp det du har.
-        const igjen = BRUA.planker - this.lagt,
-            trenger: [Tingen, number][] =
-                m.id !== 'bru'
-                    ? (TRENGER[m.id] ?? [])
-                    : this.lagt && this.antall('tre')
-                      ? []
-                      : [['tre', igjen]];
+        // Brua trenger en planke for hver bit som er igjen. Har du begynt å legge, bruker du opp det du har.
+        if (m.id === 'bru') {
+            const igjen = BRUA.planker - this.lagt,
+                har = this.antall('planke');
+            if (har >= igjen || (this.lagt && har)) return m;
+            const { inn } = OPPSKRIFTER.find((o) => o.id === 'planke')!,
+                ved = inn[0][1];
+            return this.antall('tre') >= ved
+                ? {
+                      ...nytt('sag', 'Sag planker på bukken', 'bukk', 'planke'),
+                      n: ['har:planke', igjen],
+                  }
+                : {
+                      ...nytt('tre', 'Hogg ved til planker', 'skog', 'tre'),
+                      n: ['har:tre', ved * (igjen - har)],
+                  };
+        }
+        const trenger = TRENGER[m.id] ?? [];
         for (const [t, n] of trenger) {
             const har = this.antall(t);
             if (har >= n) continue;
@@ -1221,7 +1231,7 @@ export class Oya {
                 // Står du ikke rett foran brua, går veien om enden av den. Ellers går du ut i elva.
                 const { x, z } = s.jeg,
                     skjevt = Math.abs(x - OYA.x - BRUA.u) > BRUA.bred * 0.8;
-                if (skjevt && z - OYA.z > BRUA.sor - 1 && this.lagt)
+                if (skjevt && z - OYA.z > BRUA.sor - 1)
                     return { ...paa(BRUA.u, BRUA.sor + 1.6), y: BRUA.hoyde + 1.8 };
                 const p = paa(BRUA.u, BRUA.sor - this.lagt * BIT + 0.7);
                 return { ...p, y: BRUA.hoyde + 1.8 };
@@ -1229,6 +1239,7 @@ export class Oya {
             case 'runa':
                 return opp(OYSTED.benk, 2.4);
             case 'stubbe':
+            case 'bukk':
                 return opp(fast, 1.8);
             case 'baal':
                 return opp(fast, 2.6);
@@ -1281,6 +1292,8 @@ export class Oya {
         if (!this.egen) return null;
         const g = this.g,
             l = ['stekfisk'];
+        // Ved sagbukken er det bare planker.
+        if (this.benken()?.op === 'planke') return ['planke'];
         if (!g['lagd:oks1']) l.push('oks1');
         else if (!g['lagd:sekk1']) l.push('sekk1');
         else if (!g['oy:ras']) l.push('hakke1');
@@ -1294,6 +1307,13 @@ export class Oya {
             ved = (n: string, d = 2.3) => L(OYSTED[n], x, z) < d;
         if (ved('stubbe', 2) && !g['lagd:oks1'] && g['mott:tora'])
             return { navn: 'Hoggestubben', tekst: 'Lag noe på stubben', op: 'oks1' };
+        if (
+            ved('bukk') &&
+            g['lagd:oks1'] &&
+            !g['oy:bru'] &&
+            this.antall('planke') < BRUA.planker - this.lagt
+        )
+            return { navn: 'Sagbukken til Ask', tekst: 'Bruk sagbukken', op: 'planke' };
         if (ved('benk')) {
             if (!g['lagd:sekk1'])
                 return { navn: 'Benken til Runa', tekst: 'Bruk benken', op: 'sekk1' };
@@ -1330,11 +1350,11 @@ export class Oya {
         if (!g['oy:bru'] && g['lagd:oks1']) {
             const p = paa(BRUA.u, BRUA.sor - this.lagt * BIT + 0.5);
             if (ved(p, 2.7)) {
-                if (this.antall('tre') > 0)
+                if (this.antall('planke') > 0)
                     return { tekst: 'Legg på en planke', gjor: () => this.leggPlanke() };
                 return {
-                    tekst: 'Du mangler ved',
-                    gjor: () => this.nei('ask', 'Hogg et tre til, så rekker det.'),
+                    tekst: 'Du mangler en planke',
+                    gjor: () => this.nei('ask', 'Sag flere planker på bukken min.'),
                 };
             }
         }
@@ -1401,7 +1421,12 @@ export class Oya {
         if (!g['oy:hopp'] && L(paa(STOKKEN.u, STOKKEN.v + 1), s.jeg.x, s.jeg.z) < 2.6)
             return { knapp: 'hopp', tekst: 'Hopp over' };
         if (s.fiender.truer(s.jeg.x, s.jeg.z)) return { knapp: 'rull', tekst: 'Rull unna' };
-        if (id === 'hogg' || (id === 'bru' && this.lagt + this.antall('tre') < BRUA.planker))
+        if (
+            id === 'hogg' ||
+            (id === 'bru' &&
+                this.lagt + this.antall('planke') + Math.floor(this.antall('tre') / 2) <
+                    BRUA.planker)
+        )
             if (this.naermest(3, (t) => HENT[t.slag]?.redskap === 'oks'))
                 return { knapp: 'slag', tekst: 'Hogg' };
         if (id === 'ras' && (g['oy:stein'] ?? 0) < 2 && this.naermest(3, (t) => t.slag === 'stein'))
@@ -1432,6 +1457,7 @@ const V = new T.Vector3(),
     },
     OPPTEKST: Record<string, string> = {
         oks1: 'Lag ei øks',
+        planke: 'Sag en planke',
         sekk1: 'Flett en sekk',
         hakke1: 'Lag ei hakke',
         klubbe: 'Lag ei klubbe',

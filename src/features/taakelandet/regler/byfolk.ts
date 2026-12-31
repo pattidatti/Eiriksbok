@@ -67,6 +67,15 @@ export const HJELPERE: Record<string, { navn: string; gjor: string }> = {
     gjest1: { navn: 'Eirik', gjor: 'Gjest' },
     gjest2: { navn: 'Hanna', gjor: 'Gjest' },
 };
+/** Det hjelperne sier når du går bort til dem. */
+export const HJELPEPRAT: Record<string, string> = {
+    frukt: 'Epler! Plukket i dag!',
+    fisk: 'Fersk fisk! Nesten levende ennå.',
+    krukker: 'Leif brenner krukkene. Jeg selger dem.',
+    feier: 'Jeg feier, og folk tråkker. Hver dag.',
+    gjest1: 'Suppa til Oda er god i dag.',
+    gjest2: 'Jeg bare sitter her. Det er fint.',
+};
 /** Ungene som løper rundt treet på torget. */
 export const BARNA = ['Pia', 'Adam', 'Jonas'];
 /** Navnelappen til en som står ved et arbeid i byen: en av mestrene, eller en av hjelperne. */

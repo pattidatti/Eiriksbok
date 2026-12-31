@@ -217,9 +217,17 @@ describe('nivåene', () => {
             return n / 120;
         };
         expect(timer(99)).toBeGreaterThan(300);
-        expect(timer(10)).toBeLessThan(1.5);
+        expect(timer(10)).toBeLessThan(3);
         // Ikke noe enkelt nivå er en hel jobb.
         expect(slaatteFor(98) / 120).toBeLessThan(8);
+    });
+    it('flytter dem som hadde den forrige stigen, uten at de mister nivået', () => {
+        // Nivå 6 på den forrige stigen begynte på 1690.
+        const s = { xp: { ...nullXp(), slaas: 1690 }, gjort: { kampxp: 1 } };
+        nyKamp(s);
+        expect(s.xp.slaas).toBe(kampxpFor(6));
+        nyKamp(s);
+        expect(s.xp.slaas).toBe(kampxpFor(6));
     });
     it('lar den som spilte før, beholde nivået sitt', () => {
         for (const xp of [0, 10, 340, 2000, 6776, 5e6]) {

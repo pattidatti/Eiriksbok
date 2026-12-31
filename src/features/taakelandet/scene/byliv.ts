@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles, kvalitet, ny, stoff } from './bygg';
-import { BARNA, NAVNLANGT, hvemStaar } from '../regler/byfolk';
+import { BARNA, HJELPEPRAT, NAVNLANGT, hvemStaar } from '../regler/byfolk';
 import type { By } from './by';
 import { hentFolk } from '../hilsener';
 import {
@@ -16,7 +16,7 @@ import {
     type Folk,
     type Utseende,
 } from './figur';
-import { navngi } from './navnelapper';
+import { navnPaa, navngi } from './navnelapper';
 import { ROLLER, type Rolle } from './roller';
 import { GROV, ball, dreid, slange, stang } from './former';
 
@@ -335,10 +335,37 @@ export class Byliv {
     hvem(id: string) {
         return this.folk.find((a) => a.id === id) ?? null;
     }
+    /** Den av hjelperne du står nærmest, og hvor langt unna hen er. */
+    hjelper(jeg: { x: number; z: number }) {
+        let best: Arbeider | null = null,
+            d = 2.2;
+        for (const a of this.folk) {
+            const l = Math.hypot(a.f.x - jeg.x, a.f.z - jeg.z);
+            if (l >= d || !HJELPEPRAT[a.id]) continue;
+            best = a;
+            d = l;
+        }
+        return best && { id: best.id, f: best.f, d };
+    }
+    private boble: { f: Figur; igjen: number } | null = null;
+    /** Hjelperen svarer med en snakkeboble. */
+    prat(id: string, f: Figur) {
+        const l = navnPaa(f);
+        if (!l) return;
+        if (this.boble) this.stille();
+        l.sier = HJELPEPRAT[id];
+        this.boble = { f, igjen: 3.5 };
+    }
+    private stille() {
+        const l = this.boble && navnPaa(this.boble.f);
+        if (l) l.sier = '';
+        this.boble = null;
+    }
     /** Embla er ute og tar imot deg. Da står det ingen ved ambolten. */
     private smedUte = false;
     steg(dt: number, jeg: Jeg, klokke: number, smedUte = false) {
         this.smedUte = smedUte;
+        if (this.boble && (this.boble.igjen -= dt) <= 0) this.stille();
         this.naer = Math.hypot(jeg.x, jeg.z) < 130;
         if (!this.naer) return;
         if (!this.hentet) {

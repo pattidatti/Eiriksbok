@@ -22,17 +22,17 @@ import {
     antall,
     harTil,
     lag,
-    xpFor,
+    xpTil,
     type Benk,
     type Oppskrift,
     type Sekk,
 } from './regler/ting';
 import { Oving } from './ferdigheter';
+import { bildetAv } from './lager';
 import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
-const bildet = (op: Oppskrift) => ('ting' in op.ut ? op.ut.ting : utstyrFra(op)!.join(''));
 /** Hvor mange ganger du har råd til det. */
 const ganger = (s: Spill, op: Oppskrift) =>
     Math.min(
@@ -61,7 +61,7 @@ const Rad = ({
                 aria-pressed={valgt}
                 onClick={velg}
             >
-                <img src={ikon[bildet(op)]} alt="" />
+                <img src={ikon[bildetAv(op)]} alt="" />
                 <span>
                     {navnPaa(op)}
                     {'ting' in op.ut && op.ut.n > 1 && ` × ${op.ut.n}`}
@@ -78,18 +78,18 @@ const Rad = ({
     );
 };
 /** Det du har valgt: hva det gir, hva det koster, og knappene. */
-const Valgt = ({ s, ikon, op, etter }: Felles & { op: Oppskrift; etter?: () => void }) => {
+const Valgt = ({ s, ikon, op }: Felles & { op: Oppskrift }) => {
     const sp = s.sp,
         { stengt, eier, kan } = staar(s, op),
         paa = utstyrFra(op),
         lagNaa = (n: number) => {
-            for (let i = 0; i < n; i++) if (!s.lagTing(op)) break;
-            etter?.();
+            // Vinduet går bort, så du ser deg selv jobbe.
+            if (s.lager.start(op, n)) s.lukkOverste();
         };
     return (
         <div className="taake-valget">
             <div className="hva">
-                <img src={ikon[bildet(op)]} alt="" />
+                <img src={ikon[bildetAv(op)]} alt="" />
                 <div>
                     <strong>{navnPaa(op)}</strong>
                     {paa && !eier && (
@@ -136,7 +136,7 @@ const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
         alle = OPPSKRIFTER.filter((o) => o.benk === benk && synligOppskrift(sp, o.id)),
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
-        igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
+        igjen = (o: Oppskrift) => xpTil(o.ferdighet, o.niva) - sp.xp[o.ferdighet],
         // Det oppdraget ditt venter på, ligger øverst.
         venter = (o: Oppskrift) => +trengs(s, o),
         senere = alle
@@ -166,7 +166,7 @@ const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
                 const n = niva(s.sp, f),
                     neste = belonninger(f).find((q) => q.niva > n);
                 return (
-                    <li key={f} title={neste ? `Nivå ${neste.niva}: ${neste.navn}` : LITT[f]}>
+                    <li key={f} data-navn={neste ? `Nivå ${neste.niva}: ${neste.navn}` : LITT[f]}>
                         <span>{FERDIGHET[f]}</span>
                         <Oving s={s} f={f} n={n} />
                         <b>{n}</b>
@@ -194,7 +194,7 @@ const trangt = (s: Spill, naa: Oppskrift[]) => {
 };
 export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
-        [valg, velg] = useState<string | null>(null),
+        [valg, velg] = useState<string | null>(s.lager.sist),
         [fane, faner] = useMesterfaner(s, benk, [['benk', BENKNAVN[benk]]]),
         { naa: klare, snart, resten } = oppskriftene(s, benk),
         // Rekkefølgen står stille mens vinduet er oppe. Ellers hopper en ny rad inn under fingeren.
@@ -220,15 +220,7 @@ export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
                 }}
             />
         ),
-        nede = valgt && (
-            <Valgt
-                s={s}
-                ikon={ikon}
-                op={valgt}
-                // På øya er det én ting å lage, og så er du ute igjen.
-                etter={s.oya.egen ? () => s.lukkOverste() : undefined}
-            />
-        );
+        nede = valgt && <Valgt s={s} ikon={ikon} op={valgt} />;
     if (s.oya.egen)
         return (
             <Ramme

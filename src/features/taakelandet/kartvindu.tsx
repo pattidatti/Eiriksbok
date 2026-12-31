@@ -256,7 +256,8 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
                     <button
                         type="button"
                         aria-label={byen ? 'Vis landet' : 'Vis Klokkeheim'}
-                        title={byen ? 'Vis landet' : 'Vis Klokkeheim'}
+                        data-navn={byen ? 'Vis landet' : 'Vis Klokkeheim'}
+                        data-mus
                         onClick={() => {
                             visByen.current();
                             lyd('klikk');

@@ -507,7 +507,7 @@ const RADER: Record<Mester, Rad[]> = {
         ['Ta tilbake pengekassa på enga', 'bygg:kiste',
             ['Tusser stjal pengekassa vår i natt!', 'De løp ut på enga med den.'],
             'Alt er her! Klokkeheim takker deg.',
-            [har('Pengekassa', 'bygg:kiste', 'tyver', 1, 'enga')],
+            [eldre(har('Pengekassa', 'bygg:kiste', 'kassa', 1, 'enga'), (s) => !!s.gjort.tyver)],
             { mynter: 35, xp: [['slaas', 100]], ting: [['stek', 2]] }],
         ['Tøm en leir', 'bygg:kiste',
             ['Noe har slått leir ute i landet.', 'Slå alle som holder til der.'],

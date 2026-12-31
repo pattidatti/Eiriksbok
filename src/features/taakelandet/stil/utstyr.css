@@ -96,6 +96,14 @@
 .taake-dukke .skygge {
     --farge: #a08a5e55;
 }
+/* Amulett og ringer har ingen modell ennå, så skyggen er tegnet som et omriss. */
+.taake-dukke .taake-rute > svg {
+    position: relative;
+    width: 70%;
+    height: 70%;
+    color: var(--blekk);
+    opacity: 0.3;
+}
 .taake-dukke .skygge img {
     filter: brightness(0);
     opacity: 0.3;

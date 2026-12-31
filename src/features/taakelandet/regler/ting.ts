@@ -4,6 +4,7 @@ import type { Land } from './kart';
 
 export type Vare =
     | 'tre'
+    | 'planke'
     | 'stein'
     | 'siv'
     | 'leire'
@@ -81,6 +82,7 @@ export type Info = {
 // prettier-ignore
 export const TING: Record<Tingen, Info> = {
     tre:         { navn: 'Tre', stabel: 40, pris: 1, slag: 'vare', om: 'Hogg det av trær. Brukes til nesten alt.' },
+    planke:      { navn: 'Planke', stabel: 40, pris: 3, slag: 'vare', om: 'Saget av en stokk. Brua trenger fem.' },
     stein:       { navn: 'Stein', stabel: 40, pris: 1, slag: 'vare', om: 'Hakk den løs fra steinblokker.' },
     siv:         { navn: 'Siv', stabel: 40, pris: 1, slag: 'vare', om: 'Lange strå fra kanten av vannet. Flett en sekk av dem.' },
     leire:       { navn: 'Leire', stabel: 40, pris: 2, slag: 'vare', om: 'Grav den opp ved elva. Alle krukker er laget av leire.' },
@@ -334,6 +336,7 @@ const ting = (t: Tingen, n = 1) => ({ ting: t, n }),
 export const OPPSKRIFTER: Oppskrift[] = [
     // Det første du lager, av det som ligger på bakken.
     o('oks1',       'arbeidsbenk', 'snekre', 1,  12, [['tre', 3], ['stein', 1]], paa('oks', 1)),
+    o('planke',     'arbeidsbenk', 'snekre', 1,   4, [['tre', 2]], ting('planke')),
     o('sekk1',      'arbeidsbenk', 'sy',     1,  30, [['siv', 6]], { sekk: 1 }),
     o('hakke1',     'arbeidsbenk', 'snekre', 1,  14, [['tre', 3], ['stein', 2]], paa('hakke', 1)),
     o('klubbe',     'arbeidsbenk', 'snekre', 1,  16, [['tre', 4]], paa('vaapen', 1)),
@@ -596,20 +599,81 @@ export const nivaFor = (xp: number) =>
 export const KAMPXP = 10;
 /** Dette ene tallet styrer hvor lang tid hele stigen tar. Med 120 slåtte i timen gir det rundt 300 timer. */
 const TREGHET = 0.95;
+/** De første nivåene krever så mange ganger mer, så de ikke raser forbi. Toner ut mot nivå 40. */
+const SEIGHET = 1.2;
+/** Helt i starten kommer nivåene tettere, så den første halvtimen ikke står stille. */
+const TRAPP = [0, 1 / 6, 0.4, 0.65];
+const slaatteFoer = (niva: number) => Math.round(4 + TREGHET * niva ** 1.5);
 /** Hvor mange på ditt eget nivå du må slå for å komme til det neste. */
-export const slaatteFor = (niva: number) => Math.round(4 + TREGHET * niva ** 1.5);
-const KAMPSTIGE = [0, 0];
-for (let n = 1; n < MAKSNIVA; n++) KAMPSTIGE.push(KAMPSTIGE[n] + slaatteFor(n) * KAMPXP * n);
+export const slaatteFor = (niva: number) =>
+    Math.round(
+        (4 + TREGHET * niva ** 1.5) *
+            (1 + SEIGHET * (TRAPP[niva] ?? 1) * Math.min(1, Math.max(0, (40 - niva) / 25)))
+    );
+const stige = (antall: (niva: number) => number) => {
+    const s = [0, 0];
+    for (let n = 1; n < MAKSNIVA; n++) s.push(s[n] + antall(n) * KAMPXP * n);
+    return s;
+};
+const KAMPSTIGE = stige(slaatteFor);
 export const kampxpFor = (niva: number) => KAMPSTIGE[Math.min(MAKSNIVA, Math.max(1, niva))];
 export const kampnivaFor = (xp: number) => {
     let n = 1;
     while (n < MAKSNIVA && xp >= KAMPSTIGE[n + 1]) n++;
     return n;
 };
-/** Slåss har sin egen stige. Alle de andre ferdighetene deler den vanlige. */
+/** Stigen før nivåene ble seigere. Brukes bare til å flytte dem som alt har spilt. */
+const FOERSTIGE = stige(slaatteFoer);
+/** Samme nivå på den nye stigen, og like langt på vei til det neste. */
+export const seigereKampxp = (xp: number) => {
+    let n = 1;
+    while (n < MAKSNIVA && xp >= FOERSTIGE[n + 1]) n++;
+    if (n === MAKSNIVA) return kampxpFor(n);
+    const del = Math.max(0, (xp - FOERSTIGE[n]) / (FOERSTIGE[n + 1] - FOERSTIGE[n]));
+    return Math.min(
+        kampxpFor(n + 1) - 1,
+        Math.round(kampxpFor(n) + del * (kampxpFor(n + 1) - kampxpFor(n)))
+    );
+};
+/**
+ * Så mye seigere enn grunnstigen ferdighetene er, så det alltid er noe å strekke seg etter. Sy står ikke her:
+ * det du syr, lager du bare én gang, så en seigere stige ville stengt deg ute. Klatre står heller ikke her.
+ */
+const SEIG: Partial<Record<Ferdighet, number>> = {
+    smi: 3,
+    hogge: 2,
+    grave: 2,
+    fiske: 2,
+    dyrke: 2,
+    koke: 2,
+    brygge: 2,
+    snekre: 2,
+};
+/** Det første nivået kommer like fort som før, og så tar det seg opp. Toner ut mot nivå 40. */
+const seighet = (f: Ferdighet, niva: number) =>
+    1 +
+    ((SEIG[f] ?? 1) - 1) *
+        ([0, 0, 0.3, 0.5, 0.75][niva] ?? 1) *
+        Math.min(1, Math.max(0, (40 - niva) / 25));
+/** Slåss har sin egen stige. */
 export const xpTil = (f: Ferdighet, niva: number) =>
-    f === 'slaas' ? kampxpFor(niva) : xpFor(niva);
-export const nivaI = (f: Ferdighet, xp: number) => (f === 'slaas' ? kampnivaFor(xp) : nivaFor(xp));
+    f === 'slaas' ? kampxpFor(niva) : Math.ceil(xpFor(niva) * seighet(f, niva));
+export const nivaI = (f: Ferdighet, xp: number) => {
+    if (f === 'slaas') return kampnivaFor(xp);
+    let n = 1;
+    while (n < MAKSNIVA && xp >= xpTil(f, n + 1)) n++;
+    return n;
+};
+/** Samme nivå i en ferdighet på den seigere stigen, og like langt på vei til det neste. */
+export const seigereXp = (f: Ferdighet, xp: number) => {
+    const n = nivaFor(xp);
+    if (n === MAKSNIVA) return Math.max(xp, xpTil(f, n));
+    const del = Math.max(0, (xp - xpFor(n)) / (xpFor(n + 1) - xpFor(n)));
+    return Math.min(
+        xpTil(f, n + 1) - 1,
+        Math.round(xpTil(f, n) + del * (xpTil(f, n + 1) - xpTil(f, n)))
+    );
+};
 /** Fra den gamle stigen til den nye, med samme nivå og like langt på vei til det neste. */
 export const nyKampxp = (xp: number) => {
     const n = nivaFor(xp),

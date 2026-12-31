@@ -146,6 +146,25 @@ const to = () => {
 
 vi.setConfig({ testTimeout: 60_000 });
 
+describe('begynn på nytt', () => {
+    it('tar med seg budene og kassa i Handelshallen', () => {
+        const { a, b, alt, L } = to();
+        for (const m of [a, b]) m.ut.push(['p', 20, 0, 0, 0, 0]);
+        alt();
+        a.hall([{ t: 'jern', n: 2 }], 0, (id) => ['hallbud', id, 'selg', 'jern', 2, 3, 0]);
+        alt();
+        b.hall([], 3, (id) => ['hallbud', id, 'kjop', 'jern', 1, 3, 1]);
+        alt();
+        const hallen = () => JSON.parse(L.hall()!) as Hall;
+        expect(hallen().bud.length).toBe(1);
+        expect(hallen().kasser[a.id]).toBeDefined();
+        a.ut.push(['forfra']);
+        alt();
+        expect(hallen().bud).toEqual([]);
+        expect(hallen().kasser[a.id]).toBeUndefined();
+    });
+});
+
 describe('byttet', () => {
     it('flytter ting og penger når begge har godtatt, og ikke før', () => {
         const { a, b, alt, start, L } = to();
