@@ -72,13 +72,14 @@ export const Tomtekontor = ({ s }: Felles) => {
                 </p>
             ) : sp.skjote ? (
                 <p className="ingress">
-                    Landet er ditt. Gå ut og finn et sted du liker, og trykk E der.
+                    Papiret er ditt. Gå til Nybyggerfeltet øst for Byen. Det står skilt på de ledige
+                    tomtene.
                 </p>
             ) : (
                 <>
                     <p className="ingress">
-                        Dette papiret gir deg et stykke land. Du velger selv hvor. Det er 36 meter
-                        på hver side, og ingen kan ta det fra deg.
+                        Dette papiret gir deg en tomt på Nybyggerfeltet, øst for Byen. Du velger
+                        hvilken. Den er 36 meter på hver side, og ingen kan ta den fra deg.
                     </p>
                     <div className="taake-knapperad">
                         <button
@@ -114,6 +115,36 @@ export const Tomtekontor = ({ s }: Felles) => {
                     </ul>
                 </>
             )}
+        </Ramme>
+    );
+};
+/** En ledig tomt på Nybyggerfeltet. Ingenting er ditt før du sier ja her. */
+export const Ledigtomt = ({ s }: Felles) => {
+    useSpill(s);
+    const S = s.samfunn,
+        t = S.sett;
+    if (!t) return null;
+    const naboer = S.naboerVed(t);
+    return (
+        <Ramme s={s} tittel="Vil du bo her?" under="Denne tomta er ledig.">
+            <p className="ingress">
+                Du får bare én tomt, og du kan ikke bytte den senere. Se deg rundt først hvis du er
+                i tvil.
+            </p>
+            <p className="fot">
+                {`Det er ${Math.round(Math.hypot(t.x, t.z) / 10) * 10} meter til torget i Byen. `}
+                {naboer
+                    ? `Her får du ${naboer} ${naboer === 1 ? 'nabo' : 'naboer'}.`
+                    : 'Du blir den første som bor akkurat her.'}
+            </p>
+            <div className="taake-knapperad">
+                <button type="button" className="hoved" onClick={() => S.taTomta()}>
+                    Ja, her vil jeg bo
+                </button>
+                <button type="button" onClick={() => s.vindu(null)}>
+                    Nei, jeg ser videre
+                </button>
+            </div>
         </Ramme>
     );
 };

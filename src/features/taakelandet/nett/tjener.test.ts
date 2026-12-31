@@ -15,7 +15,8 @@ import type { Manus } from '../regler/manus';
 import { KORT } from '../regler/scener';
 import { FLAGG, pakkKryp, pakkUt, vervI } from './pakker';
 import { kampnivaFor, legg, tomSekk } from '../regler/ting';
-import { hvorforIkke } from '../regler/teig';
+import { BRUA } from '../regler/brutroll';
+import { NYBYGGERTOMTER } from '../regler/tomter';
 import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
 import { Tjener } from './tjener';
@@ -61,10 +62,7 @@ describe('tjeneren', () => {
             a = elev(t, 1),
             b = elev(t, 2),
             s = a.siste('hei')![2]!;
-        let x = 0,
-            z = 0;
-        ut: for (x = 200; x < 900; x += 25)
-            for (z = -600; z < 600; z += 25) if (!hvorforIkke(x, z)) break ut;
+        const { x, z } = NYBYGGERTOMTER[0];
         a.si(
             ['lagre', { ...s, penger: 90, gjort: { trinn: 1, iland: 1 } }],
             ['teig', x, z, 'Solhaugen']
@@ -556,13 +554,16 @@ describe('tjeneren', () => {
         const { t } = ny(),
             a = elev(t, 1),
             b = elev(t, 2);
-        let x = 0,
-            z = 0;
-        ut: for (x = 200; x < 900; x += 25)
-            for (z = -600; z < 600; z += 25) if (!hvorforIkke(x, z)) break ut;
+        const { x, z } = NYBYGGERTOMTER[0];
         a.si(['teig', x, z, 'Solhaugen']);
         b.gaa(x + 30, z);
         b.si(['teig', x + 10, z, 'Reveborga']);
+        kjor(t, 1.2);
+        expect(b.siste('nei')![1]).toContain('Nybyggerfeltet');
+        b.si(['teig', BRUA.x + 28, BRUA.z, 'Reveborga']);
+        kjor(t, 1.2);
+        expect(t.teiger.has(2)).toBe(false);
+        b.si(['teig', x, z, 'Reveborga']);
         kjor(t, 1.2);
         expect(a.siste('teig')![1].navn).toBe('Solhaugen');
         expect(b.siste('nei')![1]).toContain('Noen andre');
@@ -579,10 +580,7 @@ describe('tjeneren', () => {
         const { t } = ny(),
             a = elev(t, 1),
             b = elev(t, 2);
-        let x = 0,
-            z = 0;
-        ut: for (x = 200; x < 900; x += 25)
-            for (z = -600; z < 600; z += 25) if (!hvorforIkke(x, z)) break ut;
+        const { x, z } = NYBYGGERTOMTER[0];
         a.si(['teig', x, z, 'Solhaugen']);
         b.gaa(x + 30, z);
         const hus = pakk([

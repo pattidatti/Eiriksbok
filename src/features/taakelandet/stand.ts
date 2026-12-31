@@ -19,6 +19,8 @@ export type Vindu =
     | 'bank'
     | 'kart'
     | 'tomt'
+    /** En ledig tomt på Nybyggerfeltet. Her sier du ja. */
+    | 'ledigtomt'
     | 'vertshus'
     | 'krukkebok'
     | 'meny'

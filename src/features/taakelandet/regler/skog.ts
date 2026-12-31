@@ -44,6 +44,8 @@ const FLYVEI: [number, number][] = [
     [-128, 152],
 ];
 export const ENGA = { x: -128, z: 152 };
+/** Midten av Nybyggerfeltet, rett ved veien østover fra Byen. Her er skogen hogd, så du ser tomtene. */
+export const FELTET = { x: 240, z: -150 };
 export const linjeavstand = (x: number, z: number) => {
     let best = 1e9;
     for (let i = 1; i < FLYVEI.length; i++) {
@@ -78,6 +80,7 @@ export const apent = (x: number, z: number) => {
     const by = Math.hypot(x, z);
     if (by > 420) return ryddet(x, z);
     let t = 0.12 + 0.88 * jevn(by, 92, 190);
+    t *= 0.05 + 0.95 * jevn(Math.hypot(x - FELTET.x, z - FELTET.z), 115, 165);
     if (z > 90) {
         t *= jevn(linjeavstand(x, z), 21, 36) * jevn(Math.hypot(x - ENGA.x, z - ENGA.z), 36, 54);
         t *= jevn(Math.hypot(x - UTKIKKEN.x, z - UTKIKKEN.z), 27, 40);

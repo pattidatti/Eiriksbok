@@ -55,15 +55,8 @@ import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
 import { niva, nyKamp, nySpiller, type Spiller } from '../regler/spiller';
-import {
-    BYGG,
-    TEIGSIDE,
-    besokTeig,
-    hvorforIkke,
-    nyTeig,
-    type Bygd,
-    type Teig,
-} from '../regler/teig';
+import { BYGG, TEIGSIDE, besokTeig, nyTeig, type Bygd, type Teig } from '../regler/teig';
+import { hvorforIkkeTa } from '../regler/tomter';
 import { Stoffer } from '../regler/stoffer';
 import { erRyddet, tattIDag } from '../regler/festninger';
 import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
@@ -553,7 +546,7 @@ export class Tjener {
                     navn = String(p[3]);
                 if (this.teiger.has(j.id) || !erTeignavn(navn))
                     return void j.ko.push(['nei', 'Du har en teig fra før.']);
-                const nei = hvorforIkke(x, z, [...this.teiger.values()]);
+                const nei = hvorforIkkeTa(x, z, [...this.teiger.values()]);
                 if (nei) return void j.ko.push(['nei', nei]);
                 const t: Eiet = {
                     ...nyTeig(x, z, navn),

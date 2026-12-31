@@ -8,7 +8,7 @@ import { Kartet } from './kartet';
 import { lyd } from './lyd';
 import { ankomst } from './regler/baseplan';
 import { PLASSEN, naermesteBase, tilBasen } from './regler/baser';
-import { BYRADIUS, STED, bakke, gulv, landsdel, leirplass, vannflate } from './regler/kart';
+import { STED, bakke, gulv, landsdel, leirplass, vannflate } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import { jaktverdi, type Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
@@ -16,16 +16,8 @@ import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { AAPNINGER } from './regler/huler';
 import { nykommer } from './regler/rolig';
 import { LYSENE, maksLiv, gjor, naaMaal } from './regler/spiller';
-import {
-    BYGG,
-    TEIGSIDE,
-    besokTeig,
-    harHjem,
-    hvorforIkke,
-    nyTeig,
-    type Hvem,
-    type Teig,
-} from './regler/teig';
+import { BYGG, TEIGSIDE, besokTeig, harHjem, nyTeig, type Hvem, type Teig } from './regler/teig';
+import { hvorforIkkeTa, ledigeTomter } from './regler/tomter';
 import { skjotepris } from './regler/prover';
 import { nedtraakketAas } from './regler/aasfolk';
 import { nedtraakketElv } from './regler/elvfolk';
@@ -85,6 +77,9 @@ const stoppested = (
 const nedtraakket = (x: number, z: number) =>
     iSkogen(x, z) || nedtraakketAas(x, z) || nedtraakketElv(x, z);
 
+/** Så mange ledige tomter har du å velge mellom. */
+const VALG = 8;
+
 export class Samfunn {
     readonly w: Verden;
     readonly steder: Steder;
@@ -99,10 +94,14 @@ export class Samfunn {
     private s: Spill;
     private vent = 0;
     private samlet = 0;
-    private tips = '';
+    /** Tomtene du kan velge mellom nå, når du har et skjøte. */
+    ledigeTomter: { x: number; z: number }[] = [];
+    /** Den ledige tomta du står på. */
+    private tomtaHer: { x: number; z: number } | null = null;
+    /** Den du ser på i vinduet. */
+    sett: { x: number; z: number } | null = null;
     /** Teigen til en annen, som du står og ser på. */
     nabo: AndresTeig | null = null;
-    private kanSettes = false;
 
     constructor(s: Spill, w: Verden) {
         this.s = s;
@@ -492,59 +491,64 @@ export class Samfunn {
         lyd('niva');
         this.s.feiring.start(
             'Et stykke land er ditt',
-            'Finn et sted du liker utenfor byen',
+            'Velg en ledig tomt på Nybyggerfeltet',
             'skilt:tomt'
         );
         this.s.nett?.lagre();
     }
-    /** Mens du har et skjøte i lomma, viser bakken om teigen kan ligge der du står. */
+    /** Mens du har et skjøte i lomma, står det skilt på de ledige tomtene på Nybyggerfeltet. */
     private sjekkSkjote() {
         const s = this.s,
-            j = s.jeg;
-        if (!s.sp.skjote || Math.hypot(j.x, j.z) < BYRADIUS + 12) {
-            if (this.tips || this.kanSettes) this.teiger.kant(null);
-            this.tips = '';
-            this.kanSettes = false;
-        } else {
-            const p = { x: Math.round(j.x), z: Math.round(j.z) };
-            this.tips = hvorforIkke(p.x, p.z, this.alleTeiger);
-            this.kanSettes = !this.tips;
-            this.teiger.kant(p, this.kanSettes);
+            { x, z } = s.jeg,
+            nye = s.sp.skjote && !s.sp.teig ? ledigeTomter(this.alleTeiger, VALG) : [];
+        if (
+            nye.map((t) => `${t.x},${t.z}`).join() !==
+            this.ledigeTomter.map((t) => `${t.x},${t.z}`).join()
+        ) {
+            this.ledigeTomter.forEach((_, i) => s.lapper.fjern(`ledig:${i}`));
+            this.ledigeTomter = nye;
+            this.teiger.visLedige(nye);
+            nye.forEach((t, i) => {
+                const q = skiltet(t);
+                s.natur.rydd(q.x, q.z, 1.6);
+                s.lapper.fast({
+                    id: `ledig:${i}`,
+                    navn: 'Ledig tomt',
+                    slag: 'sted',
+                    x: q.x,
+                    y: gulv(q.x, q.z) + 2.7,
+                    z: q.z,
+                    langt: 70,
+                });
+            });
         }
-        // Bare når det er dette du skal nå. Ellers er det mas.
-        const naa = naaMaal(s.sp)?.sted === 'ledig';
-        // Viser knappen seg fram på samme plass, er det den som gjelder akkurat da.
-        s.tavle.sett({ tips: this.tips && naa && !s.tavle.s.vink ? this.tips : '' });
+        const her =
+            nye.find((t) => Math.max(Math.abs(t.x - x), Math.abs(t.z - z)) < TEIGSIDE / 2 + 2.5) ??
+            null;
+        if (her === this.tomtaHer) return;
+        this.tomtaHer = her;
+        this.teiger.kant(her);
     }
-    private letesist = { x: 1e9, z: 0, n: -1, p: null as { x: number; z: number } | null };
-    /** Nærmeste sted der teigen din kan ligge. Er du alt på et slikt sted, trengs ingen pil. */
+    /** Skiltet på den nærmeste ledige tomta. Står du på en tomt alt, trengs ingen pil. */
     ledig() {
-        if (this.kanSettes) return null;
-        const { x, z } = this.s.jeg,
-            m = this.letesist;
-        // Letingen tar tid når mange bor her. Pila kan peke på samme tomt mens du går dit.
-        if (Math.hypot(m.x - x, m.z - z) < 50 && m.n === this.alleTeiger.length) return m.p;
-        this.letesist = { x, z, n: this.alleTeiger.length, p: null };
-        for (let d = 10; d < 500 && !this.letesist.p; d += 9)
-            for (let a = 0; a < 6.28; a += 9 / d) {
-                const X = Math.round(x + Math.sin(a) * d),
-                    Z = Math.round(z + Math.cos(a) * d);
-                if (Math.hypot(X, Z) < BYRADIUS + 16) continue;
-                // Litt plass til alle kanter, så du treffer selv om du ikke går helt fram til pila.
-                if (
-                    [
-                        [0, 0],
-                        [3, 0],
-                        [-3, 0],
-                        [0, 3],
-                        [0, -3],
-                    ].some(([u, v]) => hvorforIkke(X + u, Z + v, this.alleTeiger))
-                )
-                    continue;
-                this.letesist.p = { x: X, z: Z };
-                break;
-            }
-        return this.letesist.p;
+        const { x, z } = this.s.jeg;
+        if (this.tomtaHer) return null;
+        return (
+            this.ledigeTomter
+                .map(skiltet)
+                .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0] ??
+            null
+        );
+    }
+    /** Hvor mange som alt bor like ved en tomt. */
+    naboerVed(t: { x: number; z: number }) {
+        return this.alleTeiger.filter((q) => Math.hypot(q.x - t.x, q.z - t.z) < 75).length;
+    }
+    /** Spør om du vil bo her. Tomta er ikke din før du svarer ja. */
+    private seTomta() {
+        this.sett = this.tomtaHer;
+        lyd('klikk');
+        this.s.vindu('ledigtomt');
     }
     /** Tjeneren har noe nytt om teigen din. */
     minTeig(t: Teig) {
@@ -621,8 +625,6 @@ export class Samfunn {
             }
         return true;
     }
-    /** Du har trykket på hammeren én gang her, og blitt spurt om det er her du vil bo. */
-    private spurt: { x: number; z: number; tid: number } | null = null;
     /** Hammeren mens du er et annet sted enn hjemme. */
     vilBygge() {
         const { s } = this,
@@ -632,43 +634,36 @@ export class Samfunn {
             lyd('klikk');
             return s.tavle.si('Du bygger hjemme. Følg pila dit.');
         }
-        if (this.kanSettes) {
-            // Du bestemmer selv hvor. Ett trykk viser tomta, og det neste tar den.
-            const f = this.spurt,
-                j = s.jeg;
-            if (f && s.naa - f.tid < 8 && Math.hypot(f.x - j.x, f.z - j.z) < 5) {
-                this.spurt = null;
-                return this.slaNed();
-            }
-            this.spurt = { x: j.x, z: j.z, tid: s.naa };
-            lyd('klikk');
-            return s.tavle.si('Vil du bo akkurat her? Trykk en gang til.');
-        }
+        if (this.tomtaHer && !s.hule) return this.seTomta();
+        const q = this.ledig();
+        if (q) this.merke = { x: q.x, z: q.z };
         lyd('nei');
-        s.tavle.si(this.tips || 'Gå litt lenger ut fra byen først.', 'varsel');
+        s.tavle.si('Du trenger en tomt først. De ledige ligger på Nybyggerfeltet.', 'varsel');
     }
-    private slaNed() {
-        const en = (l: string[]) => l[Math.floor(Math.random() * l.length)];
-        this.settTeig(en(TEIGNAVN_A) + en(TEIGNAVN_B));
-    }
-    settTeig(navn: string) {
+    /** Eleven har sagt ja til tomta i vinduet. */
+    taTomta() {
         const s = this.s,
-            x = Math.round(s.jeg.x),
-            z = Math.round(s.jeg.z);
-        if (!s.sp.skjote || hvorforIkke(x, z, this.alleTeiger)) return lyd('nei');
-        if (!s.nett) return this.flyttInn(nyTeig(x, z, navn));
+            t = this.sett,
+            en = (l: string[]) => l[Math.floor(Math.random() * l.length)];
         s.vindu(null);
+        if (!t || !s.sp.skjote || s.sp.teig) return lyd('nei');
+        const nei = hvorforIkkeTa(t.x, t.z, this.alleTeiger),
+            navn = en(TEIGNAVN_A) + en(TEIGNAVN_B);
+        if (nei) {
+            lyd('nei');
+            return s.tavle.si(nei, 'varsel');
+        }
+        if (!s.nett) return this.flyttInn(nyTeig(t.x, t.z, navn));
         if (!this.felles) return s.tavle.si('Vent til du er sammen med de andre igjen.', 'varsel');
         s.nett.lagre();
-        s.nett.si(['teig', x, z, navn], true);
+        s.nett.si(['teig', t.x, t.z, navn], true);
     }
     private flyttInn(t: Teig) {
         const s = this.s;
         s.sp.skjote = false;
         s.sp.teig = t;
         gjor(s.sp, 'teig');
-        this.teiger.kant(null);
-        this.kanSettes = false;
+        this.sjekkSkjote();
         s.vindu(null);
         lyd('seier');
         s.kamera.stot(0.15);
@@ -782,8 +777,8 @@ export class Samfunn {
                 },
             };
         // Hinden og det første treet først. Hammeren virker likevel for den som har hastverk.
-        if (this.kanSettes && naaMaal(s.sp)?.sted === 'ledig')
-            return { tekst: 'Bo her', gjor: () => this.slaNed() };
+        if (this.tomtaHer && naaMaal(s.sp)?.sted === 'ledig')
+            return { tekst: 'Se på tomta', gjor: () => this.seTomta() };
         return null;
     }
     tegn() {

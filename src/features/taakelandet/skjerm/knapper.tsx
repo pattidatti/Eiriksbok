@@ -206,7 +206,7 @@ export const Bruk = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
         bruk && (
             <button
                 type="button"
-                className={`taake-bruk ${/^(Åpne|Bo her|Dra|Fisk$)/.test(bruk) || (spor && bruk === svar(spor)) ? 'puls' : ''}`}
+                className={`taake-bruk ${/^(Åpne|Se på tomta|Dra|Fisk$)/.test(bruk) || (spor && bruk === svar(spor)) ? 'puls' : ''}`}
                 onClick={() => s.trykk('bruk')}
             >
                 {!beroring && <kbd>E</kbd>}
