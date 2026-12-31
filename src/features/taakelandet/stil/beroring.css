@@ -453,6 +453,14 @@
     }
 }
 /* På en smal skjerm er det ikke plass til både livet og knappene på samme linje. Da kommer livet under. */
+@media (max-width: 380px) {
+    /* Nivået skal gå klar av hammeren, også når tallet har to sifre. */
+    .beroring .taake-topp .taake-kampniva {
+        margin-left: -0.5em;
+        font-size: 0.86em;
+        white-space: nowrap;
+    }
+}
 @media (max-width: 420px) {
     .beroring .taake-topp:has(.taake-liv.framme) {
         top: calc(var(--t) + 2.9em);

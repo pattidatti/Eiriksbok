@@ -268,6 +268,9 @@ const eventyret = (s: Spill, m: Maal): Naa => {
         return b.om ? b : { ...b, har: 0 };
     }
     const q = TRENGS[m.id] && varene(s.sp, TRENGS[m.id]);
+    // På vei til en base er det ingenting å telle ennå.
+    if (m.id in HISTORIER)
+        return { id: m.id, tekst: m.tekst, om: '', ikon: m.ikon, sted: m.sted, har: 0, av: 1 };
     return {
         id: m.id,
         tekst: m.tekst,
@@ -459,8 +462,9 @@ const andreMaal = (s: Spill): Naa[] => {
     )
         return [...hist, ...prover, ...falk];
     if (sp.gjort.folger === VINGEN && falk.length) return [...falk, ...prover, ...hist];
-    // Historien i en base går foran prøvene, om du ikke har valgt noe annet selv.
-    const historie = !!m && m.id in HISTORIER && sp.gjort['folger:stor'] !== ANNET;
+    // Reisen fra base til base går foran prøvene, om du ikke har valgt noe annet selv.
+    const historie =
+        !!m && (m.id in HISTORIER || m.id === 'skogkanten') && sp.gjort['folger:stor'] !== ANNET;
     return historie || sp.gjort.folger === EVENTYRET
         ? [...hist, ...prover, ...falk]
         : [...prover, ...hist, ...falk];
