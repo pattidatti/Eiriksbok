@@ -1,0 +1,163 @@
+{
+ "tittel": "Jugoslavia: da naboer ble fiender",
+ "kilde": "/historie/etterkrigstiden/jugoslavias-opplosning",
+ "tone": "rolig",
+ "scener": [
+  {
+   "id": "ol",
+   "kapittel": "Fra OL til krig",
+   "replikker": [
+    {
+     "si": "Vinter-OL i Sarajevo, 1984. Fjellene rundt byen er fulle av jubel.",
+     "uttale": "Vinter-OL i Sarajevo, nitten åttifire. Fjellene rundt byen er fulle av jubel."
+    },
+    {
+     "si": "Åtte år senere står det kanoner i de samme fjellene. De skyter ned på byen."
+    },
+    {
+     "si": "Hvordan kan naboer bli fiender så fort?"
+    }
+   ]
+  },
+  {
+   "id": "landet",
+   "kapittel": "Seks deler, ett land",
+   "replikker": [
+    {
+     "si": "I dag er Sarajevo hovedstaden i Bosnia-Hercegovina, sørøst i Europa. Men den gangen var Bosnia en del av et større land: Jugoslavia."
+    },
+    {
+     "si": "Jugoslavia var satt sammen av seks republikker, som lapper i et teppe. Hver av dem styrte mye selv."
+    },
+    {
+     "si": "Lederen het Tito. Han styrte i 35 år, og så lenge han levde, holdt sømmene.",
+     "uttale": "Lederen het Tito. Han styrte i trettifem år, og så lenge han levde, holdt sømmene."
+    },
+    {
+     "si": "I landet bodde det mange folkegrupper: serbere, kroater, slovenere, bosnjaker og flere. De fleste bosnjaker er muslimer."
+    },
+    {
+     "si": "I Sarajevo bodde de i samme oppgang. De jobbet sammen, giftet seg med hverandre og spilte på samme fotballag."
+    }
+   ]
+  },
+  {
+   "id": "merkelappen",
+   "kapittel": "Merkelappen",
+   "replikker": [
+    {
+     "si": "Men i 1980 dør Tito. Så kommer krisa. Mange mister jobben, og prisene stiger og stiger.",
+     "uttale": "Men i nitten åtti dør Tito. Så kommer krisa. Mange mister jobben, og prisene stiger og stiger."
+    },
+    {
+     "si": "Folk blir redde og sinte. De vil vite hvem som har skylda."
+    },
+    {
+     "si": "Slobodan Milošević er leder i Serbia. Han har et farlig svar: Serberne er truet, og det er de andre gruppene som er problemet.",
+     "uttale": "Slobodan Milosjevitsj er leder i Serbia. Han har et farlig svar: Serberne er truet, og det er de andre gruppene som er problemet."
+    },
+    {
+     "si": "Frykten gir ham makt. Snart bruker ledere i de andre republikkene det samme trikset."
+    },
+    {
+     "si": "Tenk på naboene i Sarajevo. Vi kan dele dem etter jobb. Etter alder. Etter hvilken musikk de liker. Ingen går til krig for det."
+    },
+    {
+     "si": "Men nå er det én merkelapp som teller mest: hvilken folkegruppe du hører til."
+    }
+   ]
+  },
+  {
+   "id": "rakner",
+   "kapittel": "Landet rakner",
+   "replikker": [
+    {
+     "si": "I juni 1991 sier Slovenia og Kroatia at de er egne land. Våren etter gjør Bosnia det samme. Jugoslavia rakner.",
+     "uttale": "I juni nitten nittien sier Slovenia og Kroatia at de er egne land. Våren etter gjør Bosnia det samme. Jugoslavia rakner."
+    },
+    {
+     "si": "I Slovenia bor det nesten bare slovenere. Der er krigen over på ti dager."
+    },
+    {
+     "si": "Men i Bosnia bor folkegruppene om hverandre. Der kan ingen tegne en grense uten å dele både gater og familier."
+    },
+    {
+     "si": "Noen prøver likevel. Ledere for serberne i Bosnia vil ha et eget område, og de bruker soldater for å ta det."
+    },
+    {
+     "si": "De jager naboer på flukt og brenner husene, så ingen har noe å komme tilbake til. Det kalles etnisk rensing."
+    },
+    {
+     "si": "Kroater og bosnjaker kjemper også, mot serberne og mot hverandre. Vanlige folk blir drept på alle sider."
+    }
+   ]
+  },
+  {
+   "id": "sarajevo",
+   "kapittel": "Byen som ble stengt inne",
+   "replikker": [
+    {
+     "si": "Rundt Sarajevo ligger bosnisk-serbiske soldater med kanoner. De stenger byen inne i nesten fire år."
+    },
+    {
+     "si": "Men under flyplassen blir det gravd en tunnel for hånd. Her går folk bøyd med tunge sekker, så byen kan overleve."
+    },
+    {
+     "si": "Rundt 11 500 mennesker blir drept i byen. Minst 500 av dem er barn.",
+     "uttale": "Rundt elleve tusen fem hundre mennesker blir drept i byen. Minst fem hundre av dem er barn."
+    }
+   ]
+  },
+  {
+   "id": "srebrenica",
+   "kapittel": "Srebrenica",
+   "replikker": [
+    {
+     "si": "Øst i Bosnia ligger byen Srebrenica. FN har lovet at de som flykter dit, skal være trygge.",
+     "uttale": "Øst i Bosnia ligger byen Srebrenitsa. FN har lovet at de som flykter dit, skal være trygge."
+    },
+    {
+     "si": "I juli 1995 tar bosnisk-serbiske soldater byen likevel. FN-soldatene stopper dem ikke.",
+     "uttale": "I juli nitten nittifem tar bosnisk-serbiske soldater byen likevel. FN-soldatene stopper dem ikke."
+    },
+    {
+     "si": "Over 8000 gutter og menn blir drept fordi de er bosnjaker.",
+     "uttale": "Over åtte tusen gutter og menn blir drept fordi de er bosnjaker."
+    },
+    {
+     "si": "To internasjonale domstoler har slått fast at det var folkemord. Det betyr å prøve å ødelegge en folkegruppe, helt eller delvis."
+    },
+    {
+     "si": "I dag minnes de med en hvit blomst. Den har elleve blader, for 11. juli.",
+     "uttale": "I dag minnes de med en hvit blomst. Den har elleve blader, for ellevte juli."
+    }
+   ]
+  },
+  {
+   "id": "sju",
+   "kapittel": "Sju land",
+   "replikker": [
+    {
+     "si": "Først nå griper verden inn for alvor. Forsvarsalliansen NATO bomber serbiske mål, og i desember 1995 blir det fred i Bosnia.",
+     "uttale": "Først nå griper verden inn for alvor. Forsvarsalliansen NATO bomber serbiske mål, og i desember nitten nittifem blir det fred i Bosnia."
+    },
+    {
+     "si": "Rundt 100 000 mennesker er døde.",
+     "uttale": "Rundt hundre tusen mennesker er døde."
+    },
+    {
+     "si": "Noen år senere blir det krig i Kosovo også. Til slutt er Jugoslavia blitt til sju land."
+    },
+    {
+     "si": "Var folk for ulike til å bo sammen? Nei. De hadde vært naboer hele livet."
+    },
+    {
+     "si": "Krigen kom fordi ledere valgte å bruke frykt for å få makt."
+    },
+    {
+     "si": "Så når noen sier at alt er de andres skyld, kan du spørre: Hvem tjener på at jeg blir redd?"
+    }
+   ]
+  }
+ ]
+}
