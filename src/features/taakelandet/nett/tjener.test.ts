@@ -647,6 +647,8 @@ describe('tjeneren', () => {
         expect(flyttet.bygg[0].x - flyttet.x).toBeCloseTo(3);
         expect(L.spiller(1)).toBe(eleven);
         kjor(neste, 1.2);
+        // Tomta slik den var, er gjemt.
+        expect(JSON.parse(L.d.get('teigfor1')!.d)).toEqual(gammel);
         // Den er lagret, så den flyttes ikke en gang til.
         expect(new Tjener(L, klokke).teiger.get(1)).toMatchObject({ x: flyttet.x, z: flyttet.z });
     });

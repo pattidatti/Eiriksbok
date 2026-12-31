@@ -103,7 +103,7 @@ import {
     type Ut,
 } from './pakker';
 
-export type Rad = { tabell: 'spiller' | 'teig' | 'verden' | 'hall'; id: number; d: string };
+export type Rad = { tabell: 'spiller' | 'teig' | 'teigfor' | 'verden' | 'hall'; id: number; d: string };
 export type Lager = {
     spiller: (id: number) => string | null;
     teiger: () => { id: number; d: string }[];
@@ -305,6 +305,8 @@ export class Tjener {
             );
             if (!ny) continue;
             this.teiger.set(id, ny);
+            // Slik sto den før, så den kan hentes tilbake om flyttingen gikk galt (LESMEG.md).
+            this.skitten('teigfor', id, t);
             this.skitten('teig', id, ny);
         }
         this.tellGrendene();
