@@ -72,13 +72,15 @@ export const TRAPPER = [0, -1.62, 1.2];
 export const TRAPPBREDDE = 7;
 
 type Gate = { bred: number; p: P2[]; hus?: boolean };
-export const HOVEDGATA: P2[] = [
+/** Paradegata: snorrett fra østporten til Torget, så du ser Hjertelykta i enden med en gang du kommer inn. */
+export const PARADEN: P2[] = [
     [222, -71],
     [175, -43],
-    [141, -13],
-    [103, 6],
-    [83, 29],
-    [63, 54],
+    [59, 35.6],
+];
+export const HOVEDGATA: P2[] = [
+    ...PARADEN,
+    [42, 68],
     [31, 84],
     [4, 94],
     [-40, 99],
@@ -88,7 +90,8 @@ export const HOVEDGATA: P2[] = [
     [-210, 127],
 ];
 export const GATER: Gate[] = [
-    { bred: 14, p: HOVEDGATA, hus: true },
+    { bred: 11, p: PARADEN },
+    { bred: 14, p: HOVEDGATA.slice(2), hus: true },
     // Fra torget opp til Storlykta.
     {
         bred: 9,
@@ -157,7 +160,7 @@ export const GATER: Gate[] = [
         p: [
             [130, 110],
             [120, 55],
-            [82, 29],
+            [86, 27],
         ],
         hus: true,
     },
@@ -167,14 +170,15 @@ export const GATER: Gate[] = [
             [100, -80],
             [130, -80],
             [145, -45],
-            [141, -13],
+            [138, -18],
         ],
         hus: true,
     },
     {
         bred: 3.5,
         p: [
-            [145, 10],
+            [137, -17],
+            [148, 10],
             [155, 50],
             [134, 68],
             [122, 66],
@@ -228,12 +232,17 @@ export const GATER: Gate[] = [
 ];
 
 /* ---------- små regnestykker ---------- */
-const tilStrek = (x: number, z: number, a: P2, b: P2) => {
+const naermestPaa = (x: number, z: number, a: P2, b: P2): P2 => {
     const dx = b[0] - a[0],
         dz = b[1] - a[1],
         t = klem(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
-    return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z);
+    return [a[0] + dx * t, a[1] + dz * t];
 };
+const tilStrek = (x: number, z: number, a: P2, b: P2) => {
+    const p = naermestPaa(x, z, a, b);
+    return Math.hypot(p[0] - x, p[1] - z);
+};
+export const vedParaden = (x: number, z: number) => tilStrek(x, z, PARADEN[1], PARADEN[2]);
 /** Hvor langt det er til kanten av den nærmeste gata. Under null er du ute i den. */
 export const tilGate = (x: number, z: number) => {
     let d = 1e9;
@@ -327,13 +336,31 @@ export const nybyhoyde = (wx: number, wz: number, h: number) => {
 };
 /** Steinlagte plasser foran det du bruker: markedet, banken, gryta og verkstedene. Der står det ingenting i veien. */
 export const PLASSER = [
-    { x: -16, z: 50, r: 12 },
-    { x: 64, z: 22, r: 8 },
-    { x: 24, z: 22, r: 8 },
+    { x: -7, z: 55, r: 10 },
+    { x: 50, z: 31, r: 7 },
+    { x: 34, z: 33, r: 7 },
     { x: -140, z: 72, r: 9 },
     { x: -122, z: 78, r: 9 },
     { x: -153, z: 101, r: 9 },
 ];
+/** De som reiser gjennom landet, følger gatene når de er i byen, og går ikke gjennom husene. */
+export const paaGata = (wx: number, wz: number): P2 => {
+    const x = wx - BYMIDT.x,
+        z = wz - BYMIDT.z,
+        inn = NYBY.paa ? jevn(-utenfor(x, z), -25, 0) : 0;
+    if (!inn) return [wx, wz];
+    let best: P2 = [x, z],
+        d = 1e9;
+    for (let i = 1; i < HOVEDGATA.length; i++) {
+        const p = naermestPaa(x, z, HOVEDGATA[i - 1], HOVEDGATA[i]),
+            q = Math.hypot(p[0] - x, p[1] - z);
+        if (q < d) {
+            d = q;
+            best = p;
+        }
+    }
+    return [bland(wx, best[0] + BYMIDT.x, inn), bland(wz, best[1] + BYMIDT.z, inn)];
+};
 /** Hvor mye stein det er på bakken, 0-1. */
 export const nybystein = (wx: number, wz: number) => {
     const x = wx - BYMIDT.x,
@@ -371,12 +398,134 @@ export type Byhus = {
     aapen: boolean;
     /** Det du finner der, når det er et sted med navn. */
     navn?: string;
+    /** Et lyktehus: smalt og høyt, med så mange etasjer og et lyktrom på taket. */
+    lykt?: number;
 };
+
+/* ---------- Torget: ringen av lyktehus, og galleriet foran dem ---------- */
+/** Et punkt på torget, med vinkel og avstand fra midten. */
+export const paaTorget = (a: number, r: number): P2 => [
+    TORG.x + Math.sin(a) * r,
+    TORG.z + Math.cos(a) * r,
+];
+/** Galleriet er en gangvei i andre etasje, fra den ene sida av markedet og hele veien rundt til den andre. */
+export const GALLERI = { inn: 34.5, ut: 39, h: 5, fra: 4.98, til: 10.56 };
+/** Gatene inn på torget: vinkelen, og halve bredden i radianer. Her går galleriet som bru over gata. */
+export const INNGANGER: P2[] = [
+    [2.17, 0.17],
+    [1.5, 0.08],
+    [0.28, 0.15],
+    [5.76, 0.27],
+    [3.34, 0.15],
+];
+export const vedInngang = (a: number, luft = 0) =>
+    INNGANGER.some(([m, b]) => Math.abs(Math.atan2(Math.sin(a - m), Math.cos(a - m))) < b + luft);
+/** Trappene opp til galleriet: vinkelen nederst og øverst. */
+export const GALLERITRAPPER: P2[] = [
+    [3.62, 3.9],
+    [5.02, 5.3],
+    [1.12, 0.84],
+];
+/** Fire slanke tårn som Hjertelykta henger i. */
+export const LYKTETAARN = [0.62, 1.78, 3.68, 5.3];
+/** Buene med hus mellom gatene: fra og til vinkel, og bredden på husene i radianer. Navn gir et sted. */
+const RINGEN: [number, number, string?][] = [
+    [2.36, 2.7, 'Banken'],
+    [2.71, 2.89],
+    [2.9, 3.18, 'Vertshuset'],
+    [3.51, 3.7],
+    [3.71, 3.9],
+    [3.91, 4.08],
+    [4.09, 4.27],
+    [5.0, 5.17],
+    [5.18, 5.35],
+    [5.36, 5.48],
+    [-0.23, -0.06],
+    [-0.05, 0.11],
+    [0.45, 0.63],
+    [0.64, 0.83],
+    [0.84, 1.02],
+    [1.03, 1.21],
+    [1.22, 1.4],
+    [1.6, 1.78],
+    [1.79, 1.98],
+];
+/** Lyktehusene: rundt torget, bak markedet, og vegg i vegg langs Paradegata. */
+const lyktehusene = () => {
+    const r = lagTilfeldig(77),
+        ut: Omit<Byhus, 'bydel'>[] = [],
+        hoyde = (n: number) => n * 3.3 + 0.5,
+        i = (a: number, avstand: number, l: number, b: number, n: number, navn?: string) => {
+            const [x, z] = paaTorget(a, avstand + b / 2);
+            ut.push({ x, z, r: a + Math.PI, l, b, h: hoyde(n), lykt: n, aapen: !!navn, navn });
+        };
+    /** Hus vegg i vegg på begge sider av en gate. */
+    const rekke = (a: P2, b: P2, bred: number, fra: number, til: number) => {
+        const lang = Math.hypot(b[0] - a[0], b[1] - a[1]),
+            dx = (b[0] - a[0]) / lang,
+            dz = (b[1] - a[1]) / lang;
+        for (const side of [1, -1])
+            for (let s = fra; s < lang - til;) {
+                const l = 6.4 + r() * 2,
+                    dyp = 8 + r(),
+                    ute = bred / 2 + 0.4 + r() * 0.7 + dyp / 2,
+                    q = {
+                        x: a[0] + dx * (s + l / 2) - dz * side * ute,
+                        z: a[1] + dz * (s + l / 2) + dx * side * ute,
+                        r: Math.atan2(dz * side, -dx * side),
+                        l,
+                        b: dyp,
+                        h: 0,
+                        aapen: false,
+                    },
+                    fri =
+                        kantene(q, 0).every(
+                            ([x, z]) =>
+                                utenfor(x, z) < -3 &&
+                                tilGate(x, z) > 0.2 &&
+                                runde(x, z, KLOKKENE) > 1
+                        ) &&
+                        !ut.some(
+                            (o) => Math.hypot(o.x - q.x, o.z - q.z) < 24 && oppiHverandre(o, q, 0)
+                        );
+                if (fri) {
+                    const n = 3 + Math.floor(r() * 3.6);
+                    ut.push({ ...q, lykt: n, h: hoyde(n) });
+                    s += l + 0.05;
+                } else s += 0.5;
+            }
+    };
+    RINGEN.forEach(([a, c, navn], k) =>
+        i(
+            (a + c) / 2,
+            TORG.r,
+            2 * TORG.r * Math.tan((c - a) / 2),
+            navn ? 11 : 9,
+            navn ? 5 : 4 + ((k * 5) % 4),
+            navn
+        )
+    );
+    [4.38, 4.55, 4.72, 4.89].forEach((a, k) => i(a, 54, 8.6, 9, 6 + ((k * 3) % 4)));
+    // Også de andre gatene ut fra torget begynner mellom lyktehus, så torget er lukket mot himmelen.
+    rekke(PARADEN[1], PARADEN[2], 11, 9, 6);
+    rekke([6, 94], [-46, 100], 14, 8, 0);
+    rekke([18, 19], [3, -25], 9, 11, 0);
+    rekke([38, 97], [49, 123], 9, 8, 0);
+    return ut;
+};
+
 /** Steder med navn. De settes først, så resten av husene får plass rundt dem. */
 const FASTE: Omit<Byhus, 'bydel'>[] = [
-    { x: -21, z: 50, r: Math.PI / 2, l: 26, b: 13, h: 6, aapen: true, navn: 'Markedshallen' },
-    { x: 24, z: 4, r: 0, l: 15, b: 12, h: 9.5, aapen: true, navn: 'Vertshuset' },
-    { x: 70, z: 27, r: -2.2, l: 13, b: 11, h: 6, aapen: true, navn: 'Banken' },
+    {
+        x: TORG.x + Math.sin(4.63) * 45.5,
+        z: TORG.z + Math.cos(4.63) * 45.5,
+        r: 4.63 + Math.PI,
+        l: 26,
+        b: 13,
+        h: 6,
+        aapen: true,
+        navn: 'Markedshallen',
+    },
     { x: -4, z: -140, r: 0, l: 30, b: 12, h: 7, aapen: true, navn: 'Biblioteket' },
     { x: -145, z: 105, r: 2.55, l: 14, b: 11, h: 5, aapen: true, navn: 'Smia' },
     { x: 10, z: 152, r: 0.38, l: 20, b: 12, h: 6.5, aapen: true, navn: 'Lagerhuset' },
@@ -417,7 +566,10 @@ let husene: Byhus[] | null = null;
 export const byhusene = (elv: (x: number, z: number) => number): Byhus[] => {
     if (husene) return husene;
     const r = lagTilfeldig(1207),
-        ut: Byhus[] = FASTE.map((f) => ({ ...f, bydel: bydelVed(f.x, f.z)! })),
+        ut: Byhus[] = [...FASTE, ...lyktehusene()].map((f) => ({
+            ...f,
+            bydel: bydelVed(f.x, f.z)!,
+        })),
         fritt = (q: Omit<Byhus, 'bydel'>, luft: number) =>
             kantene(q, 0.4).every(
                 ([x, z]) =>
@@ -462,7 +614,7 @@ export const byhusene = (elv: (x: number, z: number) => number): Byhus[] => {
     }
     // Rundt hvert fjerde er åpent, spredt jevnt.
     let n = 0;
-    for (const h of ut) if (!h.navn) h.aapen = n++ % 4 === 0;
+    for (const h of ut) if (!h.navn && !h.lykt) h.aapen = n++ % 4 === 0;
     return (husene = ut);
 };
 

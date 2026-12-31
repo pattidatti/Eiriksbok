@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { enSom } from '../regler/byfolk';
+import { paaGata } from '../regler/nyby';
 import { VEI, gulv, linjene } from '../regler/kart';
 import { klem, lagTilfeldig } from '../regler/tall';
 import type { Verden } from '../regler/verden';
@@ -26,9 +27,10 @@ export class Reisende {
             dx = l.x[i + 1] - l.x[i],
             dz = l.z[i + 1] - l.z[i],
             lengde = Math.hypot(dx, dz) || 1;
+        const [x, z] = paaGata(l.x[i] + dx * u, l.z[i] + dz * u);
         return {
-            x: l.x[i] + dx * u,
-            z: l.z[i] + dz * u,
+            x,
+            z,
             dx: dx / lengde,
             dz: dz / lengde,
             lengde,

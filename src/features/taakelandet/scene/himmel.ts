@@ -9,6 +9,8 @@ import { syn } from './syn';
 import { GRAD, STIL, tall } from './stil';
 
 export const DOGN = 16 * 60;
+/** Sola har nettopp gått ned, og himmelen er mørkeblå med glød i vest. */
+const SKUMRING = 19.96;
 
 // Klar og varm dag, rosa og gull morgen og kveld, og en blå natt som er lys nok til å spille i.
 /** Skyene er et dekke på selve himmelen, lyst av sola nedenfra og bakfra. */
@@ -63,6 +65,8 @@ export class Himmel {
     readonly dis = new T.FogExp2('#c3d5f2', 0.00023);
     /** Klokka i timer. */
     klokke = 9;
+    /** I Lyktestad er det alltid skumring. 0 er vanlig døgn, 1 er kveld. Klokka i spillet går som før. */
+    kveld = 0;
     /** Hvor fort sola går. Settes av dagen.ts den første dagen. */
     fart = 1;
     /** Er du under et tak i et hus som noen har bygd? */
@@ -284,7 +288,8 @@ export class Himmel {
     }
     oppdater(dt: number, mal: T.Vector3) {
         this.klokke = (this.klokke + (dt * 24 * this.fart) / DOGN) % 24;
-        const k = this.klokke,
+        const start = this.klokke < 5 ? this.klokke + 24 : this.klokke,
+            k = (start + (SKUMRING - start) * this.kveld) % 24,
             alle = STIL.stemning;
         let i = 0;
         while (alle[i + 1].t < k) i++;
@@ -309,6 +314,11 @@ export class Himmel {
             this.fyll.color.lerp(A.set('#ffe9cc'), this.inne * 0.6);
             this.fyll.groundColor.lerp(A.set('#d8965c'), this.inne * 0.8);
             this.fyll.intensity += this.inne * (0.7 - 0.45 * felles.natt.value);
+        }
+        // I Lyktestad kastes lyset fra tusen lykter opp på veggene fra gata.
+        if (this.kveld > 0) {
+            this.fyll.groundColor.lerp(A.set('#c8743a'), this.kveld * 0.75);
+            this.fyll.intensity *= 1 + this.kveld * 0.55;
         }
         this.blaa += (Number(this.iIsen) - this.blaa) * Math.min(1, dt * 2);
         if (this.blaa > 0.01) {
@@ -360,7 +370,8 @@ export class Himmel {
                 this.stemning *
                     luft.dybde *
                     (1 + 0.3 * felles.grad.value.x + 0.2 * this.regn) *
-                    (1 - 0.35 * n)
+                    (1 - 0.35 * n) *
+                    (1 - 0.7 * this.kveld)
             ) *
                 (1 - u)
         );
@@ -404,7 +415,12 @@ export class Himmel {
         }
         this.dis.color.copy(this.horisont);
         this.dis.density = bland(
-            0.00019 * STIL.dis * luft.tett * (1 + this.regn * 0.5) * bland(1, o.tett, g),
+            0.00019 *
+                STIL.dis *
+                luft.tett *
+                (1 - 0.6 * this.kveld) *
+                (1 + this.regn * 0.5) *
+                bland(1, o.tett, g),
             0.021,
             u
         );

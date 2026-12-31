@@ -3385,7 +3385,7 @@ export class Spill {
                     (b.p.z - c.z) ** 2
             );
         // Prøvebyen har sine egne skinn rundt lyktene.
-        const egne = new Set<object>(this.nyby?.lykter ?? []);
+        const egne = this.nyby?.egetSkinn ?? new Set<object>();
         this.skinn.lys(
             this.hule ? [] : egne.size ? naer.filter((o) => !egne.has(o.p)) : naer,
             this.himmel.stemning

@@ -37,7 +37,8 @@ export class Landsbyliv {
         // Ingen i den samme landsbyen heter det samme.
         const brukt = new Set(jobber.flatMap((j) => (j.hvem ? [j.hvem.navn] : []))),
             egen = (hode: string, n: number, rolle?: string) => {
-                while (brukt.has(folkenavnet(hode, n))) n += 2;
+                // I en stor by er det flere folk enn navn. Da får to hete det samme.
+                for (let i = 0; i < 60 && brukt.has(folkenavnet(hode, n)); i++) n += 2;
                 brukt.add(folkenavnet(hode, n));
                 return enSom(hode, n, rolle);
             };
