@@ -199,12 +199,13 @@ export const MAAL: Maal[] = [
     til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['prove:smed1', 'skjote', 'teig', 'kjempe:dal']),
     til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
     til('skjote', 'Torkel har et stykke land til deg', 'skilt:tomt', 'skjote', 1, 'mester:tomt', ['teig']),
-    til('teig', 'Velg en ledig tomt', 'kloss:vegg', 'teig', 1, 'ledig'),
+    // `tomtfull` står bare mens hver eneste tomt i landet er tatt. Da går historien videre uten et hjem.
+    til('teig', 'Velg en ledig tomt', 'kloss:vegg', 'teig', 1, 'ledig', ['tomtfull']),
     // Den første natta ute.
-    til('ly', 'Sett opp teltet før det blir mørkt', 'bygg:telt', 'bygd:telt', 1, 'teig', ['bygd:seng', 'bygd:tak', 'sovet']),
-    til('baal', 'Tenn et bål', 'ild', 'baal', 1, 'teig', ['sovet', 'storforbi']),
-    til('natt', 'Sitt ved bålet til det blir mørkt', 'ild', 'storforbi', 1, 'teig', ['sovet']),
-    til('sov', 'Sov til sola står opp', 'bygg:seng', 'sovet', 1, 'teig'),
+    til('ly', 'Sett opp teltet før det blir mørkt', 'bygg:telt', 'bygd:telt', 1, 'teig', ['bygd:seng', 'bygd:tak', 'sovet', 'tomtfull']),
+    til('baal', 'Tenn et bål', 'ild', 'baal', 1, 'teig', ['sovet', 'storforbi', 'tomtfull']),
+    til('natt', 'Sitt ved bålet til det blir mørkt', 'ild', 'storforbi', 1, 'teig', ['sovet', 'tomtfull']),
+    til('sov', 'Sov til sola står opp', 'bygg:seng', 'sovet', 1, 'teig', ['tomtfull']),
     // Dagen etter: ild i hendene, og noe som bor under bakken.
     til('kast', 'Kast en ildkrukke på et monster', 'ild', 'kast', 1, 'monster'),
     til('trollhule', 'Finn ut hva som snorker under haugen', 'bygg:hode', 'trollhule', 1, 'trollhule', ['hule']),

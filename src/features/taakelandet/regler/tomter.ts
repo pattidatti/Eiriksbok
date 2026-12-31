@@ -37,7 +37,7 @@ const grend = (id: string, navn: string, l: [number, number][], base?: number): 
     tomter: l.map(([x, z]) => ({ x, z })),
 });
 // prettier-ignore
-export const GRENDER: Grend[] = [
+const RADER: Grend[] = [
     grend('byen', 'Nybyggerfeltet', [[240, -165], [270, -120], [195, -140], [285, -170], [235, -210], [190, -190], [205, -95], [315, -125], [285, -215], [330, -170], [150, -135], [160, -85], [270, -50], [235, -255], [145, -210], [205, -30]]),
     grend('nord', 'Nordgrenda', [[-15, -575], [-65, -575], [-10, -620], [-60, -620], [-55, -525], [0, -530], [35, -610], [45, -535], [-120, -605], [-60, -475], [15, -475], [-5, -685]]),
     grend('ost', 'Østgrenda', [[985, -260], [940, -260], [1030, -255], [980, -305], [1030, -300], [935, -305], [1075, -260], [975, -350], [895, -240], [1020, -350], [1075, -305], [890, -295]]),
@@ -46,7 +46,24 @@ export const GRENDER: Grend[] = [
     grend('aas', 'Åsgrenda', [[1480, -75], [1525, -75], [1495, -120], [1495, -30], [1435, -85], [1450, -30], [1540, -30], [1430, -130], [1495, 15], [1390, -85], [1450, 15], [1585, -45]], 2),
     grend('elv', 'Elvegrenda', [[-1480, 660], [-1475, 615], [-1470, 705], [-1430, 645], [-1525, 650], [-1425, 690], [-1515, 705], [-1520, 600], [-1425, 735], [-1480, 750], [-1570, 665], [-1560, 710]], 1),
     grend('skog', 'Skoggrenda', [[-2965, 250], [-3010, 245], [-2920, 240], [-2970, 295], [-2965, 200], [-2915, 285], [-3015, 295], [-3015, 200], [-2910, 195], [-3055, 250], [-2870, 265], [-3065, 200]], 3),
+    grend('lund', 'Lundegrenda', [[200, 480], [250, 480], [200, 430], [190, 530], [150, 480], [240, 530], [250, 430], [150, 430], [190, 380], [200, 580], [300, 450], [290, 540]]),
+    grend('eng', 'Enggrenda', [[560, 0], [510, 10], [610, -10], [550, -50], [530, 60], [480, -50], [660, 0], [550, -100], [460, 10], [650, 50], [640, -80], [530, 110]]),
+    grend('ask', 'Askegrenda', [[-190, 530], [-140, 510], [-90, 540], [-220, 580], [-190, 480], [-100, 590], [-240, 520], [-140, 460], [-90, 480], [-240, 470], [-190, 430], [-270, 570]]),
+    grend('lauv', 'Lauvgrenda', [[550, -380], [600, -390], [520, -320], [500, -370], [520, -430], [640, -340], [580, -440], [530, -270], [650, -390], [620, -290], [470, -310], [450, -360]]),
+    grend('fjell', 'Berggrenda', [[-250, -800], [-230, -750], [-320, -740], [-260, -850], [-200, -830], [-370, -730], [-180, -740], [-300, -680], [-210, -690], [-270, -900], [-340, -880], [-210, -880]]),
+    grend('nordli', 'Nordligrenda', [[140, -900], [140, -850], [190, -900], [90, -890], [160, -950], [190, -850], [210, -950], [150, -1000], [240, -900], [240, -830], [200, -1000], [60, -800]]),
+    grend('solli', 'Solligrenda', [[-850, 770], [-920, 770], [-860, 820], [-870, 720], [-930, 820], [-800, 790], [-880, 870], [-820, 720], [-810, 840], [-930, 870], [-980, 810], [-770, 740]]),
+    grend('dal', 'Dalgrenda', [[-520, 1260], [-520, 1310], [-520, 1210], [-470, 1290], [-580, 1240], [-470, 1220], [-570, 1310], [-470, 1340], [-420, 1270], [-490, 1160], [-420, 1220], [-550, 1360]]),
+    grend('rogn', 'Rognegrenda', [[-1050, 1090], [-1100, 1080], [-1110, 1130], [-1100, 1020], [-1010, 1150], [-1150, 1060], [-1160, 1110], [-1070, 970], [-960, 1030], [-1150, 1010], [-940, 1090], [-1130, 1180]]),
+    grend('kveld', 'Kveldsgrenda', [[-1540, 300], [-1530, 350], [-1590, 310], [-1550, 250], [-1500, 240], [-1580, 370], [-1600, 240], [-1450, 280], [-1640, 300], [-1530, 400], [-1530, 190], [-1630, 360]]),
+    grend('morgen', 'Morgengrenda', [[1600, -530], [1550, -530], [1650, -480], [1650, -530], [1480, -500], [1550, -580], [1500, -550], [1610, -370], [1630, -580], [1690, -430], [1560, -360], [1700, -520]]),
+    grend('hassel', 'Hasselgrenda', [[1820, -60], [1870, -60], [1770, -70], [1840, -10], [1790, -10], [1810, -120], [1860, -110], [1890, -10], [1740, -20], [1920, -70], [1840, 40], [1720, -70]]),
 ];
+const fraByen = (g: Grend) => Math.hypot(g.tomter[0].x, g.tomter[0].z);
+/** Nybyggerfeltet først, så reserven fra Byen og utover, og grendene ved basene til slutt. Slik fylles de også. */
+export const GRENDER = [...RADER].sort(
+    (a, b) => +(a.base !== undefined) - +(b.base !== undefined) || fraByen(a) - fraByen(b)
+);
 /** Her går det folk og ser på tomter. Grendene langs veiene er i reserve, og der er det vill mark til noen flytter inn. */
 const TRYGGE = GRENDER.filter((g) => g.id === 'byen' || g.base !== undefined).flatMap(
     (g) => g.tomter
@@ -67,9 +84,12 @@ export const hvorforIkkeTa = (x: number, z: number, andre: readonly P[]) =>
           : '';
 export const ledigeI = (g: Grend, andre: readonly P[], antall = 6) =>
     g.tomter.filter((t) => !andre.some((q) => iVeien(q, t.x, t.z))).slice(0, antall);
-/** Der nye elever kan bo nå. Er det fullt ved Byen, åpner den første av grendene langs veien, og så den neste. */
-export const forsteGrend = (andre: readonly P[]) =>
-    GRENDER.find((g) => g.base === undefined && ledigeI(g, andre, 1).length) ?? GRENDER[0];
+/** Grendene uten en eneste ledig tomt. Tjeneren sier fra om dem, for eleven ser bare tomtene som er i nærheten. */
+export const fulleGrender = (andre: readonly P[]) =>
+    GRENDER.filter((g) => !ledigeI(g, andre, 1).length).map((g) => g.id);
+/** Der nye elever kan bo nå: den første grenda med plass. Er alt i hele landet tatt, er svaret null. */
+export const forsteGrend = (andre: readonly P[], fulle: readonly string[] = []) =>
+    GRENDER.find((g) => !fulle.includes(g.id) && ledigeI(g, andre, 1).length) ?? null;
 /** Her skal det være trygt å gå og se på tomter, så ingen monstre slår leir. */
 export const paaFeltet = (x: number, z: number, kant: number) =>
     TRYGGE.some((t) => Math.hypot(t.x - x, t.z - z) < TEIGSIDE / 2 + kant);

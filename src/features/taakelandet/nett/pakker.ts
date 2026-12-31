@@ -187,6 +187,8 @@ export type Ut =
     | ['teig', t: Teig]
     /** Eieren begynte på nytt, så teigen er borte. */
     | ['teigborte', eier: number]
+    /** Grendene det ikke er en eneste ledig tomt i. */
+    | ['fulle', grender: string[]]
     | ['kasse', n: number]
     | ['nei', hvorfor: string]
     | ['spor', id: number, navn: string]

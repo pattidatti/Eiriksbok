@@ -16,7 +16,7 @@ import { KORT } from '../regler/scener';
 import { FLAGG, pakkKryp, pakkUt, vervI } from './pakker';
 import { kampnivaFor, legg, tomSekk } from '../regler/ting';
 import { BRUA } from '../regler/brutroll';
-import { NYBYGGERTOMTER } from '../regler/tomter';
+import { NYBYGGERTOMTER, forsteGrend, fulleGrender, ledigeI } from '../regler/tomter';
 import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
 import { Tjener } from './tjener';
@@ -575,6 +575,27 @@ describe('tjeneren', () => {
         expect(t.teiger.get(1)!.kasse).toBeCloseTo(for_ + 3);
         a.si(['bygg', [{ t: 'ovn', x: x + 500, z, r: 0 }]]);
         expect(t.teiger.get(1)!.bygg[0].x).toBe(x);
+    });
+    it('gir 150 elever hver sin tomt på rad, og sier fra når en grend er full', () => {
+        const { L, t, klokke } = ny();
+        let fulle: string[] = [];
+        for (let id = 1; id <= 150; id++) {
+            // Eleven kjenner bare det tjeneren har sagt om de fulle grendene, ikke hvem som bor langt unna.
+            const a = elev(t, id);
+            fulle = a.siste('fulle')?.[1] ?? [];
+            const g = forsteGrend([], fulle)!,
+                bor = [...t.teiger.values()],
+                [p] = ledigeI(g, bor);
+            expect(p, `elev ${id} i ${g.navn}`).toBeDefined();
+            a.si(['teig', p.x, p.z, 'Solhaugen']);
+            expect(t.teiger.get(id), `elev ${id}`).toMatchObject(p);
+            t.gikk(id);
+        }
+        expect(fulle).toContain('byen');
+        // Tjeneren husker det når den starter på nytt.
+        expect(elev(new Tjener(L, klokke), 200).siste('fulle')![1]).toEqual(
+            fulleGrender([...t.teiger.values()])
+        );
     });
     it('flytter tomta med huset til en grend, men ikke oppå noen andre eller uten penger', () => {
         const { t } = ny(),

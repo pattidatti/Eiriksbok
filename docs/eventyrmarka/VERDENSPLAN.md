@@ -226,7 +226,7 @@ _Godkjent av eieren 30. desember 2026. Nybyggerfeltet og grendene ved Åsene, El
 
 **Kort sagt:** Vi sprer tomtene, men samler dem i små grender ved basene. Da er noen steder finere enn andre, og du har likevel naboer.
 
-**Slik er det i dag:** Hver elev har én tomt på 36 ganger 36 meter. Det er 16 på Nybyggerfeltet øst for Byen og 12 i hver av grendene ved Åsene, Elva og Skogkanten. Blir det fullt ved Byen, åpner fire grender langs veiene med 12 tomter hver, én om gangen. Den første tomta koster 60 kobber, eller ingenting etter tre prøver. Å flytte koster 60 kobber, og huset blir med. De som tok tomt et annet sted før dette kom, bor der fortsatt.
+**Slik er det i dag:** Hver elev har én tomt på 36 ganger 36 meter. Det er 16 på Nybyggerfeltet øst for Byen og 12 i hver av grendene ved Åsene, Elva og Skogkanten. Blir det fullt ved Byen, åpner grendene i reserve, 16 stykker spredt i Dalen med 12 tomter hver, én om gangen. Den første tomta koster 60 kobber, eller ingenting etter tre prøver. Å flytte koster 60 kobber, og huset blir med. De som tok tomt et annet sted før dette kom, bor der fortsatt.
 
 - **Alle på ett sted** blir livlig, men alle tomtene er like, og basene ute i landet blir tomme.
 - **Hvor som helst** gir frihet, men husene står alene, og de kan havne der vi skal bygge noe.

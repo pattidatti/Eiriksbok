@@ -5,6 +5,7 @@ import { STED, bakke } from './kart';
 import { bunn, pakk, pakkOpp, plass, yFor, type Kloss } from './klosser';
 import { flokkI, reirI } from './reir';
 import { GRENDEMIDT } from './skog';
+import { naaMaal, nySpiller } from './spiller';
 import { TEIGSIDE, nyTeig } from './teig';
 import {
     GRENDER,
@@ -24,24 +25,28 @@ describe('tomtene', () => {
     it('er få ved Byen, og grendene ligger ved basen sin', () => {
         expect(NYBYGGERTOMTER.length).toBe(16);
         const ved = GRENDER.filter((g) => g.base !== undefined);
-        expect(ved.map((g) => g.base)).toEqual([2, 1, 3]);
-        ved.forEach((g, i) => {
+        expect(ved.map((g) => g.base).sort()).toEqual([1, 2, 3]);
+        ved.forEach((g) => {
             const s = STED[g.base!];
             expect(g.tomter.length).toBe(12);
             for (const t of g.tomter) {
                 expect(Math.hypot(t.x - s.x, t.z - s.z), g.navn).toBeLessThan(280);
-                expect(Math.hypot(t.x - GRENDEMIDT[i].x, t.z - GRENDEMIDT[i].z)).toBeLessThan(115);
+                expect(
+                    Math.min(...GRENDEMIDT.map((m) => Math.hypot(t.x - m.x, t.z - m.z)))
+                ).toBeLessThan(115);
             }
         });
     });
     it('har luft mellom seg, og når det er fullt ved Byen, åpner neste grend', () => {
         const tatt: { x: number; z: number }[] = [];
-        expect(forsteGrend(tatt).id).toBe('byen');
+        expect(forsteGrend(tatt)!.id).toBe('byen');
         for (const t of ALLE) {
             expect(hvorforIkkeTa(t.x, t.z, tatt), `${t.x}, ${t.z}`).toBe('');
             tatt.push(t);
-            if (tatt.length === NYBYGGERTOMTER.length) expect(forsteGrend(tatt).id).toBe('nord');
+            if (tatt.length === NYBYGGERTOMTER.length)
+                expect(forsteGrend(tatt)!.id).toBe(GRENDER[1].id);
         }
+        expect(forsteGrend(tatt)).toBeNull();
         for (const g of GRENDER) expect(ledigeI(g, tatt)).toEqual([]);
     });
     it('finnes ikke andre steder, heller ikke ved trollbrua og midt i basene', () => {
@@ -66,6 +71,25 @@ describe('tomtene', () => {
             for (let j = -8; j <= 12; j++)
                 for (const r of [reirI(i, j), flokkI(i, j)])
                     if (r) expect(paaFeltet(r.x, r.z, 10), r.id).toBe(false);
+    });
+});
+describe('når det er fullt', () => {
+    it('har plass til flere klasser, og ingen ny grend ligger nær Byen', () => {
+        expect(ALLE.length).toBeGreaterThanOrEqual(240);
+        expect(new Set(GRENDER.map((g) => g.id)).size).toBe(GRENDER.length);
+        for (const g of GRENDER.slice(1))
+            for (const t of g.tomter) expect(Math.hypot(t.x, t.z), g.navn).toBeGreaterThan(380);
+    });
+    it('går historien videre uten tomt, og målet kommer tilbake når noe blir ledig', () => {
+        const s = nySpiller('Test', 1);
+        s.xp.slaas = 1e9;
+        s.skjote = true;
+        Object.assign(s.gjort, { iland: 1, hilst: 1, 'lagd:sverd1': 1, prove: 3, skjote: 1 });
+        expect(naaMaal(s)!.id).toBe('teig');
+        s.gjort.tomtfull = 1;
+        expect(naaMaal(s)!.id).toBe('kast');
+        delete s.gjort.tomtfull;
+        expect(naaMaal(s)!.id).toBe('teig');
     });
 });
 describe('å flytte', () => {

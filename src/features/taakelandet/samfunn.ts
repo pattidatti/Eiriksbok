@@ -502,7 +502,10 @@ export class Samfunn {
         const { sp, jeg } = this.s;
         if (!sp.skjote && !sp.teig) return [];
         const alle = this.alleTeiger,
-            forste = forsteGrend(alle);
+            forste = forsteGrend(alle, this.s.nett?.fulle);
+        // Er hver eneste tomt tatt, skal historien gå videre likevel.
+        if (forste || sp.teig) delete sp.gjort.tomtfull;
+        else sp.gjort.tomtfull = 1;
         return GRENDER.filter((g) =>
             g === forste && !sp.teig
                 ? true
