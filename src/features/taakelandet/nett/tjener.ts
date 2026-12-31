@@ -103,7 +103,11 @@ import {
     type Ut,
 } from './pakker';
 
-export type Rad = { tabell: 'spiller' | 'teig' | 'teigfor' | 'verden' | 'hall'; id: number; d: string };
+export type Rad = {
+    tabell: 'spiller' | 'teig' | 'teigfor' | 'verden' | 'hall';
+    id: number;
+    d: string;
+};
 export type Lager = {
     spiller: (id: number) => string | null;
     teiger: () => { id: number; d: string }[];
@@ -309,6 +313,8 @@ export class Tjener {
             this.skitten('teigfor', id, t);
             this.skitten('teig', id, ny);
         }
+        // Det som er flyttet, lagres med en gang, sammen med kopien.
+        if (this.skitne.size) this.lagre();
         this.tellGrendene();
         // Var ingen inne, stod verden stille etter det første døgnet. Slik får ferien være ferie.
         if (v) this.gaaFram(klem((klokke() - v.tid) / 86_400_000, 0, 1));

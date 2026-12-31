@@ -5,7 +5,7 @@ import { BILDEVALG, type Bildevalg, type Finvalg } from './bildevalg';
 import { useSpill } from './brukspill';
 import { utsikten } from './drakt/bildetegn';
 import { Tegning } from './drakt/blekk';
-import { Mus } from './drakt/mus';
+import { Mus, Trackpad } from './drakt/mus';
 import { Tegn } from './drakt/tegn';
 import { lagreLydvalg, lagrePlasser } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
@@ -154,62 +154,102 @@ const Bildene = ({ s, v: valgt, sett: velg }: ValgAv<Bildevalg>) => {
         </section>
     );
 };
-const Styringen = ({ s }: { s: Spill }) => (
-    <section className="taake-styring">
-        <div className="mus">
-            <p>
-                <b>Hold inne</b> og se deg rundt
-                <br />
-                <b>Klikk</b> for å slå, hogge og grave
-            </p>
-            <Mus lyser="begge" />
-            <p>
-                <b>Hold inne</b> og styr med musa
-                <br />
-                <b>Klikk</b> for å bruke noe
-            </p>
-            <small>Hold begge, så løper du fram.</small>
-        </div>
-        <div className="taster">
-            <div className="wasd">
-                <kbd>W</kbd>
-                <kbd>A</kbd>
-                <kbd>S</kbd>
-                <kbd>D</kbd>
+const Styringen = ({ s }: { s: Spill }) => {
+    const trackpad = useSpill(s).trackpad;
+    return (
+        <section className="taake-styring">
+            <div className="taake-peker" role="group" aria-label="Hva du styrer med">
+                {(['mus', 'trackpad'] as const).map((v) => {
+                    const paa = trackpad === (v === 'trackpad');
+                    return (
+                        <button
+                            key={v}
+                            type="button"
+                            className={paa ? 'paa' : ''}
+                            aria-pressed={paa}
+                            onClick={() => {
+                                s.styring.velgPeker(v);
+                                lyd('klikk');
+                            }}
+                        >
+                            {paa && <Tegn n="hake" />}
+                            {v === 'mus' ? 'Mus' : 'Trackpad'}
+                        </button>
+                    );
+                })}
             </div>
-            <p>
-                <b>W</b> og <b>S</b> går fram og tilbake. <b>A</b> og <b>D</b> snur deg. Styrer du
-                med musa, går de sidelengs.
-            </p>
-        </div>
-        <ul>
-            {[
-                ['Mellomrom', s.kropp.harVinge ? 'Hopp og svev' : 'Hopp'],
-                ['Shift', 'Rull unna'],
-                ['E', 'Bruk det du står ved'],
-                ['C', 'Gå av deg selv'],
-                ['1 – 6', 'Kast en krukke'],
-                ['Q', 'Spis'],
-                ['B', 'Bygg'],
-                ['I', 'Sekken'],
-                ['P', 'Deg selv'],
-                ['M', 'Kartet'],
-                ['Esc', 'Lukk vinduet'],
-                ...(s.nett
-                    ? [
-                          ['T', 'Rop noe'],
-                          ['Enter', 'Skriv i chatten'],
-                          ['G', 'Slå følge'],
-                      ]
-                    : []),
-            ].map(([a, b]) => (
-                <li key={a}>
-                    <kbd>{a}</kbd> {b}
-                </li>
-            ))}
-        </ul>
-    </section>
-);
+            {trackpad ? (
+                <div className="mus">
+                    <p>
+                        <b>To fingre</b> ser rundt
+                        <br />
+                        <b>Knip</b> for å zoome
+                    </p>
+                    <Trackpad />
+                    <p>
+                        <b>J</b> slår, hogger og graver
+                        <br />
+                        <b>K</b> ruller unna
+                    </p>
+                </div>
+            ) : (
+                <div className="mus">
+                    <p>
+                        <b>Hold inne</b> og se deg rundt
+                        <br />
+                        <b>Klikk</b> for å slå, hogge og grave
+                    </p>
+                    <Mus lyser="begge" />
+                    <p>
+                        <b>Hold inne</b> og styr med musa
+                        <br />
+                        <b>Klikk</b> for å bruke noe
+                    </p>
+                    <small>Hold begge, så løper du fram.</small>
+                </div>
+            )}
+            <div className="taster">
+                <div className="wasd">
+                    <kbd>W</kbd>
+                    <kbd>A</kbd>
+                    <kbd>S</kbd>
+                    <kbd>D</kbd>
+                </div>
+                <p>
+                    <b>W</b> og <b>S</b> går fram og tilbake. <b>A</b> og <b>D</b> snur deg.
+                    {!trackpad && ' Styrer du med musa, går de sidelengs.'}
+                </p>
+            </div>
+            <ul>
+                {[
+                    ['Mellomrom', s.kropp.harVinge ? 'Hopp og svev' : 'Hopp'],
+                    ...(trackpad ? [] : [['Shift', 'Rull unna']]),
+                    ...(s.sp.utstyr.skjold > 0 ? [['R', 'Løft skjoldet']] : []),
+                    ['E', 'Bruk det du står ved'],
+                    ['C', 'Gå av deg selv'],
+                    ['1 – 6', 'Kast en krukke'],
+                    ['Q', 'Spis'],
+                    ['B', 'Bygg'],
+                    ['I', 'Sekken'],
+                    ['P', 'Deg selv'],
+                    ['M', 'Kartet'],
+                    ['Esc', 'Lukk vinduet'],
+                    ...(s.nett
+                        ? [
+                              ['T', 'Rop noe'],
+                              ['Enter', 'Skriv i chatten'],
+                              ['G', 'Slå følge'],
+                          ]
+                        : []),
+                ].map(([a, b]) => (
+                    <li key={a}>
+                        <kbd>{a}</kbd> {b}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+};
 export const Pause = ({ s }: { s: Spill }) => {
     const [sikker, settSikker] = useState(false),
         [side, settSide] = useState<'meny' | 'valg' | 'styring'>('meny'),
