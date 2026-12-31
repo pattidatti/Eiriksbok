@@ -1,4 +1,5 @@
-// Bakholdene slik eleven merker dem: stokken over veien, vev i veikanten, ulv som uler og øyne mellom trærne.
+// Bakholdene slik eleven merker dem: stokken over veien, vev i veikanten, ulv som uler, øyne mellom trærne, jord
+// som er rotet opp, og hauger med bein.
 // Hvor de er, og hvem som ligger der, står i regler/bakhold.ts.
 
 import * as T from 'three';
@@ -129,7 +130,7 @@ export class Bakholdene {
             t = felles.tid.value;
         for (const b of this.naere.values()) {
             const legg = (
-                navn: 'stokk' | 'vevfelle' | 'trollspor' | 'knokler',
+                navn: 'stokk' | 'vevfelle' | 'trollspor' | 'knokler' | 'rotet',
                 fram: number,
                 ut: number,
                 r = 0,
@@ -146,7 +147,9 @@ export class Bakholdene {
                 for (let i = 0; i < 6; i++)
                     legg('trollspor', 7 + i * 2.2, i % 2 ? 0.7 : -0.7, Math.PI, 1.1);
                 legg('knokler', -1.5, 3.4, 1);
-            }
+            } else if (b.slag === 'soer')
+                for (let i = 0; i < 5; i++)
+                    legg('rotet', i * 3.4 - 6.8, i % 2 ? 1.5 : -1.3, i * 1.9, 0.8 + (i % 3) * 0.2);
         }
         // Øynene i skogkanten, som glir med deg.
         for (const k of this.folger) {
