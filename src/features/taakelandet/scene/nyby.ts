@@ -37,6 +37,8 @@ import { bodvarer } from './bydeler';
 import { tonne } from './krimsdeler';
 import { DISKER, DISKZ, HALLER, HALLHOYDE, TORGHUS, type Hallnavn } from './torgdeler';
 import { Klynge, type Plass } from './klynge';
+import { Landsbyliv } from './landsbyliv';
+import { Tjenester } from './nybytjenester';
 
 const TAK = '#8f8c88',
     MUR = '#a5a29c',
@@ -84,6 +86,9 @@ export class Nyby {
     private avstand: { fin: T.Mesh; enkel: T.Mesh }[] = [];
     private ruter = new Map<string, { naer: Bygg; fjern: Bygg }>();
     private klynger: Klynge[] = [];
+    readonly tjenester: Tjenester;
+    readonly liv: Landsbyliv;
+    private skiltmat = stoff();
     private mat = stoff();
     private skinn!: T.Mesh;
     private glorie!: T.Points;
@@ -95,6 +100,11 @@ export class Nyby {
     constructor(s: Spill) {
         this.s = s;
         for (const id of Object.keys(BYDELER) as Bydel[]) this.deler.set(id, { b: ny(), lys: [] });
+        this.tjenester = new Tjenester(this.vegger, this.mat, (m) => {
+            s.ute.add(m);
+            this.ting.push(m);
+        });
+        this.liv = new Landsbyliv(s.ute, this.mat);
         this.arbeid = this.bygg();
     }
     /** Bygger videre i `ms` millisekunder. Sant når hele byen står. */
@@ -125,6 +135,8 @@ export class Nyby {
             yield;
         }
         yield* this.leggRuter();
+        this.tjenestene();
+        this.liv.flytt(this.tjenester.folk, [], 1);
         this.skinn = this.lyset();
         this.glorie = this.glorier();
         s.hoyder.sett('by:ny', { flater: this.flater, vegger: this.vegger });
@@ -334,11 +346,34 @@ export class Nyby {
             for (const side of [-1, 1])
                 vegg(side * (l / 2 - 0.12), -b * 0.19, 0.4, b * 0.62, HALLHOYDE);
             for (const disk of DISKER) vegg(disk.x, DISKZ + 0.45, 3.5, 1, 1.1);
+            this.tjenester.markedshall({ x: x + BYMIDT.x, y, z: z + BYMIDT.z, r: h.r });
             for (const [lx, ly, lz] of info.lykter) {
                 const [a, e] = ut(lx, lz);
                 this.lykter.push(new T.Vector3(a + BYMIDT.x, y + ly, e + BYMIDT.z));
             }
         }
+    }
+    /** Banken og gryta. Markedet og verkstedene får sitt når hallene reises. */
+    private tjenestene() {
+        const bank = byhusene(elvFraByen).find((h) => h.navn === 'Banken')!,
+            [bx, bz] = [
+                bank.x + Math.sin(bank.r) * (bank.b / 2),
+                bank.z + Math.cos(bank.r) * (bank.b / 2),
+            ];
+        this.tjenester.bank({
+            x: bx + BYMIDT.x,
+            y: this.y(bx, bz),
+            z: bz + BYMIDT.z,
+            r: bank.r,
+        });
+        this.tjenester.gryte({ x: 24 + BYMIDT.x, y: this.y(24, 20), z: 20 + BYMIDT.z, r: 0 });
+        const m = this.tjenester.skiltene(this.skiltmat);
+        this.s.ute.add(m);
+        this.ting.push(m);
+    }
+    /** Folkene som jobber i byen. */
+    stegFolk(dt: number, jeg: { x: number; z: number }, klokke: number) {
+        this.liv.steg(dt, jeg, klokke);
     }
     /** Lykta over døra. Den er slukket og grå når huset er låst. */
     private lykt(d: Del, h: Byhus, y: number) {
@@ -670,6 +705,7 @@ export class Nyby {
                 r = Math.atan2(TORG.x - x, TORG.z - z),
                 { l, b } = HALLER[navn];
             this.hall(navn, x, y, z, r);
+            this.tjenester.verksted(navn, { x: x + BYMIDT.x, y, z: z + BYMIDT.z, r });
             d.b.boks(l + 0.4, 1.2, b + 0.4, MORK, x, y - 0.55, z, 0, r);
         }
     }
@@ -1030,5 +1066,6 @@ export class Nyby {
             m.geometry.dispose();
         }
         for (const k of this.klynger) k.dispose();
+        this.liv.dispose();
     }
 }

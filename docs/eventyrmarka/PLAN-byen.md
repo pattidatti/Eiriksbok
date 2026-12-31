@@ -1,6 +1,6 @@
 # Eventyrmarka: Lyktestad, den nye byen
 
-Status: 31. desember 2026. Byen står i landet, uten folk, tjenester, oppdrag og underby. Koden ligger i `src/features/taakelandet/`.
+Status: 31. desember 2026. Byen står i landet med bank, marked og verksteder, uten oppdrag og underby. Koden ligger i `src/features/taakelandet/`.
 
 **Les [`VERDENSPLAN.md`](VERDENSPLAN.md) først.** Den bestemmer hvilken rolle Lyktestad har, og når den bygges: etter Storskogen og Kysten.
 
@@ -145,6 +145,7 @@ Hvert steg kan legges ut alene.
    Målt i sky-økt på Vanlig, verste retning: 279 000 trekanter på Torget med ekte hus, mot 391 000 på torget i Byen, og omtrent like mange tegnekall. Lyktestad mangler folk og boder, som kommer oppå. En ekte Chromebook er ikke prøvd ennå.
    **Torget pyntet 31.12.2026** (`scene/nybytorg.ts`): husene på Torget har puss, bindingsverk, vinduer og takstein, markedet har to åpne haller med boder, og vertshuset har bord utenfor. Folk og tjenester (salg, bank, verksteder) er ikke med, for de hører til steg 3.
    **I landet for alle 31.12.2026** (etter ja fra Eirik): byen står der uten `?by=ny`. Alle seks bydelene er pyntet. Den bygges litt av gangen når du nærmer deg, og langveisfra tegnes bare tårnet. Står du eller sekken din i et hus fra en gammel lagring, flyttes dere ut i gata, og gamle tomter der byen står, flyttes. Portene er åpne, og det finnes ingen dører du kan bli stengt inne bak.
+   **Tjenester 31.12.2026** (`scene/nybytjenester.ts`): bank og gryte på Torget, to markedshaller, og smie, ovn og arbeidsbenk i Smiene, med folk og skilt. Det gamle vertshuset, kartrommet, tomtekontoret og skyssen har bare Klokkeheim.
 5. **Åpningen.** Torget, Bryggene og Storlykta er ferdige, med Kjellerne og Skyggen som stakk av. Tåka letter for alle samtidig. De fire andre bydelene ligger fortsatt i tåke.
 6. **En bydel om gangen.** Hver kommer med egne hus, et oppdrag og mer av Underbyen: Krokene, Smiene, Hagene, Lyktehøyden.
 7. **Flytt det som hører til senere i spillet.**
