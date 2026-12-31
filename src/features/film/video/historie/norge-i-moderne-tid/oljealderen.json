@@ -1,0 +1,38 @@
+{
+  "film": "oljealderen",
+  "tittel": "Oljealderen: derfor ble Norge rikt",
+  "kilde": "/historie/norge-i-moderne-tid/oljealderen",
+  "varighet": 256.51,
+  "laget": "2026-12-31T01:40:19Z",
+  "utgave": "eaaf259aec5a",
+  "kapitler": [
+    {
+      "navn": "Riggen ingen vil leie",
+      "start": 0
+    },
+    {
+      "navn": "Et land uten olje",
+      "start": 22.4
+    },
+    {
+      "navn": "Ett hull til",
+      "start": 70.4
+    },
+    {
+      "navn": "Hvem skal få pengene?",
+      "start": 113.5
+    },
+    {
+      "navn": "Ulykken i 1980",
+      "start": 150.9
+    },
+    {
+      "navn": "Sparegrisen",
+      "start": 186.5
+    },
+    {
+      "navn": "Hva nå?",
+      "start": 228
+    }
+  ]
+}

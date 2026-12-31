@@ -68,3 +68,50 @@ Nyskrevet, 100 slag i minuttet, e-moll og G-dur, med elpiano, klavinett, elbass,
 Ett opptak, og stemmejobben målte 0,9 for bytte av klang (grensen er 1,2). Talegjenkjenning på miksen fant 537 av 557 ord. Resten er stort sett tall skrevet på en annen måte.
 
 **Replikk 2, 3, 18 og 19 hadde feil tider** fra stemmejobben. Det er rettet for hånd i tidslinja og `ord.json`, så ikke kjør `tidslinje.py` på nytt uten å gjøre det igjen.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 557 ord, 257 sekunder, 83 % tale, 4 pauser på minst tre sekunder, 0 harde klipp, bevegelse 6,5 mens stemmen snakker (minst 4), noe tydelig skjer i 97 % av replikkene, ingen svarte eller hvite bilder, og 0,1 sekunder som lengste stille bilde. Tallene for bevegelse er fra den første ferdige videoen, og portene var grønne på den endelige også. Kameraet verken nøler eller haster. `sammenlign.py` på 64 bilder (ett hvert fjerde sekund) ga største avvik 9,3 (grensen er 18).
+
+Jeg har sett den ferdige videoen med ett bilde hvert halvannet sekund og ni bilder større. Prøvefilmen er sett med ett i sekundet, og store deler av den andre prøven med to i sekundet. **I den første videoen svevde Statoil-huset over gresset et øyeblikk, de tre landene vokste fra feil kant, og «Tomt» ble kuttet.** Portene så det ikke. De tre bitene er rendret på nytt.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 00.31 til 00.59 UTC |
+| Første kjøring hos GitHub, medregnet lyd og montering | under 29 minutter |
+| Et bilde i 1080p i skyøkta | 0,9 sekunder |
+| Et bilde i 1080p hos GitHub | 1,2 til 1,8 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+Sparegrisen med «3 mill. til deg?». Det andre forslaget var direktøren foran riggen med «Ingen vil ha den». Grisen er lettere å lese i minste størrelse. Filmen svarer med en gang: nei, du får ikke ta ut din del.
+
+## Fornøyd med
+
+- Dykket fra riggen til oljen, og skiltet «Til leie» som faller i havet.
+- Stripene, som er både olje og overgang.
+- De 123 lysene, som er talt opp.
+- Grisungene som sier «Bruk oss», mens grisen får stå.
+
+## Ikke bra nok
+
+- Fra 0:24 til 0:26 er kysten tom, og fra 1:54 er det bare et oljefat før bilen kommer.
+- Phillips-mannen står nesten likt med myntene fra 0:50 til 0:53.
+- Kvinnen fra staten står med armene ned foran huset fra 2:19 til 2:22, og fire folk står på rad i 3:37.
+- Armene er stive noen steder, særlig den med albuen ut i sluttbildet.
+- Alle ansiktene er tegnet i samme vinkel.
+- «Tomt» rekker bare å stå et halvt sekund.
+- Porten fant én replikk med lite bevegelse: 2:31, før ulykken. Det er med vilje rolig.
+- «Nei takk» er rødt på oransje det første øyeblikket.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Ekofisk», «Phillips», «Kielland» og «Equinor», og til om trommene passer.
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om plakat i `stiler/STILER.md`.
