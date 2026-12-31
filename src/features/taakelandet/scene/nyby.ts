@@ -23,7 +23,6 @@ import {
     TRAPPER,
     bydelVed,
     byhusene,
-    nybyUtenGress,
     utenfor,
     type Bydel,
     type Byhus,
@@ -79,35 +78,56 @@ export class Nyby {
     private flater: Flate[] = [];
     private vegger: Vegg[] = [];
     private ting: (T.Mesh | T.Points)[] = [];
+    /** Det som synes hele veien. */
+    private tarn = new Set<T.Object3D>();
     /** Det fine tegnes bare i bydelene nær deg. Langt borte står en enkel utgave. */
     private avstand: { fin: T.Mesh; enkel: T.Mesh }[] = [];
     private ruter = new Map<string, { naer: Bygg; fjern: Bygg }>();
     private klynger: Klynge[] = [];
     private mat = stoff();
-    private skinn: T.Mesh;
-    private glorie: T.Points;
+    private skinn!: T.Mesh;
+    private glorie!: T.Points;
     private her: Bydel | null = null;
+
+    /** Byen bygges litt av gangen mens du går mot den, så bildet ikke stopper opp. */
+    private arbeid: Generator<void> | null;
 
     constructor(s: Spill) {
         this.s = s;
         for (const id of Object.keys(BYDELER) as Bydel[]) this.deler.set(id, { b: ny(), lys: [] });
-        const hus = byhusene(elvFraByen);
+        this.arbeid = this.bygg();
+    }
+    /** Bygger videre i `ms` millisekunder. Sant når hele byen står. */
+    fortsett(ms = Infinity) {
+        const slutt = performance.now() + ms;
+        while (this.arbeid) {
+            if (this.arbeid.next().done) this.arbeid = null;
+            else if (performance.now() > slutt) return false;
+        }
+        return true;
+    }
+    private *bygg(): Generator<void> {
+        const s = this.s,
+            hus = byhusene(elvFraByen);
         if (NYBY.ekte) this.ekteHus(hus);
         else
-            for (const h of hus)
+            for (const h of hus) {
                 if (h.navn === 'Markedshallen') this.markedet(h);
                 else this.graattHus(h);
-        this.muren();
-        this.storlykta();
-        this.plassene();
-        this.gatelys();
-        for (const [id, d] of this.deler) this.legg(id, d);
-        this.leggRuter();
+                yield;
+            }
+        for (const del of [this.muren, this.storlykta, this.plassene, this.gatelys]) {
+            del.call(this);
+            yield;
+        }
+        for (const [id, d] of this.deler) {
+            this.legg(id, d);
+            yield;
+        }
+        yield* this.leggRuter();
         this.skinn = this.lyset();
         this.glorie = this.glorier();
         s.hoyder.sett('by:ny', { flater: this.flater, vegger: this.vegger });
-        const ellers = s.natur.utenGress;
-        s.natur.utenGress = (x, z) => nybyUtenGress(x, z, elvFraByen) || !!ellers?.(x, z);
         const lapp = (id: string, navn: string, x: number, z: number, h: number) =>
             s.lapper.fast({
                 id: `nyby:${id}`,
@@ -882,7 +902,7 @@ export class Nyby {
     }
 
     /* ---------- til skjermen ---------- */
-    private leggRuter() {
+    private *leggRuter(): Generator<void> {
         const modell = (b: Bygg) => {
             const g = b.geo(0);
             undertak(g, 1e9);
@@ -897,7 +917,13 @@ export class Nyby {
         for (const { naer, fjern } of this.ruter.values()) {
             const fin = modell(naer);
             fin.castShadow = true;
-            this.avstand.push({ fin, enkel: modell(fjern) });
+            // Ingen av dem vises før steg() har valgt hvilken.
+            fin.visible = false;
+            yield;
+            const enkel = modell(fjern);
+            enkel.visible = false;
+            this.avstand.push({ fin, enkel });
+            yield;
         }
         this.ruter.clear();
     }
@@ -929,6 +955,7 @@ export class Nyby {
             m.receiveShadow = !glo;
             this.s.ute.add(m);
             this.ting.push(m);
+            if (id === 'hoyden') this.tarn.add(m);
         }
     }
     /** Et mykt skinn rundt hver lykt om natta, i fargen til bydelen. Alle tegnes samlet. */
@@ -972,6 +999,7 @@ export class Nyby {
         return m;
     }
     steg(kam: T.Camera) {
+        if (!this.fortsett(6)) return;
         const { jeg, tavle } = this.s,
             m = this.skinn,
             d = m.position.distanceTo(kam.position);
@@ -981,6 +1009,10 @@ export class Nyby {
         (m.material as T.MeshBasicMaterial).opacity = 0.12 + 0.85 * felles.natt.value;
         this.glorie.visible = felles.natt.value > 0.02;
         (this.glorie.material as T.PointsMaterial).opacity = 0.8 * felles.natt.value;
+        // Langveisfra ser du bare tårnet og lyset. Resten ligger bak disen og koster ingenting.
+        const borte = Math.hypot(kam.position.x - BYMIDT.x, kam.position.z - BYMIDT.z) > 470;
+        for (const t of this.ting) if (!this.tarn.has(t)) t.visible = !borte;
+        this.glorie.visible &&= !borte;
         for (const { fin, enkel } of this.avstand) {
             const langt = fin.geometry.boundingSphere!.distanceToPoint(kam.position);
             fin.visible = langt < 30;
@@ -992,7 +1024,8 @@ export class Nyby {
         this.her = b ?? this.her;
     }
     dispose() {
-        for (const m of [...this.ting, this.skinn]) {
+        this.arbeid = null;
+        for (const m of [...this.ting, ...(this.skinn ? [this.skinn] : [])]) {
             m.removeFromParent();
             m.geometry.dispose();
         }

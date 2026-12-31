@@ -127,7 +127,8 @@ describe('bakholdene på veiene', () => {
         }
     });
     it('lar ulvene følge deg en stund før de angriper', () => {
-        const { tid, b } = finn('ulver', 5),
+        // Fra nivå 9 er flokken stor nok til å telle.
+        const { tid, b } = finn('ulver', 9),
             // Eleven går forbi og videre langs veien.
             r = gaa(tid, b, 34, true, 5, 90);
         expect(r.l.length).toBeGreaterThan(2);

@@ -4,10 +4,11 @@
 
 import { bland, jevn, klem, lagTilfeldig } from './tall';
 
+/** `paa` legger byen i landet, for alle og på tjeneren. `prove` er `?by=ny`: alene ved østporten, uten lagring.
+ * `ekte` bytter til husene fra Klokkeheim, og `natt` begynner om kvelden. */
 export const NYBY = {
-    /** Settes én gang, før landet regnes ut. */
-    paa: false,
-    /** Husene fra dagens by i stedet for de grå. Bare til å måle farten. */
+    paa: true,
+    prove: false,
     ekte: false,
     natt: false,
 };
@@ -490,3 +491,31 @@ export const nybyUtenGress = (wx: number, wz: number, elv: (x: number, z: number
 /** Ingen monstre bor her eller ligger på lur her. */
 export const vedNyby = (wx: number, wz: number, kant: number) =>
     NYBY.paa && utenfor(wx - BYMIDT.x, wz - BYMIDT.z) < kant;
+
+/** Står noen inne i et hus, i muren eller i tårnet, etter en lagring fra før byen kom? Da svarer denne med nærmeste
+ * sted midt i en gate. Ellers null. */
+export const utAvByen = (wx: number, wz: number, elv: (x: number, z: number) => number) => {
+    const x = wx - BYMIDT.x,
+        z = wz - BYMIDT.z,
+        ute = utenfor(x, z);
+    if (!NYBY.paa || ute > 6) return null;
+    const vedMur = MURSTYKKER.some(([a, b]) => tilStrek(x, z, a, b) < 4),
+        iTaarn = Math.abs(x - HOYDEN.x) < 7 && Math.abs(z - HOYDEN.z) < 7;
+    if (!vedMur && !iTaarn && !iHus(x, z, 1.5, elv)) return null;
+    let best: P2 = [0, 0],
+        d = 1e9;
+    for (const g of GATER)
+        for (let i = 1; i < g.p.length; i++) {
+            const [a, b] = [g.p[i - 1], g.p[i]],
+                dx = b[0] - a[0],
+                dz = b[1] - a[1],
+                t = klem(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1),
+                p: P2 = [a[0] + dx * t, a[1] + dz * t],
+                q = Math.hypot(p[0] - x, p[1] - z);
+            if (q < d && utenfor(p[0], p[1]) < -4) {
+                best = p;
+                d = q;
+            }
+        }
+    return { x: best[0] + BYMIDT.x, z: best[1] + BYMIDT.z };
+};

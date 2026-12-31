@@ -6,7 +6,7 @@
 // den som alt bor et sted, beholder tomta si uansett hva som står her.
 
 import { iAasoppdrag, nedtraakketAas } from './aasfolk';
-import { BASERADIUS } from './baser';
+import { BASERADIUS, LYKTESTAD } from './baser';
 import { FESTNINGER, rekkevidde } from './festninger';
 import { funnIVeien } from './funn';
 import { GRUVER, GRUVERAD } from './gruver';
@@ -141,6 +141,7 @@ export const iVeienFor = (x: number, z: number) => {
             Math.hypot(Math.max(0, Math.abs(p.x - x) - h), Math.max(0, Math.abs(p.z - z) - h)) < r;
     const ting: [string, readonly (readonly [P, number])[]][] = [
         ['Byen', [[{ x: 0, z: 0 }, BYRADIUS + 10]]],
+        ['Lyktestad', [[LYKTESTAD, LYKTESTAD.r - 20]]],
         ['en base', STED.filter((s) => s.i).map((s) => [s, BASERADIUS] as const)],
         ['en leirplass', STED.filter((s) => s.i).map((s) => [leirplass(s.i), LEIRRADIUS] as const)],
         ['en hule', [...HULER.map((q) => [q, 12] as const), [DALGROTTA, 30]]],
