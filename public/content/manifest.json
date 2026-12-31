@@ -1911,6 +1911,20 @@
               "lastUpdated": "2026-08-09T08:53:30+02:00"
             },
             {
+              "id": "regjeringen",
+              "title": "Regjeringen: Hvem styrer Norge, og hvem kan kaste dem?",
+              "description": "Hvorfor en regjering kan styre uten flertall, og hvordan to stemmer var nok til å felle den i 1963.",
+              "image": "/images/placeholder.webp",
+              "tags": [
+                "norge",
+                "demokrati",
+                "regjering",
+                "parlamentarisme",
+                "1963"
+              ],
+              "createdDate": "2026-12-31T00:00:00Z"
+            },
+            {
               "id": "kommunen",
               "title": "Kommunen: Hvem bestemmer der du bor?",
               "description": "Hva kommunen må gjøre, hva den velger selv, og hvordan du kan påvirke før du fyller 18.",
