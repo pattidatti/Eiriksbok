@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://bok.haaland.de/"><img src="public/delingsbilde.jpg" alt="LærMeg.no, lærebok på nett med artikler, filmer og spill" width="800"></a>
+  <a href="https://xn--lrmeg-sra.no/"><img src="public/delingsbilde.jpg" alt="LærMeg.no, lærebok på nett med artikler, filmer og spill" width="800"></a>
 </p>
 
 # LærMeg
 
 **En gratis, norsk lærebok på nett for ungdomsskolen.** Elevene kan lese, se film, øve og spille seg gjennom norsk, samfunnskunnskap, historie, KRLE og musikk. Boken virker rett i nettleseren og er laget for Chromebook.
 
-**[Åpne læreboken](https://bok.haaland.de/)**
+**[Åpne læreboken](https://xn--lrmeg-sra.no/)**
 
 | | |
 |---|---|
@@ -26,7 +26,7 @@
 
 ## For lærere
 
-Alt er åpent, og elevene trenger ikke å logge inn. Oversikten over [kompetansemålene](https://bok.haaland.de/oving/kompetansemal) viser hvilket innhold som passer til hvert mål i LK20. Noen av læringsstiene kan også vises som presentasjon i klassen.
+Alt er åpent, og elevene trenger ikke å logge inn. Oversikten over [kompetansemålene](https://xn--lrmeg-sra.no/oving/kompetansemal) viser hvilket innhold som passer til hvert mål i LK20. Noen av læringsstiene kan også vises som presentasjon i klassen.
 
 Har du funnet en feil eller savner du noe? Bruk snakkeboblen øverst på siden.
 
