@@ -1,0 +1,29 @@
+{
+  "film": "klipp-hjertevekta",
+  "tittel": "Anubis ble tatt for juks på direkten",
+  "kilde": "/krle/religion/historiske-religioner/egyptisk-religion",
+  "varighet": 87.96,
+  "laget": "2026-12-31T10:47:30Z",
+  "utgave": "fb1c7ac69a50",
+  "kapitler": [
+    {
+      "navn": "Kveldens hjerte",
+      "start": 0
+    },
+    {
+      "navn": "Hjertet husker",
+      "start": 27.8
+    },
+    {
+      "navn": "Hva er det der?",
+      "start": 49.2
+    },
+    {
+      "navn": "En liten pause",
+      "start": 74.5
+    }
+  ],
+  "kanal": "klipp",
+  "beskrivelse": "I dødsriket til egypterne blir hjertet veid mot en fjær. Bakeren Meret er kveldens gjest hos Anubis, og hjertet hennes synker. Men hun kan mye om vekter, og hun ser noe ingen andre ser.",
+  "avsender": "Nilen i kveld"
+}
