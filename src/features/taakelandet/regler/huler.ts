@@ -86,7 +86,7 @@ export const HULER: Smaahule[] = (
                 [['tusse', 3]],
                 [['edderkopp', 2]],
                 [
-                    ['tusse', 3],
+                    ['gloso', 2],
                     ['edderkopp', 1],
                 ],
             ],
@@ -152,7 +152,7 @@ export const HULER: Smaahule[] = (
             r: 1.18,
             sone: 2,
             dyp: 6,
-            hvem: [[], [['tusse', 5]], [['troll', 1]], [['edderkopp', 4]], [['troll', 2]]],
+            hvem: [[], [['gloso', 3]], [['troll', 1]], [['edderkopp', 4]], [['troll', 2]]],
             kobber: 60,
             skatt: [
                 ['jern', 4],
@@ -170,7 +170,7 @@ export const HULER: Smaahule[] = (
             r: 5.1,
             sone: 0,
             dyp: 22,
-            hvem: [[], [['tusse', 5]], [['edderkopp', 4]], [['tusse', 6]], [['troll', 2]]],
+            hvem: [[], [['draug', 4]], [['edderkopp', 4]], [['draug', 5]], [['troll', 2]]],
             kobber: 90,
             skatt: [
                 ['gullskaal', 2],
@@ -250,7 +250,7 @@ export const HULER: Smaahule[] = (
             r: 5.49,
             sone: 5,
             dyp: 72,
-            hvem: [[], [['tusse', 7]], [['troll', 2]], [['troll', 2]], [['kjempe', 1]]],
+            hvem: [[], [['gloso', 5]], [['troll', 2]], [['troll', 2]], [['kjempe', 1]]],
             sjef: {
                 navn: 'Glokallen',
                 under: 'Når han tramper, brenner gulvet',

@@ -18,13 +18,13 @@ export const jonsFlokk = (h: Hule, nr: number, niva: number): Kryp[] => {
     return l.map((hvem, i) => {
         const a = (i / l.length) * 6.283 + nr * 1.3,
             k = nyttKryp(
-                'tusse',
+                hvem === 'draug' ? 'draug' : 'tusse',
                 q.x + Math.sin(a) * q.r * 0.68,
                 q.z + Math.cos(a) * q.r * 0.68,
                 styrke
             );
         if (hvem === 'tusseleder') gjorLeder(k);
-        else if (hvem !== 'tusse') k.verv = hvem;
+        else if (hvem !== 'tusse' && hvem !== 'draug') k.verv = hvem;
         k.sint = 25;
         return k;
     });

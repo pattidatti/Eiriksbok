@@ -414,14 +414,157 @@ const trollsted = () => {
     hodeskalle(b, -3, 0, -2.2, 0.9, 1.2);
     return b;
 };
+/** Glosoene har rotet opp bakken under en veltet stubbe, og ruller seg i gjørma. */
+const glosole = () => {
+    fro(305);
+    const b = ny(),
+        JORD = ['#4a352a', '#5c4333', '#3b2a22'];
+    ball(b, 3, '#3f2f28', 0, -0.06, 0.4, 0, 0, 0, [1.1, 0.045, 0.95], 2);
+    ball(b, 1.9, '#5b463b', 0.3, 0.0, 0.6, 0, 0.4, 0, [1.15, 0.05, 0.8], 2);
+    // Valker av jord hun har skjøvet foran seg.
+    for (let i = 0; i < 17; i++) {
+        const a = i * 0.37 + 0.2,
+            d = 3 + (i % 3) * 0.45;
+        ball(
+            b,
+            0.42 + (i % 4) * 0.1,
+            JORD[i % 3],
+            Math.sin(a) * d * 1.1,
+            0.06,
+            0.4 + Math.cos(a) * d,
+            0,
+            i,
+            0,
+            [1.4, 0.55, 0.9],
+            1
+        );
+    }
+    // Stubben ligger på siden med røttene i været.
+    b.legg(new T.CylinderGeometry(0.75, 0.95, 1.9, 10), TRE, 0.2, 0.8, -5, Math.PI / 2, 0, 0);
+    ball(b, 1.25, JORD[0], 0.2, 1, -4.1, 0, 0, 0, [1.1, 1, 0.4], 1);
+    for (let i = 0; i < 9; i++) {
+        const a = i * 0.7,
+            l = 1.7 + (i % 3) * 0.45;
+        slange(
+            b,
+            [
+                [0.2 + Math.sin(a) * 0.6, 1 + Math.cos(a) * 0.6, -4],
+                [0.2 + Math.sin(a) * l * 0.8, 1 + Math.cos(a) * l * 0.75, -3.7],
+                [
+                    0.2 + Math.sin(a + 0.3) * l * 1.15,
+                    Math.max(0.08, 1 + Math.cos(a + 0.3) * l * 1.1),
+                    -3.5 + (i % 2) * 0.4,
+                ],
+            ],
+            0.2,
+            0.03,
+            i % 2 ? MORK : TRE,
+            6,
+            5
+        );
+    }
+    kampestein(b, 0.9, -4.2, -1.6, 0.8, 1);
+    for (const [x, z, r] of [
+        [2.6, 2.4, 0.6],
+        [-2.4, 2.9, 2],
+        [-3, 0.4, 1.1],
+    ])
+        knokkel(b, x, z, r, 0.8);
+    hodeskalle(b, 3.1, 0, -1.4, -0.6, 1.1);
+    return b;
+};
+/** Steiner satt opp i form av et skip, og restene av båten draugene kom med. */
+const skipsgrav = () => {
+    fro(306);
+    const b = ny();
+    for (let i = 0; i < 14; i++) {
+        const [x, z] = SKIPSSTEIN(i),
+            stavn = i === 0 || i === 7;
+        ball(
+            b,
+            0.5,
+            STEIN[i % 3],
+            x,
+            stavn ? 1 : 0.55,
+            z,
+            0.08 * ((i % 3) - 1),
+            i * 1.3,
+            0.1 * ((i % 4) - 1.5),
+            [0.75, stavn ? 2.9 : 1.6 + (i % 3) * 0.25, 0.6],
+            1
+        );
+        if (i % 2) ball(b, 0.3, '#5aa877', x, 0.1, z + 0.25, 0, i, 0, [1.4, 0.4, 1], 0);
+    }
+    // Kjølen og spantene stikker opp av bakken.
+    stang(b, [0, 0.24, -3.7], [0, 0.24, 3.7], 0.17, 0.17, MORK, 6);
+    for (const z of [-2.9, -1.9, 1.9, 2.9])
+        for (const s of [-1, 1])
+            slange(
+                b,
+                [
+                    [0, 0.26, z],
+                    [s * 0.85, 0.42, z],
+                    [s * 1.35, 1, z],
+                    [s * 1.4, 1.75 - ((z + s + 9) % 2) * 0.35, z * 0.97],
+                ],
+                0.13,
+                0.07,
+                TRE,
+                6,
+                5
+            );
+    slange(
+        b,
+        [
+            [0, 0.05, 3.5],
+            [0, 0.7, 4.2],
+            [0, 1.8, 4.5],
+            [0, 2.5, 4.15],
+            [0, 2.3, 3.8],
+        ],
+        0.16,
+        0.08,
+        MORK,
+        9,
+        6
+    );
+    for (const [x, z] of [
+        [-1.9, 1.2],
+        [1.8, -1.4],
+        [0.7, 2.6],
+    ])
+        slange(
+            b,
+            [
+                [x, 0.05, z],
+                [x + 0.5, 0.12, z + 0.3],
+                [x + 0.9, 0.04, z - 0.1],
+            ],
+            0.1,
+            0.03,
+            '#3f8a66',
+            5,
+            4
+        );
+    hodeskalle(b, -1.6, 0, -1.8, 0.7, 1);
+    knokkel(b, 1.7, 1.1, 0.7, 0.8);
+    knokkel(b, -1.8, 0.2, 2.2, 0.8);
+    return b;
+};
+const SKIPSSTEIN = (i: number): [number, number] => {
+    const a = (i / 14) * 6.283;
+    return [Math.sin(a) * 3.5, Math.cos(a) * 5.6];
+};
 const LAG: Record<string, () => Bygg> = {
+    gloso: glosole,
+    draug: skipsgrav,
     tusse: tusseleir,
     ulv: ulvehi,
     edderkopp: vevtre,
     troll: trollsted,
 };
-export type Leirdyr = 'tusse' | 'ulv' | 'edderkopp' | 'troll';
-export const LEIRDYR: Leirdyr[] = ['tusse', 'ulv', 'edderkopp', 'troll'];
+export type Leirdyr = Exclude<Dyr, 'kjempe'>;
+export const LEIRDYR: Leirdyr[] = ['tusse', 'ulv', 'edderkopp', 'troll', 'gloso', 'draug'];
 export const leirdyr = (d: Dyr): Leirdyr => (d === 'kjempe' ? 'troll' : d);
 /** Hele leiren som én form, med bålet i midten der det hører hjemme. */
 export const leirmodell = (d: Leirdyr) => LAG[d]().geo(0.25);
@@ -433,4 +576,6 @@ export const HINDER: Record<Leirdyr, [number, number, number, number][]> = {
     ulv: [[-2.3, -3.7, 2, 2.6], [2.2, -3.9, 1.85, 2.6], [0, -4.6, 2, 2.9], [3.4, 1, 0.5, 0.5]],
     edderkopp: [0, 1, 2, 3].map((i) => [Math.sin(i * 1.65 + 0.5) * 4.4, Math.cos(i * 1.65 + 0.5) * 4.4, 0.5, 4]),
     troll: [[0, 0, 1.1, 1.9], [0, -4.6, 1.5, 1.1], [4.2, -1.6, 1, 1], [-4.35, 0.55, 0.3, 3.5]],
+    gloso: [[0.2, -4.6, 1.3, 2.2], [-4.2, -1.6, 0.9, 0.8]],
+    draug: Array.from({ length: 14 }, (_, i) => [...SKIPSSTEIN(i), 0.4, i % 7 ? 1.4 : 2.4]),
 };

@@ -22,6 +22,9 @@ import {
     skad,
     spre,
     stegKryp,
+    stormlop,
+    uro,
+    URO,
     type Kryp,
     type Mal,
     type Treff,
@@ -38,7 +41,8 @@ import { lyd } from './lyd';
 import { FALL, hoydenTil, STORRELSE, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
 
-const R = lagTilfeldig(17);
+const R = lagTilfeldig(17),
+    STOV = ['#d8c8a8', '#b8a68a', '#8a6f58'];
 
 export class Fiender {
     liste: Kryp[] = [];
@@ -362,6 +366,21 @@ export class Fiender {
                 STORRELSE[k.dyr] ** 0.6;
             const a = ARTER[k.dyr],
                 d = Math.hypot(k.x - j.x, k.z - j.z);
+            // Haugen med bein begynner å skjelve når noen løper forbi.
+            if (k.sover && k.dyr === 'draug')
+                v.uro = klem(
+                    (v.uro ?? 0) + (uro([{ x: j.x, z: j.z, fart: s.braak }], k) * dt) / URO.vaakner,
+                    0,
+                    1
+                );
+            // Støv etter glosoa som stormer.
+            if (k.t === 'slag' && stormlop(k) && R() < dt * 30)
+                s.effekter.sprut(k.x, y + 0.15, k.z, 1, STOV, {
+                    fart: 1.5,
+                    opp: 1.6,
+                    s: 0.28,
+                    liv: 0.6,
+                });
             v.helling = Math.atan2(s.gulv(k.x + Math.sin(k.r), k.z + Math.cos(k.r)) - y, 1);
             if (['jag', 'varsel', 'slag', 'pust'].includes(k.t))
                 fare = Math.max(fare, klem(1.4 - d / 18, 0, 1));
@@ -424,7 +443,8 @@ export class Fiender {
                 else this.traffAndre(h.mal, h.skade, k);
                 break;
             case 'varsel':
-                lyd('varsel', v * (tung ? 1 : 0.5));
+                if (stormlop(k)) lyd('hvin', v);
+                else lyd('varsel', v * (tung ? 1 : 0.5));
                 break;
             case 'oppdaget':
                 s.tall.vis('!', k.x, y + hoydenTil(k) + 0.6, k.z, 'utrop', 1.4);
@@ -490,8 +510,36 @@ export class Fiender {
                 });
                 break;
             case 'svimmel':
-                if (k.tvist) s.haug.veltet(k);
+                if (k.dyr === 'gloso') {
+                    lyd('dunk', v);
+                    s.kamera.stot(0.2 * v);
+                    s.tall.vis('Bang!', k.x, y + 2, k.z, 'ord', 1.3);
+                    s.effekter.sprut(k.x + Math.sin(k.r), y + 0.7, k.z + Math.cos(k.r), 16, STOV, {
+                        fart: 5,
+                        opp: 4,
+                        s: 0.26,
+                    });
+                } else if (k.tvist) s.haug.veltet(k);
                 else s.krims.svimmel(k);
+                break;
+            case 'smuldrer':
+                lyd('skrangle', v);
+                s.effekter.sprut(k.x, y + 0.5, k.z, 12, ['#dfe3cf', '#b4bda6', '#5aa877'], {
+                    fart: 3,
+                    opp: 3.5,
+                    s: 0.16,
+                });
+                break;
+            case 'reiser':
+                lyd('skrangle', v, 1);
+                s.effekter.sprut(k.x, y + 0.3, k.z, 14, ['#7dffd0', '#dfe3cf'], {
+                    fart: 1.4,
+                    opp: 4,
+                    s: 0.14,
+                    g: -0.5,
+                    liv: 0.9,
+                    glo: true,
+                });
                 break;
             case 'spiser':
                 lyd('gurgl', v);

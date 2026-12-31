@@ -46,15 +46,15 @@ import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
 
 export { REIR };
-/** Hvor tett det er med reir, og hvem som bor der. */
+/** Hvor tett det er med reir, og hvem som bor der: slag, fra og til hvor mange, og hvor stor del av reirene. */
 // prettier-ignore
-const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][] }> = {
-    dal:   { tett: 0.32, hvem: [['ulv', 3, 5], ['tusse', 3, 5]] },
-    skog:  { tett: 0.42, hvem: [['edderkopp', 3, 5], ['ulv', 4, 6]] },
-    kyst:  { tett: 0.24, hvem: [['tusse', 4, 7], ['troll', 1, 2]] },
-    fjell: { tett: 0.42, hvem: [['troll', 1, 2], ['ulv', 4, 7]] },
-    ild:   { tett: 0.42, hvem: [['tusse', 5, 7], ['troll', 2, 3]] },
-    taake: { tett: 0.42, hvem: [['edderkopp', 4, 6], ['troll', 1, 2]] },
+const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number, number][] }> = {
+    dal:   { tett: 0.32, hvem: [['ulv', 3, 5, 0.6], ['gloso', 2, 3, 0.22], ['tusse', 3, 5, 0.18]] },
+    skog:  { tett: 0.42, hvem: [['edderkopp', 3, 5, 0.6], ['ulv', 4, 6, 0.4]] },
+    kyst:  { tett: 0.24, hvem: [['draug', 4, 6, 0.45], ['tusse', 4, 7, 0.15], ['troll', 1, 2, 0.4]] },
+    fjell: { tett: 0.42, hvem: [['troll', 1, 2, 0.6], ['ulv', 4, 7, 0.4]] },
+    ild:   { tett: 0.42, hvem: [['gloso', 3, 5, 0.35], ['tusse', 5, 7, 0.25], ['troll', 2, 3, 0.4]] },
+    taake: { tett: 0.42, hvem: [['edderkopp', 4, 6, 0.45], ['draug', 4, 6, 0.25], ['troll', 1, 2, 0.3]] },
 };
 export type Reir = {
     x: number;
@@ -132,8 +132,16 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     const rute = `${i},${j}`;
     if (!TORT.has(rute)) TORT.set(rute, tort(x, z) && !funnIVeien(x, z, 7));
     if (!TORT.get(rute)) return null;
-    const [dyr, a, c] = b.hvem[rutetall(i, j, 24) < 0.6 ? 0 : 1],
-        niva = nivaVed(x, z);
+    const niva = nivaVed(x, z);
+    let u = rutetall(i, j, 24),
+        [dyr, a, c] = b.hvem[b.hvem.length - 1];
+    for (const h of b.hvem)
+        if ((u -= h[3]) < 0) {
+            [dyr, a, c] = h;
+            break;
+        }
+    // Den som er helt ny, møter noe som er lettere å lese enn en som stormer.
+    if (dyr === 'gloso' && niva < 3) dyr = 'tusse';
     return {
         x,
         z,
@@ -176,6 +184,8 @@ const fyll = (r: Reir, i: number, j: number): Kryp[] => {
             );
         if (sjef) gjorLeder(k);
         else if (!r.gard) ordne(k, n, r.n, r.niva);
+        // Draugene ligger i hauger mellom steinene til noen kommer.
+        if (r.dyr === 'draug') Object.assign(k, { sover: true, t: 'nede' });
         k.land = r.land;
         k.bo = r.id;
         ut.push(k);
@@ -210,9 +220,9 @@ const VANDRER = new Map<string, Vandring | null>();
 const STREIFER: Record<Land, Dyr> = {
     dal: 'ulv',
     skog: 'ulv',
-    kyst: 'tusse',
+    kyst: 'draug',
     fjell: 'ulv',
-    ild: 'tusse',
+    ild: 'gloso',
     taake: 'edderkopp',
 };
 const punktet = (v: { x: number; z: number }, n: number) => {
@@ -495,11 +505,11 @@ export class Reirvakt {
 
 // prettier-ignore
 const LEIR: Record<Land, { hvem: Dyr[]; hovding: Dyr; antall: number }> = {
-    dal:   { hvem: ['ulv', 'ulv', 'tusse'], hovding: 'ulv', antall: 7 },
+    dal:   { hvem: ['ulv', 'gloso', 'tusse'], hovding: 'ulv', antall: 7 },
     skog:  { hvem: ['edderkopp'], hovding: 'edderkopp', antall: 7 },
-    kyst:  { hvem: ['tusse', 'tusse', 'troll'], hovding: 'troll', antall: 8 },
+    kyst:  { hvem: ['draug', 'tusse', 'troll'], hovding: 'troll', antall: 8 },
     fjell: { hvem: ['troll', 'ulv', 'ulv'], hovding: 'troll', antall: 7 },
-    ild:   { hvem: ['tusse', 'troll'], hovding: 'troll', antall: 8 },
+    ild:   { hvem: ['gloso', 'troll', 'tusse'], hovding: 'troll', antall: 8 },
     taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', antall: 8 },
 };
 /** Er dette for nær basen eller leirplassen ved sted `i`? Der skal det ikke bo noen fra før. */
