@@ -14,6 +14,8 @@ import type { Verden } from '../regler/verden';
 import { Prat } from '../prat';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
+import { Byttet } from './byttet';
+import { Hallen } from './hallen';
 import { kan } from '../regler/evner';
 import { DOGN } from '../scene/himmel';
 import { verdenstid } from '../scene/kjemper';
@@ -37,8 +39,12 @@ const LAGREHVERT = 100,
 export class Nett {
     readonly id: number;
     readonly andre: Andre;
+    readonly bytte: Byttet;
+    readonly hall: Hallen;
     readonly prat: Prat;
     readonly teiger = new Map<number, AndresTeig>();
+    /** Grendene som er helt fulle, også de som er langt unna. */
+    fulle: string[] = [];
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
     /** Hvor mange som er inne, deg selv medregnet. */
@@ -83,6 +89,8 @@ export class Nett {
         this.url = url;
         this.id = start.id;
         this.andre = new Andre(s);
+        this.bytte = new Byttet(s, this);
+        this.hall = new Hallen(s, this);
         this.prat = new Prat(s, this);
         this.hekt(ws);
     }
@@ -99,6 +107,13 @@ export class Nett {
     begynn(ko: Ut[]) {
         for (const u of ko) this.ut(u);
     }
+    /** Du begynte alene, og fikk kontakt først nå. Da får tjeneren vite hvor du er, og hvor langt du er kommet. */
+    seint() {
+        this.si(['navn', this.s.sp.navn]);
+        if (this.s.hule) this.gikkInn(this.s.hule.h.fro);
+        this.lagre();
+        this.s.tavle.si('Nå er du sammen med de andre.', 'god');
+    }
     private borte(kode: number) {
         if (this.slutt || !this.oppe) return;
         this.prat.lukk();
@@ -108,6 +123,7 @@ export class Nett {
         this.antall = 1;
         this.inne = [];
         this.andre.tom();
+        this.bytte.brutt();
         this.s.fiender.sluttSpeil();
         // Tjeneren viste oss bare dem som var nær.
         if (styrt) this.s.fyllHula(100);
@@ -177,14 +193,14 @@ export class Nett {
         this.send();
     }
     gikkInn(fro: number) {
-        this.bytte();
+        this.byttRom();
         this.si(['hule', fro], true);
     }
     gikkUt() {
-        this.bytte();
+        this.byttRom();
         this.si(['ut'], true);
     }
-    private bytte() {
+    private byttRom() {
         this.bytter++;
         this.nyP = true;
         this.styrt = false;
@@ -229,6 +245,7 @@ export class Nett {
             na = s.naa,
             { ri } = s.funn.dyr;
         this.andre.steg(dt);
+        this.bytte.steg();
         this.prat.steg(dt);
         this.gjorPlass(dt);
         if (this.spor && this.spor.til < na) {
@@ -365,7 +382,8 @@ export class Nett {
         const s = this.s;
         switch (u[0]) {
             case 'hei':
-                // Tilbake etter et brudd.
+                // Tilbake etter et brudd. Rakk ikke tjeneren å skrive deg ned, har den gitt deg et nytt navn.
+                if (u[2] && u[2].navn !== s.sp.navn) this.si(['navn', s.sp.navn]);
                 return s.samfunn.nyVerden(u[3]);
             case 'forfra':
                 slettFelles();
@@ -475,6 +493,9 @@ export class Nett {
                 else this.teiger.set(t.eier!, t);
                 return s.samfunn.nyteiger();
             }
+            case 'fulle':
+                this.fulle = u[1];
+                return s.samfunn.nyteiger();
             case 'teigborte':
                 this.teiger.delete(u[1]);
                 return s.samfunn.nyteiger();
@@ -527,9 +548,20 @@ export class Nett {
                 s.sp.sekk = tilTolv(u[1]);
                 s.mistetIngenting();
                 return;
+            case 'hall':
+            case 'hallsolgt':
+            case 'hallkasse':
+                return this.hall.ut(u);
+            case 'byttspor':
+            case 'handel':
+            case 'handelslutt':
+            case 'byttet':
+            case 'byttnei':
+                return this.bytte.ut(u);
             case 'hviler':
                 this.slutt = true;
                 this.oppe = false;
+                this.bytte.brutt();
                 this.andre.tom();
                 s.fiender.sluttSpeil();
                 return s.tavle.si(
@@ -592,6 +624,10 @@ export class Nett {
     tilbud() {
         if (this.spor)
             return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
+        const { bytte } = this;
+        if (bytte.spor)
+            return { tekst: `Bytt ting med ${bytte.spor.navn}`, gjor: () => bytte.svarJa() };
+        if (bytte.oppe) return null;
         // Midt i en kamp er det ikke tid for det.
         const { s } = this,
             // På øya står dere tett, og da er det læreren og tingene E gjelder. Spør noen deg, får du svare.
@@ -603,7 +639,13 @@ export class Nett {
                 s.kamera.flyr ||
                 s.gardene.feirer,
             a = this.oppe && !travelt && this.andre.naermest(2.6);
-        if (!a || !a.navn || this.iFolge(a.id) || this.harSpurt(a.id)) return null;
+        if (!a || !a.navn) return null;
+        // Går dere alt sammen, er det neste dere kan gjøre, å bytte.
+        if (this.iFolge(a.id))
+            return bytte.harSpurt(a.id)
+                ? null
+                : { tekst: `Bytt ting med ${a.navn}`, gjor: () => bytte.be(a.id, a.navn) };
+        if (this.harSpurt(a.id)) return null;
         return { tekst: `Slå følge med ${a.navn}`, gjor: () => this.sporOm(a.id, a.navn) };
     }
     forlat() {

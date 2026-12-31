@@ -1,6 +1,7 @@
 // Ei mus tegnet i blekk, der den knappen det gjelder, lyser. Brukes i vinkene ute og i boka.
 //   <Mus lyser="hoyre" />            høyre knapp lyser
 //   <Mus lyser="venstre" drar />     og ei pil viser at du skal dra
+//   <Trackpad />                    to fingre som glir
 
 export type Museknapp = 'venstre' | 'hoyre' | 'begge';
 const VENSTRE =
@@ -44,5 +45,36 @@ export const Mus = ({
                 strokeWidth="2"
             />
         )}
+    </svg>
+);
+/** En trackpad med to fingre som glir bortover. */
+export const Trackpad = ({ className = '' }: { className?: string }) => (
+    <svg
+        viewBox="0 0 64 56"
+        className={`taake-mus taake-trackpad ${className}`}
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        <path
+            className="skall"
+            d="M8.4 5.2C24 4.2 40 4.3 55.8 5.1C59 5.3 60.4 7 60.6 10C61.3 22 61.2 34 60.5 46C60.3 49.2 58.8 50.7 55.6 50.9C40 51.8 24 51.7 8.6 50.8C5.4 50.6 3.8 49 3.6 45.9C2.9 34 2.9 22 3.6 10.2C3.8 7 5.3 5.4 8.4 5.2Z"
+            strokeWidth="2.3"
+        />
+        <path
+            className="lys"
+            d="M20.6 50.6C20.4 40 20.4 30 20.8 20.6C21 12.6 30.2 12.6 30.4 20.6C30.7 30 30.7 40 30.5 51.4Z"
+        />
+        <path
+            className="lys to"
+            d="M33.4 51.4C33.2 39 33.2 28 33.6 17.6C33.8 9.6 43 9.6 43.2 17.6C43.5 28 43.5 39 43.3 50.8Z"
+        />
+        <path
+            className="drar"
+            d="M15.4 28.2C13.4 28 11.6 28 9.6 28.3M13.4 24C12 25.4 10.8 26.8 9.4 28.3C10.8 29.7 12.2 31 13.6 32.4M48.6 28.2C50.6 28 52.4 28 54.4 28.3M50.6 24C52 25.4 53.2 26.8 54.6 28.3C53.2 29.7 51.8 31 50.4 32.4"
+            strokeWidth="2.4"
+        />
     </svg>
 );

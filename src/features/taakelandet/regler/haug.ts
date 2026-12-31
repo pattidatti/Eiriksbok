@@ -310,7 +310,7 @@ export const REDSKAPENE: Tingen[] = ['gripekrok', 'kloepinne', 'oerepropp'];
 export const SIER = {
     roper: 'Hjelp! Huset mitt gikk sin vei!',
     foer: ['Haugen min snorker om natta. Rart, ikke sant?', 'Jeg bor øverst der. Fin utsikt!'],
-    byen: 'Den tråkker på byen! Løp!',
+    byen: 'Den tråkker på Klokkeheim! Løp!',
     etter: ['Pipa di ryker fint i dag.', 'Ungen vinker når den går forbi.'],
     start: [
         ['borghild', 'Huset mitt gikk! Med beina!', 'prate'],
@@ -331,14 +331,14 @@ export const SIER = {
 /** Det du hører på vei mellom fjellet og byen. */
 export const ROPER = {
     vaakner: 'Au, hodet... Hvor er jeg?',
-    snudd: 'Den har snudd! Den går mot byen!',
+    snudd: 'Den har snudd! Den går mot Klokkeheim!',
     gravere: ['Gull! Vi graver til vi finner gull!', 'Hei! Det er VÅR rygg!'],
     fall: ['Aaaaaah!', 'Uææææ!', 'Ikke igjeeen!'],
     geit: ['Mæ.', 'Mæææ!', 'Mæ?'],
     klor: ['Mmm... klø der...', 'Åååh... lenger ned...', 'Aaah... deilig...'],
     snork: 'ZZZZZ',
     nyser: ['A... a...', 'ATSJOOO!'],
-    tvist: ['Gå... knus byen... knusss...', 'HVA? Jeg hører ingenting!', 'Ut av øret MITT!'],
+    tvist: ['Gå... knus Klokkeheim... knusss...', 'HVA? Jeg hører ingenting!', 'Ut av øret MITT!'],
     vaaken: 'Mamma?',
     mor: 'KNØTTET MITT!',
     unge: 'Hei, lille.',

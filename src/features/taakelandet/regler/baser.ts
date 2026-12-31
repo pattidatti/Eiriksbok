@@ -23,7 +23,7 @@ export type Base = {
 };
 // prettier-ignore
 const RADER: [i: number, paa: string, fra: number, til: number, varer: Tingen[], neste: number[], verksted?: 1][] = [
-    [0,  'i Byen',         1,  6,  ['leire', 'kobbermalm'],  [2], 1],
+    [0,  'i Klokkeheim',         1,  6,  ['leire', 'kobbermalm'],  [2], 1],
     [2,  'i Åsene',        5,  10, ['kobbermalm', 'skinn'],  [1]],
     [1,  'ved Elva',       9,  14, ['siv', 'urt'],           [3]],
     [3,  'på Skogkanten',  13, 18, ['silke', 'skinn'],       [4], 1],

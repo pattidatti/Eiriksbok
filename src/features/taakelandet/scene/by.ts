@@ -700,7 +700,7 @@ export class By {
             }
             const [bx, bz] = ut(x, z, ry, 0, c);
             flate(bx, bz, halv * 2, trapp, ry, gulv);
-            const [lx, lz] = ut(x, z, ry, -halv - 0.06, c);
+            const [lx, lz] = ut(x, z, ry, halv, c);
             vegger.push({
                 x: lx,
                 z: lz,

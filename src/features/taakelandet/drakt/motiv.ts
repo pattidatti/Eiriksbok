@@ -405,7 +405,7 @@ const FESTSJEF: [RegExp, Festsjef][] = [
     [/^(Draugkapteinen|Anders$)/, 'draug'],
     [/^Fimbulven/, 'fimbul'],
     [/^Slaggkongen/, 'slagg'],
-    [/^Vevmora/, 'vev'],
+    [/^(Vevmora|Nøstemor)/, 'vev'],
 ];
 const erFestsjef = (k: Kjempe): k is Festsjef => FESTSJEF.some(([, s]) => s === k);
 export const kjempen = (navn: string, glo?: boolean): Kjempe =>

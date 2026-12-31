@@ -354,7 +354,7 @@ const borgen = (): Nabo => {
             hvem: { navn: 'Ragna Murer', rolle: 'Bygger borgen' },
             sier: [
                 'Hei! Jeg har murt alt dette selv. Stein for stein.',
-                'Gå opp trappa langs muren. Fra tårnet ser du helt til byen.',
+                'Gå opp trappa langs muren. Fra tårnet ser du helt til Klokkeheim.',
                 'Hører du bankingen? Noen graver under borgen min!',
             ],
         },

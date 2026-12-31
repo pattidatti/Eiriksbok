@@ -24,9 +24,9 @@ Vi kaller hvert slikt sted en **base**. Alle basene ligger på steder som alt fi
 | I WoW                                                       | Hos oss                              |
 | ----------------------------------------------------------- | ------------------------------------ |
 | Coldridge Valley: lukket startsted der du lærer å spille    | **Øya**, som finnes                  |
-| Kharanos: den første lille landsbyen                        | **Byen**, som finnes                 |
+| Kharanos: den første lille landsbyen                        | **Klokkeheim**, som finnes                 |
 | Vest i sonen, så øst i sonen                                | **Åsene** i øst, så **Elva** i vest  |
-| Ironforge: storbyen midt i sonen, som du kommer tilbake til | **Lyktestad**, mellom Byen og Elva   |
+| Ironforge: storbyen midt i sonen, som du kommer tilbake til | **Lyktestad**, mellom Klokkeheim og Elva   |
 | Loch Modan: neste sone, gjennom et pass                     | **Storskogen**, langs veien fra Elva |
 
 Fire ting gjør at det flyter der, og de er reglene våre også:
@@ -40,12 +40,12 @@ Fire ting gjør at det flyter der, og de er reglene våre også:
 
 Målt i koden 30. desember 2026.
 
-- **Alt skjer i Byen.** Banken og alle seks mesterne med de 54 prøvene er bare der. Alle de fire store historiene begynner i Byen eller like utenfor muren.
+- **Alt skjer i Klokkeheim.** Banken og alle seks mesterne med de 54 prøvene er bare der. Alle de fire store historiene begynner i Klokkeheim eller like utenfor muren.
 - **Landsbyene finnes nesten aldri.** Spillet kan tegne benker, marked og skyss på ti andre steder. Men stedet må være fritt for monstre, og folk må ha flyttet inn. Vi kjørte tjenerens egne regler i tolv prøveverdener, uten at elevene hjalp til. Tårnskogen og Krateret var tatt hele tida, Passet 72 % og Skogkanten 54 %. Bare Elva var åpen mer enn halve tida.
 - **Målene hopper fra nivå 15 til 60.** Etter Haugkallen får du «Følg et av de tre lysene». De tre er Rimkallen på nivå 60, Glokallen på nivå 80 og Tåka.
 - **Prøvene sender deg feil.** Embla ber om jern fra Passet når gravingen din er nivå 12. Ulvene og trollene der er på nivå 35 og oppover. Oda ber om is fra Isen, der de er rundt 50.
 - **Du får ikke bedre våpen eller rustning på rundt 20 timer.** Kobber hører til nivå 5, og jern finnes først i Fjellet på nivå 35. Skogen gir bare en sekk, og Kysten bare olje til krukkene.
-- **Faller du langt ute, våkner du i Byen** eller hjemme på tomta. Fra Krateret er det over 13 minutter å gå tilbake.
+- **Faller du langt ute, våkner du i Klokkeheim** eller hjemme på tomta. Fra Krateret er det over 13 minutter å gå tilbake.
 
 **Noe er alt riktig.** Skogkanten, Tårnskogen og Rotdypet har de nivåene vi vil ha, nok monstre og mye silke. Dalen er også nær. Der er det folkene og oppdragene som mangler.
 
@@ -56,7 +56,7 @@ Timene er kamp med 120 slåtte i timen, som i `PLAN-fare-og-utstyr.md`. Farten e
 | Nr  | Base           | Nivå  | Timer her | Ferdig etter | Du henter                 | Du lager (eksempler)                 | Det store til slutt                |
 | --- | -------------- | ----- | --------- | ------------ | ------------------------- | ------------------------------------ | ---------------------------------- |
 | 0   | **Øya**        | 1     | -         | -            | tre, stein, siv           | steinredskap, sekk, båt              | Seilet tilbake fra tussene         |
-| 1   | **Byen**       | 1-6   | 0,4       | 0,4          | kobber, leire, urter      | kobbersverd og redskap, krukker      | Kong Krimskrams og Haugen          |
+| 1   | **Klokkeheim**       | 1-6   | 0,4       | 0,4          | kobber, leire, urter      | kobbersverd og redskap, krukker      | Kong Krimskrams og Haugen          |
 | 2   | **Åsene**      | 5-10  | 0,8       | 1            | kobber, skinn             | hjelm og skjold av kobber, skinnsekk | Den første store leiren            |
 | 3   | **Elva**       | 9-14  | 1,4       | 3            | siv, urter, leire, fisk   | kobberbrynje, sterk mat              | Haugkallen (15)                    |
 | 4   | **Skogkanten** | 13-18 | 2         | 5            | silke                     | noe av silke, vandresekk             | Rothulen                           |
@@ -102,7 +102,7 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 
 Mellom basene ligger noen og venter på veien: tusser bak en stokk, glosoer som har rotet opp bakken, beinhauger som er drauger, ulver som følger deg inne mellom trærne, edderkopper som slipper seg ned, eller et troll. Stedene bytter hver halvtime og er like for alle. Du kan alltid se et varsel før du er framme.
 
-- Den første dagen er veiene trygge, og nær Byen og basene er de alltid trygge.
+- Den første dagen er veiene trygge, og nær Klokkeheim og basene er de alltid trygge.
 - De kommer bare når de er høyst to nivåer over deg, og aldri når du har lite liv eller er midt i en historie.
 - Lager du et nytt sted ved en vei, skal det fredes i `ledig()` i `regler/bakhold.ts`.
 
@@ -115,15 +115,15 @@ Tussene skal ikke være svaret overalt. Trenger du fiender et sted, velg den som
 
 | Fra → til           | Hva du mangler                     | Slik kommer du dit                                                                             |
 | ------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Øya → Byen          | Fastlandet                         | Båten du bygger. Finnes                                                                        |
+| Øya → Klokkeheim          | Fastlandet                         | Båten du bygger. Finnes                                                                        |
 | Dalen → Storskogen  | Silke, til utstyr du ikke har ennå | Veien fra Elva, 4 minutter. Innom Lyktestad først                                              |
 | Storskogen → Kysten | Fett og olje                       | Tilbake til Lyktestad, og på **flåte ned elva** til Havna                                      |
-| Kysten → Fjellet    | Jern                               | Båt fra Revet hjem til Lyktestad, og så nordover forbi Byen. Du er nivå 36, og folk husker deg |
+| Kysten → Fjellet    | Jern                               | Båt fra Revet hjem til Lyktestad, og så nordover forbi Klokkeheim. Du er nivå 36, og folk husker deg |
 | Fjellet → Ildlandet | Varme. Jern sprekker i kulda       | **Tunnelen** fra Isen til Askeveien. Den er en hule du må gjennom                              |
 | Ildlandet → Tåka    | Stjernemalm                        | Veien fra Glohavna til Sørtåka, 6 minutter                                                     |
 | Rundt i Tåka        | Det siste metallet i hvert område  | Vogn eller vinge                                                                               |
 
-**Fjellet ligger fire minutter fra Byen, og det er bra.** Du ser det første dag, og kommer dit på nivå 35. Før kunne du gå rett inn uten å skjønne det. Der Fjellet begynner, står det en vakt og et skilt med «Nivå 35», og tallet over monstre som er mye sterkere enn deg, er rødt.
+**Fjellet ligger fire minutter fra Klokkeheim, og det er bra.** Du ser det første dag, og kommer dit på nivå 35. Før kunne du gå rett inn uten å skjønne det. Der Fjellet begynner, står det en vakt og et skilt med «Nivå 35», og tallet over monstre som er mye sterkere enn deg, er rødt.
 
 ## 5. Hver base skal ha
 
@@ -195,7 +195,7 @@ Eieren vil at **handel mellom elevene skal være en sentral del av spillet**, me
 | Sted                      | Hva du kan gjøre der                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------- |
 | **Alle baser**            | Lage mat, fylle krukker og sy enkle ting. Hente fra banken                               |
-| **Byen**                  | Alle de vanlige benkene, for her lærer du dem                                            |
+| **Klokkeheim**                  | Alle de vanlige benkene, for her lærer du dem                                            |
 | **Ett sted i hvert land** | Ovn, smie og landets **storverksted**. Bare der kan landets eget materiale gjøres ferdig |
 | **Hjemme på tomta**       | De vanlige benkene du har bygd selv. Aldri et storverksted                               |
 
@@ -207,7 +207,7 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 
 - **Én hall for alle.** Du legger ut det du vil selge eller kjøpe, og prisen du vil ha. Handelen skjer også når du er logget av.
 - **Du må til hallen for å legge ut noe.** Pengene og varene kan du hente i banken på alle baser. Prisene ser du hos den som driver markedet på hver base.
-- **Den ligger i Lyktestad.** Til byen er bygd, ligger den i markedshuset i Byen.
+- **Den ligger i Lyktestad.** Til byen er bygd, ligger den i markedshuset i Klokkeheim.
 - **Folkene i hallen kjøper og selger også**, men til dårlige priser. Da går det an å handle når få elever er inne, og ingen blir sittende fast.
 
 ### Reglene som gjør at handel og reisen passer sammen
@@ -222,11 +222,13 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 
 ## 7. Tomtene
 
-_Godkjent av eieren 30. desember 2026. Grendene og eiendomsmarkedet er ikke bygd ennå._
+_Godkjent av eieren 30. desember 2026. Nybyggerfeltet og grendene ved Åsene, Elva og Skogkanten er bygd. Resten av grendene, perlene, leia og eiendomsmarkedet er ikke bygd ennå._
 
 **Kort sagt:** Vi sprer tomtene, men samler dem i små grender ved basene. Da er noen steder finere enn andre, og du har likevel naboer.
 
-**Slik er det i dag:** Hver elev har én tomt på 36 ganger 36 meter, nesten hvor som helst i landet. Den koster 60 kobber, eller ingenting etter tre prøver. Den kan ikke flyttes eller selges. Alle tomter koster det samme.
+**Slik er det i dag:** Hver elev har én tomt på 36 ganger 36 meter. Det er 16 på Nybyggerfeltet øst for Klokkeheim og 12 i hver av grendene ved Åsene, Elva og Skogkanten. Blir det fullt ved Klokkeheim, åpner grendene i reserve, 16 stykker spredt i Dalen med 12 tomter hver, én om gangen. Den første tomta koster 60 kobber, eller ingenting etter tre prøver. Å flytte koster 60 kobber, og huset blir med. De som tok tomt et annet sted før dette kom, bor der fortsatt, så lenge huset ikke står i veien for noe.
+
+**Ingen tomt får stå i veien** (eieren 31. desember): verken oppdrag, fiender, huler, gruver, gårder eller veier. `iVeienFor` i `regler/tomter.ts` bestemmer hva som er i veien. Står et hus der, flytter tjeneren det gratis til den nærmeste ledige plassen når den starter, med alt på, og eleven får vite hvorfor. Det gjelder også hus som står i veien for noe vi bygger senere.
 
 - **Alle på ett sted** blir livlig, men alle tomtene er like, og basene ute i landet blir tomme.
 - **Hvor som helst** gir frihet, men husene står alene, og de kan havne der vi skal bygge noe.
@@ -235,7 +237,7 @@ _Godkjent av eieren 30. desember 2026. Grendene og eiendomsmarkedet er ikke bygd
 
 | Slag              | Hvor                                               | Hvor mange          | Pris                                  |
 | ----------------- | -------------------------------------------------- | ------------------- | ------------------------------------- |
-| **Nybyggertomta** | Et felt like ved Byen                              | Alltid nok til alle | Den første er gratis. Kan ikke selges |
+| **Nybyggertomta** | Et felt like ved Klokkeheim                              | Alltid nok til alle | Den første er gratis. Kan ikke selges |
 | **Grendetomt**    | En grend like utenfor hver base                    | Rundt 8-16 per base | Kjøpes og selges mellom elevene       |
 | **Perle**         | Ett og ett sted: en øy, en klippekant, ved en foss | Rundt 20 på kartet  | Bys ut. Den som byr mest, får den     |
 
@@ -253,13 +255,13 @@ _Godkjent av eieren 30. desember 2026. Grendene og eiendomsmarkedet er ikke bygd
 
 **Ute i villmarka** kan du fortsatt sette opp et telt for natta, men ikke bygge hus. Det er den ene friheten vi tar bort. De som alt bor der, får bli.
 
-## 8. Det folk i Byen gir fra seg
+## 8. Det folk i Klokkeheim gir fra seg
 
-Mesterne blir i Byen og lærer deg begynnelsen. Resten av prøvene gis av nye folk på basene. En prøve du har klart, er fortsatt klart.
+Mesterne blir i Klokkeheim og lærer deg begynnelsen. Resten av prøvene gis av nye folk på basene. En prøve du har klart, er fortsatt klart.
 
 | Base       | Får disse prøvene                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------ |
-| Byen       | De første hos alle seks. Alt med tomta di: hus, koselige ting, åkre, tårn og borg                |
+| Klokkeheim       | De første hos alle seks. Alt med tomta di: hus, koselige ting, åkre, tårn og borg                |
 | Åsene      | Hjelm og skjold av kobber, skinnsekk, Solbakken, fell et tre oppå et monster                     |
 | Elva       | Dalgrotta og Haugkallen, mat til vaktene, olje- og frysekrukkene som ikke trenger noe langt unna |
 | Skogkanten | Åtte silke, vandresekken                                                                         |
@@ -273,7 +275,7 @@ Mesterne blir i Byen og lærer deg begynnelsen. Resten av prøvene gis av nye fo
 | Sørtåka    | Smi noe av en stjerne, glasuren som aldri slokner                                                |
 | Lyktestad  | Varer fra fem land, storsekken, gullfisken, kongens gjestebud, ta et sted tilbake                |
 
-**De fire store historiene blir der de er.** Krimskramshula og Haugen hører til Byen. Brutrollet og Bryllupet ligger på veien vestover, og passer mens du er på vei til Elva.
+**De fire store historiene blir der de er.** Krimskramshula og Haugen hører til Klokkeheim. Brutrollet og Bryllupet ligger på veien vestover, og passer mens du er på vei til Elva.
 
 **Målene på skjermen** følger basene. Etter Haugkallen kommer «Gå til Skogkanten og finn …», og så én base om gangen. De tre lysene blir stående som det du ser i det fjerne, og hvert lys blir et mål først når du er i landet det ligger i.
 
@@ -305,23 +307,23 @@ Byplanen (`PLAN-byen.md`) står, men byen får en tydelig rolle.
 
 Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minutt å gå. Reirene er talt på nytt etter steg 1.
 
-| Base       | Monstrene i dag                       | Materialer i dag                    | Det viktigste som mangler                                     |
-| ---------- | ------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
-| Byen       | 82 reir, nivå 1-11                    | 61 kobber, 32 leire, mye urter      | Å gi fra seg oppdrag                                          |
-| Åsene      | 95 reir, nivå 3-10                    | 73 kobber, mye urter                | Folk, historie                                                |
-| Elva       | 76 reir, nivå 5-14, og 22 mot Kysten  | 38 siv, 19 kobber, 17 leire         | Folk, historie, mer leire                                     |
-| Skogkanten | 104 reir, nivå 13-20                  | 1054 silke                          | Det store til slutt, og utstyr av silke. Fire oppdrag er bygd |
-| Tårnskogen | 90 reir, nivå 17-24                   | 952 silke                           | Det samme, og et nytt materiale                               |
-| Rotdypet   | 96 reir, nivå 22-29                   | 931 silke                           | Det samme, nytt materiale, og noe stort til slutt             |
-| Havna      | 32 reir, nivå 22-31, og 9-13 mot Elva | Nesten ingenting                    | Alt. Tomt mellom reirene                                      |
-| Revet      | **22 reir**, nivå 29-35               | Nesten ingenting                    | Alt. Tomt mellom reirene                                      |
-| Passet     | 36 reir, 20 av dem på nivå 35-45      | 299 kobber, 100 jern, 90 is         | Flere monstre på nivå 35-45                                   |
-| Fossen     | **12 reir**, nivå 44-51               | 158 jern, 328 kobber                | Mange flere monstre                                           |
-| Isen       | **28 reir**, nivå 51-58               | 223 jern, 100 is                    | Flere monstre                                                 |
-| Askeveien  | 96 reir, nivå 57-71                   | 918 varmestein                      | Folk, historie                                                |
-| Krateret   | 50 reir, nivå 64-72                   | 599 varmestein                      | Nytt materiale                                                |
-| Glohavna   | 74 reir, nivå 67-78                   | 740 varmestein                      | Nytt materiale, festning eller hule                           |
-| Tåka, alle | 82-94 reir, nivå 78-99                | rundt 650 stjernemalm på hvert sted | Noe eget i hvert område. Landskapet er likt i alle            |
+| Base       | Monstrene i dag                       | Materialer i dag                    | Det viktigste som mangler                                                                                                                 |
+| ---------- | ------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Klokkeheim       | 82 reir, nivå 1-11                    | 61 kobber, 32 leire, mye urter      | Å gi fra seg oppdrag                                                                                                                      |
+| Åsene      | 95 reir, nivå 3-10                    | 73 kobber, mye urter                | Folk, historie                                                                                                                            |
+| Elva       | 76 reir, nivå 5-14, og 22 mot Kysten  | 38 siv, 19 kobber, 17 leire         | Folk, historie, mer leire                                                                                                                 |
+| Skogkanten | 104 reir, nivå 13-20                  | 1054 silke                          | Det store til slutt, og utstyr av silke. Bygd: fire oppdrag, og «Huset som forsvant» til slutt, med Rothulen, sjefen Nøstemor og et belte |
+| Tårnskogen | 90 reir, nivå 17-24                   | 952 silke                           | Det samme, og et nytt materiale                                                                                                           |
+| Rotdypet   | 96 reir, nivå 22-29                   | 931 silke                           | Det samme, nytt materiale, og noe stort til slutt                                                                                         |
+| Havna      | 32 reir, nivå 22-31, og 9-13 mot Elva | Nesten ingenting                    | Alt. Tomt mellom reirene                                                                                                                  |
+| Revet      | **22 reir**, nivå 29-35               | Nesten ingenting                    | Alt. Tomt mellom reirene                                                                                                                  |
+| Passet     | 36 reir, 20 av dem på nivå 35-45      | 299 kobber, 100 jern, 90 is         | Flere monstre på nivå 35-45                                                                                                               |
+| Fossen     | **12 reir**, nivå 44-51               | 158 jern, 328 kobber                | Mange flere monstre                                                                                                                       |
+| Isen       | **28 reir**, nivå 51-58               | 223 jern, 100 is                    | Flere monstre                                                                                                                             |
+| Askeveien  | 96 reir, nivå 57-71                   | 918 varmestein                      | Folk, historie                                                                                                                            |
+| Krateret   | 50 reir, nivå 64-72                   | 599 varmestein                      | Nytt materiale                                                                                                                            |
+| Glohavna   | 74 reir, nivå 67-78                   | 740 varmestein                      | Nytt materiale, festning eller hule                                                                                                       |
+| Tåka, alle | 82-94 reir, nivå 78-99                | rundt 650 stjernemalm på hvert sted | Noe eget i hvert område. Landskapet er likt i alle                                                                                        |
 
 **Fjellet er svakest.** Der skal du være i 56 timer, og det er færrest monstre av alle. **Tåka** har nok av alt, men de fire områdene er for like.
 
@@ -335,7 +337,7 @@ Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
    Åsene er bygd: «Varden som lyver», ulven i flokken og Halvard, med ni kamper og sjefen Gneisten. Stedene, trinnene og replikkene står i `regler/aasfolk.ts`, det som skjer i `hendelser/aasene.ts`, og det som er felles for historier i en base i `regler/fortelling.ts` og `hendelser/fortelling.ts`. En ny base bygges på samme måte.
    Elva er bygd: «Krukkene som kom flytende», båten Lomvi og Berta og ringen, med sjefen Anders. Stien går ned til en brygge med pottemaker. Stedene og replikkene står i `regler/elvfolk.ts`, det som skjer ute i `hendelser/elva.ts`, og det som skjer med Jon nede i Dalgrotta i `hendelser/jon.ts` (bølgene i `regler/jonsflokk.ts` styres av tjeneren når flere er inne).
-4. **Storskogen** (de fire oppdragene på Skogkanten er bygd): Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra. Nå er det to land med ulike varer, og **Handelshallen** åpner i markedshuset i Byen.
+4. **Storskogen** (de fire oppdragene på Skogkanten er bygd): Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra. Nå er det to land med ulike varer, og **Handelshallen** åpner i markedshuset i Klokkeheim.
 5. **Kysten:** Havna og Revet, og flåten.
 6. **Lyktestad**, etter byplanen.
 7. **Fjellet**, med tunnelen.
@@ -350,18 +352,19 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 **Dette står igjen etter steg 1:**
 
-- 13 baser bruker fortsatt den felles ringen og ligner på hverandre. Bare Skogkanten, Rotdypet, Havna og Passet har fått sitt eget utseende.
+- 12 baser bruker fortsatt den felles ringen og ligner på hverandre. Skogkanten, Tårnskogen, Rotdypet, Havna og Passet har fått sitt eget utseende.
 - Alle baser unntatt Skogkanten mangler oppdrag. Ingen der sender deg videre til neste base ennå.
 - Gresset stikker opp gjennom gulvet i naustet i Havna.
 - Passet og Fossen har for få monstre.
 - Vi har ikke sett om noen elever alt har tomt ved en av de nye monsterleirene, 62-170 meter fra en base. Tomtene ligger bare på tjeneren.
+- Tårnskogen har formen sin, men ingen historier ennå. Tre er godkjent 31. desember 2026: «Skogen som går om natta», «Klokka som holdt dem i ro» og «Trollmora på brua». Slutten på «Huset som forsvant» sender med vilje ingen dit før de er bygd.
 - Oppdragene på Skogkanten er spilt gjennom med hurtigspoling i nettleseren, av én spiller. De er ikke prøvd av to samtidig, og ikke på en ekte Chromebook eller telefon.
 
 **På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Tomta til Lyktestad og plassen rundt basene er fredet fra steg 1, så ingen nye elever bygger der. Grendene kommer sammen med hver base, og eiendomsmarkedet sammen med Handelshallen.
 
 ## 12. For den som bygger
 
-**Før du lager noe nytt, svar på dette:** Hvilken base hører det til? Hvilket nivå er eleven på? Hva henter og lager eleven? Hva fører det til? Har du ikke svar på alle fire, hører det ikke hjemme ennå. Nytt innhold legges ikke rundt Byen.
+**Før du lager noe nytt, svar på dette:** Hvilken base hører det til? Hvilket nivå er eleven på? Hva henter og lager eleven? Hva fører det til? Har du ikke svar på alle fire, hører det ikke hjemme ennå. Nytt innhold legges ikke rundt Klokkeheim.
 
 **Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 10. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
 
@@ -374,10 +377,10 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - **Monsterleirene:** `LEIRPLASS` i `regler/kart.ts` er ett fast punkt ved en vei inn til hver base. `w.stengt[i]` betyr nå at monstrene ligger der, ikke at basen er borte. `w.hus` styrer bare hvor mange hus basen har. Gårdene i Dalen blir fortsatt tatt og reist igjen, i `lagGaarden` i `scene/steder.ts`.
 - **Å våkne:** `vaknested` i `samfunn.ts` gir den nærmeste basen du har vært på, eller tomta di hvis den er nærmere. `gjort['her:3']` sier at du selv har vært på sted 3. I `steder` står også steder en mester bare har fortalt om.
 - **Skyssen:** `skyss` i `samfunn.ts` går til alle steder i `steder`, og koster det dobbelte når det ligger en leir ved veien.
-- **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Byen. Den som alt har tatt en prøve, beholder den.
+- **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Klokkeheim. Den som alt har tatt en prøve, beholder den.
 - **Flere plasser:** `utstyr` er i dag ett tall fra 0 til 5 for hver plass, og det lagres og sendes til tjeneren. Nye plasser må ha en standardverdi, så gamle lagringer og en gammel nettside tåler dem. Skal det finnes flere ting på samme trinn, holder ikke ett tall per plass.
-- **Handel:** I dag finnes ingen handel mellom elever, bare faste priser i `regler/verden.ts`. Tjeneren setter tak på hvor fort pengene vokser, men sjekker ikke hver ting i sekken (`cloudflare/taakelandet/LESMEG.md`). En elev som kan programmere, kan lage seg gjenstander. Alene er det ufarlig, men med handel ødelegger det for alle. Derfor må tjeneren først eie banken og vite hvor tingene kommer fra. Budene lagres på tjeneren, og kvoten på gratisnivået må regnes ut før bygging. Spiller du alene uten tjener, er hallen stengt.
-- **Tomtene:** `hvorforIkke` i `regler/teig.ts` bestemmer hvor en tomt kan ligge, og tjeneren holder på én per elev. Grendene trenger faste plasser i `regler/baser.ts`, som må sjekkes mot terreng, vei og funn. Klossene følger tomta, men møbler og benker har plass i verden og må flyttes like langt (se `PLAN-byen.md`, del 10). Den samme flyttingen trengs til Lyktestad.
+- **Handel:** Elever kan bytte direkte med hverandre og handle i Handelshallen i Klokkeheim (`regler/bytte.ts`, `regler/hallen.ts`). Bare ting som kan ligge i bunke, kan byttes. Utstyr og oppdragsting kan ikke det. Det som gjenstår av tryggheten: Tjeneren setter tak på hvor fort pengene vokser, men sjekker ikke hver ting i sekken (`cloudflare/taakelandet/LESMEG.md`). En elev som kan programmere, kan lage seg gjenstander. Det går for én klasse, men før mange fremmede spiller sammen, må tjeneren eie banken og vite hvor tingene kommer fra. Spiller du alene uten tjener, er hallen stengt.
+- **Tomtene:** De faste plassene står i `regler/tomter.ts`, og `hvorforIkkeTa` sier om en av dem er ledig. Tjeneren spør om det samme og holder på én per elev. `kanLigge` sjekker plassene mot terreng, vei, funn og historier, og `tomter.test.ts` blir rød hvis noe nytt legges oppå en tomt. Et nytt fast sted skal også inn i `iVeienFor`, så gamle hus der blir flyttet. En ny grend er én rad i `GRENDER` og et punkt i `GRENDEMIDT` i `regler/skog.ts`. `regler/flytting.ts` flytter huset når noen bytter tomt. Klossene følger tomta, men møbler og benker har plass i verden og må flyttes like langt (se `PLAN-byen.md`, del 10). Den samme flyttingen trengs til Lyktestad.
 - **Tunnelen:** En hule har én inngang i dag. Den må kunne ha to. Underbyen trenger det samme.
 - **Oppskriftene** på smiing stopper på nivå 37, mens ferdigheten går til 99. Det er plass til mye i Tåka.
 - **Tjeneren:** Alt i `regler/` på `main` legges ut på tjeneren av seg selv. Nye nivåer flytter styrken på monstre for alle samtidig, så steg 1 må prøves alene først. Ingen base trenger mer trafikk til tjeneren enn i dag, og vi blir på gratisnivået.
@@ -396,4 +399,4 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 - [`PLAN-utstyr.md`](PLAN-utstyr.md): utstyrsplasser, malm, forsterking og edelsteiner. Godkjent, ikke bygd.
 - [`PLAN-fare-og-utstyr.md`](PLAN-fare-og-utstyr.md): nivåer, leirer, festninger og balanse. Bygd.
-- [`PLAN-byen.md`](PLAN-byen.md): Lyktestad og torget i Byen. Torget er bygd.
+- [`PLAN-byen.md`](PLAN-byen.md): Lyktestad og torget i Klokkeheim. Torget er bygd.

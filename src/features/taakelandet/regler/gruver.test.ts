@@ -100,11 +100,16 @@ describe('gruvene', () => {
     });
     it('ligger ved den første basen som trenger malmen', () => {
         // Se VERDENSPLAN.md, del 3. Jern er grunnen til å dra til Fjellet, og skal ikke finnes i Dalen.
-        const BASE = { kobber: 0, jern: 8, frost: 10, glo: 11, edelstein: 13, stjerne: 16 };
+        const BASE: Record<string, number> = {
+            ...{ kobber: 0, jern: 8, frost: 10, glo: 11, edelstein: 13, stjerne: 16 },
+            ...{ trappene: 2, dammen: 1, stillaset: 9, lavaroret: 12, geoden: 13 },
+            ...{ krystallene: 14, beina: 15, stubben: 17 },
+        };
         for (const g of GRUVER) {
-            const s = STED[BASE[g.id as keyof typeof BASE]],
+            const s = STED[BASE[g.id]],
                 d = Math.hypot(g.x - s.x, g.z - s.z);
-            expect(d, g.id).toBeLessThan(380);
+            // Lavarøret ligger ved veien, halvveis til Krateret.
+            expect(d, g.id).toBeLessThan(g.id === 'lavaroret' ? 900 : 380);
             if (!s.i) continue;
             expect(landsdel(g.x, g.z), g.id).toBe(s.land);
             expect(d - GRUVERAD, g.id).toBeGreaterThan(BASELAND);
@@ -121,12 +126,14 @@ describe('gruvene', () => {
     });
     it('holder deg i gang: den første er nesten tilbake når du er rundt', () => {
         // Slik en på nivået gruva er laget for, går fra stein til stein.
-        const hakke = { kobber: 1, jern: 2, glo: 3, stjerne: 4, edelstein: 4, frost: 3 } as const;
+        const hakke: Partial<Record<Ting['slag'], 1 | 2 | 3 | 4>> = {
+            ...{ kobber: 1, jern: 2, varmestein: 3, stjernemalm: 4, edelstein: 4, is: 3 },
+        } as const;
         for (const g of GRUVER) {
             const ring = g.aarer.map((q) => q[0]),
                 kan_ = ring.filter((s) => (HENT[s]!.niva ?? 1) <= g.niva);
             let runde = 0;
-            for (const s of kan_) runde += hakketid(s, hakke[g.id as 'jern'], g.niva) + 1.5;
+            for (const s of kan_) runde += hakketid(s, hakke[g.malm]!, g.niva) + 1.5;
             const vent = HENT[g.malm]!.tilbake - runde;
             expect(vent, g.id).toBeLessThan(15);
         }

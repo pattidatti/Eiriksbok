@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Annenvindu } from './annen';
+import { Byttevindu } from './byttevindu';
 import { useSpill, useVelg } from './brukspill';
 import { useMesterfaner } from './mesterfaner';
 import { Mestervindu } from './mestervindu';
@@ -14,7 +15,8 @@ import { Ramme } from './ramme';
 import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
 import { Degvindu, Plasser } from './sekkvindu';
-import { Kartvindu, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
+import { Hallen, Hallkasse } from './hallvindu';
+import { Kartvindu, Ledigtomt, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
 import { Loggvindu } from './logg';
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
@@ -40,6 +42,7 @@ const Bank = ({ s, ikon }: Felles) => {
             under="Det som ligger her, kan ingen ta. Trykk på en ting for å flytte den."
             bred
         >
+            <Hallkasse s={s} />
             <div className="taake-to">
                 {!sekken && (
                     <div>
@@ -98,9 +101,12 @@ const SALG: Tingen[] = [
     'stjernemalm',
 ];
 const Marked = ({ s, ikon }: Felles) => {
-    const [fane, faner] = useMesterfaner(s, 'marked', [
+    const [iByen] = useState(() => s.mestrene.iByen),
+        [fane, faner] = useMesterfaner<'selg' | 'kjop' | 'hall'>(s, 'marked', [
             ['selg', 'Selg'],
             ['kjop', 'Kjøp'],
+            // Handelshallen ligger bare i markedshuset i Byen.
+            ...(iByen ? [['hall', 'Handelshallen'] as ['hall', string]] : []),
         ]),
         sp = s.sp,
         // Lista står stille så lenge vinduet er åpent. Ellers trykker du på raden som hoppet opp under
@@ -110,12 +116,25 @@ const Marked = ({ s, ikon }: Felles) => {
         tilSalgs = nykommer(sp) ? SALG.filter((t) => sp.gjort[t] || trengs(sp, t)) : SALG,
         [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
     if (fane === 'prover') return <Mestervindu s={s} ikon={ikon} m="marked" faner={faner} />;
+    if (fane === 'hall')
+        return (
+            <Ramme
+                s={s}
+                tittel="Handelshallen"
+                hvem="marked"
+                sier="Her handler dere med hverandre. Jeg passer på at ingen blir lurt."
+                bred
+                faner={faner}
+            >
+                <Hallen s={s} ikon={ikon} />
+            </Ramme>
+        );
     return (
         <Ramme
             s={s}
             tittel="Markedet"
             hvem="marked"
-            under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til byen.`}
+            under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til Klokkeheim.`}
             bred
             faner={faner}
         >
@@ -295,6 +314,8 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
             return <Kartvindu {...f} rom />;
         case 'tomt':
             return <Tomtekontor {...f} />;
+        case 'ledigtomt':
+            return <Ledigtomt {...f} />;
         case 'teig':
             return s.sp.teig && <Teigvindu {...f} />;
         case 'nabo':
@@ -311,6 +332,8 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
             return <Stallvindu {...f} />;
         case 'falk':
             return <Falkvindu {...f} />;
+        case 'bytte':
+            return <Byttevindu {...f} />;
         case 'annen':
             return <Annenvindu {...f} key={s.viser?.navn} />;
     }

@@ -52,6 +52,8 @@ export type Teig = {
     klosser?: string;
     hvem: Hvem;
     pris: number;
+    /** Stedet den sto før den ble flyttet fordi den sto i veien for noe. Da får eleven vite det. */
+    fra?: { x: number; z: number };
     /** Mynter andre har lagt igjen. */
     kasse: number;
     /** Hvor kjent teigen er, 0-1. Vokser når alle får bruke den gratis. */
@@ -89,7 +91,7 @@ export const BYGG: Record<Byggting, Byggvare> = {
     gryte:       { navn: 'Gryte', gruppe: 'Benker', om: 'Stek kjøtt og kok suppe.', koster: [['stein', 4], ['tre', 2]], niva: 2, xp: 30, l: 1.7, b: 1.5, h: 0.8, benk: 'gryte' },
     ovn:         { navn: 'Ovn', gruppe: 'Benker', om: 'Brenn krukker og smelt malm.', koster: [['stein', 8], ['leire', 4]], niva: 3, xp: 50, l: 2.2, b: 2.1, h: 2.2, benk: 'ovn' },
     smie:        { navn: 'Smie', gruppe: 'Benker', om: 'Lag våpen og redskap.', koster: [['stein', 8], ['barre', 3]], niva: 6, xp: 90, l: 1.9, b: 1.5, h: 1.1, benk: 'smie' },
-    telt:        { navn: 'Telt', gruppe: 'Ute', om: 'Faller du i nærheten, våkner du her og ikke i byen.', koster: [['tre', 4]], niva: 1, xp: 30, l: 3, b: 3.4, h: 0 },
+    telt:        { navn: 'Telt', gruppe: 'Ute', om: 'Faller du i nærheten, våkner du her og ikke i Klokkeheim.', koster: [['tre', 4]], niva: 1, xp: 30, l: 3, b: 3.4, h: 0 },
     lykt:        { navn: 'Lykt', gruppe: 'Ute', om: 'Lyser opp når det blir mørkt.', koster: [['tre', 2]], niva: 1, xp: 12, l: 0.5, b: 0.5, h: 2.9 },
     gjerde:      { navn: 'Gjerde', gruppe: 'Ute', om: 'Tre meter lavt gjerde.', koster: [['tre', 1]], niva: 1, xp: 6, l: 3, b: 0.3, h: 1.1 },
     blomster:    { navn: 'Blomsterbed', gruppe: 'Ute', om: 'Får sommerfuglene til å komme.', koster: [['urt', 1]], niva: 2, xp: 10, l: 2, b: 1.2, h: 0 },
@@ -122,11 +124,17 @@ export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
     stua: [-72, 196],
     borgen: [RAVNEBORG.x, RAVNEBORG.z],
 };
-export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
-    if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær byen.';
+/** `grend`: her er det en fast tomt i grenda til en base, så plassen rundt basen er ikke i veien. */
+export const hvorforIkke = (
+    x: number,
+    z: number,
+    andre: { x: number; z: number }[] = [],
+    grend = false
+) => {
+    if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær Klokkeheim.';
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 65) return 'Det er for nær Dalgrotta.';
     if (
-        STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < BASELAND) ||
+        STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < (grend ? 78 : BASELAND)) ||
         gardVed(x, z, 56) ||
         gruveVed(x, z, 48)
     )

@@ -109,6 +109,9 @@ export const videre = (s: Eier, o: Skogoppdrag, til: number) => {
 };
 export const iGang = (s: Eier, o: Skogoppdrag) =>
     trinnet(s, o) > 0 && trinnet(s, o) < TRINN[o].ferdig;
+/** Alt er gjort på Skogkanten. Da er det de store eventyrene rundt Byen som er det neste. */
+export const altGjort = (s: Eier) =>
+    (Object.keys(TRINN) as Skogoppdrag[]).every((o) => trinnet(s, o) >= TRINN[o].ferdig);
 /** Den som er i land og har vært på Skogkanten, kan begynne. */
 export const kjent = (s: Eier) => !!s.gjort.iland && !!s.gjort[`her:${SKOGKANTEN}`];
 /** Så lenge ventes det før Gunnhild kommer løpende, etter at du kom til plassen. */

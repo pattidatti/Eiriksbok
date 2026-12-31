@@ -23,10 +23,11 @@ import {
     type Vitne,
 } from '../regler/krims';
 import { KRIMSHULA } from '../regler/huler';
+import { ferdigISkogen } from '../regler/husfolk';
 import { TORGET } from '../scene/by';
 import { BYRADIUS } from '../regler/kart';
 import { nyttKryp, type Kryp } from '../regler/kryp';
-import { paaOya } from '../regler/spiller';
+import { niva, paaOya } from '../regler/spiller';
 import { klem, vinkel } from '../regler/tall';
 import { rent, stoff } from '../scene/bygg';
 import { drei, nyFigur, type Figur } from '../scene/figur';
@@ -247,7 +248,8 @@ export class Tyven {
                 return a && { x: a.x, z: a.z };
             };
         // Før du har begynt, og hver gang du har noe til ham, er det Rolf du skal til.
-        if (!t || t === TRINN.lever || (t === TRINN.spor && this.begge)) return hos('utroper');
+        if (!t || t === TRINN.lever || (t === TRINN.spor && this.begge))
+            return hos('utroper') ?? { x: 0, z: 0 };
         if (t === TRINN.spor) {
             const l = VITNER.filter((v) => !sett(s.sp, v))
                 .map((v) => this.spor?.[v].p ?? hos(v))
@@ -271,7 +273,9 @@ export class Tyven {
     get maal(): Naa | null {
         const { sp } = this.s,
             t = this.trinn;
-        if (!iGang(sp)) return null;
+        // Er du ferdig på Skogkanten uten å ha snakket med Rolf, er det han som venter på deg.
+        const venter = kanBegynne(sp) && ferdigISkogen(sp, niva(sp, 'slaas'));
+        if (!iGang(sp) && !venter) return null;
         const m = (id: string, tekst: string, om: string, ikon: string, har = 0, av = 1): Naa => ({
             id: `krims:${id}`,
             tekst,
@@ -281,6 +285,7 @@ export class Tyven {
             har,
             av,
         });
+        if (venter) return m('rolf', 'Snakk med Rolf på torget i Klokkeheim', '', 'tegn:folk');
         switch (t) {
             case TRINN.spor:
                 return this.begge
@@ -761,7 +766,11 @@ export class Tyven {
         if (!this.festet && !this.prater) {
             this.festet = true;
             this.fest = 9;
-            s.feiring.start('Byen har fått tingene sine igjen', 'Takket være deg', 'tegn:folk');
+            s.feiring.start(
+                'Klokkeheim har fått tingene sine igjen',
+                'Takket være deg',
+                'tegn:folk'
+            );
         }
         for (const id of ['utroper', ...VITNER]) {
             const f = this.figuren(id);

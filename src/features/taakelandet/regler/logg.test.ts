@@ -20,7 +20,7 @@ describe('oppdragsboka', () => {
     it('røper ikke navnet på et eventyr du ikke kan begynne på', () => {
         const haugen = finn(loggen(iByen()), 'haugen')!;
         expect(haugen.tittel).toBe('Et ukjent eventyr');
-        expect(haugen.laast).toContain('Tyven i byen');
+        expect(haugen.laast).toContain('Tyven i Klokkeheim');
         expect(haugen.vei).toBeUndefined();
     });
     it('viser hva du har gjort, og steget du står på', () => {

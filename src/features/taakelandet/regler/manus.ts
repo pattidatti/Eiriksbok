@@ -771,6 +771,8 @@ type Flokkvalg = {
     /** Den første sover til noen løper, bråker eller slår. Først da kommer resten. */
     sover?: true;
 };
+/** Er dere flere, kommer det flere av disse. Et troll får med seg tusser. */
+const KOMMERFLERE: Dyr[] = ['ulv', 'edderkopp', 'draug', 'gloso'];
 /** Ødelagt: det du skulle passe på, falt. Kampen er tapt, og du kan prøve igjen. */
 export const TAPT = 9;
 /** Så lenge er speilet klart igjen etter at det har blendet noen, og så lenge ligger de. */
@@ -783,7 +785,7 @@ const flokkene = (o: Flokkvalg): Skrift => {
             igjen = 12 - m.n - o.kom.slice(bolge + 1).reduce((a, b) => a + b.length, 0);
         // Er dere flere, kommer det flere. Men aldri så mange at siste flokk ikke får plass.
         for (let i = 0; i < Math.min(sist ? 2 : 1, m.mer) && l.length < igjen; i++)
-            l.push(l[0].startsWith('ulv') ? 'ulv' : l[0] === 'troll' ? 'tusse' : 'tusse');
+            l.push(KOMMERFLERE.find((d) => l[0].startsWith(d)) ?? 'tusse');
         l.forEach((hvem, i) => {
             const staar = !bolge && o.plasser?.[i],
                 a = (i / l.length) * 6.283 + bolge * 1.9 + (m.fro % 63) / 10,
@@ -891,7 +893,13 @@ const blend = (k: Kryp, tid: number) => {
     k.vx = k.vz = 0;
 };
 /** En sjef ute i landet, og de som kommer når han er halvveis slått. */
-const sjefskamp = (hvem: Sjef, dyr: Dyr, hjelp: Kjempende[][]): Skrift => ({
+const sjefskamp = (
+    hvem: Sjef,
+    dyr: Dyr,
+    hjelp: Kjempende[][],
+    /** Så store og sterke er de som kommer. Ungene til en sjef er små. */
+    smaa = 1
+): Skrift => ({
     lag(q) {
         const k = gjorSjef(q.ny(dyr, [q.m.x, q.m.z]), hvem);
         tilpassSjef(k, q.folk.length);
@@ -909,10 +917,11 @@ const sjefskamp = (hvem: Sjef, dyr: Dyr, hjelp: Kjempende[][]): Skrift => ({
         if (m.fase < hjelp.length && k.liv < k.maks * (m.fase ? 0.33 : 0.66)) {
             hjelp[m.fase].forEach((h, i) => {
                 const a = i * 2.4 + m.fase,
-                    p = q.ny(h in ARTER ? (h as Dyr) : 'tusse', [
-                        m.x + Math.sin(a) * 13,
-                        m.z + Math.cos(a) * 13,
-                    ]);
+                    p = q.ny(
+                        h in ARTER ? (h as Dyr) : 'tusse',
+                        [m.x + Math.sin(a) * 13, m.z + Math.cos(a) * 13],
+                        smaa < 1 ? { styrke: m.styrke * smaa, stor: 0.5 + smaa * 0.5 } : {}
+                    );
                 if (!(h in ARTER)) p.verv = h as 'skjold';
                 p.sint = 14;
             });
@@ -1034,6 +1043,47 @@ const SKRIFT: Record<string, Skrift> = {
         ut: 14,
     }),
     anders: sjefskamp('anders', 'tusse', []),
+    husport: flokkene({
+        kom: [
+            ['edderkopp', 'edderkopp', 'edderkopp'],
+            ['edderkopp', 'edderkopp', 'edderkoppleder'],
+        ],
+        ganger: 0.72,
+        ut: 14,
+    }),
+    hushull: flokkene({
+        kom: [
+            ['edderkopp', 'edderkopp', 'edderkopp'],
+            ['draug', 'draug', 'draug'],
+        ],
+        ut: 6,
+    }),
+    hussti: flokkene({
+        kom: [
+            ['gloso', 'gloso'],
+            ['edderkopp', 'gloso', 'edderkopp'],
+        ],
+        ut: 16,
+    }),
+    hussnelle: flokkene({
+        kom: [
+            ['edderkopp', 'edderkopp', 'edderkopp'],
+            ['edderkopp', 'gloso', 'edderkopp'],
+            ['edderkopp', 'edderkopp', 'edderkoppleder'],
+        ],
+        ganger: 0.6,
+        ut: 19,
+        maal: 110,
+    }),
+    nostemor: sjefskamp(
+        'noste',
+        'edderkopp',
+        [
+            ['edderkopp', 'edderkopp'],
+            ['edderkopp', 'edderkopp', 'edderkopp'],
+        ],
+        0.4
+    ),
     vevvakt,
     engtyvene,
     tyvene,
@@ -1120,6 +1170,8 @@ export const kortManus = (m: Manus): Manus => ({
 });
 const tall = (v: unknown, fra: number, til: number) =>
     typeof v === 'number' && Number.isFinite(v) && v >= fra && v <= til;
+/** Så mye mer kan det bli av at dere er mange. Er en hel klasse samlet, skal det fortsatt gå an å slåss. */
+export const MERMAKS = 9;
 /** Er dette et manus noen kan ha laget på ordentlig? */
 export const gyldigManus = (m: Manus): boolean =>
     !!m &&
@@ -1134,7 +1186,7 @@ export const gyldigManus = (m: Manus): boolean =>
     tall(m.fase, 0, 9) &&
     tall(m.ft, 0, LENGST) &&
     tall(m.styrke, 0.3, 8) &&
-    tall(m.mer, 0, 9) &&
+    tall(m.mer, 0, MERMAKS) &&
     tall(m.flagg, 0, 7) &&
     tall(m.n, -1, 12) &&
     !m.over &&

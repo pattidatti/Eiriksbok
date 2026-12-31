@@ -1,5 +1,8 @@
 // Tastatur, mus, pekeplate og berøring, samlet til det spillet trenger å vite.
 // Musa og tastene virker som i World of Warcraft. Reglene for hvor figuren er vendt, står i front.ts.
+// Har du bare trackpad, ser to fingre rundt uten at du klikker, et knip zoomer, og resten går på tastene.
+
+import { erMac, gjettPeker, hentPeker, Hjulvakt, lagrePeker, rettUt, type Peker } from './peker';
 
 export type Trykk =
     | 'slag'
@@ -59,6 +62,10 @@ const TAST: Record<string, Trykk> = {
 
 /** Så langt må musa flyttes før det er å se seg rundt, og ikke et klikk. */
 const SLARK = 4;
+/** Så langt må eleven dra med høyre knapp før vi er sikre på at det er ei mus. */
+const MUSDRAG = 80;
+/** Et knip melder små tall. Ganget med dette følger bildet fingrene. */
+const KNIP = 9;
 /** Fortsett å gå uten å holde noe inne. */
 const AUTO = ['NumLock', 'KeyC'];
 
@@ -85,6 +92,14 @@ export class Styring {
     hoyre = false;
     /** Spaken på skjermen er i bruk nå, eller var den siste som ble brukt. */
     medSpak = false;
+    /** Blikket ble snudd uten mus. Neste gang du går, går du dit kameraet ser. */
+    blikketLeder = false;
+    /** To fingre har sett rundt minst én gang. */
+    harSveipet = false;
+    private valgtPeker = hentPeker();
+    /** Eleven har bare trackpad, så vidt vi vet. */
+    trackpad = (this.valgtPeker ?? gjettPeker()) === 'trackpad';
+    private hjul = new Hjulvakt();
     private auto = false;
     /** Hvor mye blikket er dratt siden sist. */
     readonly blikk = { x: 0, y: 0, zoom: 0 };
@@ -121,8 +136,11 @@ export class Styring {
         /** Står du ved noe du kan slå på? */
         harMaal: () => boolean = () => false,
         /** Et kort trykk på noen du kan se nærmere på. Svarer med om det var noen der. */
-        paaFolk: (x: number, y: number, finger: boolean) => boolean = () => false
+        paaFolk: (x: number, y: number, finger: boolean) => boolean = () => false,
+        /** Eleven byttet mellom mus og trackpad. */
+        nyPeker: () => void = () => {}
     ) {
+        this.nyPeker = nyPeker;
         this.trykk = trykk;
         this.el = el;
         const paa: Lytt = (m, n, f, o) => {
@@ -189,14 +207,52 @@ export class Styring {
         this.fingre(el, paa, paaVerden, bygger, paaFolk);
         this.musa(el, paa, paaVerden, bygger, harMaal, paaFolk);
         paa(
-            el,
+            window,
             'wheel',
             (e) => {
+                // Over knappene og målet gjelder det også, men ikke over noe du kan bla i.
+                const t = e.target as HTMLElement;
+                if (
+                    t !== el &&
+                    (!t.closest?.('.taake') ||
+                        t.closest('.taake-vindu, .taake-bak, .taake-byggerad, .taake-forord'))
+                )
+                    return;
                 e.preventDefault();
-                this.blikk.zoom += e.deltaY;
+                this.rull(e);
             },
             { passive: false }
         );
+    }
+    private nyPeker: () => void;
+    /** Valget eleven gjør selv, gjelder til det gjøres om. */
+    velgPeker(v: Peker) {
+        this.valgtPeker = v;
+        lagrePeker(v);
+        this.settPeker(v);
+    }
+    private settPeker(v: Peker) {
+        const ny = (this.valgtPeker ?? v) === 'trackpad';
+        if (ny === this.trackpad) return;
+        this.trackpad = ny;
+        this.nyPeker();
+    }
+    /** Musehjulet zoomer. To fingre på en trackpad ser rundt, og et knip zoomer. */
+    private rull(e: WheelEvent) {
+        const mac = erMac(),
+            fingre = this.hjul.fingre(e, mac);
+        if (fingre) this.settPeker('trackpad');
+        else if (this.hjul.erMus) this.settPeker('mus');
+        const ser = this.valgtPeker ? this.valgtPeker === 'trackpad' : fingre;
+        if (!ser) this.blikk.zoom += e.deltaY;
+        else if (e.ctrlKey) this.blikk.zoom += e.deltaY * KNIP;
+        else {
+            // På Mac følger siden fingrene, så der kommer tallene motsatt vei.
+            const v = mac ? -1 : 1,
+                [x, y] = rettUt(e.deltaX * v, e.deltaY * v);
+            this.se(x, y);
+            if (x) this.blikketLeder = this.harSveipet = true;
+        }
     }
     /** Fingre og penn: dra for å se deg rundt. Knappene ligger på skjermen. */
     private fingre(
@@ -268,6 +324,7 @@ export class Styring {
             if (e.button === 1) {
                 e.preventDefault();
                 this.auto = !this.auto;
+                this.settPeker('mus');
             }
             if (e.button !== 0 && e.button !== 2) return;
             if (!this.venstre && !this.hoyre) {
@@ -308,6 +365,7 @@ export class Styring {
             if (m.hopp || Math.abs(dx) + Math.abs(dy) > 420) return void (m.hopp = false);
             m.langt += Math.abs(dx) + Math.abs(dy);
             if (m.langt < SLARK) return;
+            if (this.hoyre && m.langt > MUSDRAG) this.settPeker('mus');
             this.laas();
             this.se(dx, dy);
         });
@@ -388,6 +446,8 @@ export class Styring {
         let x = side ? ad : 0,
             y = (fram ? 1 : 0) - n('KeyS', 'ArrowDown');
         this.snu = side || this.sperret ? 0 : ad;
+        // Snur du deg selv, skal ikke kameraet dra deg tilbake til den du slåss mot med en gang.
+        if (this.snu && this.trackpad) this.sistDratt = performance.now() / 1000;
         if (x || y || ad || this.venstre || this.hoyre) this.medSpak = false;
         x += this.spak.x;
         y += this.spak.y;

@@ -1,6 +1,7 @@
 // Lagrer eleven på maskinen. Spiller du sammen med andre, ligger det også hos tjeneren,
 // og det som ligger her, er en kopi til den dagen du ikke får kontakt.
 
+import { forGammel } from './regler/bytte';
 import { nyKamp, nySpiller, type Spiller } from './regler/spiller';
 import type { Verden } from './regler/verden';
 import { BILDEVALG, ryddFinvalg, type Bildevalg, type Finvalg } from './bildevalg';
@@ -91,6 +92,8 @@ export const nyeste = (
 ): Spiller => {
     // Slåss fikk ny stige. Alle kopiene må være på den nye før vi ser hvem som har kommet lengst.
     for (const s of [tjener, her, alene]) if (s) nyKamp(s);
+    // En kopi fra før det siste byttet ville gitt deg tingene du ga bort, en gang til.
+    if (her && forGammel(her, tjener)) return tjener;
     if (her)
         return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener) + (flyttet ? 1 : 0)
             ? { ...her, teig: tjener.teig }
@@ -166,7 +169,8 @@ export const nyttForslag = (b: Bildevalg) => {
 };
 
 /* ---------- hvor vinduene ligger ---------- */
-export type Plass = { x: number; y: number };
+/** `b` og `h` er bredden og høyden, når eleven har dratt i kanten. */
+export type Plass = { x: number; y: number; b?: number; h?: number };
 const PLASSER = 'taakelandet:vinduer';
 export const hentPlasser = (): Record<string, Plass | undefined> => {
     try {

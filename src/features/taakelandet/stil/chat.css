@@ -171,3 +171,10 @@
         display: none;
     }
 }
+/* Telefonen på høykant: varslene trenger plassen over spaken, så chatten står under oppdraget. */
+@media (max-width: 600px) and (min-height: 481px) {
+    .beroring .taake-chat:not(.aapen) {
+        top: calc(var(--t) + 186px);
+        bottom: auto;
+    }
+}

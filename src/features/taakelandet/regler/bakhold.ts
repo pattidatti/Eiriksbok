@@ -24,6 +24,7 @@ import { gjorFlokkleder, nyttKryp, styrkeFor, type Dyr, type Kryp, type Verv } f
 import { nivaVed } from './nivaer';
 import { iAasoppdrag } from './aasfolk';
 import { iElvoppdrag } from './elvfolk';
+import { iHusoppdrag } from './husfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { storleirNaer } from './storleirer';
 import { nykommer } from './rolig';
@@ -94,6 +95,7 @@ const ledig = (x: number, z: number) =>
     !iSkogoppdrag(x, z, 60) &&
     !iAasoppdrag(x, z, 30) &&
     !iElvoppdrag(x, z, 30) &&
+    !iHusoppdrag(x, z, 30) &&
     !funnRundt(x, z, 22).length &&
     // Folk som jobber ved veien, skal få gjøre det i fred.
     !veiposter().some((p) => Math.hypot(p.x - x, p.z - z) < 34);

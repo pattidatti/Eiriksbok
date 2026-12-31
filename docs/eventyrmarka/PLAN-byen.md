@@ -30,7 +30,7 @@ Lysene hjelper deg også å finne fram, for hver bydel har sin farge og sitt teg
 
 Andre navn som passer: **Elvestad**, **Tåkeborg**, **Storvad**.
 
-Dagens by heter bare «Byen». Den trenger også et navn når det blir to. Forslag: **Lindetorp**, etter det store treet på torget.
+Dagens by heter **Klokkeheim** (valgt 31.12.2026), etter klokketårnet. I resten av planen er «den gamle byen» Klokkeheim.
 
 ## 3. Seks bydeler
 

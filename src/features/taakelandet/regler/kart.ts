@@ -44,7 +44,7 @@ const OMRISS: Record<Exclude<Land, 'taake'>, [number, number][]> = {
 export type Sted = { i: number; navn: string; land: Land | 'by'; x: number; z: number };
 export const STED: Sted[] = (
     [
-        ['Byen', 'by', 590, 335],
+        ['Klokkeheim', 'by', 590, 335],
         ['Elva', 'dal', 478, 385],
         ['Åsene', 'dal', 712, 318],
         ['Skogkanten', 'skog', 352, 345],

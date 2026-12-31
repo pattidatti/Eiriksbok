@@ -55,7 +55,8 @@ export type Tingen =
     | 'solspeil'
     | 'halsbaand'
     | 'baerestol'
-    | 'krukkekurv';
+    | 'krukkekurv'
+    | 'snelle';
 export type Ferdighet =
     | 'hogge'
     | 'grave'
@@ -107,8 +108,8 @@ export const TING: Record<Tingen, Info> = {
     suppe:       { navn: 'Urtesuppe', stabel: 10, pris: 9, slag: 'mat', om: 'Gir 45 liv, litt etter litt.' },
     fisk:        { navn: 'Fisk', stabel: 40, pris: 3, slag: 'vare', om: 'Fersk fra vannet. Kok suppe av den.' },
     fiskesuppe:  { navn: 'Fiskesuppe', stabel: 10, pris: 11, slag: 'mat', om: 'Gir 35 liv og full pust.' },
-    gullskaal:   { navn: 'Gullskål', stabel: 5, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i byen.' },
-    edelstein:   { navn: 'Edelstein', stabel: 20, pris: 22, slag: 'skatt', om: 'Ligger av og til inni en stein. Verdt mye i byen.' },
+    gullskaal:   { navn: 'Gullskål', stabel: 5, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i Klokkeheim.' },
+    edelstein:   { navn: 'Edelstein', stabel: 20, pris: 22, slag: 'skatt', om: 'Ligger av og til inni en stein. Verdt mye i Klokkeheim.' },
     trollhaar:   { navn: 'Trollhår', stabel: 40, pris: 5, slag: 'vare', om: 'Tykt som tau, og mye sterkere. Fra ryggen til et troll.' },
     oerevoks:    { navn: 'Ørevoks', stabel: 40, pris: 12, slag: 'vare', om: 'Gult som gull. Ikke lukt på det.' },
     gripekrok:   { navn: 'Gripekrok', stabel: 1, pris: 36, slag: 'vare', om: 'Kast den, og hold deg fast.' },
@@ -134,6 +135,7 @@ export const TING: Record<Tingen, Info> = {
     halsbaand:   { navn: 'Halsbånd', stabel: 1, pris: 16, slag: 'vare', om: 'Til en ulv som ikke er farlig. Med et merke av kobber.' },
     baerestol:   { navn: 'Bærestol', stabel: 1, pris: 20, slag: 'vare', om: 'Til ryggen din. Den som sitter, ser bakover.' },
     krukkekurv:  { navn: 'Krukkekurv', stabel: 1, pris: 26, slag: 'vare', om: 'Krukkene til Eilif, pakket i siv. Den klirrer ikke.' },
+    snelle:      { navn: 'Diger snelle', stabel: 1, pris: 24, slag: 'vare', om: 'Med sveiv. Passer til en tråd så tykk som et tau.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
@@ -272,6 +274,8 @@ export const STOVLER = [
     BELTE = [
         { navn: 'Ikke noe belte', stabel: 10 },
         { navn: 'Skinnbelte', stabel: 13 },
+        // Flettet av tråden til Nøstemor. Du får det på Skogkanten, og kan ikke lage det.
+        { navn: 'Nøstebelte', stabel: 16 },
     ],
     KAPPE = [
         { navn: 'Ingen kappe', pluss: 0 },
@@ -415,6 +419,8 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('halsbaand',  'arbeidsbenk', 'snekre', 1,  60, [['skinn', 2], ['kobbermalm', 1]], ting('halsbaand')),
     o('baerestol',  'arbeidsbenk', 'snekre', 1,  80, [['tre', 6], ['tau', 1]], ting('baerestol')),
     o('krukkekurv', 'arbeidsbenk', 'snekre', 1,  80, [['siv', 4], ['tre', 2]], ting('krukkekurv')),
+    // Til historien om huset som forsvant. Se husfolk.ts.
+    o('snelle', 'arbeidsbenk', 'snekre', 1, 120, [['tre', 10], ['tau', 1]], ting('snelle')),
     o('tauHaar',    'arbeidsbenk', 'snekre', 1,  16, [['trollhaar', 1]], ting('tau', 3)),
     // Gryta.
     o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),
