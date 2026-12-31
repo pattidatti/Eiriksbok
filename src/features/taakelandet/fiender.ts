@@ -5,6 +5,7 @@ import { trygtHer } from './regler/baser';
 import {
     ARTER,
     alarm,
+    tromme,
     lederFalt,
     blaaser,
     langt,
@@ -284,6 +285,7 @@ export class Fiender {
         mal.push(...krigsmaal(this.liste));
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
         for (const h of hendt) if (h.slag === 'horn') alarm(this.liste, h.fra);
+        for (const h of hendt) if (h.slag === 'tromme') tromme(this.liste, h.fra);
         spre(this.liste);
     }
     /** En som er slått ut, flyr bakover, lander med et dunk og blir liggende litt. */

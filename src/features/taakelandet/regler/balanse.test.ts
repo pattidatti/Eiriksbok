@@ -9,11 +9,13 @@ import {
     langt,
     treffesAv,
     breddeAv,
+    giSlekt,
     nyttKryp,
     rekkeAv,
     skad,
     spre,
     stegKryp,
+    storslag,
     styrkeFor,
     type Dyr,
     type Kryp,
@@ -24,6 +26,8 @@ import { stegManus, type Manus } from './manus';
 import { EGNE_KORT, kampniva } from './scener';
 import { gruveVed } from './gruver';
 import { HENT, lagRute, type Vekst } from './natur';
+import type { Land } from './kart';
+import { SLEKTENE, SLEKTER, type Slektsnavn } from './slekter';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig, vinkel } from './tall';
 import {
@@ -127,7 +131,7 @@ const slaass = (
                 if (
                     ser.get(k.id) &&
                     (bort(k) < rekkeAv(k) + ARTER[k.dyr].kast ||
-                        (k.dyr === 'gloso' && treffesAv(k, J.x, J.z, 0.4)))
+                        ((k.dyr === 'gloso' || k.slekt) && treffesAv(k, J.x, J.z, 0.4)))
                 )
                     fare = k;
             } else ser.delete(k.id);
@@ -140,7 +144,24 @@ const slaass = (
                 (vinkel(fare.r, Math.atan2(J.x - fare.x, J.z - fare.z)) < 0 ? -1.571 : 1.571);
             J.x += Math.sin(v) * 0.2;
             J.z += Math.cos(v) * 0.2;
-        } else if (fare) gaa(fare, -0.2);
+        } else if (fare?.slekt && storslag(fare) && treffesAv(fare, J.x, J.z, 0.35)) {
+            // Merket på bakken viser hvor det treffer. Da går en elev korteste vei ut av det.
+            {
+                let beste = Math.atan2(J.x - fare.x, J.z - fare.z),
+                    kort = 1e9;
+                for (let i = 0; i < 12; i++)
+                    for (const l of [0.6, 1.2, 1.8, 2.4, 3, 4]) {
+                        const v = i * 0.5236;
+                        if (l >= kort) break;
+                        if (treffesAv(fare, J.x + Math.sin(v) * l, J.z + Math.cos(v) * l, 0.35))
+                            continue;
+                        kort = l;
+                        beste = v;
+                    }
+                J.x += Math.sin(beste) * 0.2;
+                J.z += Math.cos(beste) * 0.2;
+            }
+        } else if (fare && !(fare.slekt && storslag(fare))) gaa(fare, -0.2);
         else if (bort(k) > 1.3) gaa(k, 0.19);
         else if (ro <= 0) {
             kombo = (kombo % 3) + 1;
@@ -267,6 +288,20 @@ describe('nivåene passer sammen hele veien fra 1 til 99', () => {
     });
 });
 
+/** Landet eleven er i på det nivået, så flokken får de variantene som hører hjemme der. */
+const landFor = (n: number): Land =>
+    n < 13
+        ? 'dal'
+        : n < 22
+          ? 'skog'
+          : n < 35
+            ? 'kyst'
+            : n < 57
+              ? 'fjell'
+              : n < 78
+                ? 'ild'
+                : 'taake';
+
 /** Eleven kommer gående og slåss til det er over. Ingen mat, og ingen krukker. */
 const bakhold = (slag: Bakhold['slag'], niva: number, mitt: number, n = klaerPaa(mitt)) => {
     let vant = 0,
@@ -281,7 +316,7 @@ const bakhold = (slag: Bakhold['slag'], niva: number, mitt: number, n = klaerPaa
                 r: 0,
                 side: 1,
                 bred: true,
-                land: 'dal',
+                land: landFor(niva),
                 niva,
             },
             igjen = slaass(
@@ -514,6 +549,53 @@ describe('glosoene og draugene', () => {
             expect(bakhold(slag, 3, 1, 0).vant, slag).toBeGreaterThanOrEqual(0.95);
             expect(bakhold(slag, 5, 3, 0).vant, slag).toBeGreaterThanOrEqual(0.9);
             expect(bakhold(slag, 10, 8, 1).vant, slag).toBeGreaterThanOrEqual(0.9);
+        }
+    });
+});
+
+describe('monsterfamiliene', () => {
+    const prov = (n: Slektsnavn, niva: number, antall: number, vanlig = false) => {
+        let vant = 0,
+            liv = 0,
+            tid = 0;
+        const RUNDER = 20;
+        for (let fro = 1; fro <= RUNDER; fro++) {
+            const flokk = Array.from({ length: antall }, (_, i) =>
+                    giSlekt(
+                        nyttKryp(SLEKTER[n].dyr, i * 1.6, 0, styrkeFor(niva)),
+                        vanlig ? null : n
+                    )
+                ),
+                igjen = slaass(
+                    flokk,
+                    klaerPaa(niva),
+                    { x: 0, z: -9 },
+                    lagTilfeldig(fro),
+                    0,
+                    null,
+                    niva
+                );
+            if (igjen > 0) vant++;
+            liv += igjen / RUNDER;
+            tid += varte / RUNDER;
+        }
+        return { vant: vant / RUNDER, liv, tid };
+    };
+    it.each(SLEKTENE)('%s er en kamp du kan vinne på ditt eget nivå', (n) => {
+        const { fra, til, dyr } = SLEKTER[n];
+        for (const l of [fra, Math.round((fra + til) / 2), til]) {
+            const en = prov(n, l, 1),
+                to = prov(n, l, 2);
+            if (process.env.TABELL) {
+                const v = prov(n, l, 1, true);
+                console.log(
+                    `#${n} ${dyr} ${l}: en ${en.vant} ${en.liv.toFixed(2)} ${en.tid.toFixed(0)}s, to ${to.vant} ${to.liv.toFixed(2)}, vanlig ${v.vant} ${v.liv.toFixed(2)} ${v.tid.toFixed(0)}s`
+                );
+                continue;
+            }
+            expect(en.vant, `${n} ${l}`).toBeGreaterThanOrEqual(dyr === 'troll' ? 0.6 : 0.95);
+            // Trollene er for store til å ta to av gangen. Det går bra med alle andre.
+            if (dyr !== 'troll') expect(to.vant, `to ${n} ${l}`).toBeGreaterThanOrEqual(0.9);
         }
     });
 });
