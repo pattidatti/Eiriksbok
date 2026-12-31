@@ -19,6 +19,7 @@ import { gjor, niva } from './regler/spiller';
 import type { Vegg } from './scene/by';
 import { stoff } from './scene/bygg';
 import { gruvebygg } from './scene/gruvemodeller';
+import { RIBBEIN } from './scene/gruvevarianter';
 import type { Spill } from './spill';
 
 /** Fargene på lasset i vogna. */
@@ -36,6 +37,9 @@ const KROPP: Partial<Record<Gruvesak, [number, number]>> = {
     vogn: [0.95, 1.5],
     lykt: [0.45, 2.7],
     haug: [1.5, 0.7],
+    kran: [0.6, 5],
+    hjul: [1.1, 3],
+    skalle: [2.1, 4],
 };
 const SYNLIG = 260;
 
@@ -136,6 +140,10 @@ export class Gruvene {
             if (m) stolpe(a, b, ...m);
             if (hva === 'gang') for (const q of [-1.75, 1.75]) stolpe(a + q, b + 0.8, 0.35, 3);
             if (hva === 'bue') for (const q of [-6.6, 6.6]) stolpe(a + q, b, 1.5, 4);
+            if (hva === 'stillas') for (const q of [-2, 0, 2]) stolpe(a + q, b, 0.7, 2.4);
+            if (hva === 'ribbein')
+                for (const [ut, q] of RIBBEIN)
+                    for (const s of [-1, 1]) stolpe(a + s * ut, b + q, 0.42, 5);
         }
         this.s.hoyder.sett(`gruve:${g.id}`, { vegger });
         if (!this.bygd.has(g.id) && !this.bygges.has(g.id))
