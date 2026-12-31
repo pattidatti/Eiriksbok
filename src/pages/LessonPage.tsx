@@ -58,7 +58,7 @@ export const LessonPage: React.FC<{ lessonIdOverride?: string }> = ({ lessonIdOv
         return lesson.title;
     }, [lesson]);
 
-    usePageTitle(pageTitle, !!lesson);
+    usePageTitle(pageTitle);
 
     // Global Timeline Hook
     const { events: globalTimelineEvents } = useGlobalTimeline();
