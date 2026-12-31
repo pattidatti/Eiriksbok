@@ -497,6 +497,44 @@ const feilVei = (s: Spill, nokkel: string, p: { x: number; z: number }) => {
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
 /** Punktet vises litt etter litt, så merket går jevnt sammen med en som beveger seg. */
 const jevnet = new Folger();
+/** Så langt må det være igjen, og så mye må vogna spare deg for, før pila går til skyssen i stedet. */
+const LANGT = 900,
+    SPART = 700;
+let vogna = { nokkel: '', tid: -9, v: null as null | { p: Punkt; tekst: string } };
+/**
+ * Står du ved en vogn og målet er langt unna, går pila til kusken. Da slipper du å gå i fem minutter gjennom steder
+ * du alt har vært. Går du ut på veien likevel, viser pila rett til målet igjen.
+ */
+export const skyssVei = (s: Spill, m?: Naa) => {
+    if (
+        !m?.sted ||
+        s.hule ||
+        paaOya(s.sp) ||
+        /^(tre|monster|vann|hav|(natur|dyr|benk):.*)$/.test(m.sted)
+    )
+        return null;
+    if (vogna.nokkel === m.id && s.naa - vogna.tid < 0.5 && s.naa >= vogna.tid) return vogna.v;
+    const { x, z } = s.jeg,
+        q = punktet(s, m.sted),
+        fra = q ? Math.hypot(q.x - x, q.z - z) : 0,
+        kusk =
+            fra > LANGT &&
+            naermest(
+                [...s.by.soner, ...s.samfunn.soner].filter((k) => k.slag === 'skyss'),
+                x,
+                z
+            );
+    vogna = { nokkel: m.id, tid: s.naa, v: null };
+    if (!q || !kusk || Math.hypot(kusk.x - x, kusk.z - z) > BYRADIUS) return null;
+    const til = s.samfunn
+        .skyss()
+        .filter((k) => k.pris <= s.sp.penger)
+        .map((k) => ({ navn: k.navn, igjen: Math.hypot(k.x - q.x, k.z - q.z) }))
+        .sort((a, b) => a.igjen - b.igjen)[0];
+    if (til && til.igjen < fra - SPART)
+        vogna.v = { p: { x: kusk.x, z: kusk.z }, tekst: `Ta skyss til ${til.navn}` };
+    return vogna.v;
+};
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
     const p = finnPeiling(s);
@@ -509,7 +547,7 @@ const finnPeiling = (s: Spill): Peiling | null => {
         nokkel = flagg ? `flagg${flagg.x},${flagg.z}` : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;
-    const q = flagg ?? (m && punktet(s, m.sted)),
+    const q = flagg ?? skyssVei(s, m)?.p ?? (m && punktet(s, m.sted)),
         sving = q && nesteSving(s, q),
         p = sving ?? q,
         y = sving || !q || !('y' in q) ? undefined : q.y;

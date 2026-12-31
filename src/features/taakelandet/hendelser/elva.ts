@@ -162,6 +162,13 @@ export class Elva extends Fortelling<Elvoppdrag> {
             },
         };
     }
+    /** Byen er langt unna, og leiren ligger et stykke fra brygga. Taper du her, prøver du igjen herfra. */
+    get vaaknested() {
+        if (this.trinn('ring') >= R.ferdig || !this.naer(PLASSEN, 260)) return null;
+        return this.trinn('krukke')
+            ? { ...PLASSEN, r: 0, y: undefined, hvor: 'på brygga' }
+            : { ...ELVESTI[2], r: Math.PI / 2, y: undefined, hvor: 'på stien langs elva' };
+    }
     /** Jon er funnet, og Jon er fri. Kommer fra Dalgrotta. */
     jon(trinn: number) {
         this.til('krukke', trinn);

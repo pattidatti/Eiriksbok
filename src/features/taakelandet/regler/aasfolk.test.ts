@@ -212,6 +212,38 @@ describe('kampene i Åsene', () => {
         expect(m.tomt).toBe(true);
         expect(b.liste.length).toBe(10);
     });
+    it('lar ikke noen sove videre når trollet i sivet er slått', () => {
+        const m: Manus = {
+            id: 'elvtroll',
+            nr: 7,
+            x: M.x,
+            z: M.z,
+            r: 0,
+            fro: 5,
+            t: 0,
+            fase: 0,
+            ft: 0,
+            styrke: 1,
+            mer: 1,
+            flagg: 0,
+            n: -1,
+            d: [],
+        };
+        const b: Bane = {
+            liste: [],
+            folk: [{ id: 0, x: m.x, z: m.z, r: 0, fart: 0, borte: false, lys: false }],
+            kolliderer: () => {},
+            ny: (k) => void b.liste.push(k),
+            fjern: () => {},
+        };
+        stegManus(m, 0.1, b);
+        expect(b.liste.every((k) => k.sover)).toBe(true);
+        expect(b.liste.length).toBe(2);
+        b.liste.find((k) => k.dyr === 'troll')!.liv = 0;
+        for (let i = 0; i < 3; i++) stegManus(m, 0.1, b);
+        expect(b.liste.filter((k) => k.liv > 0 && k.sover)).toEqual([]);
+        expect(b.liste.length).toBeGreaterThan(2);
+    });
     it('blir lettere for den som taper', () => {
         expect(lettere()).toBe(1);
         expect(lettere(2)).toBeLessThan(lettere(1));
