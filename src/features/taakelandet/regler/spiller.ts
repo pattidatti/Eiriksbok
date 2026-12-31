@@ -3,6 +3,7 @@
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
 import type { Laas } from './bytte';
+import { HUSBOKA, HUSNIVA } from './husfolk';
 import type { Teig } from './teig';
 import { BRYGGA, START } from './oya';
 import {
@@ -137,6 +138,7 @@ export type Sted =
     /** Historiene i Åsene og ved Elva. */
     | 'aas'
     | 'elv'
+    | 'hus'
     /** En av basene, med nummeret i `STED`. */
     | `sted:${number}`;
 export type Maal = {
@@ -222,6 +224,7 @@ export const MAAL: Maal[] = [
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     // Resten av landet.
     til('skogkanten', 'Dra til Skogkanten', 'silke', 'her:3', 1, 'sted:3', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
+    til('huset', 'Se hvordan det går på Skogkanten', 'snelle', 'hus:hus', HUSBOKA.oppdrag.hus.skritt.length, 'hus', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
     til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
     til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
@@ -238,6 +241,7 @@ export const MAALNIVA: Record<string, number> = {
     rom: 4,
     kjempe: 11,
     skogkanten: 11,
+    huset: HUSNIVA,
     lysene: 45,
 };
 export const forHoyt = (s: Spiller, m: Maal) => niva(s, 'slaas') < (MAALNIVA[m.id] ?? 0);

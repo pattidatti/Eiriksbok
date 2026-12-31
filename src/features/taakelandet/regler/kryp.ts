@@ -77,7 +77,8 @@ export type Tilstand =
  */
 export type Verv = 'vakt' | 'kaster' | 'skjold' | Sjef | Bukkeslag;
 /** Sjefene i festningene. Hver av dem har to slag bare han har. */
-export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud' | 'gneist' | 'anders';
+export type Sjef =
+    'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud' | 'gneist' | 'anders' | 'noste';
 export type Sjefen = {
     navn: string;
     dyr: Dyr;
@@ -107,6 +108,8 @@ export const SJEFER: Record<Sjef, Sjefen> = {
     gneist: { navn: 'Gneisten',    dyr: 'tusse',     liv: 9,   skade: 1.05, fart: 0.9, xp: 20, stor: 2.5, bred: 0.9,  rekke: 3.6,  varsel: 0.85, slag: ['ildsving', 'ildspor'] },
     // Han som druknet i Elva for førti år siden, og leter etter ringen sin.
     anders: { navn: 'Anders',      dyr: 'tusse',     liv: 17, skade: 1,    fart: 0.62, xp: 20, stor: 2.35, bred: 0.85, rekke: 3.4,  varsel: 0.95, slag: ['flom', 'kulper'] },
+    // Hun som spinner under Skogkanten, og tok huset til Rusk.
+    noste:  { navn: 'Nøstemor',    dyr: 'edderkopp', liv: 7, skade: 0.6, fart: 0.9, xp: 26, stor: 3.1, bred: 1.55, rekke: 4.2,  varsel: 0.85, slag: ['noster', 'garn'] },
 };
 /** Rekkefølgen går over nettet. Nye legges til sist, og det er plass til femten. */
 export const VERV: Verv[] = [
@@ -124,6 +127,7 @@ export const VERV: Verv[] = [
     'bruse',
     'gneist',
     'anders',
+    'noste',
 ];
 export type Kryp = {
     id: number;
@@ -507,7 +511,9 @@ export type Storslag =
     | 'ildsving'
     | 'ildspor'
     | 'flom'
-    | 'kulper';
+    | 'kulper'
+    | 'noster'
+    | 'garn';
 /** `slag` på monsteret er 100 for hvert nummer her, pluss avstanden til eleven i kvarte meter. Nye legges til sist. */
 const KODER: Storslag[] = [
     'rot',
@@ -525,6 +531,8 @@ const KODER: Storslag[] = [
     'ildspor',
     'flom',
     'kulper',
+    'noster',
+    'garn',
 ];
 /** Stokken fikk sitt eget tall før de andre slagene kom. */
 const STOKK = 3,
@@ -540,7 +548,8 @@ export const storslag = (k: Pick<Kryp, 'slag'>): { navn: Storslag; d: number } |
 export const STOKKLANG = 24,
     STOKKBRED = 1.5,
     ROTBRED = 1.75,
-    BOLGELANG = 22;
+    BOLGELANG = 22,
+    NOSTELANG = 20;
 const ut = (k: Her, v: number, d: number) => ({
         x: k.x + Math.sin(v) * d,
         z: k.z + Math.cos(v) * d,
@@ -694,6 +703,16 @@ export const STORSLAG: Record<Storslag, Stor> = {
                 ringen(ut(k, k.r + (i % 2 ? 0.14 : -0.14), d), 1.7 + i * 0.4)
             ),
     },
+    /** Nøstemor: fem digre nøster som ruller ut, aldri helt likt, og garn i to ringer med plass til deg imellom. */
+    noster: {
+        tid: 1.5,
+        kast: 9,
+        soner: (k) =>
+            [0, 1, 2, 3, 4].map((i) =>
+                banen(k, k.r + (i - 2) * 0.62 + (terning(k, i) - 0.5) * 0.3, NOSTELANG, 1.45)
+            ),
+    },
+    garn: { tid: 1.7, kast: -8, soner: (k) => [ringen(k, 3.8), ringen(k, 13.5, 6.9)] },
 };
 const iSone = (q: Sone, x: number, z: number, r: number) => {
     const dx = x - q.x,

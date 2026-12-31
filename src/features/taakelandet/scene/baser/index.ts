@@ -7,6 +7,7 @@ import * as havna from './havna';
 import * as passet from './passet';
 import * as rotdypet from './rotdypet';
 import * as skogkanten from './skogkanten';
+import * as taarnskogen from './taarnskogen';
 
 type Base = { modeller: Record<string, Modell>; tegn: (t: Tegner) => void };
 /** Etter nummeret i `STED`. */
@@ -14,6 +15,7 @@ export const EGNE: Partial<Record<number, Base>> = {
     1: elva,
     2: aasene,
     3: skogkanten,
+    4: taarnskogen,
     5: rotdypet,
     6: havna,
     8: passet,
