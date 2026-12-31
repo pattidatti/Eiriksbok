@@ -30,10 +30,20 @@ import { Forord } from './skjerm/forord';
 import { Start } from './skjerm/start';
 import { tegnet } from './skjerm/tegnet';
 import { kle, skyndStoff } from './drakt/stoff';
+import { BYMIDT, NYBY, PORTER } from './regler/nyby';
 import { Spill } from './spill';
 import { Vinduer } from './vinduer';
 import './taakelandet.css';
 
+// Prøvebyen: `?by=ny` viser Lyktestad i grått, `&hus=ekte` bytter til husene fra dagens by, og `&natt` begynner om
+// kvelden. Du spiller alene på en kopi, og ingenting lagres. Valget gjelder til siden lastes på nytt, for landet
+// regnes ut én gang.
+{
+    const valg = new URLSearchParams(location.search);
+    NYBY.paa = valg.get('by') === 'ny';
+    NYBY.ekte = valg.get('hus') === 'ekte';
+    NYBY.natt = valg.has('natt');
+}
 const beroring = () => matchMedia('(pointer: coarse)').matches;
 
 /** Hvor pent bildet skal være: det eleven har valgt, eller det maskinen ser ut til å tåle. */
@@ -58,6 +68,7 @@ const tjeneren = () => {
 };
 /** Finner eleven og verden, hos tjeneren hvis den svarer. */
 const finnFram = async () => {
+    if (NYBY.paa) return iNybyen();
     const adresse = tjeneren();
     if (adresse) {
         const url = `${adresse}?n=${encodeURIComponent(minNokkel())}`,
@@ -75,6 +86,14 @@ const finnFram = async () => {
     return alene();
 };
 const tall = (n: number) => Math.floor(Math.random() * n);
+/** En kopi av eleven, rett utenfor østporten i prøvebyen. */
+const iNybyen = () => {
+    const sp = hentSpiller('felles') ?? hentSpiller() ?? nySpiller(folkenavn(0), 1),
+        [ost] = PORTER;
+    Object.assign(sp, { x: BYMIDT.x + ost.x + 33, z: BYMIDT.z + ost.z - 22 });
+    for (const k of ['iland', 'hilst', 'mottatt', 'lagd:sverd1']) sp.gjort[k] ||= 1;
+    return { sp, w: egenVerden(), hvor: 'alene' as const };
+};
 const alene = () => {
     const v = hentVerden();
     return {
@@ -170,10 +189,12 @@ export function TaakelandetPage() {
             // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
             if (f.timer) s.samfunn.varBorte(f.timer / 8);
             if (f.si) s.tavle.si(`${f.si} Du spiller alene.`, 'varsel');
-            s.lagre = () => {
-                lagreSpiller(sp, hvor);
-                lagreVerden(w, hvor);
-            };
+            if (NYBY.natt) s.himmel.klokke = 20;
+            if (!NYBY.paa)
+                s.lagre = () => {
+                    lagreSpiller(sp, hvor);
+                    lagreVerden(w, hvor);
+                };
             if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
             // Boka først. Landet bygges ferdig bak den, mens eleven velger navn og hår.
             settSpill({ s, ikon: {} });

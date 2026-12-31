@@ -4,6 +4,7 @@
 import { LEIR, STORVARDEN, TROLLPLASS, VOGNA } from './aasfolk';
 import { BAATEN, LEIR as ELVLEIR, PLASSEN, SIVET, ULVEKRUKKA, VRAKET } from './elvfolk';
 import { BASERADIUS } from './baser';
+import { NYBY, nybyOpptatt } from './nyby';
 import {
     BYRADIUS,
     DALGROTTA,
@@ -16,6 +17,7 @@ import {
     hoyde,
     landIPunkt,
     veiVed,
+    elvFraByen,
 } from './kart';
 import { funnRundt } from './funn';
 import { tjernVed } from './former';
@@ -156,6 +158,7 @@ export const tetthet = (x: number, z: number, h: number) =>
 
 /** Er det plass her, med `kant` meter ekstra til veier, elver og steder? */
 export const ledig = (x: number, z: number, h: number, kant: number, bratt: number) => {
+    if (NYBY.paa && nybyOpptatt(x, z, kant, elvFraByen)) return false;
     if (h < 1.6 || x * x + z * z < (BYRADIUS + 7 + kant) ** 2) return false;
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z + 8) < 31 + kant) return false;
     if (Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) < 22 + kant) return false;

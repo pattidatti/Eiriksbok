@@ -14,6 +14,7 @@ import {
     veiVed,
     type Land,
 } from './kart';
+import { vedNyby } from './nyby';
 import {
     BAKHOLDTID,
     FOLGE,
@@ -119,6 +120,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (!b || rutetall(i, j, 23) > b.tett * trykk) return null;
     if (Math.hypot(x, z) < BYRADIUS + 62 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 50)
         return null;
+    if (vedNyby(x, z, 45)) return null;
     if (storleirNaer(x, z, 60) || festningNaer(x, z, 95) || gruveVed(x, z, 62)) return null;
     if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
