@@ -450,7 +450,7 @@ const PRAT = [
         'Tar du med lue? Det er kaldt der nede.',
     ],
     HJEM = [
-        'Skal du til byen? Jeg vil også!',
+        'Skal du til Klokkeheim? Jeg vil også!',
         'Jeg taper også hele tida. Det går over.',
         'Kjøp suppe! Masse suppe!',
         'Han blir trøtt når han har slått. Slå da!',

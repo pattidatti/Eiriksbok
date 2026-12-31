@@ -146,7 +146,7 @@ const store = (s: Eier): Record<StortId, Stort> => {
         har = (ting: 'gripekrok' | 'falskhale') => antall(s.sekk, ting) > 0;
     return {
         tyven: {
-            tittel: 'Tyven i byen',
+            tittel: 'Tyven i Klokkeheim',
             ikon: 'tegn:folk',
             start: 'Rolf på torget',
             lonn: 'Krona til tussekongen',
@@ -181,12 +181,12 @@ const store = (s: Eier): Record<StortId, Stort> => {
         haugen: {
             tittel: 'Haugen som gikk sin vei',
             ikon: 'gripekrok',
-            start: 'Borghild øst for byen',
+            start: 'Borghild øst for Klokkeheim',
             lonn: 'En pipe fra Borghild',
             trinn: h,
             ferdig: H.ferdig,
             kan: haug.kanBegynne(s),
-            laast: 'Gjør ferdig «Tyven i byen» først.',
+            laast: 'Gjør ferdig «Tyven i Klokkeheim» først.',
             steg: [
                 ['Borghild fortalte at huset hennes gikk', 'Snakk med Borghild', h >= H.opp],
                 [
@@ -209,7 +209,7 @@ const store = (s: Eier): Record<StortId, Stort> => {
         bryllupet: {
             tittel: 'Bryllupet i berget',
             ikon: 'falskhale',
-            start: 'Per Post vest for byen',
+            start: 'Per Post vest for Klokkeheim',
             lonn: 'Brudekrona til Astrid',
             trinn: b,
             ferdig: B.ferdig,
@@ -227,7 +227,7 @@ const store = (s: Eier): Record<StortId, Stort> => {
                     'Gikk inn i berget',
                     'Gå inn i berget når månen er oppe',
                     b >= B.inne,
-                    'Sørvest for byen, om natta',
+                    'Sørvest for Klokkeheim, om natta',
                 ],
                 [
                     'Stoppet bryllupet og fikk Astrid ut',
@@ -306,9 +306,9 @@ const storsidene = (s: Eier): Side[] => {
 /* ---------- den faste historien ---------- */
 const KAPITLER: [id: string, tittel: string, start: string, foerste: string][] = [
     ['oya', 'Øya der alt begynner', 'Tora på stranda', 'tora'],
-    ['byen', 'Veien til byen', 'Embla utenfor porten', 'by'],
+    ['byen', 'Veien til Klokkeheim', 'Embla utenfor porten', 'by'],
     ['natta', 'Den første natta', 'Ditt eget sted', 'ly'],
-    ['under', 'Det som bor under bakken', 'Byen og Dalgrotta', 'kast'],
+    ['under', 'Det som bor under bakken', 'Klokkeheim og Dalgrotta', 'kast'],
     ['landet', 'Ut i landet', 'Hele landet', 'ridedyr'],
 ];
 const eventyret = (s: Spiller): Side[] => {
@@ -366,7 +366,7 @@ const mestrene = (s: Spiller): Side[] => {
                 gruppe: 'mestre' as const,
                 tittel: `Prøvene hos ${MESTER[m].navn}`,
                 ikon: `skilt:${sted.id}`,
-                start: `${MESTER[m].navn}, ${sted.navn.toLowerCase()} i byen`,
+                start: `${MESTER[m].navn}, ${sted.navn.toLowerCase()} i Klokkeheim`,
             };
         if (!p) return [{ ...felles, status: 'ferdig', steg: gjorte, skjult: 0 }];
         const venter = venterPaa(s, p),

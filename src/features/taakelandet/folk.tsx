@@ -10,7 +10,7 @@ import type { Spill } from './spill';
 
 const ADRESSE = 'https://bok.haaland.de/oving/taakelandet';
 const STEDER: Record<string, string> = {
-    by: 'I byen',
+    by: 'I Klokkeheim',
     hule: 'Nede i en hule',
     hav: 'Ute på havet',
     dal: 'I Dalen',

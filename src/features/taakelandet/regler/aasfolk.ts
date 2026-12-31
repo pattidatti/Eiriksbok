@@ -201,7 +201,7 @@ export const AASBOKA: Bok<Aasoppdrag> = {
     oppdrag: {
         varde: {
             tittel: 'Varden som lyver',
-            foer: ['Noe brenner i øst', 'Veien fra Byen mot Åsene'],
+            foer: ['Noe brenner i øst', 'Veien fra Klokkeheim mot Åsene'],
             start: 'Torgeir på veien til Åsene',
             ikon: 'solspeil',
             kobber: 260,

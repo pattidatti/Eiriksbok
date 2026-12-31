@@ -159,7 +159,7 @@ export class Perpost {
                 har: 0,
                 av: 1,
             });
-        if (kanBegynne(s.sp)) return m('se', 'Snakk med Per Post vest for byen');
+        if (kanBegynne(s.sp)) return m('se', 'Snakk med Per Post vest for Klokkeheim');
         if (!iGang(s.sp)) return null;
         if (t === TRINN.hjem) return m('hjem', 'Snakk med Per og Astrid');
         if (!this.hale)

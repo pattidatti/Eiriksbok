@@ -138,7 +138,7 @@ const hammer = () => {
 };
 const kost = () => {
     const b = ny();
-    stang(b, [0, 0, -0.55], [0, 0, 0.85], 0.02, 0.02, TREV, 6);
+    stang(b, [0, 0, -0.45], [0, 0, 0.85], 0.02, 0.02, TREV, 6);
     dreid(
         b,
         [

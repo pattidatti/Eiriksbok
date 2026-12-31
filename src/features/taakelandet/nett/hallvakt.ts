@@ -73,7 +73,8 @@ export class Hallvakt {
         if (!gyldigHallbud(slag, t, n, pris)) return this.nei(j, laas, 'Det går ikke an.');
         if (!this.laast(j, laas, slag === 'selg' ? [{ t, n }] : [], slag === 'kjop' ? n * pris : 0))
             return this.nei(j, laas, 'Det gikk ikke. Prøv en gang til.');
-        if (!this.v.iByen(j.id)) return this.nei(j, laas, 'Du må være i Handelshallen i Byen.');
+        if (!this.v.iByen(j.id))
+            return this.nei(j, laas, 'Du må være i Handelshallen i Klokkeheim.');
         if (!naa && h.bud.filter((b) => b.eier === j.id).length >= MAKSBUD)
             return this.nei(j, laas, `Du kan ha ${MAKSBUD} ting ute på en gang.`);
         const { faar, handlet } = leggUt(

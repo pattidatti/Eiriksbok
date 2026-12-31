@@ -493,7 +493,7 @@ export class Samfunn {
         lyd('niva');
         this.s.feiring.start(
             'Et stykke land er ditt',
-            'Finn et sted du liker utenfor byen',
+            'Finn et sted du liker utenfor Klokkeheim',
             'skilt:tomt'
         );
         this.s.nett?.lagre();
@@ -646,7 +646,7 @@ export class Samfunn {
             return s.tavle.si('Vil du bo akkurat her? Trykk en gang til.');
         }
         lyd('nei');
-        s.tavle.si(this.tips || 'Gå litt lenger ut fra byen først.', 'varsel');
+        s.tavle.si(this.tips || 'Gå litt lenger ut fra Klokkeheim først.', 'varsel');
     }
     private slaNed() {
         const en = (l: string[]) => l[Math.floor(Math.random() * l.length)];

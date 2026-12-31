@@ -201,7 +201,7 @@ export const MAAL: Maal[] = [
     til('baat', 'Gjør båten ferdig', 'tegn:baat', 'oy:baat', 1, 'oy:baat', ['iland']),
     til('reis', 'Seil til fastlandet', 'tegn:baat', 'iland', 1, 'oy:baat'),
     // Byen og mestrene. Embla ser deg fra knausen, og det første sverdet smir du av malm du har hakket selv.
-    til('by', 'Gå mot byen. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
+    til('by', 'Gå mot Klokkeheim. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
     til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['prove:smed1', 'skjote', 'teig', 'kjempe:dal']),
     til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
     til('skjote', 'Torkel har et stykke land til deg', 'skilt:tomt', 'skjote', 1, 'mester:tomt', ['teig']),

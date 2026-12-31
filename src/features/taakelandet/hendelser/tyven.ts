@@ -285,7 +285,7 @@ export class Tyven {
             har,
             av,
         });
-        if (venter) return m('rolf', 'Snakk med Rolf på torget i Byen', '', 'tegn:folk');
+        if (venter) return m('rolf', 'Snakk med Rolf på torget i Klokkeheim', '', 'tegn:folk');
         switch (t) {
             case TRINN.spor:
                 return this.begge
@@ -766,7 +766,11 @@ export class Tyven {
         if (!this.festet && !this.prater) {
             this.festet = true;
             this.fest = 9;
-            s.feiring.start('Byen har fått tingene sine igjen', 'Takket være deg', 'tegn:folk');
+            s.feiring.start(
+                'Klokkeheim har fått tingene sine igjen',
+                'Takket være deg',
+                'tegn:folk'
+            );
         }
         for (const id of ['utroper', ...VITNER]) {
             const f = this.figuren(id);

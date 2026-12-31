@@ -195,7 +195,7 @@ export class Mestrene {
                 const h = this.hvor(p.mester);
                 lyd('fro', 0.6);
                 if (h && Math.hypot(h.x - s.jeg.x, h.z - s.jeg.z) > 9)
-                    s.tavle.si(`${MESTER[p.mester].navn} venter på deg i byen`, 'god');
+                    s.tavle.si(`${MESTER[p.mester].navn} venter på deg i Klokkeheim`, 'god');
                 s.tavle.endret();
             }
         this.klare = new Set(klare.map((p) => p.id));
