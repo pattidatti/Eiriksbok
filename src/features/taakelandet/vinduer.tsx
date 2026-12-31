@@ -15,6 +15,7 @@ import { Ramme } from './ramme';
 import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
 import { Degvindu, Plasser } from './sekkvindu';
+import { Hallen, Hallkasse } from './hallvindu';
 import { Kartvindu, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
 import { Loggvindu } from './logg';
 import { Flytt } from './flytt';
@@ -41,6 +42,7 @@ const Bank = ({ s, ikon }: Felles) => {
             under="Det som ligger her, kan ingen ta. Trykk på en ting for å flytte den."
             bred
         >
+            <Hallkasse s={s} />
             <div className="taake-to">
                 {!sekken && (
                     <div>
@@ -99,9 +101,12 @@ const SALG: Tingen[] = [
     'stjernemalm',
 ];
 const Marked = ({ s, ikon }: Felles) => {
-    const [fane, faner] = useMesterfaner(s, 'marked', [
+    const [iByen] = useState(() => s.mestrene.iByen),
+        [fane, faner] = useMesterfaner<'selg' | 'kjop' | 'hall'>(s, 'marked', [
             ['selg', 'Selg'],
             ['kjop', 'Kjøp'],
+            // Handelshallen ligger bare i markedshuset i Byen.
+            ...(iByen ? [['hall', 'Handelshallen'] as ['hall', string]] : []),
         ]),
         sp = s.sp,
         // Lista står stille så lenge vinduet er åpent. Ellers trykker du på raden som hoppet opp under
@@ -111,6 +116,19 @@ const Marked = ({ s, ikon }: Felles) => {
         tilSalgs = nykommer(sp) ? SALG.filter((t) => sp.gjort[t] || trengs(sp, t)) : SALG,
         [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
     if (fane === 'prover') return <Mestervindu s={s} ikon={ikon} m="marked" faner={faner} />;
+    if (fane === 'hall')
+        return (
+            <Ramme
+                s={s}
+                tittel="Handelshallen"
+                hvem="marked"
+                sier="Her handler dere med hverandre. Jeg passer på at ingen blir lurt."
+                bred
+                faner={faner}
+            >
+                <Hallen s={s} ikon={ikon} />
+            </Ramme>
+        );
     return (
         <Ramme
             s={s}

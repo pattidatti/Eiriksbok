@@ -32,7 +32,7 @@ export type Bysted = {
 };
 // prettier-ignore
 export const BYSTEDER = [
-    { id: 'marked', rolle: 'marked', navn: 'Markedet', skilt: 'kurv', farge: '#a8482f', hvem: 'Solveig', gjor: 'Kjøp og selg' },
+    { id: 'marked', rolle: 'marked', navn: 'Markedet', skilt: 'kurv', farge: '#a8482f', hvem: 'Solveig', gjor: 'Handelshallen' },
     { id: 'smie', rolle: 'smed', navn: 'Smia', skilt: 'ambolt', farge: '#3c4a63', hvem: 'Embla', gjor: 'Smed' },
     { id: 'bank', rolle: 'bank', navn: 'Banken', skilt: 'mynt', farge: '#2f5f7c', hvem: 'Birk', gjor: 'Passer på penger' },
     { id: 'vertshus', rolle: 'vert', navn: 'Vertshuset', skilt: 'seng', farge: '#7c3a52', hvem: 'Marit', gjor: 'Mat og seng' },

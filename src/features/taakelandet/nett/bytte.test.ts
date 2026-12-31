@@ -2,7 +2,8 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { nyeste } from '../lagring';
-import { forGammel, fullfor, laas, losne, type Bunke } from '../regler/bytte';
+import { erHallaas, forGammel, fullfor, laas, losne, type Bunke } from '../regler/bytte';
+import type { Hall } from '../regler/hallen';
 import { nySpiller, type Spiller } from '../regler/spiller';
 import { antall, legg, tomSekk, type Tingen } from '../regler/ting';
 import { lagTilfeldig } from '../regler/tall';
@@ -13,6 +14,7 @@ import { Tjener } from './tjener';
 const VARER: Tingen[] = ['jern', 'silke', 'suppe'];
 const kopi = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
+let hallnr = 1;
 /** En maskin med spillet på: det i minnet, det i nettleseren, og beskjeder som er på vei begge veier. */
 class Maskin {
     sp: Spiller;
@@ -25,11 +27,11 @@ class Maskin {
     inn: Ut[] = [];
     fikk = 0;
     private linje = 0;
-    constructor(
-        public t: Tjener,
-        readonly id: number,
-        sp: Spiller
-    ) {
+    t: Tjener;
+    readonly id: number;
+    constructor(t: Tjener, id: number, sp: Spiller) {
+        this.t = t;
+        this.id = id;
         this.sp = sp;
         this.disk = kopi(sp);
     }
@@ -66,6 +68,13 @@ class Maskin {
         this.lagre();
         this.ut.push(['godta', this.bud]);
     }
+    /** Det samme som `laasOgSend` i nett/hallen.ts. */
+    hall(gir: Bunke[], penger: number, p: (id: number) => unknown[]) {
+        const id = -hallnr++;
+        if (this.sp.bytte || !this.paa || !laas(this.sp, id, gir, penger)) return;
+        this.lagre();
+        this.ut.push(p(id));
+    }
     /** Én beskjed kommer fram til tjeneren. */
     fram() {
         const p = this.ut.shift();
@@ -78,10 +87,11 @@ class Maskin {
         if (u[0] === 'handel') {
             this.bud = u[1];
             this.mitt = [u[4][0], u[4][1]];
-            if (this.sp.bytte && this.sp.bytte.id < u[1]) (losne(this.sp), this.lagre());
+            if (this.sp.bytte && !erHallaas(this.sp.bytte) && this.sp.bytte.id < u[1])
+                (losne(this.sp), this.lagre());
         } else if (u[0] === 'handelslutt') {
             this.bud = 0;
-            if (this.sp.bytte) (losne(this.sp), this.lagre());
+            if (this.sp.bytte && !erHallaas(this.sp.bytte)) (losne(this.sp), this.lagre());
         } else if (u[0] === 'byttet') {
             if (fullfor(this.sp, { id: u[1], faar: u[2], penger: u[3] })) {
                 this.fikk++;
@@ -316,5 +326,87 @@ describe('byttet', () => {
         // Prøven er bare verdt noe hvis det faktisk ble byttet, og brutt, mange ganger.
         expect(ferdige).toBeGreaterThan(200);
         expect(brudd).toBeGreaterThan(400);
+    });
+    it('mister og dobler aldri noe i Handelshallen heller, uansett når nettet ryker', () => {
+        let brudd = 0,
+            handler = 0;
+        for (let fro = 1; fro <= 150; fro++) {
+            const r = lagTilfeldig(fro * 7919),
+                { L, a, b, alt, klokke, fram } = to(),
+                n = (m: number) => Math.floor(r() * m),
+                begge = [a, b],
+                paa = (m: Maskin) => {
+                    m.koble(r() < 0.5);
+                    m.ut.push(['p', 20, 0, 0, 0, 0]);
+                };
+            for (const m of begge) m.ut.push(['p', 20, 0, 0, 0, 0]);
+            alt();
+            const hallen = () =>
+                L.hall() ? (JSON.parse(L.hall()!) as Hall) : { bud: [], kasser: {} };
+            for (let i = 0; i < 160; i++) {
+                const m = begge[n(2)],
+                    q = r();
+                fram(50);
+                if (!m.paa) {
+                    if (q < 0.25) paa(m);
+                } else if (q < 0.35) m.fram();
+                else if (q < 0.62) m.les();
+                else if (q < 0.75) a.t.steg();
+                else if (q < 0.9) {
+                    // Så billig at det ikke blir noen avgift. Da skal hver eneste mynt stemme.
+                    const t = VARER[n(3)],
+                        antallet = 1 + n(6),
+                        pris = 1 + n(3),
+                        naa = n(2);
+                    if (r() < 0.5)
+                        m.hall([{ t, n: antallet }], 0, (id) => [
+                            ...['hallbud', id, 'selg', t, antallet, pris, naa],
+                        ]);
+                    else
+                        m.hall([], antallet * pris, (id) => [
+                            ...['hallbud', id, 'kjop', t, antallet, pris, naa],
+                        ]);
+                } else if (q < 0.93) m.hall([], 0, (id) => ['hallhent', id]);
+                else if (q < 0.945) {
+                    const mitt = hallen().bud.find((o) => o.eier === m.id);
+                    if (mitt) m.ut.push(['hallslett', mitt.id]);
+                } else if (q < 0.96) m.lagre();
+                else if (q < 0.985) {
+                    m.brudd(r() < 0.6);
+                    brudd++;
+                } else if (q < 0.99) {
+                    const t = new Tjener(L, klokke);
+                    for (const o of begge) {
+                        o.brudd(false);
+                        o.t = t;
+                    }
+                }
+            }
+            for (const m of begge) if (!m.paa) m.koble(r() < 0.5);
+            alt();
+            for (const m of begge) if (m.sp.bytte) m.ut.push(['utfall', m.sp.bytte.id]);
+            alt();
+            const h = hallen(),
+                kasser = Object.values(h.kasser);
+            handler += kasser.length;
+            for (const m of begge) expect(m.sp.bytte, `frø ${fro}`).toBeUndefined();
+            for (const t of VARER)
+                expect(
+                    eier(a.sp, t) +
+                        eier(b.sp, t) +
+                        h.bud.reduce((x, o) => x + (o.slag === 'selg' && o.t === t ? o.n : 0), 0) +
+                        kasser.reduce((x, k) => x + (k.varer.find((p) => p.t === t)?.n ?? 0), 0),
+                    `frø ${fro} ${t}`
+                ).toBe(40);
+            expect(
+                a.sp.penger +
+                    b.sp.penger +
+                    h.bud.reduce((x, o) => x + (o.slag === 'kjop' ? o.n * o.pris : 0), 0) +
+                    kasser.reduce((x, k) => x + k.penger, 0),
+                `frø ${fro} penger`
+            ).toBe(120);
+        }
+        expect(brudd).toBeGreaterThan(300);
+        expect(handler).toBeGreaterThan(60);
     });
 });

@@ -2,8 +2,9 @@
 
 import { lyd } from '../lyd';
 import {
-    BUDMAKS,
     BUDPLASSER,
+    budmaks,
+    erHallaas,
     fullfor,
     harDet,
     harPlass,
@@ -78,7 +79,7 @@ export class Byttet {
         const p = this.gir.find((q) => q.t === t);
         if (!p && this.gir.length >= BUDPLASSER) return void lyd('nei');
         const naa = p?.n ?? 0,
-            blir = Math.max(0, Math.min(naa + n, antall(this.s.sp.sekk, t), BUDMAKS));
+            blir = Math.max(0, Math.min(naa + n, antall(this.s.sp.sekk, t), budmaks(t)));
         if (blir === naa) return void lyd('nei');
         this.gir = p
             ? this.gir.map((q) => (q === p ? { t, n: blir } : q)).filter((q) => q.n)
@@ -179,25 +180,28 @@ export class Byttet {
                 }
                 this.oppe = { bud, med, navn, mitt, ditt };
                 // Budet har fått et nytt nummer, så det du godtok, blir det aldri noe av.
-                if (s.sp.bytte && s.sp.bytte.id < bud) this.tilbake();
+                if (s.sp.bytte && !erHallaas(s.sp.bytte) && s.sp.bytte.id < bud) this.tilbake();
                 if (ny) s.vindu('bytte');
                 break;
             }
             case 'handelslutt':
                 this.oppe = null;
-                this.tilbake();
+                if (!erHallaas(s.sp.bytte)) this.tilbake();
                 if (u[1]) s.tavle.si(u[1], 'varsel');
                 s.lukk('bytte');
                 break;
             case 'byttet': {
                 const rest = fullfor(s.sp, { id: u[1], faar: u[2], penger: u[3] });
                 if (!rest) break;
-                if (rest.length) s.leggHaug(s.jeg.x, s.jeg.z, rest);
+                this.paaBakken(rest);
                 this.lagre();
-                this.oppe = null;
-                s.lukk('bytte');
                 lyd('mynt');
-                s.tavle.si('Byttet er gjort!', 'god');
+                if (u[1] < 0) this.n.hall.ferdig(u[3]);
+                else {
+                    this.oppe = null;
+                    s.lukk('bytte');
+                    s.tavle.si('Byttet er gjort!', 'god');
+                }
                 for (const p of u[2]) s.tavle.si(TING[p.t].navn, 'god', p.t, p.n);
                 break;
             }
@@ -211,8 +215,19 @@ export class Byttet {
         const { s } = this;
         if (!s.sp.bytte) return;
         const rest = losne(s.sp);
-        if (rest.length) s.leggHaug(s.jeg.x, s.jeg.z, rest);
+        this.paaBakken(rest);
         this.lagre();
+    }
+    /** Var både sekken og banken full, ligger resten ved siden av deg, én haug for hver ting. */
+    private paaBakken(rest: Bunke[]) {
+        const { jeg } = this.s;
+        [...new Set(rest.map((p) => p.t))].forEach((t, i) =>
+            this.s.leggHaug(
+                jeg.x + 3 * i,
+                jeg.z,
+                rest.filter((p) => p.t === t)
+            )
+        );
     }
     private lagre() {
         this.s.lagre?.();

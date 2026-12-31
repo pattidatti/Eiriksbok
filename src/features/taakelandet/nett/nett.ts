@@ -14,6 +14,7 @@ import type { Verden } from '../regler/verden';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
 import { Byttet } from './byttet';
+import { Hallen } from './hallen';
 import { kan } from '../regler/evner';
 import { DOGN } from '../scene/himmel';
 import { verdenstid } from '../scene/kjemper';
@@ -38,6 +39,7 @@ export class Nett {
     readonly id: number;
     readonly andre: Andre;
     readonly bytte: Byttet;
+    readonly hall: Hallen;
     readonly teiger = new Map<number, AndresTeig>();
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
@@ -84,6 +86,7 @@ export class Nett {
         this.id = start.id;
         this.andre = new Andre(s);
         this.bytte = new Byttet(s, this);
+        this.hall = new Hallen(s, this);
         this.hekt(ws);
     }
     /** Tjeneren vet ikke hvor vi er: vi er nettopp koblet på, gikk inn i en hule, eller noen kom nær. Da sier
@@ -172,14 +175,14 @@ export class Nett {
         if (haster) this.haster = true;
     }
     gikkInn(fro: number) {
-        this.bytte();
+        this.byttRom();
         this.si(['hule', fro], true);
     }
     gikkUt() {
-        this.bytte();
+        this.byttRom();
         this.si(['ut'], true);
     }
-    private bytte() {
+    private byttRom() {
         this.bytter++;
         this.nyP = true;
         this.styrt = false;
@@ -513,6 +516,10 @@ export class Nett {
                 s.sp.sekk = tilTolv(u[1]);
                 s.mistetIngenting();
                 return;
+            case 'hall':
+            case 'hallsolgt':
+            case 'hallkasse':
+                return this.hall.ut(u);
             case 'byttspor':
             case 'handel':
             case 'handelslutt':

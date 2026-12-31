@@ -95,6 +95,7 @@ import {
     type Verden,
 } from '../regler/verden';
 import { Handelen, taImotUtfall } from './handel';
+import { Hallvakt } from './hallvakt';
 import {
     FLAGG,
     FOLGE_MAKS,
@@ -106,11 +107,13 @@ import {
     type Ut,
 } from './pakker';
 
-export type Rad = { tabell: 'spiller' | 'teig' | 'verden'; id: number; d: string };
+export type Rad = { tabell: 'spiller' | 'teig' | 'verden' | 'hall'; id: number; d: string };
 export type Lager = {
     spiller: (id: number) => string | null;
     teiger: () => { id: number; d: string }[];
     verden: () => string | null;
+    /** Alt som ligger ute i Handelshallen, i én rad. */
+    hall: () => string | null;
     skriv: (l: Rad[]) => void;
 };
 type Lagret = { s: Spiller; sist: number; venner: number[]; rant: string; utfall?: Utfall };
@@ -234,6 +237,7 @@ export class Tjener {
     w: Verden;
     naa = 0;
     private lager: Lager;
+    private hall: Hallvakt;
     private handel = new Handelen({
         hent: (id) => this.inne.get(id),
         naa: () => this.naa,
@@ -267,6 +271,19 @@ export class Tjener {
     constructor(lager: Lager, klokke: () => number = Date.now) {
         this.lager = lager;
         this.klokke = klokke;
+        this.hall = new Hallvakt(lager.hall(), {
+            hent: (id) => this.inne.get(id),
+            dag: () => this.w.dag,
+            iByen: (id) => {
+                const j = this.inne.get(id);
+                return !!j && !j.rom && Math.hypot(j.x, j.z) < BYRADIUS + 12;
+            },
+            lagre: (hall, j) => {
+                this.skitten('hall', 1, hall);
+                if (j) this.skitten('spiller', j.id, j.l);
+                this.lagre();
+            },
+        });
         const d = lager.verden();
         const v = d ? (JSON.parse(d) as { w: Verden; tid: number }) : null;
         this.w = v?.w ?? startVerden(Math.floor(klokke() / 1000) % 1e6, BYFOLK);
@@ -334,6 +351,7 @@ export class Tjener {
         if (t) this.besok(t);
         j.ko.push(['hei', id, l.s, this.w, t ?? null, []], ['ur', this.klokke()]);
         if (!rad) this.skitten('spiller', id, l);
+        this.hall.kom(j);
         if (this.takt !== 0.4) j.ko.push(['takt', this.takt]);
         // En telefon som låser seg, mister kontakten. Da skal du ikke miste følget også.
         const p = this.nyss.get(id),
@@ -572,6 +590,14 @@ export class Tjener {
                 return this.handel.godta(j, p[1]);
             case 'byttslutt':
                 return this.handel.slutt(j.id, 'Den andre gikk fra byttet.');
+            case 'hall':
+                return this.hall.vis(j);
+            case 'hallbud':
+                return this.hall.bud(j, p[1], p[2], p[3], p[4], p[5], !!p[6]);
+            case 'hallhent':
+                return this.hall.hent(j, p[1]);
+            case 'hallslett':
+                return this.hall.slett(j, p[1]);
             case 'utfall':
                 return this.handel.svar(j, p[1]);
             case 'flytt':
@@ -1547,6 +1573,7 @@ export class Tjener {
         if (this.sidenVerden > 600) {
             this.sidenVerden = 0;
             this.gaaFram(600 / 86400);
+            this.hall.rydd();
             this.verdenEndret = true;
         }
         if (this.verdenEndret && this.runde % 8 === 0) {

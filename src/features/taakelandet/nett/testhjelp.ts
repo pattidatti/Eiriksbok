@@ -11,6 +11,7 @@ const minne = () => {
             spiller: (id) => d.get(`spiller${id}`)?.d ?? null,
             teiger: () => [...d.values()].filter((r) => r.tabell === 'teig'),
             verden: () => d.get('verden1')?.d ?? null,
+            hall: () => d.get('hall1')?.d ?? null,
             skriv: (l) => {
                 L.n += l.length;
                 for (const r of l) d.set(r.tabell + r.id, JSON.parse(JSON.stringify(r)));
