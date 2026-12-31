@@ -249,6 +249,8 @@ const LYDEN: Record<Storslag, Parameters<typeof lyd>[0]> = {
     virvel: 'sving',
     ildsving: 'brann',
     ildspor: 'brann',
+    flom: 'skvulp',
+    kulper: 'skvulp',
 };
 
 export class Festningene {
@@ -392,7 +394,7 @@ export class Festningene {
             stov =
                 PREG[
                     FESTNINGER.find((f) => f.sjef === k.verv)?.id ??
-                        (k.verv === 'gneist' ? 'ild' : 'skog')
+                        (k.verv === 'gneist' ? 'ild' : k.verv === 'anders' ? 'kyst' : 'skog')
                 ].stov,
             en = (slag: Pynteslag, r = k.r): Pynt => ({
                 slag,
@@ -407,6 +409,7 @@ export class Festningene {
         for (const [i, q] of alle.entries())
             if (navn === 'stokk') nye.push(en('stokk'));
             else if (navn === 'bolge') nye.push(en('bolge', q.form === 'bane' ? q.v : 0));
+            else if (navn === 'flom') nye.push({ ...en('bolge'), x: q.x, z: q.z });
             else if (navn === 'anker') nye.push(en('anker'));
             else if (navn === 'rot') nye.push({ ...en('rot', k.r + i), x: q.x, z: q.z, s: 1.05 });
             else if (navn === 'glohagl')
@@ -443,6 +446,17 @@ export class Festningene {
         lyd(LYDEN[navn], 0.9);
         lyd('dunk', 0.9);
         const steder = nye.filter((q) => !['stokk', 'streng', 'anker', 'bolge'].includes(q.slag));
+        // Vannet spruter høyt opp av hver kulp.
+        for (const q of navn === 'kulper' ? alle : [])
+            for (let n = 0; n < 4; n++)
+                s.effekter.sprut(
+                    q.x + Math.sin(n * 1.571) * n * 0.45,
+                    gulv(q.x, q.z) + 0.2,
+                    q.z + Math.cos(n * 1.571) * n * 0.45,
+                    9,
+                    n % 2 ? '#e4f2f4' : '#7fb4c4',
+                    { fart: 2.6, opp: 11, s: 0.34 }
+                );
         for (const q of steder.length
             ? steder.filter((_, i) => i % 3 === 0 || steder.length < 12)
             : [en('is')])

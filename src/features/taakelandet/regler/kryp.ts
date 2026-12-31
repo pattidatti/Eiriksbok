@@ -55,7 +55,7 @@ export type Tilstand =
  */
 export type Verv = 'vakt' | 'kaster' | 'skjold' | Sjef | Bukkeslag;
 /** Sjefene i festningene. Hver av dem har to slag bare han har. */
-export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud' | 'gneist';
+export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud' | 'gneist' | 'anders';
 export type Sjefen = {
     navn: string;
     dyr: Dyr;
@@ -83,6 +83,8 @@ export const SJEFER: Record<Sjef, Sjefen> = {
     brud:   { navn: 'Brudgommen Gyllenhale', dyr: 'tusse', liv: 19, skade: 1.1, fart: 0.85, xp: 36, stor: 3.3, bred: 1.15, rekke: 4.3, varsel: 0.95, slag: ['ringdans', 'virvel'] },
     // Tussen som tenner den gale varden i Åsene. Han er sjef i en leir, og ikke i en festning.
     gneist: { navn: 'Gneisten',    dyr: 'tusse',     liv: 9,   skade: 1.05, fart: 0.9, xp: 20, stor: 2.5, bred: 0.9,  rekke: 3.6,  varsel: 0.85, slag: ['ildsving', 'ildspor'] },
+    // Han som druknet i Elva for førti år siden, og leter etter ringen sin.
+    anders: { navn: 'Anders',      dyr: 'tusse',     liv: 11, skade: 1,    fart: 0.62, xp: 20, stor: 2.35, bred: 0.85, rekke: 3.4,  varsel: 0.95, slag: ['flom', 'kulper'] },
 };
 /** Rekkefølgen går over nettet. Nye legges til sist, og det er plass til femten. */
 export const VERV: Verv[] = [
@@ -99,6 +101,7 @@ export const VERV: Verv[] = [
     'bukk',
     'bruse',
     'gneist',
+    'anders',
 ];
 export type Kryp = {
     id: number;
@@ -469,7 +472,9 @@ export type Storslag =
     | 'ringdans'
     | 'virvel'
     | 'ildsving'
-    | 'ildspor';
+    | 'ildspor'
+    | 'flom'
+    | 'kulper';
 /** `slag` på monsteret er 100 for hvert nummer her, pluss avstanden til eleven i kvarte meter. Nye legges til sist. */
 const KODER: Storslag[] = [
     'rot',
@@ -485,6 +490,8 @@ const KODER: Storslag[] = [
     'virvel',
     'ildsving',
     'ildspor',
+    'flom',
+    'kulper',
 ];
 /** Stokken fikk sitt eget tall før de andre slagene kom. */
 const STOKK = 3,
@@ -638,6 +645,21 @@ export const STORSLAG: Record<Storslag, Stor> = {
         tid: 1.5,
         kast: 6,
         soner: (k) => [-0.55, 0, 0.55].map((v) => banen(k, k.r + v, 17, 1.25)),
+    },
+    /** Anders: to bølger side om side, med tørt land midt imellom, og kulper på rekke som suger deg inn til ham. */
+    flom: {
+        tid: 1.5,
+        kast: 11,
+        soner: (k) =>
+            [-3.4, 3.4].map((d) => banen({ ...k, ...ut(k, k.r + Math.PI / 2, d) }, k.r, 20, 2)),
+    },
+    kulper: {
+        tid: 1.45,
+        kast: -8,
+        soner: (k) =>
+            [3.2, 7, 11.4, 16.4].map((d, i) =>
+                ringen(ut(k, k.r + (i % 2 ? 0.14 : -0.14), d), 1.7 + i * 0.4)
+            ),
     },
 };
 const iSone = (q: Sone, x: number, z: number, r: number) => {

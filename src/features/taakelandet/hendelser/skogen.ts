@@ -8,6 +8,7 @@ import { lyd } from '../lyd';
 import type { Naa } from '../maalene';
 import { dagnummer } from '../regler/festninger';
 import { STED, bakke } from '../regler/kart';
+import { E } from '../regler/elvfolk';
 import type { Gest, Replikk } from '../regler/krims';
 import type { Kryp } from '../regler/kryp';
 import { VEVVAKT } from '../regler/scener';
@@ -854,7 +855,10 @@ export class Skogen {
             return med(g, 'Snakk med Gunnhild', () => {
                 if (!v) {
                     this.til('vev', TRINN.vev.fakkel);
-                    this.siAlt(SIER.vevStart);
+                    this.siAlt([
+                        ...((s.sp.gjort['elv:krukke'] ?? 0) >= E.ferdig ? SIER.vevKjent : []),
+                        ...SIER.vevStart,
+                    ]);
                 } else if (v === TRINN.vev.fakkel)
                     this.si(
                         g,

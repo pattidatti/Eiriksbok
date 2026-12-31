@@ -54,12 +54,13 @@ const rundboks = (w: number, h: number, d: number, k: number) => {
 };
 
 /* ---------- hva hver del er laget av ---------- */
-/** Settes av den som bygger noe som ikke kan gjettes av fargen, for eksempel klær. */
+/** Settes av den som bygger noe som ikke kan gjettes av fargen, for eksempel klær. Svarer den -1, gjettes det. */
 export const stoffhint: { v: ((hex: string) => number) | null } = { v: null };
 /** Gjetter stoffet av fargen: brunt er tre, grått er stein, lyst er puss, og sterke farger er tak eller tøy. */
 export const emneAv = (h: string, form: string) => {
     const flat = form === 'BoxGeometry' || form === 'BufferGeometry';
-    if (stoffhint.v) return stoffhint.v(h);
+    const hint = stoffhint.v?.(h) ?? -1;
+    if (hint >= 0) return hint;
     F.set(h);
     const { h: tone, s, l } = F.getHSL(HSL, T.SRGBColorSpace);
     if (l > 0.8 && s < 0.75) return EMNE.puss;

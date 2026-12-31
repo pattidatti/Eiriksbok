@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
 import { beboere, lagHule } from '../regler/hule';
 import { FESTNINGER, dagnummer, fyllRing } from '../regler/festninger';
+import { jonsFiender } from '../regler/jonsflokk';
 import { VERV, livFor, nyttKryp, type Kryp } from '../regler/kryp';
 import { fyllStor, storleirVed } from '../regler/storleirer';
 import type { Manus } from '../regler/manus';
@@ -492,6 +493,34 @@ describe('tjeneren', () => {
         d.si(['hule', 5]);
         kjor(t, 0.5);
         expect(t.inne.get(4)!.rom).not.toBe(t.inne.get(1)!.rom);
+    });
+    it('slipper løs flokken når Jon roper, men aldri to flokker samtidig', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            h = lagHule(5);
+        for (const e of [a, b]) e.gaa(DALGROTTA.x, DALGROTTA.z + 5);
+        kjor(t, 1);
+        // Ute kommer ingen.
+        a.si(['jon', 0, 9]);
+        for (const e of [a, b]) {
+            e.gaa(h.rom[0].x, h.rom[0].z);
+            e.si(['hule', 5]);
+        }
+        kjor(t, 1);
+        a.si(['kryp', beboere(h).slice(0, 2)]);
+        kjor(t, 0.3);
+        const felt = () =>
+            (t as unknown as { felt: Map<string, { liste: Kryp[] }> }).felt.get(
+                t.inne.get(1)!.rom!
+            )!;
+        a.si(['jon', 0, 9]);
+        kjor(t, 0.2);
+        const n = jonsFiender(h, felt().liste).length;
+        expect(n).toBe(3);
+        a.si(['jon', 1, 9], ['jon', 1, 9]);
+        kjor(t, 0.2);
+        expect(jonsFiender(h, felt().liste).length).toBe(n);
     });
     it('lar ingen miste noe annet enn sekken, og bare én gang om dagen', () => {
         const { t } = ny(),

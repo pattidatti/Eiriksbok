@@ -381,6 +381,6 @@ export const skrog = (
                     t ** 3 * h * 0.55;
             return [Math.sin(a) * w, vendt ? -y : y, (u - 0.5) * l];
         };
-    toy(b, antall(14, 7), antall(9, 5), (u, v) => f(0)(vendt ? u : 1 - u, v), ute);
-    toy(b, antall(14, 7), antall(9, 5), (u, v) => f(0.07)(vendt ? 1 - u : u, v), inne);
+    toy(b, antall(14, 7), antall(9, 5), (u, v) => f(0)(vendt ? 1 - u : u, v), ute);
+    toy(b, antall(14, 7), antall(9, 5), (u, v) => f(0.07)(vendt ? u : 1 - u, v), inne);
 };

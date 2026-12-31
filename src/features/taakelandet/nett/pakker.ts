@@ -67,6 +67,8 @@ export type Inn =
     /** Hva klokka er hos meg. `hopp` er 1 når eleven har sovet, eller natta falt på fort. */
     | ['tid', klokke: number, hopp: 0 | 1]
     | ['hule', fro: number]
+    /** Jon ropte i Dalgrotta: flokken som kommer, og nivået ditt. */
+    | ['jon', flokk: number, niva: number]
     | ['ut']
     /** Du åpnet en port i hula. */
     /** Med `foer` var den åpen fra før, og går opp uten bråk. */

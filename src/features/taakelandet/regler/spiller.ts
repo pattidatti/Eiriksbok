@@ -1,6 +1,7 @@
 // Eleven i spillet: det som lagres, og de første målene.
 
 import { AASBOKA } from './aasfolk';
+import { ELVBOKA } from './elvfolk';
 import type { Teig } from './teig';
 import { BRYGGA, START } from './oya';
 import {
@@ -75,7 +76,8 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         z: START.z + ((utseende * 0.755) % 1) * 3,
     };
     s.liv = maksLiv(s);
-    s.gjort.trinn = s.gjort.kampxp = s.gjort.nyeveien = 1;
+    s.gjort.trinn = s.gjort.kampxp = 1;
+    s.gjort.nyeveien = 2;
     return s;
 };
 export const niva = (s: Spiller, f: Ferdighet) => nivaI(f, s.xp[f]);
@@ -210,6 +212,7 @@ export const MAAL: Maal[] = [
     til('rustning', 'Smi en hjelm av kobber', 'hjelm2', 'lagd:hjelm2', 1, 'mester:smed', ['lagd:hjelm3', 'kjempe:dal']),
     // Hver base har sin egen historie. Den som var forbi her før de kom, blir ikke sendt tilbake (`forbi:aas`).
     til('aasene', 'Dra til Åsene', 'solspeil', 'aas:varde', AASBOKA.oppdrag.varde.skritt.length, 'aas', ['forbi:aas']),
+    til('elva', 'Dra til Elva', 'krukkekurv', 'elv:krukke', ELVBOKA.oppdrag.krukke.skritt.length, 'elv', ['forbi:elv']),
     til('hule', 'Våg deg ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Finn bålet nede i rom 6', 'iskrystall', 'rom', 6, 'grotte'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
@@ -226,6 +229,7 @@ export const MAAL: Maal[] = [
 /** Så høyt nivå i kamp må du ha før historien sender deg dit. Er du lavere, kommer det neste målet først. */
 export const MAALNIVA: Record<string, number> = {
     aasene: 4,
+    elva: 8,
     hule: 4,
     rom: 4,
     kjempe: 11,
@@ -282,9 +286,11 @@ export const fornyMaal = (s: Spiller) => {
         if (g.hule || g['lagd:sverd1']) for (const k of BYEN) g[k] ??= 1;
         if ((g.rom ?? 0) > 5 || g['kjempe:dal']) g['gard:gammel'] ??= 1;
     }
-    if (!g.nyeveien) {
-        g.nyeveien = 1;
-        if (g.hule || g['kjempe:dal']) g['forbi:aas'] = 1;
+    if ((g.nyeveien ?? 0) < 2) {
+        // Åsene kom først, og så Elva.
+        if (!g.nyeveien && (g.hule || g['kjempe:dal'])) g['forbi:aas'] = 1;
+        if (g['kjempe:dal']) g['forbi:elv'] = 1;
+        g.nyeveien = 2;
     }
     for (const l of LYSENE) if (g[l.gjort]) g[`lys:${l.id}`] ??= 1;
     // Lukket eleven spillet midt i turen over, står hen på brygga.

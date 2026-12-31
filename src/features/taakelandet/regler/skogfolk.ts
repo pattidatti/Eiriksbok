@@ -139,6 +139,8 @@ export const SIER = {
         ['gunnhild', 'Øksa biter ikke på vevet. Men ild gjør det.', 'prate'],
         ['gunnhild', 'Lag en fakkel! Kvae finner du på stokkene.', 'peke'],
     ],
+    /** Har du hjulpet dem ved Elva, har ryktet gått foran deg. */
+    vevKjent: [['gunnhild', 'Det er deg som fant Jon! Eilif fortalte det.', 'vinke']],
     vevVent: ['Tre og kvae. Så har du en fakkel.', 'Skynd deg. Han er redd for høyder.'],
     vevKlar: ['Fin fakkel! Han henger nord for porten.'],
     vevHenger: ['Hallo? Er det noen der nede?', 'Ikke se ned, Vetle. Ikke se ned.', 'Det klør!'],

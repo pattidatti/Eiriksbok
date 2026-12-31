@@ -7,6 +7,7 @@ import * as brua from './brutroll';
 import * as krims from './krims';
 import * as skog from './skogfolk';
 import { AASBOKA } from './aasfolk';
+import { ELVBOKA } from './elvfolk';
 import { ferdige } from './fortelling';
 import { BASER } from './baser';
 import { hvemEr } from './byfolk';
@@ -68,7 +69,9 @@ export type Provested =
     | 'skogen'
     /** Historiene i Åsene og ved Elva. */
     | 'aas'
-    | 'elv';
+    | 'elv'
+    /** Jon i Dalgrotta. */
+    | 'jon';
 export type Krav = {
     /** Det som telles, med få ord. */
     navn: string;
@@ -191,7 +194,8 @@ const HJULPET: Krav = {
         (Object.keys(skog.TRINN) as skog.Skogoppdrag[]).filter(
             (o) => skog.trinnet(s, o) >= skog.TRINN[o].ferdig
         ).length +
-        ferdige(s, AASBOKA),
+        ferdige(s, AASBOKA) +
+        ferdige(s, ELVBOKA),
     sted: 'krims',
     raad: () => 'Hjelp Rolf på torget',
 };

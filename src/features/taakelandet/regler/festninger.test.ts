@@ -408,6 +408,17 @@ describe('de store slagene', () => {
         // Ankeret går over hodet på den som står tett inntil.
         const anker = lader('anker');
         expect([2, 8, 13].map((d) => treffesAv(anker, d, 0))).toEqual([false, true, false]);
+        // Mellom de to bølgene til Anders er det tørt, og kulpene kan du gå rundt.
+        const flom = lader('flom');
+        expect([0, 3.4, -3.4, 7].map((x) => treffesAv(flom, x, 9))).toEqual([
+            false,
+            true,
+            true,
+            false,
+        ]);
+        const kulper = lader('kulper');
+        expect(treffesAv(kulper, 0, 7)).toBe(true);
+        expect(treffesAv(kulper, 4, 7)).toBe(false);
         // I mørket er du bare trygg i de tre lyse flekkene.
         const skjul = lader('skjul');
         expect(tryggeSoner(skjul)).toHaveLength(3);

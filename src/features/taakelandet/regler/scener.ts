@@ -59,6 +59,13 @@ export const AASVOGN = strid('aasvogn', 4),
     GNEISTEN: Kort = { ...strid('gneisten', 7), sjef: true },
     AASULVER = strid('aasulver', 7),
     AASTROLL = strid('aastroll', 7);
+/** Kampene ved Elva. Se elvfolk.ts. */
+export const ELVBRYGGE = strid('elvbrygge', 8),
+    ELVULVER = strid('elvulver', 8),
+    ELVLEIR = strid('elvleir', 9),
+    ELVTROLL = strid('elvtroll', 9),
+    ELVBAAT = strid('elvbaat', 9),
+    ANDERS: Kort = { ...strid('anders', 10), sjef: true };
 /** Kort som ikke ligger i bunken, men som tjeneren må kjenne. */
 export const EGNE_KORT = [
     ENGTYVER,
@@ -72,4 +79,10 @@ export const EGNE_KORT = [
     GNEISTEN,
     AASULVER,
     AASTROLL,
+    ELVBRYGGE,
+    ELVULVER,
+    ELVLEIR,
+    ELVTROLL,
+    ELVBAAT,
+    ANDERS,
 ];
