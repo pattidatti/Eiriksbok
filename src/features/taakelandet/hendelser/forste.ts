@@ -374,7 +374,7 @@ export const mottaket: Scene = {
                     f.gjor = 'prate';
                 }
                 if (fase === 'smi') {
-                    if (s.feiring.naa || s.tavle.s.vindu) t = 0;
+                    if (s.feiring.naa || s.lager.naa || s.tavle.s.vindu) t = 0;
                     if (klart(s.sp, sverdet)) bytt('ferdig');
                     else if (harSverd()) {
                         if (t > 0.6) si1(3, 'Se på deg! Vis meg det.', 3);

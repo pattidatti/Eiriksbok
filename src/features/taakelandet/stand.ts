@@ -126,6 +126,8 @@ export type Stand = {
     tips: string;
     /** Det du holder på å bygge. */
     bygger: Valg | null;
+    /** Det du står og lager: nummer `nr` av `av`. */
+    lager: { navn: string; ikon: string; nr: number; av: number } | null;
     /** Knappen som passer akkurat nå. Den lyser, og på maskin vises tasten. */
     vink: Vink | null;
     /** Sist skjoldet ble løftet: nummeret, og hvor lenge det er til neste gang. */
@@ -163,6 +165,7 @@ export class Tavle {
         trackpad: false,
         tips: '',
         bygger: null,
+        lager: null,
         vink: null,
         vern: null,
         slaar: 'vaapen',

@@ -26,7 +26,14 @@ import { VAKTPLASS, halmmann, vaapenstativ } from './vaktplass';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
 export type Sone =
-    | { slag: 'benk'; benk: Benk; x: number; z: number; r: number }
+    | {
+          slag: 'benk';
+          benk: Benk;
+          x: number;
+          z: number;
+          r: number;
+          mot?: { x: number; z: number; naer: number };
+      }
     | {
           slag:
               | 'marked'
@@ -473,7 +480,14 @@ export class By {
             skiltpaa(benk as Bystedid, q);
             sett(sted, x, z, q.ry, undefined, 1, 0.12);
             vegg(x, z, l, b, q.ry, h);
-            this.soner.push({ slag: 'benk', benk, x: sx, z: sz, r: 2.1 });
+            this.soner.push({
+                slag: 'benk',
+                benk,
+                x: sx,
+                z: sz,
+                r: 2.1,
+                mot: { x, z, naer: b / 2 + 0.45 },
+            });
             const staa = (slag: string, ex: number, ez: number, hvem: object, r = q.ry) => {
                 const [px, pz] = q.inn(ex, ez);
                 this.arbeid.push({ slag, x: px, z: pz, r, y: 0.17, ...hvem });
@@ -501,7 +515,14 @@ export class By {
             sett('gryte', gx, gz, a);
             vegg(gx, gz, 1.6, 1.4, a, 1.2);
             const [sx, sz] = paa(a, d - 2.5);
-            this.soner.push({ slag: 'benk', benk: 'gryte', x: sx, z: sz, r: 2.3 });
+            this.soner.push({
+                slag: 'benk',
+                benk: 'gryte',
+                x: sx,
+                z: sz,
+                r: 2.3,
+                mot: { x: gx, z: gz, naer: 1.35 },
+            });
             this.baal.push(new Ildsted(gx, H + 0.5, gz, 0.72, 0.38));
             skilt('gryte', 'stolpe', [gx, gz], a + Math.PI, -2.8, -1.2, 3.3);
             const [kx, kz] = paa(a, d + 1.7);

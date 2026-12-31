@@ -649,6 +649,57 @@
     line-height: 1.1;
     animation: taake-opp 0.22s ease-out;
 }
+/* Streken mens du lager noe. Den står der knappen for å bruke ellers står. */
+.taake-lager {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b) + 4.6em);
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: min(19em, calc(100% - 2em));
+    padding: 0.45em 0.6em;
+    translate: -50% 0;
+    background: #171017e6;
+    border: 1px solid #c9a46a80;
+    border-radius: 0.6em;
+    font-weight: 800;
+    animation: taake-opp 0.22s ease-out;
+}
+.taake-lager img {
+    width: 2.4em;
+    height: 2.4em;
+}
+.taake-lager > div {
+    flex: 1;
+    min-width: 0;
+}
+.taake-lager span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.taake-lager i {
+    display: block;
+    height: 0.6em;
+    margin-top: 0.3em;
+    overflow: hidden;
+    background: #0009;
+    border-radius: 1em;
+}
+.taake-lager b {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #c98a2e, #ffd873);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+.taake-lager button {
+    width: 2em;
+    height: 2em;
+    font-size: 1.1em;
+}
 /* Tasten står i voksesegl. */
 .taake .taake-bruk kbd,
 .taake .taake-folge kbd {

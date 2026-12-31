@@ -28,11 +28,11 @@ import {
     type Sekk,
 } from './regler/ting';
 import { Oving } from './ferdigheter';
+import { bildetAv } from './lager';
 import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
-const bildet = (op: Oppskrift) => ('ting' in op.ut ? op.ut.ting : utstyrFra(op)!.join(''));
 /** Hvor mange ganger du har råd til det. */
 const ganger = (s: Spill, op: Oppskrift) =>
     Math.min(
@@ -61,7 +61,7 @@ const Rad = ({
                 aria-pressed={valgt}
                 onClick={velg}
             >
-                <img src={ikon[bildet(op)]} alt="" />
+                <img src={ikon[bildetAv(op)]} alt="" />
                 <span>
                     {navnPaa(op)}
                     {'ting' in op.ut && op.ut.n > 1 && ` × ${op.ut.n}`}
@@ -78,18 +78,18 @@ const Rad = ({
     );
 };
 /** Det du har valgt: hva det gir, hva det koster, og knappene. */
-const Valgt = ({ s, ikon, op, etter }: Felles & { op: Oppskrift; etter?: () => void }) => {
+const Valgt = ({ s, ikon, op }: Felles & { op: Oppskrift }) => {
     const sp = s.sp,
         { stengt, eier, kan } = staar(s, op),
         paa = utstyrFra(op),
         lagNaa = (n: number) => {
-            for (let i = 0; i < n; i++) if (!s.lagTing(op)) break;
-            etter?.();
+            // Vinduet går bort, så du ser deg selv jobbe.
+            if (s.lager.start(op, n)) s.lukkOverste();
         };
     return (
         <div className="taake-valget">
             <div className="hva">
-                <img src={ikon[bildet(op)]} alt="" />
+                <img src={ikon[bildetAv(op)]} alt="" />
                 <div>
                     <strong>{navnPaa(op)}</strong>
                     {paa && !eier && (
@@ -194,7 +194,7 @@ const trangt = (s: Spill, naa: Oppskrift[]) => {
 };
 export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
-        [valg, velg] = useState<string | null>(null),
+        [valg, velg] = useState<string | null>(s.lager.sist),
         [fane, faner] = useMesterfaner(s, benk, [['benk', BENKNAVN[benk]]]),
         { naa: klare, snart, resten } = oppskriftene(s, benk),
         // Rekkefølgen står stille mens vinduet er oppe. Ellers hopper en ny rad inn under fingeren.
@@ -220,15 +220,7 @@ export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
                 }}
             />
         ),
-        nede = valgt && (
-            <Valgt
-                s={s}
-                ikon={ikon}
-                op={valgt}
-                // På øya er det én ting å lage, og så er du ute igjen.
-                etter={s.oya.egen ? () => s.lukkOverste() : undefined}
-            />
-        );
+        nede = valgt && <Valgt s={s} ikon={ikon} op={valgt} />;
     if (s.oya.egen)
         return (
             <Ramme
