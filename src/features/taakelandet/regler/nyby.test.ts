@@ -1,14 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { bakke, elvFraByen, hoyde } from './kart';
-import { BYMIDT, NYBY, PORTER, byhusene, nybyhoyde, tilGate, utenfor, vedNyby } from './nyby';
+import {
+    BYMIDT,
+    NYBY,
+    PORTER,
+    byhusene,
+    nybyhoyde,
+    tilGate,
+    utAvByen,
+    utenfor,
+    vedNyby,
+} from './nyby';
 
 describe('prøvebyen Lyktestad', () => {
-    it('er av til vanlig, så landet er som før', () => {
-        expect(NYBY).toEqual({ paa: false, ekte: false, natt: false });
+    it('ligger i landet, og kan slås av', () => {
+        expect(NYBY).toEqual({ paa: true, prove: false, ekte: false, natt: false });
+        NYBY.paa = false;
         expect(vedNyby(BYMIDT.x, BYMIDT.z, 60)).toBe(false);
         const foer = hoyde(BYMIDT.x, BYMIDT.z);
         expect(nybyhoyde(BYMIDT.x, BYMIDT.z, foer)).not.toBe(foer);
-        expect(bakke(BYMIDT.x, BYMIDT.z)).toBeCloseTo(foer, 0);
+        NYBY.paa = true;
+        expect(bakke(BYMIDT.x, BYMIDT.z)).not.toBe(foer);
     });
     it('rører ikke landet et stykke utenfor muren', () => {
         for (let a = 0; a < 6.28; a += 0.3)
@@ -40,5 +52,13 @@ describe('prøvebyen Lyktestad', () => {
     });
     it('har gata gjennom begge portene', () => {
         for (const p of PORTER) expect(tilGate(p.x, p.z)).toBeLessThan(0);
+    });
+    it('flytter den som står i et hus ut i gata, og lar resten være', () => {
+        for (const h of byhusene(elvFraByen).slice(0, 40)) {
+            const ut = utAvByen(h.x + BYMIDT.x, h.z + BYMIDT.z, elvFraByen)!;
+            expect(tilGate(ut.x - BYMIDT.x, ut.z - BYMIDT.z)).toBeLessThan(0);
+            expect(utAvByen(ut.x, ut.z, elvFraByen)).toBeNull();
+        }
+        expect(utAvByen(0, 0, elvFraByen)).toBeNull();
     });
 });
