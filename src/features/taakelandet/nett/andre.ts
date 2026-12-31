@@ -36,6 +36,8 @@ export type Annen = {
 };
 /** Bobla står i 4,5 sekunder. Når det er så mye igjen, er figuren ferdig med å vinke. */
 const VINKET = 2.6;
+/** Så lenge står det noen skrev, over hodet. */
+const lesetid = (t: string) => Math.min(9, 4 + t.length * 0.06);
 const nyLapp = (id: string, navn: string): Lapp => ({ id, navn, x: 0, y: 0, z: 0, slag: 'elev' });
 export class Andre {
     readonly liste = new Map<number, Annen>();
@@ -156,10 +158,18 @@ export class Andre {
         a.f.gjor ??= 'vinke';
         lyd('klikk', this.naerhet(a));
     }
-    minBoble(t: string) {
+    /** Noe eleven skrev i chatten. */
+    sa(id: number, t: string) {
+        const a = this.liste.get(id);
+        if (!a) return;
+        a.lapp.sier = t;
+        a.boble = lesetid(t);
+        lyd('klikk', 0.6 * this.naerhet(a));
+    }
+    minBoble(t: string, vink = true) {
         this.min.sier = t;
-        this.minTid = 4.5;
-        this.s.jeg.gjor ??= 'vinke';
+        this.minTid = vink ? 4.5 : lesetid(t);
+        if (vink) this.s.jeg.gjor ??= 'vinke';
     }
     steg(dt: number) {
         this.minTid -= dt;

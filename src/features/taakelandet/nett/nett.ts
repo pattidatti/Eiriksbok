@@ -11,6 +11,7 @@ import { paaOya, type Spiller } from '../regler/spiller';
 import type { Teig } from '../regler/teig';
 import { legg, tomSekk, type Sekk } from '../regler/ting';
 import type { Verden } from '../regler/verden';
+import { Prat } from '../prat';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
 import { kan } from '../regler/evner';
@@ -36,6 +37,7 @@ const LAGREHVERT = 100,
 export class Nett {
     readonly id: number;
     readonly andre: Andre;
+    readonly prat: Prat;
     readonly teiger = new Map<number, AndresTeig>();
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
@@ -81,6 +83,7 @@ export class Nett {
         this.url = url;
         this.id = start.id;
         this.andre = new Andre(s);
+        this.prat = new Prat(s, this);
         this.hekt(ws);
     }
     /** Tjeneren vet ikke hvor vi er: vi er nettopp koblet på, gikk inn i en hule, eller noen kom nær. Da sier
@@ -105,6 +108,7 @@ export class Nett {
     }
     private borte(kode: number) {
         if (this.slutt || !this.oppe) return;
+        this.prat.lukk();
         const styrt = this.styrt;
         this.oppe = false;
         this.naer = this.styrt = false;
@@ -174,6 +178,11 @@ export class Nett {
         this.ko.push(p);
         if (haster) this.haster = true;
     }
+    /** Spør om et nytt navn. Boka er åpen, og landet er kanskje ikke bygd ennå, så dette venter ikke på et bilde. */
+    nyttNavn(navn: string) {
+        this.si(['navn', navn]);
+        this.send();
+    }
     gikkInn(fro: number) {
         this.bytte();
         this.si(['hule', fro], true);
@@ -227,6 +236,7 @@ export class Nett {
             na = s.naa,
             { ri } = s.funn.dyr;
         this.andre.steg(dt);
+        this.prat.steg(dt);
         this.gjorPlass(dt);
         if (this.spor && this.spor.til < na) {
             this.spor = null;
@@ -458,6 +468,15 @@ export class Nett {
                 return this.andre.kastet(u[1], u[2], u[3], u[4], u[5], u[6]);
             case 'rop':
                 return this.andre.ropte(u[1], ROP[u[2]]);
+            case 'chat':
+                this.prat.paa = true;
+                return s.tavle.endret();
+            case 'sa':
+                return this.prat.fikk(u[1], u[2]);
+            case 'sagt':
+                return this.prat.sagt(u[1], u[2]);
+            case 'ikkesagt':
+                return this.prat.ikkesagt(u[1]);
             case 'teig': {
                 const t = u[1] as AndresTeig;
                 if (t.eier === this.id) s.samfunn.minTeig(t);

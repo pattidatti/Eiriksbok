@@ -1,0 +1,173 @@
+/* Chatten. På maskin står den nede til venstre. På telefon ligger spaken der, så da står det som blir sagt, over
+   varslene, og skrivefeltet kommer øverst, der tastaturet ikke når det. */
+.taake-chat {
+    position: absolute;
+    left: var(--v);
+    bottom: var(--b);
+    z-index: 3;
+    display: grid;
+    justify-items: start;
+    gap: 0.4em;
+    width: min(25em, 30vw);
+}
+.taake-chat .linjer {
+    display: grid;
+    gap: 0.15em;
+    max-width: 100%;
+}
+.taake-chat p {
+    margin: 0;
+    padding: 0.18em 0.6em;
+    border-radius: 0.5em;
+    background: #100b1194;
+    font-size: 1.02em;
+    font-weight: 700;
+    line-height: 1.22;
+    overflow-wrap: anywhere;
+    width: fit-content;
+    max-width: 100%;
+    animation: taake-inn 0.25s;
+}
+.taake-chat .navn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #f3d08a;
+    font-weight: 800;
+}
+.taake-chat .meg .navn {
+    color: #dcecc0;
+}
+.taake-chat .nei {
+    color: #ffc9b8;
+}
+.taake-chat button.navn {
+    text-decoration: underline dotted 1px;
+    text-underline-offset: 0.2em;
+}
+.taake-chat .skjul {
+    display: block;
+    min-height: 2.6em;
+    margin: 0.3em 0 0.2em;
+    padding: 0.2em 0.9em;
+    border: 1.5px solid #f1e4c699;
+    border-radius: 0.5em;
+    background: #8f241c;
+    font-weight: 800;
+}
+.taake-chat .snakk {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.25em 0.7em;
+    border: 0;
+    border-radius: 0.6em;
+    background: #100b1180;
+    font-weight: 800;
+    opacity: 0.85;
+}
+.taake-chat.aapen {
+    width: min(27em, 40vw);
+}
+.taake-chat.aapen .linjer {
+    align-content: end;
+    width: 100%;
+    max-height: min(15em, 38vh);
+    padding: 0.4em;
+    border-radius: 0.6em;
+    background: #100b11b3;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    touch-action: pan-y;
+}
+.taake-chat.aapen p {
+    background: none;
+    animation: none;
+}
+.taake-chat form {
+    display: flex;
+    gap: 0.4em;
+    width: 100%;
+    pointer-events: auto;
+}
+.taake-chat input {
+    flex: 1;
+    min-width: 0;
+    height: 2.6em;
+    padding: 0 0.7em;
+    border: 1.5px solid #8a6a3a;
+    border-radius: 0.5em;
+    background: #fdf3d6;
+    color: var(--blekk);
+    font: inherit;
+    /* Mindre enn 16 punkter, og iPhone zoomer inn når du trykker. */
+    font-size: max(16px, 1em);
+    user-select: text;
+    -webkit-user-select: text;
+}
+.taake-chat input:focus {
+    outline: 2px solid var(--gull);
+}
+.taake-chat form button {
+    padding: 0 0.7em;
+    border: 0;
+    border-radius: 0.5em;
+    background: #100b11b3;
+    font-weight: 800;
+}
+.taake-hud.speiler .taake-chat {
+    display: none;
+}
+
+/* ---------- telefon og nettbrett ---------- */
+.beroring .taake-chat:not(.aapen) {
+    bottom: calc(var(--b) + 236px);
+    width: min(17em, 52vw);
+}
+.beroring .taake-chat p {
+    font-size: 0.96em;
+}
+.beroring .taake-chat .snakk {
+    min-height: 44px;
+}
+.beroring .taake-chat:not(.aapen) p:nth-last-child(n + 4) {
+    display: none;
+}
+.beroring .taake-chat.aapen {
+    top: var(--t);
+    bottom: auto;
+    left: 50%;
+    width: min(36em, 100vw - 2 * var(--v));
+    translate: -50% 0;
+}
+.beroring .taake-chat.aapen .linjer {
+    max-height: min(14em, var(--syn, 60vh) - 4.6em);
+}
+.beroring .taake-chat form button {
+    min-width: 4.4em;
+    background: var(--rod);
+}
+/* Mens tastaturet er framme, er det ikke plass til resten av toppen. */
+.beroring:has(> .taake-chat.aapen)
+    > :is(
+        .taake-topp,
+        .taake-kompass,
+        .taake-rom,
+        .taake-knapper,
+        .taake-folge,
+        .taake-sted,
+        .taake-byhint
+    ) {
+    visibility: hidden;
+}
+@media (max-height: 480px) {
+    .beroring .taake-chat:not(.aapen) {
+        top: calc(var(--t) + 6.5em);
+        bottom: auto;
+        width: min(17em, 34vw);
+    }
+    .beroring .taake-chat:not(.aapen) p:nth-last-child(n + 3) {
+        display: none;
+    }
+}

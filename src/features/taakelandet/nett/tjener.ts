@@ -51,7 +51,8 @@ import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { vedOya } from '../regler/oya';
 import { friskNok, passerBakhold } from '../regler/bakhold';
-import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
+import { ANTALL_NAVN, ROP, erTeignavn, folkenavn } from '../regler/navn';
+import { chatfeil, navnefeil, navnelikt, stellNavn, stellTekst } from '../regler/ordvakt';
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
 import { niva, nyKamp, nySpiller, type Spiller } from '../regler/spiller';
@@ -99,6 +100,7 @@ import {
     pakkKryp,
     type Bragd,
     type Folkdata,
+    type Ikkesagt,
     type Inn,
     type Innedata,
     type Ut,
@@ -219,7 +221,15 @@ const TAKT = 0.125,
     /** Så lenge er du med på en gård etter at du slo noen der, også om du falt. */
     HUSKER = 240,
     /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
-    DOGN = 16 * 60;
+    DOGN = 16 * 60,
+    /** Så langt unna ser andre det du skriver i chatten, i meter. */
+    PRAT = 40,
+    /** Sekunder mellom beskjedene over tid, og hvor mye du kan ta på forskudd. Det blir fem på rad. */
+    PRATTID = 2,
+    FORSKUDD = 8,
+    /** Så mange stygge beskjeder på rad, så er det pause så lenge, i sekunder. */
+    STYGGE = 3,
+    PAUSE = 120;
 const MONSTERKORT = new Map([...KORT, ...EGNE_KORT].map((k) => [k.id, !!k.monstre]));
 const HISTORIER = new Set(EGNE_KORT.map((k) => k.id));
 /** Er ikke denne eleven ferdig med gården? De som har et eldre spill, vet ikke om gårdene. */
@@ -312,9 +322,15 @@ export class Tjener {
             tidFra: new Set(),
         };
         this.inne.set(id, j);
+        // Kom ordet på lista etter at navnet ble valgt, får eleven et nytt navn.
+        if (navnefeil(l.s.navn)) {
+            l.s.navn = this.ledigNavn();
+            this.skitten('spiller', id, l);
+        }
         const t = this.teiger.get(id);
         if (t) this.besok(t);
         j.ko.push(['hei', id, l.s, this.w, t ?? null, []], ['ur', this.klokke()]);
+        if (this.chat) j.ko.push(['chat']);
         if (!rad) this.skitten('spiller', id, l);
         if (this.takt !== 0.4) j.ko.push(['takt', this.takt]);
         // En telefon som låser seg, mister kontakten. Da skal du ikke miste følget også.
@@ -482,7 +498,7 @@ export class Tjener {
                 return;
             case 's':
                 j.flagg |= FLAGG.slag;
-                return this.naere(j, 60, ['s', j.id, p[1] | 0, p[2] | 0]);
+                return void this.naere(j, 60, ['s', j.id, p[1] | 0, p[2] | 0]);
             case 't': {
                 const f = this.felt.get(j.rom),
                     k = f?.liste.find((q) => q.id === p[1]);
@@ -527,10 +543,12 @@ export class Tjener {
                     tid: this.naa + 0.28 + Math.hypot(x - fx, z - fz) * 0.028,
                     gjor: () => f.stoffer.kast(slag, x, z, fx, fz),
                 });
-                return this.naere(j, 90, ['kast', j.id, p[1], p[2], p[3], p[4], p[5]]);
+                return void this.naere(j, 90, ['kast', j.id, p[1], p[2], p[3], p[4], p[5]]);
             }
             case 'rop':
-                return this.naere(j, 70, ['rop', j.id, klem(p[1] | 0, 0, ROP.length - 1)]);
+                return void this.naere(j, 70, ['rop', j.id, klem(p[1] | 0, 0, ROP.length - 1)]);
+            case 'sa':
+                return this.snakk(j, p[1]);
             case 'jakt':
                 return jaktVed(this.w, klem(p[1] | 0, 0, STED.length - 1), klem(+p[2] || 0, 0, 12));
             case 'leir':
@@ -664,7 +682,7 @@ export class Tjener {
                     port = f?.hule?.porter.find((q) => q.id === p[1]);
                 if (!port || port.aapen) return;
                 port.aapen = true;
-                return this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
+                return void this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
             }
             case 'jon': {
                 // Jon ropte så høyt at hele hula hørte det. Ny flokk kommer først når den forrige er slått.
@@ -690,16 +708,15 @@ export class Tjener {
                         .map((o): Innedata => [o.id, o.l.s.navn, o.l.s.utseende, this.stedet(o)]),
                 ]);
             case 'navn': {
-                const navn = p[1];
+                const navn = typeof p[1] === 'string' ? stellNavn(p[1].slice(0, 60)) : '';
                 // Navnet velger du før du går inn. Etterpå er det fast, så vennene kjenner deg igjen.
                 if (
-                    typeof navn === 'string' &&
                     navn !== s.navn &&
-                    erFolkenavn(navn) &&
+                    !navnefeil(navn) &&
                     !s.gjort['mott:tora'] &&
                     !s.gjort.iland &&
                     !s.gjort.vinge &&
-                    ![...this.inne.values()].some((o) => o.l.s.navn === navn)
+                    ![...this.inne.values()].some((o) => o !== j && navnelikt(o.l.s.navn, navn))
                 ) {
                     s.navn = navn;
                     for (const o of this.inne.values()) o.ser.delete(j.id);
@@ -785,7 +802,7 @@ export class Tjener {
             case 'tre':
                 if (!p.slice(1).every(nummer) || j.rom || Math.hypot(p[1] - j.x, p[2] - j.z) > 9)
                     return;
-                return this.naere(j, 90, ['tre', j.id, p[1], p[2], p[3]]);
+                return void this.naere(j, 90, ['tre', j.id, p[1], p[2], p[3]]);
             case 'stor': {
                 const v = p[1];
                 if (
@@ -800,7 +817,7 @@ export class Tjener {
                 )
                     return;
                 j.stor = this.naa;
-                return this.naere(j, 60, ['stor', j.id, v]);
+                return void this.naere(j, 60, ['stor', j.id, v]);
             }
             case 'ta': {
                 const h = this.hauger.get(p[1]);
@@ -809,6 +826,32 @@ export class Tjener {
                 return void j.ko.push(['gi', h.innhold]);
             }
         }
+    }
+    /* ---------- chatten ---------- */
+    /** Skallet slår den av med CHAT i wrangler.toml. */
+    chat = true;
+    /** Når eleven har brukt opp forskuddet, hvor mange stygge ord det er blitt, og når pausen er over. Det
+     * følger eleven, så det hjelper ikke å laste siden på nytt. */
+    private prat = new Map<number, { neste: number; stygt: number; stum: number }>();
+    /** De som er nær og i samme rom, ser det. Ingenting av det lagres. */
+    private snakk(j: Inne, t: unknown) {
+        const tekst = typeof t === 'string' ? stellTekst(t.slice(0, 400)) : '';
+        if (!this.chat || !tekst) return;
+        let q = this.prat.get(j.id);
+        if (!q) this.prat.set(j.id, (q = { neste: 0, stygt: 0, stum: 0 }));
+        if (this.naa < q.stum) return void j.ko.push(['ikkesagt', 'stum']);
+        if (q.neste - this.naa > FORSKUDD) return void j.ko.push(['ikkesagt', 'fort']);
+        q.neste = Math.max(q.neste, this.naa) + PRATTID;
+        let feil: Ikkesagt | '' = chatfeil(tekst);
+        if (!feil) q.stygt = 0;
+        else if (feil === 'ord' && ++q.stygt >= STYGGE) {
+            q.stygt = 0;
+            q.stum = this.naa + PAUSE;
+            feil = 'stum';
+        }
+        j.ko.push(
+            feil ? ['ikkesagt', feil] : ['sagt', tekst, this.naere(j, PRAT, ['sa', j.id, tekst])]
+        );
     }
     /** Får denne eleven bruke benkene på teigen? */
     faar(t: Eiet, id: number) {
@@ -819,8 +862,13 @@ export class Tjener {
         return !!e?.venner.includes(id);
     }
     private naere(j: Inne, d: number, u: Ut) {
+        let n = 0;
         for (const o of this.inne.values())
-            if (o !== j && o.rom === j.rom && Math.hypot(o.x - j.x, o.z - j.z) < d) o.ko.push(u);
+            if (o !== j && o.rom === j.rom && Math.hypot(o.x - j.x, o.z - j.z) < d) {
+                o.ko.push(u);
+                n++;
+            }
+        return n;
     }
     private folget(f: number) {
         return [...this.inne.values()].filter((o) => o.folge === f);
