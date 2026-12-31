@@ -75,6 +75,19 @@ Alt lagres i EU, og det er låst i `worker.ts`. Tjeneren kjenner ingen navn. Spi
 
 Vil eleven bruke figuren på to maskiner, lager den ene en kode på seks tegn. Da ligger nøkkelen i minnet hos tjeneren i opptil ti minutter, og den blir aldri skrevet ned. Koden virker én gang, og ingen får prøve mer enn åtte koder på rad.
 
+## Handel mellom elevene
+
+To måter: bytte direkte med en som står ved siden av (`nett/handel.ts`), og Handelshallen i markedshuset i Byen (`nett/hallvakt.ts`, regler i `regler/hallen.ts`). Regelen som gjør at ingen mister eller dobler noe når nettet faller ut, står øverst i `regler/bytte.ts`:
+
+1. Når eleven sier ja, går varene ut av sekken og inn i en lås (`sp.bytte`), og figuren lagres med det samme.
+2. Tjeneren gjør begge sidene ferdig i én lagring, og husker hva som skjedde.
+3. Bare et svar fra tjeneren åpner låsen. Uten svar spør nettleseren igjen når den er tilbake, også etter at siden er lastet på nytt.
+4. En gammel kopi av figuren, fra før byttet, blir avvist både i nettleseren og på tjeneren (`byttenr`).
+
+Alt i hallen ligger i én rad i tabellen `hall`. Varer og penger betales inn når budet legges ut, og ligger der til eieren henter dem i hallen eller i en bank. Et bud ligger i 14 dager, og så går det tilbake til eieren.
+
+Et bytte er rundt 20 beskjeder inn, altså én av de 100 000 forespørslene i døgnet. 500 bytter om dagen er under 1 % av kvoten.
+
 ## Dette stoler tjeneren på
 
-Tjeneren setter tak på hvor fort penger og erfaring kan vokse, men sjekker ikke hver ting i sekken. En elev som kan programmere, kan derfor lage seg gjenstander. Ingen kan ødelegge for andres teiger.
+Tjeneren setter tak på hvor fort penger og erfaring kan vokse, men sjekker ikke hver ting i sekken. En elev som kan programmere, kan derfor lage seg gjenstander, og bytte dem bort til andre. Ingen kan ødelegge for andres teiger.

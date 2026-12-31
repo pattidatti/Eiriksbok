@@ -114,7 +114,7 @@ const Handel = ({
     else knapp = naa ? `Selg ${antallet} for ${sum} kobber` : `Legg ut for ${sum} kobber`;
     return (
         <div className="taake-hallhandel">
-            <header>
+            <div className="tingen">
                 <Rute t={t} ikon={ikon} />
                 <span>
                     <strong>{TING[t].navn}</strong>
@@ -126,7 +126,7 @@ const Handel = ({
                 <button type="button" onClick={lukk}>
                     Tilbake
                 </button>
-            </header>
+            </div>
             {finnes > 0 && (
                 <div className="taake-hallvalg">
                     <button
@@ -262,7 +262,7 @@ export const Hallen = ({ s, ikon }: Felles) => {
             </nav>
             {side === 'kjop' && !onsker && (
                 <>
-                    <ul className="taake-varer en">
+                    <ul className="taake-varer en hall">
                         {kjop.map(({ t, n, pris }) =>
                             rad(t, `Fra ${pris} kobber · ${n} til salgs`, 'Kjøp', () =>
                                 velg({ slag: 'kjop', t })
@@ -302,7 +302,7 @@ export const Hallen = ({ s, ikon }: Felles) => {
                 </>
             )}
             {side === 'selg' && (
-                <ul className="taake-varer en">
+                <ul className="taake-varer en hall">
                     {iSekken.map((t) => {
                         const q = vilHa.get(t);
                         return rad(
@@ -318,7 +318,7 @@ export const Hallen = ({ s, ikon }: Felles) => {
                 </ul>
             )}
             {side === 'mine' && (
-                <ul className="taake-varer en">
+                <ul className="taake-varer en hall">
                     {mine.map((b) => (
                         <li key={b.id}>
                             <Rute t={b.t} ikon={ikon} />
