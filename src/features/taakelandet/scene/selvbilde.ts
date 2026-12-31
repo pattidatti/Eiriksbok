@@ -187,14 +187,16 @@ export const selvbilde = (
         f.svever = f.m.ut = svever ? 1 : 0;
         // Bakfra bæres våpenet og skjoldet på ryggen. Forfra holder du dem.
         f.holder =
-            bak || (!utstyr.vaapen && !bue)
+            bak || (!utstyr.vaapen && !utstyr.tohand && !bue)
                 ? null
                 : bue
                   ? 'bue'
-                  : utstyr.vaapen > 1
-                    ? 'sverd'
-                    : 'klubbe';
-        f.m.skjold = f.holder && !bue ? 1 : 0;
+                  : utstyr.tohand
+                    ? 'tohand'
+                    : utstyr.vaapen > 1
+                      ? 'sverd'
+                      : 'klubbe';
+        f.m.skjold = f.holder && !bue && !utstyr.tohand ? 1 : 0;
         // Følget holder avstand etter hvor stor verden er. Her er det bare med på bildet.
         const folge = svever ? null : skattNr('folge', p.folge);
         f.stas = { ...f.stas, folge: undefined };

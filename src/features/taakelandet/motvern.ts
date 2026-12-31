@@ -25,7 +25,12 @@ export class Motvern {
     }
     /** Har du noe å løfte? */
     get har() {
-        return this.s.sp.utstyr.skjold > 0 && harFaatt(this.s.sp, 'slag') && !medBue(this.s.sp);
+        return (
+            this.s.sp.utstyr.skjold > 0 &&
+            harFaatt(this.s.sp, 'slag') &&
+            !medBue(this.s.sp) &&
+            !this.s.sp.utstyr.tohand
+        );
     }
     get oppe() {
         return this.s.naa < this.til;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { medBue, nyKamp, nySpiller } from './spiller';
-import { OPPSKRIFTER, erKamp, kampxpFor, nivaI, skuddAv, skadeAv } from './ting';
+import { medBue, medVern, nyKamp, nySpiller } from './spiller';
+import { OPPSKRIFTER, erKamp, kampxpFor, nivaI, skuddAv, skadeAv, tohandAv, naerAv } from './ting';
 
 describe('buen og kampstilene', () => {
     it('gir dem som alt har spilt, Nærkamp lik kampnivået, og Bue på bunnen', () => {
@@ -38,5 +38,18 @@ describe('buen og kampstilene', () => {
             sverd = (skadeAv(2) * 3.7) / 1.4;
         expect(bue).toBeLessThan(sverd);
         expect(bue).toBeGreaterThan(sverd * 0.5);
+    });
+});
+describe('to hender', () => {
+    it('slår hardere over tid enn sverdet, og skjoldet henger på ryggen', () => {
+        // Tre hugg med sverdet tar 1,4 sekunder, med begge hender 2,2.
+        const sverd = (skadeAv(2) * 3.7) / 1.4,
+            to = (tohandAv(2) * 3.7) / 2.2;
+        expect(to).toBeGreaterThan(sverd);
+        expect(to).toBeLessThan(sverd * 1.4);
+        const s = nySpiller('Test', 1);
+        Object.assign(s.utstyr, { vaapen: 2, skjold: 2, tohand: 2 });
+        expect(medVern(s).skjold).toBe(0);
+        expect(naerAv(s.utstyr)).toBe(tohandAv(2));
     });
 });

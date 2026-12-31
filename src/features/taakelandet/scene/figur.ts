@@ -113,7 +113,7 @@ export type Figur = {
     /** Sekunder igjen av å spise. Sett den til 1, så går den ned av seg selv. */
     spiser: number;
     stor: number;
-    holder: 'oks' | 'hakke' | 'sverd' | 'klubbe' | 'bue' | 'hammer' | 'kost' | null;
+    holder: 'oks' | 'hakke' | 'sverd' | 'klubbe' | 'tohand' | 'bue' | 'hammer' | 'kost' | null;
     /** Holder vakt: skjoldet er på armen hele tida, og sverdet på ryggen. */
     vakt?: boolean;
     /** Sekunder igjen med skjoldet løftet. */
@@ -1111,6 +1111,8 @@ export class Folk {
             if (fri) this.buen(f, grov, blink);
             if (utst?.vaapen) U.vaapen(f, bryst, bak, rust, egen);
         } else if (f.holder && fri) {
+            // Sverdet du ikke bruker nå, henger på ryggen.
+            if (f.holder === 'tohand' && utst?.vaapen) U.vaapen(f, bryst, bak, rust, egen);
             if (f.holder === 'kost' && f.gjor === 'feie') {
                 // Skaftet går fra hånda og ned til bakken, så busten treffer uansett hvor høy den som feier er.
                 P.set(0, -M.under - 0.055, 0.025).applyMatrix4(B);
@@ -1164,6 +1166,7 @@ export class Folk {
                 grov
             );
         } else if (utst?.vaapen) U.vaapen(f, bryst, bak, rust, egen);
+        if (utst?.tohand && !(f.holder === 'tohand' && fri)) U.tohand(f, bryst, bak, rust, egen);
         if (utst?.bue) U.koggeret(f, bryst, bak, rust, egen);
         if (utst && rust < 2) U.redskap(f, bryst, rust, egen);
         if (utst) U.sett(f, rot, grov, t);
@@ -1258,6 +1261,7 @@ const VENSTREHAAND = new T.Matrix4();
 const iHaanda = (f: Figur): Stasdel => {
     const u = f.utstyr,
         slag = f.holder === 'oks' || f.holder === 'hakke' ? f.holder : 'vaapen';
+    if (f.holder === 'tohand') return `tohand${u?.tohand || 1}` as Stasdel;
     return `${slag}${(u && u[slag]) || (f.holder === 'klubbe' ? 1 : 3)}` as Stasdel;
 };
 /** En figur med jobb, ferdig kledd. */

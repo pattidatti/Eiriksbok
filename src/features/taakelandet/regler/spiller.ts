@@ -300,9 +300,14 @@ export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
     s.xp.naerkamp ??= s.xp.slaas;
     s.xp.bue ??= 0;
 };
+/** Har du noe å slåss med på nært hold? */
+export const naerVaapen = (u: Utstyr) => u.tohand || u.vaapen;
+/** Utstyret som teller for vern akkurat nå: med bue eller to hender henger skjoldet på ryggen. */
+export const medVern = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
+    medBue(s) || s.utstyr.tohand ? { ...s.utstyr, skjold: 0 as const } : s.utstyr;
 /** Slåss du med buen nå? Har du bare det ene, er det det du bruker. */
 export const medBue = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
-    s.utstyr.bue > 0 && (!s.utstyr.vaapen || !!s.gjort.buestil);
+    s.utstyr.bue > 0 && (!naerVaapen(s.utstyr) || !!s.gjort.buestil);
 /** Ferdigheten som gir skaden for det du har i hånda. */
 export const kampstil = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
     medBue(s) ? ('bue' as const) : ('naerkamp' as const);
@@ -377,4 +382,4 @@ export const harFaatt = (s: Spiller, d: Skjermting) => {
 };
 /** Alt våpenknappen viser. Endrer noe av det seg, tegnes den på nytt. */
 export const vaapenvalget = (s: { sp: Spiller }) =>
-    `${s.sp.utstyr.vaapen} ${s.sp.utstyr.bue} ${s.sp.gjort.buestil ?? 0} ${s.sp.piler ?? 0}`;
+    `${s.sp.utstyr.vaapen} ${s.sp.utstyr.tohand} ${s.sp.utstyr.bue} ${s.sp.gjort.buestil ?? 0} ${s.sp.piler ?? 0}`;

@@ -128,11 +128,13 @@ export class Andre {
                   ? 'hakke'
                   : holder === 3
                     ? 'bue'
-                    : a.utstyr.vaapen > 1
-                      ? 'sverd'
-                      : a.utstyr.vaapen
-                        ? 'klubbe'
-                        : null;
+                    : a.utstyr.tohand
+                      ? 'tohand'
+                      : a.utstyr.vaapen > 1
+                        ? 'sverd'
+                        : a.utstyr.vaapen
+                          ? 'klubbe'
+                          : null;
         if (!holder) {
             const { x, y, z, r } = a.f;
             this.s.effekter.slagbue(x, y + 0.95, z, r, 2.1, kombo, a.utstyr.vaapen);

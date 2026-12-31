@@ -23,7 +23,7 @@ import {
 } from './regler/neste';
 import { harPaa, mine, type PaaSpor } from './regler/skatter';
 import { eid } from './regler/neste';
-import { maksLiv, niva, paaOya, type Spiller, medBue } from './regler/spiller';
+import { maksLiv, niva, paaOya, type Spiller, medBue, medVern } from './regler/spiller';
 import {
     SEKKSALG,
     SEKKENE,
@@ -31,12 +31,12 @@ import {
     UTSTYRNAVN,
     antall,
     harTil,
-    skadeAv,
     toppen,
     vernAv,
     type Oppskrift,
     type Sekk,
     skuddAv,
+    naerAv,
 } from './regler/ting';
 import type { Vis } from './scene/selvbilde';
 import type { Spill } from './spill';
@@ -73,6 +73,7 @@ const PLASSNAVN: Record<Utstyrsplass, string> = {
     skjold: 'Skjold',
     sekk: 'Sekk',
     vaapen: 'Våpen',
+    tohand: 'Tohånd',
     bue: 'Bue',
     oks: 'Øks',
     hakke: 'Hakke',
@@ -182,14 +183,16 @@ const Dukken = ({
         rad = (l: Utstyrsplass[], hvor: string) => (
             <ul className={hvor}>
                 {l.map((k) => {
-                    const tom = !u[k] && k !== 'klaer' && k !== 'sekk',
-                        hva = tom ? `${PLASSNAVN[k]}: tom` : UTSTYRNAVN(k, u[k]);
+                    // Våpenet for to hender vises også når det ligger i sekken.
+                    const n = k === 'tohand' ? eid(s.sp, k) : u[k],
+                        tom = !n && k !== 'klaer' && k !== 'sekk',
+                        hva = tom ? `${PLASSNAVN[k]}: tom` : UTSTYRNAVN(k, n);
                     return (
                         <Fragment key={k}>
                             <li>
                                 <button
                                     type="button"
-                                    className={`taake-rute trinn${u[k]} ${tom ? 'skygge' : ''} ${valgt === k ? 'valgt' : ''}`}
+                                    className={`taake-rute trinn${n} ${tom ? 'skygge' : ''} ${n !== u[k] ? 'ubrukt' : ''} ${valgt === k ? 'valgt' : ''}`}
                                     aria-label={hva}
                                     aria-pressed={valgt === k}
                                     data-navn={hva}
@@ -204,7 +207,7 @@ const Dukken = ({
                                         <Utstyrsbilde
                                             s={s}
                                             k={k}
-                                            n={tom ? 1 : u[k]}
+                                            n={tom ? 1 : n}
                                             utseende={s.sp.utseende}
                                             ikon={ikon}
                                         />
@@ -326,12 +329,12 @@ export const Dukke = ({ s, ikon }: Felles) => {
                         {Math.round(
                             medBue(sp)
                                 ? skuddAv(u.bue, niva(sp, 'bue'))
-                                : skadeAv(u.vaapen, niva(sp, 'naerkamp'))
+                                : naerAv(u, niva(sp, 'naerkamp'))
                         )}
                     </b>
                 </span>
                 <span>
-                    Vern <b>{vernAv(medBue(sp) ? { ...u, skjold: 0 } : u, kamp)}</b>
+                    Vern <b>{vernAv(medVern(sp), kamp)}</b>
                 </span>
                 <span>
                     Liv <b>{maksLiv(sp)}</b>
@@ -378,6 +381,26 @@ export const Dukke = ({ s, ikon }: Felles) => {
                                     </li>
                                 ))}
                             </ul>
+                        )}
+                        {valgt === 'tohand' && !u.tohand && eid(sp, 'tohand') > 0 && (
+                            <button
+                                type="button"
+                                className="liten"
+                                onClick={() => s.kleDeg('tohand', eid(sp, 'tohand'))}
+                            >
+                                Hold den med begge hender
+                            </button>
+                        )}
+                        {(valgt === 'tohand' || valgt === 'vaapen') && u.tohand > 0 && (
+                            <button
+                                type="button"
+                                className="liten"
+                                onClick={() => {
+                                    s.kleDeg('tohand', 0);
+                                }}
+                            >
+                                {u.vaapen ? 'Bruk sverdet og skjoldet' : 'Legg den i sekken'}
+                            </button>
                         )}
                         {PYNT[valgt]?.map(([spor, navn]) => (
                             <Pynten key={spor} s={s} spor={spor} navn={navn} vis={settVis} />

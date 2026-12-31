@@ -92,6 +92,8 @@ import {
     type Spiller,
     medBue,
     kampstil,
+    naerVaapen,
+    medVern,
 } from './regler/spiller';
 import {
     RIDEDYR,
@@ -127,7 +129,6 @@ import {
     lag,
     legg,
     plassTil,
-    skadeAv,
     spennBelte,
     ta,
     tomSekk,
@@ -142,6 +143,7 @@ import {
     MAKSPILER,
     FORSTEPILER,
     skuddAv,
+    naerAv,
 } from './regler/ting';
 import { Blomsterspor } from './scene/blomsterspor';
 import { Isflak } from './scene/isflak';
@@ -1684,11 +1686,13 @@ export class Spill {
                     : null
                 : skyter && this.slagpaa !== 'ting'
                   ? 'bue'
-                  : u.vaapen > 1
-                    ? 'sverd'
-                    : u.vaapen
-                      ? 'klubbe'
-                      : null;
+                  : u.tohand
+                    ? 'tohand'
+                    : u.vaapen > 1
+                      ? 'sverd'
+                      : u.vaapen
+                        ? 'klubbe'
+                        : null;
         lyd('sving', 0.8);
         if (this.nett?.naer)
             this.nett.si(
@@ -1768,7 +1772,8 @@ export class Spill {
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
             const b = breddeAv(k),
-                d = Math.hypot(k.x - j.x, k.z - j.z) - b;
+                // Det lange våpenet når lenger.
+                d = Math.hypot(k.x - j.x, k.z - j.z) - b - (this.sp.utstyr.tohand ? 0.4 : 0);
             // Gjennom palisaden når du ingen.
             if (d < 4 && !this.hule && sperretUte(j.x, j.z, k.x, k.z)) continue;
             if (
@@ -1781,7 +1786,7 @@ export class Spill {
                 continue;
             const vaaken = k.t === 'ro' || k.t === 'spis' || k.t === 'nede' || k.t === 'let',
                 s =
-                    skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'naerkamp')) *
+                    naerAv(this.sp.utstyr, niva(this.sp, 'naerkamp')) *
                     (tung ? 1.7 : 1) *
                     ekstra *
                     motslag *
@@ -1790,7 +1795,14 @@ export class Spill {
                     (vaaken && k.t !== 'nede' && k.t !== 'spis' ? 1.5 : 1),
                 sov = k.sover;
             this.merkTreff(k, 'naerkamp');
-            const gitt = this.fiender.slaa(k, s, j.x, j.z, tung ? 9 : 4, hendt),
+            const gitt = this.fiender.slaa(
+                    k,
+                    s,
+                    j.x,
+                    j.z,
+                    (tung ? 9 : 4) * (this.sp.utstyr.tohand ? 1.5 : 1),
+                    hendt
+                ),
                 y = this.gulv(k.x, k.z) + b + 0.5;
             n++;
             tyngst = Math.max(tyngst, ruver(k));
@@ -1837,7 +1849,7 @@ export class Spill {
         if (!medBue(s)) return false;
         if ((s.piler ?? 0) > 0) return true;
         this.tavle.si('Tom for piler. Lag flere ved en arbeidsbenk.', 'vanlig');
-        if (s.utstyr.vaapen) s.gjort.buestil = 0;
+        if (naerVaapen(s.utstyr)) s.gjort.buestil = 0;
         this.tavle.endret();
         return false;
     }
@@ -1983,9 +1995,15 @@ export class Spill {
     bytt() {
         const s = this.sp,
             u = s.utstyr;
-        if (!u.bue || !u.vaapen || this.jeg.slag >= 0) return;
+        if (!u.bue || !naerVaapen(u) || this.jeg.slag >= 0) return;
         s.gjort.buestil = medBue(s) ? 0 : 1;
-        this.jeg.holder = medBue(s) ? 'bue' : u.vaapen > 1 ? 'sverd' : 'klubbe';
+        this.jeg.holder = medBue(s)
+            ? 'bue'
+            : u.tohand
+              ? 'tohand'
+              : u.vaapen > 1
+                ? 'sverd'
+                : 'klubbe';
         this.siden = 0;
         lyd('klikk');
         this.tavle.endret();
@@ -2003,7 +2021,7 @@ export class Spill {
                 continue;
             const s = Math.round(
                 // Mellom elever er det utstyret som teller, ikke nivået. Ellers har ingen nye en sjanse.
-                skadeAv(this.sp.utstyr.vaapen) * (tung ? 0.8 : 0.5)
+                naerAv(this.sp.utstyr) * (tung ? 0.8 : 0.5)
             );
             n++;
             a.f.blink = 0.14;
@@ -2457,7 +2475,7 @@ export class Spill {
             const d = Math.hypot(k.x - j.x, k.z - j.z) - breddeAv(k);
             if (k.t === 'dod' || d > r) continue;
             const s =
-                    skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'naerkamp')) *
+                    naerAv(this.sp.utstyr, niva(this.sp, 'naerkamp')) *
                     (1.6 + hoyde * 0.12) *
                     (1.15 - (d / r) * 0.4),
                 gitt = this.fiender.slaa(k, s, j.x, j.z, 13, hendt);
@@ -2522,8 +2540,8 @@ export class Spill {
         const j = this.jeg,
             som = kan(this.sp, 'sterksom') ? 0.92 : 1,
             vern = vernAv(
-                // Med buen i hånda henger skjoldet på ryggen.
-                medBue(this.sp) ? { ...this.sp.utstyr, skjold: 0 } : this.sp.utstyr,
+                // Med buen eller to hender henger skjoldet på ryggen.
+                medVern(this.sp),
                 fraElev ? 1 : niva(this.sp, 'slaas')
             ),
             // Har du falt mye i det siste, slår de litt svakere. Ryggen i Haugen er lik for alle.
@@ -2930,6 +2948,7 @@ export class Spill {
             lag(s.sekk, op, bank);
             const forsteBue = op.ut.utstyr === 'bue' && !s.utstyr.bue;
             taPaa(s, op.ut.utstyr, op.ut.trinn as Trinn);
+            if (op.ut.utstyr === 'tohand') s.gjort.buestil = 0;
             // Den nye buen har du i hånda med en gang, med noe å skyte med.
             if (forsteBue) {
                 s.piler = (s.piler ?? 0) + FORSTEPILER;
@@ -3013,6 +3032,12 @@ export class Spill {
     /** Bytter til noe du har fra før. */
     kleDeg(k: Utstyrsplass, n: Trinn) {
         taPaa(this.sp, k, n);
+        // Velger du et våpen i sekken, er det det du har i hånda.
+        if ((k === 'vaapen' || k === 'tohand') && n) {
+            this.sp.gjort.buestil = 0;
+            if (k === 'vaapen') taPaa(this.sp, 'tohand', 0);
+            this.jeg.holder = null;
+        }
         this.nett?.lagre();
         this.tavle.endret();
         lyd('plukk', 0.9);

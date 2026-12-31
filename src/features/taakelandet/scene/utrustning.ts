@@ -187,6 +187,15 @@ export class Utrustning {
             .multiply(B.makeRotationZ(PI / 2));
         this.stas.legg(`vaapen${n}` as Stasdel, A, u, blink, u < 3);
     }
+    /** Tohåndsvåpenet på ryggen, på skrå motsatt vei av sverdet. */
+    tohand(f: Figur, bryst: T.Matrix4, bak: number, u: Utgave, blink: T.Color) {
+        A.makeTranslation(0.3, 0.8, -bak - 0.06)
+            .premultiply(bryst)
+            .multiply(B.makeRotationZ(-0.5))
+            .multiply(B.makeRotationX(PI / 2))
+            .multiply(B.makeRotationZ(PI / 2));
+        this.stas.legg(`tohand${f.utstyr!.tohand}` as Stasdel, A, u, blink, u < 3);
+    }
     /** Koggeret, og buen når du ikke har den i hånda. */
     koggeret(f: Figur, bryst: T.Matrix4, bak: number, u: Utgave, blink: T.Color) {
         sted(A, bryst, 0.13, 0.2, -bak - 0.11, -0.12, 0, -0.55);

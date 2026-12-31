@@ -176,6 +176,8 @@ export type Utstyr = {
     sekk: Trinn;
     /** Buen henger på ryggen ved siden av sverdet, så du kan veksle når du vil. */
     bue: Trinn;
+    /** Våpenet du holder med begge hender. Står det noe her, bruker du det i stedet for sverdet og skjoldet. */
+    tohand: Trinn;
 };
 export const TOMT: Utstyr = {
     vaapen: 0,
@@ -195,6 +197,7 @@ export const TOMT: Utstyr = {
     ring1: 0,
     ring2: 0,
     bue: 0,
+    tohand: 0,
 };
 /**
  * Utstyr fra før kroppen ble delt i flere plasser: brynja var bukser og skuldre også, så den som hadde den, får
@@ -239,6 +242,13 @@ export const FORSTEPILER = 30;
 export const SLIPP = 0.5;
 /** Så langt rekker en pil når du sikter på noen. */
 export const SKUDDREKKE = 18;
+/** Våpnene for to hender. De slår saktere og mye hardere, og du kan ikke holde skjold samtidig. */
+export const TOHAND = [
+    { navn: 'Ingenting', kraft: 0, metall: '#ffffff', bue: '#e9e4f5' },
+    { navn: 'Tømmerklubbe', kraft: 11.5, metall: '#a87443', bue: '#f3d9a8' },
+    { navn: 'Kobberslagsverd', kraft: 15.5, metall: METALL[2], bue: '#ffa45c' },
+    { navn: 'Jernslagsverd', kraft: 19, metall: METALL[3], bue: '#cfe0ff' },
+];
 /** `vern` er poeng. Alle delene legges sammen, og hvert kampnivå gir ett til. Se `slipper`. */
 export const KLAER = [
     { navn: 'Ullkjole', vern: 0 },
@@ -391,6 +401,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('barre',      'ovn',         'smi',    1,  16, [['kobbermalm', 2], ['tre', 1]], ting('barre')),
     o('jernbarre',  'ovn',         'smi',    15, 30, [['jern', 2], ['tre', 2]], ting('jernbarre')),
     // Kobber.
+    o('tohand1',    'arbeidsbenk', 'snekre', 3,  40, [['tre', 8], ['stein', 4]], paa('tohand', 1)),
     o('sverd1',     'smie',        'smi',    1,  60, [['barre', 3], ['tre', 1]], paa('vaapen', 2)),
     o('oks2',       'smie',        'smi',    2,  40, [['barre', 2], ['tre', 2]], paa('oks', 2)),
     o('hakke2',     'smie',        'smi',    3,  40, [['barre', 2], ['tre', 2]], paa('hakke', 2)),
@@ -402,6 +413,8 @@ export const OPPSKRIFTER: Oppskrift[] = [
     // Jern.
     o('oks3',       'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('oks', 3)),
     o('hakke3',     'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('hakke', 3)),
+    o('tohand2',    'smie',        'smi',    8, 140, [['barre', 6], ['tre', 3]], paa('tohand', 2)),
+    o('tohand3',    'smie',        'smi',    22, 280, [['jernbarre', 6], ['tre', 3]], paa('tohand', 3)),
     o('sverd2',     'smie',        'smi',    18, 160, [['jernbarre', 3], ['tre', 1]], paa('vaapen', 3)),
     o('hjelm3',     'smie',        'smi',    20, 160, [['jernbarre', 3], ['skinn', 2]], paa('hjelm', 3)),
     o('skjold3',    'smie',        'smi',    22, 180, [['jernbarre', 4], ['tre', 4]], paa('skjold', 3)),
@@ -460,6 +473,7 @@ const STEINTING = ['', 'Stein', 'Kobber', 'Jern', 'Glo', 'Stjerne'];
 /** Alt som finnes på hver plass, i rekkefølge fra ingenting til det beste. Øks og hakke deler REDSKAP. */
 const PAA_PLASSEN = () => ({
     bue: BUER,
+    tohand: TOHAND,
     vaapen: VAAPEN,
     klaer: KLAER,
     hjelm: HJELM,
@@ -723,6 +737,11 @@ export const LAASER: Partial<Record<Ferdighet, [number, string][]>> = {
 };
 /** Hvert kampnivå gir alltid 2 liv og 1 vern. Hvert nivå i Nærkamp eller Bue gir 1 % skade på den måten. */
 export const skadeAv = (vaapen: number, niva = 1) => VAAPEN[vaapen].kraft * (1 + (niva - 1) * 0.01);
+/** Ett slag med begge hender. */
+export const tohandAv = (trinn: number, niva = 1) => TOHAND[trinn].kraft * (1 + (niva - 1) * 0.01);
+/** Skaden i det du slåss med på nært hold. */
+export const naerAv = (u: Pick<Utstyr, 'vaapen' | 'tohand'>, niva = 1) =>
+    u.tohand ? tohandAv(u.tohand, niva) : skadeAv(u.vaapen, niva);
 /** Ett vanlig skudd. Sverdet slår litt hardere over tid, for med bue står du på trygg avstand. */
 export const skuddAv = (bue: number, niva = 1) => BUER[bue].kraft * 1.15 * (1 + (niva - 1) * 0.01);
 export const livAv = (niva: number) => 60 + (niva - 1) * 2;

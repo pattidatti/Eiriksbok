@@ -1162,6 +1162,55 @@ const skjold5 = () => {
     return b;
 };
 
+/* ---------- våpnene for to hender ---------- */
+/** En stokk så tung at den må holdes i begge. */
+const tohand1 = () => {
+    const b = grep(ny(), SKINN3, '#b98a58', 0.22);
+    stang(b, [0, 0, 0.08], [0, 0, 0.7], 0.038, 0.08, TRE, 8);
+    stang(b, [0, 0, 0.7], [0, 0, 1.08], 0.14, 0.13, TRE2, 8);
+    ball(b, 0.128, TRE3, 0, 0, 1.08);
+    for (const z of [0.76, 1.0]) ring(b, 0.14, 0.022, '#6b6f80', TAU, 10, 0, 0, z);
+    for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * TAU;
+        stang(
+            b,
+            [Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0.88],
+            [Math.cos(a) * 0.21, Math.sin(a) * 0.21, 0.88],
+            0.03,
+            0.003,
+            '#9aa0b4',
+            5
+        );
+    }
+    return b;
+};
+/** Et stort slagsverd med brede tverrstenger. */
+const slagsverd = (f1: string, f2: string, egg: string) => {
+    const b = grep(ny(), SKINN3, '#b98a58', 0.24);
+    ball(b, 0.045, f1, 0, 0, -0.27);
+    stang(b, [0, -0.2, 0.12], [0, 0.2, 0.12], 0.032, 0.032, f1, 7);
+    for (const s of [1, -1]) ball(b, 0.042, egg, 0, s * 0.2, 0.12);
+    klinge(
+        b,
+        [
+            [0.13, 0.07],
+            [0.3, 0.064],
+            [0.7, 0.078],
+            [1.05, 0.082],
+            [1.24, 0.05],
+            [1.38, 0],
+        ],
+        0.028,
+        f1,
+        f2,
+        egg,
+        0.24
+    );
+    return b;
+};
+const tohand2 = () => slagsverd(KOB, KOB3, KOB2);
+const tohand3 = () => slagsverd(JERN, JERN3, JERN2);
+
 /* ---------- buen og pilene ---------- */
 /**
  * Buen står på høykant i hånda: armene går langs z, grepet er i nullpunktet og strengen ligger mot +y, som er
@@ -1229,6 +1278,9 @@ const kogger = () => {
 };
 
 export const VAAPENDELER = {
+    tohand1,
+    tohand2,
+    tohand3,
     bue1,
     bue2,
     bue3,

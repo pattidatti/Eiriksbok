@@ -385,3 +385,7 @@
         0 0 3px #fff,
         0 0 3px #fff;
 }
+/* Ligger i sekken: du eier den, men har den ikke i hånda. */
+.taake-dukke .taake-rute.ubrukt img {
+    opacity: 0.55;
+}

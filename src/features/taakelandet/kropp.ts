@@ -960,7 +960,11 @@ export class Kropp {
             const grep = s.slagpaa === 'ting' ? 1 + HANSKER[s.sp.utstyr.hansker].pluss : 1;
             // Buen tar litt lenger tid å spenne enn sverdet å svinge.
             const tid =
-                j.holder === 'bue' ? SLAGTID * (kan(s.sp, 'hurtigskudd') ? 1.3 : 1.5) : SLAGTID;
+                j.holder === 'bue'
+                    ? SLAGTID * (kan(s.sp, 'hurtigskudd') ? 1.3 : 1.5)
+                    : j.holder === 'tohand'
+                      ? SLAGTID * 1.6
+                      : SLAGTID;
             j.slag += (dt * grep) / (j.kombo === 3 ? tid * 1.25 : tid);
             const slipp = j.holder === 'bue' ? SLIPP : 0.4;
             if (t < slipp && j.slag >= slipp) s.treff();

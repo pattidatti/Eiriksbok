@@ -6,7 +6,7 @@ import { useByhint } from '../byhint';
 import { Tegn } from '../drakt/tegn';
 import { Vent } from './vent';
 import { ROP, kanRope } from '../regler/navn';
-import { harFaatt, maksLiv, paaOya, medBue, vaapenvalget } from '../regler/spiller';
+import { harFaatt, maksLiv, paaOya, medBue, vaapenvalget, naerVaapen } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
 import type { Spill } from '../spill';
 
@@ -141,12 +141,12 @@ const erSulten = (s: Spill) => s.sp.liv < maksLiv(s.sp) * 0.5 && !s.spiser;
 export const Vaapenbilder = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const { utstyr: u } = s.sp,
         bue = medBue(s.sp),
-        sverd = `vaapen${u.vaapen}`,
+        sverd = u.tohand ? `tohand${u.tohand}` : `vaapen${u.vaapen}`,
         buen = `bue${u.bue}`;
     return (
         <>
             <img src={ikon[bue ? buen : sverd]} alt="" />
-            {u.vaapen > 0 && u.bue > 0 && (
+            {naerVaapen(u) > 0 && u.bue > 0 && (
                 <img className="andre" src={ikon[bue ? sverd : buen]} alt="" />
             )}
             {bue && <em className="piler">{s.sp.piler ?? 0}</em>}
@@ -191,7 +191,7 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
                     }}
                 >
                     <Vaapenbilder s={s} ikon={ikon} />
-                    {s.sp.utstyr.vaapen > 0 && <kbd>V</kbd>}
+                    {naerVaapen(s.sp.utstyr) > 0 && <kbd>V</kbd>}
                 </button>
             )}
             {skjold > 0 && (

@@ -316,6 +316,23 @@ const hugget = (f: Figur): Partial<Stilling>[] => {
     if (f.holder === 'oks') return f.kombo === 2 ? HUGG.hoggVenstre : HUGG.hoggHoyre;
     return f.kombo === 2 ? HUGG.fraVenstre : HUGG.fraHoyre;
 };
+/** Begge hender om grepet: venstre arm følger den høyre, og hele overkroppen er med. */
+const toHender = (f: Figur) => {
+    if (f.slag < 0) {
+        // Klar, med våpenet på skrå opp foran brystet.
+        Z.hs = Z.hs * 0.25 - 0.55;
+        Z.ha = -1.15;
+        // Rett opp foran brystet. På bildet i boka senker vi den, så ansiktet synes.
+        Z.hh = f.alene ? 1.1 : -0.15;
+    }
+    Z.hr = Z.hr * 0.4 + 0.42;
+    Z.hu *= 0.3;
+    Z.vs = Z.hs + 0.08;
+    Z.va = Z.ha - 0.15;
+    Z.vr = -0.62;
+    Z.vu = 0.08;
+    Z.vri *= 1.3;
+};
 /** Så mye før eller etter resten av kroppen hvert ledd kommer i et hugg. Hofta leder an, og hånda kommer sist. */
 const FORAN: Partial<Record<keyof Stilling, number>> = {
     vri: 0.035,
@@ -402,7 +419,7 @@ const SYSLER = [
         'fyre',
         'rore',
     ],
-    HOLDER = [null, 'oks', 'hakke', 'sverd', 'klubbe', 'hammer', 'kost'],
+    HOLDER = [null, 'oks', 'hakke', 'sverd', 'klubbe', 'hammer', 'kost', 'bue', 'tohand'],
     naa = new Float32Array(NOKLER);
 const LEST = new Float32Array(LEDD.length);
 /** Skrevet rett ut, for dette går for alle figurer i hvert bilde. */
@@ -651,6 +668,7 @@ export const stilling = (f: Figur, t: number, M: Maal, dt: number) => {
         Z.nikk -= Z.boy * 0.5 * (steg + 0.2);
         Z.se = -Z.vri * 0.85;
     }
+    if (f.holder === 'tohand') toHender(f);
     // Skjoldet holdes foran kroppen, også midt i et slag.
     if (m.skjold > 0 && f.utstyr?.skjold)
         mot(p({ vs: -0.62, vr: -0.2, vu: 0.34, va: -1.3 }), m.skjold * (f.slag < 0 ? 0.9 : 0.75));

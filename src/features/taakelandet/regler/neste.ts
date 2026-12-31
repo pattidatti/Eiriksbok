@@ -18,6 +18,7 @@ import {
     type Oppskrift,
     type Trinn,
     type Utstyr,
+    tohandAv,
 } from './ting';
 import type { Spiller } from './spiller';
 
@@ -25,7 +26,7 @@ export type Utstyrsplass = keyof Utstyr;
 /** Plassene rundt figuren, ovenfra og ned som på kroppen: til venstre, til høyre og under føttene. */
 export const VENSTRE: Utstyrsplass[] = ['hjelm', 'skuldre', 'klaer', 'belte', 'bukser', 'stovler'],
     HOYRE: Utstyrsplass[] = ['amulett', 'kappe', 'hansker', 'ring1', 'ring2'],
-    UNDER: Utstyrsplass[] = ['vaapen', 'bue', 'skjold', 'oks', 'hakke', 'sekk'],
+    UNDER: Utstyrsplass[] = ['vaapen', 'tohand', 'bue', 'skjold', 'oks', 'hakke', 'sekk'],
     PLASSER = [...VENSTRE, ...HOYRE, ...UNDER];
 /** Det du kan lage noe til allerede på øya. Resten lager du først på fastlandet. */
 export const FASTE: Utstyrsplass[] = ['hjelm', 'klaer', ...UNDER];
@@ -63,6 +64,7 @@ const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD, bukser: BUKSER, skuld
     fra = (hva: string, naa: number, ny: number) =>
         `${hva} ${naa} → ${ny} (${ny < naa ? '−' : '+'}${Math.abs(ny - naa)})`,
     skade = (n: number, slaas: number) => Math.round(skadeAv(n, slaas)),
+    tung = (n: number, niva: number) => Math.round(tohandAv(n, niva)),
     skudd = (n: number, niva: number) => Math.round(skuddAv(n, niva)),
     FART = [
         'Du trenger en for å komme i gang',
@@ -82,6 +84,7 @@ export const stilFor = (k: Utstyrsplass) =>
 export const verdien = (u: Utstyr, k: Utstyrsplass, slaas: number) => {
     const n = u[k];
     if (k === 'vaapen') return `Skade ${skade(n, slaas)}`;
+    if (k === 'tohand') return n ? `Skade ${tung(n, slaas)}` : 'Slår hardere, men uten skjold';
     if (k === 'bue') return n ? `Skade ${skudd(n, slaas)}` : 'Skyt på avstand';
     if (k === 'sekk') return `Plass til ${SEKKENE[n].plasser} slags ting`;
     if (k === 'oks' || k === 'hakke') return farten(k, n);
@@ -111,6 +114,10 @@ export const taPaa = (s: Pick<Spiller, 'utstyr' | 'garderobe'>, k: Utstyrsplass,
 export const gevinsten = (u: Utstyr, k: Utstyrsplass, n: number, slaas: number) => {
     const naa = u[k];
     if (k === 'vaapen') return fra('Skade', skade(naa, slaas), skade(n, slaas));
+    if (k === 'tohand')
+        return naa
+            ? fra('Skade', tung(naa, slaas), tung(n, slaas))
+            : `Skade ${tung(n, slaas)}, men uten skjold`;
     if (k === 'bue')
         return naa
             ? fra('Skade', skudd(naa, slaas), skudd(n, slaas))

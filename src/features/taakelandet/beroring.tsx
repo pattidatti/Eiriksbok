@@ -99,7 +99,15 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
     useVelg(s, vaapenvalget);
     const slag = {
         // Har du ikke noe våpen ennå, er det øksa du svinger.
-        vaapen: ikon[medBue(s.sp) ? `bue${u.bue}` : u.vaapen ? `vaapen${u.vaapen}` : `oks${u.oks}`],
+        vaapen: ikon[
+            medBue(s.sp)
+                ? `bue${u.bue}`
+                : u.tohand
+                  ? `tohand${u.tohand}`
+                  : u.vaapen
+                    ? `vaapen${u.vaapen}`
+                    : `oks${u.oks}`
+        ],
         oks: ikon[`oks${u.oks}`],
         hakke: ikon[`hakke${u.hakke}`],
         hand: ikon[t.haand],
@@ -168,7 +176,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                                 <img src={slag} alt="" />
                             </Trykknapp>
                         )}
-                        {u.skjold > 0 && !medBue(s.sp) && kanSlaa && (
+                        {u.skjold > 0 && !u.tohand && !medBue(s.sp) && kanSlaa && (
                             <Trykknapp
                                 navn="Vern"
                                 className="d vern"

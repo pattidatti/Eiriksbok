@@ -187,7 +187,12 @@ const tegnAlle = async () => {
     await g.compileAsync(s, k);
     for (const slag of PLASSER)
         for (let n = 1; n <= toppen(slag); n++) {
-            const lange = slag === 'vaapen' || slag === 'bue' || slag === 'oks' || slag === 'hakke',
+            const lange =
+                    slag === 'vaapen' ||
+                    slag === 'tohand' ||
+                    slag === 'bue' ||
+                    slag === 'oks' ||
+                    slag === 'hakke',
                 deler = utstyrsdeler(slag, n),
                 boks = new T.Box3();
             for (const [q, m] of deler) {
@@ -199,7 +204,7 @@ const tegnAlle = async () => {
                 vri = lange
                     ? // Skaftet opp, eggen til siden, og alt på skrå fra hjørne til hjørne.
                       new T.Matrix4()
-                          .makeRotationY(slag === 'vaapen' ? -1.15 : -1.25)
+                          .makeRotationY(slag === 'vaapen' || slag === 'tohand' ? -1.15 : -1.25)
                           .multiply(new T.Matrix4().makeRotationX(-Math.PI / 2))
                     : new T.Matrix4().makeRotationY(VRIDD[slag] ?? -0.42),
                 M = vendt(kule, lange ? -0.72 : 0, vri);
