@@ -1,0 +1,49 @@
+/* Bevegelsene på brettet. Alt annet er vanlige klasser fra temaet. */
+@media (prefers-reduced-motion: no-preference) {
+    .sudoku-inn {
+        animation: sudoku-inn 220ms ease-out;
+    }
+    .sudoku-bolge {
+        animation: sudoku-bolge 520ms ease-out;
+        animation-delay: calc(var(--plass, 0) * 45ms);
+    }
+    .sudoku-rist {
+        animation: sudoku-rist 380ms ease-out;
+    }
+    .sudoku-puls {
+        animation: sudoku-puls 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes sudoku-inn {
+    from {
+        transform: scale(0.5);
+    }
+    70% {
+        transform: scale(1.15);
+    }
+}
+
+@keyframes sudoku-bolge {
+    40% {
+        background-color: var(--color-gul);
+        transform: scale(1.06);
+    }
+}
+
+@keyframes sudoku-rist {
+    20%,
+    60% {
+        transform: translateX(-4px);
+    }
+    40%,
+    80% {
+        transform: translateX(4px);
+    }
+}
+
+@keyframes sudoku-puls {
+    50% {
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-gul) 55%, transparent);
+    }
+}
