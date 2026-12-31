@@ -942,7 +942,7 @@ const SKRIFT: Record<string, Skrift> = {
     aasvarde: flokkene({
         kom: [
             ['tusse', 'tusse', 'tusse', 'skjold'],
-            ['tusse', 'kaster', 'tusseleder'],
+            ['gloso', 'kaster', 'tusseleder'],
         ],
         ut: 17,
     }),
@@ -958,7 +958,7 @@ const SKRIFT: Record<string, Skrift> = {
     aaslokk: flokkene({
         kom: [
             ['tusse', 'tusse', 'tusse'],
-            ['tusse', 'skjold', 'tusse', 'kaster'],
+            ['tusse', 'skjold', 'gloso', 'kaster'],
         ],
         ut: 18,
     }),
@@ -975,7 +975,7 @@ const SKRIFT: Record<string, Skrift> = {
     aasgrind: flokkene({
         kom: [
             ['tusse', 'tusse', 'tusse'],
-            ['tusse', 'kaster', 'tusseleder'],
+            ['gloso', 'kaster', 'tusseleder'],
         ],
         ut: 17,
     }),
@@ -1010,7 +1010,7 @@ const SKRIFT: Record<string, Skrift> = {
     elvleir: flokkene({
         kom: [
             ['vakt', 'tusse', 'kaster', 'skjold'],
-            ['tusse', 'tusse', 'tusseleder'],
+            ['gloso', 'tusseleder'],
         ],
         plasser: [
             [-10, -5],

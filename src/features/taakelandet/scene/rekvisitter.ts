@@ -512,6 +512,25 @@ const FORMER = {
         kule(b, 0.11, ['#d8d2c2', '#ffffff'], 0, 0.47, 0.13, 0, 0, 0, [0.9, 1.3, 0.6]);
     },
     /* ---------- spor ---------- */
+    /** Jord et svin har rotet opp: en grop med en valk rundt. */
+    rotet: (b: MykBygg) => {
+        kule(b, 0.9, ['#33241d', '#463228'], 0, -0.03, 0, 0, 0, 0, [1, 0.07, 0.75]);
+        for (let i = 0; i < 8; i++) {
+            const a = i * 0.62 - 0.6;
+            kule(
+                b,
+                0.26 + (i % 3) * 0.06,
+                ['#4a352a', '#6b4e3b'],
+                Math.sin(a) * 0.95,
+                0.05,
+                Math.cos(a) * 0.72,
+                0,
+                i,
+                0,
+                [1.3, 0.6, 0.9]
+            );
+        }
+    },
     trollspor: () =>
         avtrykk([
             [0, -0.3, 0.42, 0.55],

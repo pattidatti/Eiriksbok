@@ -50,6 +50,7 @@ const T: [Dyr, Verv?] = ['tusse'],
     VAKT: [Dyr, Verv?] = ['tusse', 'vakt'],
     KAST: [Dyr, Verv?] = ['tusse', 'kaster'],
     SKJOLD: [Dyr, Verv?] = ['tusse', 'skjold'],
+    DRAUG: [Dyr, Verv?] = ['draug'],
     ULV: [Dyr, Verv?] = ['ulv'],
     EDD: [Dyr, Verv?] = ['edderkopp'],
     TROLL: [Dyr, Verv?] = ['troll'];
@@ -103,11 +104,11 @@ export const FESTNINGER: Festning[] = [
         deler: [
             {
                 navn: 'Baugen', tatt: 'Baugen er tatt! Klatre inn i lasterommet.',
-                folk: [i(13.4, 37.2, [VAKT]), i(11.6, 42.4, [VAKT]), i(-1.5, 40, [T, KAST, T]), i(-4, 31, [KAST, SKJOLD, KAST]), i(6, 27, [T, KAST, T]), i(6, 19, [KAST, SKJOLD, KAST]), i(-9.5, 18, [VAKT])],
+                folk: [i(13.4, 37.2, [VAKT]), i(11.6, 42.4, [VAKT]), i(-1.5, 40, [DRAUG, KAST, DRAUG]), i(-4, 31, [KAST, SKJOLD, KAST]), i(6, 27, [DRAUG, KAST, DRAUG]), i(6, 19, [KAST, SKJOLD, KAST]), i(-9.5, 18, [VAKT])],
             },
             {
                 navn: 'Lasterommet', tatt: 'Lasterommet er tatt!',
-                folk: [i(4, 9.2, [SKJOLD, KAST, T]), i(7, -1.6, [T, KAST, SKJOLD]), i(-8, -1.6, [TROLL]), i(-8, -12.6, [T], 'leder'), i(3.4, -13.5, [VAKT])],
+                folk: [i(4, 9.2, [SKJOLD, KAST, DRAUG]), i(7, -1.6, [DRAUG, KAST, SKJOLD]), i(-8, -1.6, [TROLL]), i(-8, -12.6, [DRAUG], 'leder'), i(3.4, -13.5, [VAKT])],
             },
             { navn: 'Kahytta', tatt: '', folk: sal('kyst', [[1.3, 9.5, SKJOLD], [0.7, 10.7, KAST]]) },
         ],

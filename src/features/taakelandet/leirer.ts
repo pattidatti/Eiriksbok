@@ -64,6 +64,8 @@ const KISTE: Record<Leirdyr, [number, number]> = {
     ulv: [0.2, -1.9],
     edderkopp: [0, 0],
     troll: [2.1, -3.7],
+    gloso: [0.2, -3.1],
+    draug: [0, 0],
 };
 type Leir = {
     r: Reir;
