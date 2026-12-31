@@ -22,7 +22,7 @@ import { TAPT } from '../regler/manus';
 import type { Kort } from '../regler/regissor';
 import { paaOya } from '../regler/spiller';
 import { klem } from '../regler/tall';
-import { OPPSKRIFTER, antall, ta, type Tingen } from '../regler/ting';
+import { OPPSKRIFTER, TING, antall, ta, type Tingen } from '../regler/ting';
 import { varene } from '../regler/veien';
 import { drei, type Figur } from '../scene/figur';
 import { Myk } from '../scene/myk';
@@ -258,7 +258,7 @@ export abstract class Fortelling<O extends string> {
             v = op && varene(s.sp, op.inn),
             hent = v?.sted && !v.sted.startsWith('benk') ? punktet(s, v.sted) : null;
         this.trenger.clear();
-        for (const [t] of op?.inn ?? []) this.trenger.add(t);
+        for (const t of [ting, ...(op?.inn ?? []).map(([t]) => t)]) this.trenger.add(t);
         return v && hent
             ? {
                   id: `${id}:${v.sted}`,
@@ -267,7 +267,16 @@ export abstract class Fortelling<O extends string> {
                   ikon: v.ikon,
                   p: hent,
               }
-            : { id, tekst, om: raad, ikon: ting, p: this.benk('arbeidsbenk') };
+            : {
+                  id,
+                  tekst,
+                  // Må du lage noe til den først, som tauet til bærestolen, sier målet det.
+                  om: v
+                      ? `Lag ${TING[v.ikon as Tingen]?.navn.toLowerCase()} på benken først`
+                      : raad,
+                  ikon: v?.ikon ?? ting,
+                  p: this.benk('arbeidsbenk'),
+              };
     }
     /** Det siste du gjorde noe med, er det pila viser vei til. Så de andre du har begynt på. */
     private get aktiv() {
