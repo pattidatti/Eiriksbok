@@ -161,6 +161,9 @@ export const lyktefarge = (h: Byhus) => {
     return vegg[nr(h, vegg.length)];
 };
 
+/** Fargen på hjørnene, trappene og listene. */
+export const lyktekant = (h: Byhus) => tidI(h).kant;
+
 /** Et spisst vindu. Lys betyr at noen har flyttet inn igjen. De andre er spikret igjen eller knust. */
 const vindu = (
     b: Bygg,
@@ -367,6 +370,73 @@ export const lyktepynt = (h: Byhus): Bygg => {
     if (!ruin && gjenreist)
         for (const s of [-1, 1])
             b.boks(0.12, H - etg, br, bord[nr(h, 5) % 3], s * (l / 2 + 0.02), (H + etg) / 2, 0);
+    // Sidene: ingen vegg får stå glatt. Tømmerhusene har stolper og sviller, og steinhusene støttepilarer.
+    for (const s of [-1, 1]) {
+        const x = s * (l / 2 + 0.05);
+        if (N.saltak) {
+            for (const z of [-0.47, -0.16, 0.16, 0.47])
+                b.boks(
+                    0.26,
+                    H - (gjenreist ? etg : 0),
+                    0.28,
+                    N.kant,
+                    x,
+                    (H + (gjenreist ? etg : 0)) / 2,
+                    z * br
+                );
+            for (let e = 1; e <= n; e++) b.boks(0.24, 0.24, br, N.kant, x, e * etg - 0.1, 0);
+            if (K.fin)
+                for (let e = gjenreist ? 1 : 0; e < n; e++)
+                    b.boks(
+                        0.16,
+                        etg * 1.12,
+                        0.2,
+                        N.kant,
+                        x,
+                        (e + 0.5) * etg,
+                        s * br * 0.31,
+                        s * 0.62
+                    );
+        } else {
+            for (const z of [-0.36, 0.1]) {
+                kloss4(
+                    b,
+                    [0.95, 0.9],
+                    [0.3, 0.6],
+                    Math.min(H * 0.7, etg * 2),
+                    N.kant,
+                    x,
+                    0,
+                    z * br
+                );
+            }
+            for (let e = 1; e < n; e++) b.boks(0.22, 0.22, br, N.kant, x, e * etg, 0);
+        }
+        vindu(b, s * (l / 2 + 0.04), 1.7, br * 0.32, 0.85, 1.3, hva(), (s * Math.PI) / 2);
+        if (N.saltak)
+            vindu(
+                b,
+                s * (l / 2 + (gjenreist ? 0.1 : 0.04)),
+                etg * 1.5,
+                0,
+                0.85,
+                1.2,
+                hva(),
+                (s * Math.PI) / 2
+            );
+    }
+    // Baksida får også litt: ei bakdør, et par vinduer og list mellom etasjene.
+    for (let e = 1; e < n; e++) b.boks(l, 0.22, 0.2, N.kant, 0, e * etg, -front - 0.03);
+    b.boks(1.2, 2.2, 0.14, N.kant, l * 0.2, 1.1, -front - 0.02).boks(
+        0.95,
+        2,
+        0.16,
+        N.dor,
+        l * 0.2,
+        1.05,
+        -front - 0.04
+    );
+    vindu(b, -l * 0.22, 1.7, -front - 0.03, 0.9, 1.2, hva(), Math.PI);
     if (K.fin && bydel === 'krokene')
         // Bindingsverket: skråstilte bjelker mellom vinduene.
         for (let e = 1; e < n; e++)

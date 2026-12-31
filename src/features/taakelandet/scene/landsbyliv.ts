@@ -180,7 +180,7 @@ export class Landsbyliv {
         for (const [nr, a] of this.folk.entries()) {
             const { f } = a,
                 d = Math.hypot(jeg.x - f.x, jeg.z - f.z);
-            if (d > 130) return;
+            if (d > 130) continue;
             if (a.hjem !== undefined && this.paaVei(a, nr, dt, jeg)) continue;
             const mot = Math.atan2(jeg.x - f.x, jeg.z - f.z);
             a.t -= dt;

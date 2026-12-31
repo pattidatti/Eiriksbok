@@ -15,6 +15,7 @@ import {
     KLOKKENE,
     MURSTYKKER,
     NYBY,
+    PLASSER,
     PORTER,
     PORTHALV,
     TORG,
@@ -35,7 +36,20 @@ import type { Spill } from '../spill';
 import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
 import { HUSENE, INFO, K, vindu } from './hus';
-import { blaastGlass, katedral, kloss4, lyktefarge, lyktepynt } from './lyktehus';
+import { blaastGlass, katedral, kloss4, lyktefarge, lyktekant, lyktepynt } from './lyktehus';
+import {
+    TING,
+    bakgaard,
+    bed,
+    gardstre,
+    lyktestolpe,
+    overGata,
+    vaktsoyle,
+    vaktstatue,
+    vardebronn,
+} from './bydelspynt';
+import type { Landsbyjobb } from './steder';
+import { gatebilde, gateflater, gatestoff } from './gatedekke';
 import { Lyktetorget } from './lyktetorget';
 import { baat } from './baat';
 import { Ildsted } from './ild';
@@ -139,7 +153,15 @@ export class Nyby {
                 else this.graattHus(h);
                 yield;
             }
-        for (const del of [this.muren, this.storlykta, this.plassene, this.gatelys]) {
+        for (const del of [
+            this.muren,
+            this.storlykta,
+            this.plassene,
+            this.gatelys,
+            this.kongsplassen,
+            this.gateliv,
+            this.bakgaardene,
+        ]) {
             del.call(this);
             yield;
         }
@@ -159,6 +181,7 @@ export class Nyby {
             yield;
         }
         yield* this.leggRuter();
+        yield* this.dekket();
         this.tjenestene();
         this.liv.flytt(this.tjenester.folk, [], 1);
         this.skinn = this.lyset();
@@ -252,7 +275,8 @@ export class Nyby {
             DOR = 2.5,
             DH = 3,
             t = 0.35,
-            vf = lyktefarge(h);
+            vf = lyktefarge(h),
+            kant = lyktekant(h);
         // Grunnmuren går ned til den laveste bakken.
         this.kloss(d, x, lav - 0.6, z, [l + 0.2, gulv - lav + 0.6, b + 0.2], r, MORK);
         // Litt lavere å støte borti enn den ser ut, ellers stopper kanten deg øverst på trinnet.
@@ -280,23 +304,49 @@ export class Nyby {
         } else {
             this.kloss(d, x, gulv, z, [l, h.h, b], r, vf);
         }
-        // Trinnet opp til døra når bakken er lavere der.
-        const [px, pz] = ut(0, b / 2 + 1.5),
-            [qx, qz] = ut(0, b / 2 + 2.6),
-            ned = gulv - this.y(qx, qz);
-        if (ned > 0.03) {
+        // Trappa opp til døra. Den er akkurat så lang at trinnene ikke blir for bratte.
+        let lengde = 0.8,
+            ned = 0;
+        for (; lengde < 3; lengde += 0.4) {
+            const [fx, fz] = ut(0, b / 2 + 0.1 + lengde);
+            ned = gulv - this.y(fx, fz);
+            if (ned < lengde * 0.62) break;
+        }
+        const n = Math.max(1, Math.round(ned / 0.2));
+        for (let i = 0; i < n; i++) {
+            const [px, pz] = ut(0, b / 2 + 0.1 + ((i + 0.5) / n) * lengde),
+                h = gulv - (i * ned) / n - (i ? 0.02 : 0);
             d.b.boks(
-                2.8,
-                0.2,
-                Math.hypot(2.8, ned),
-                GULV,
+                2.5,
+                h - lav + 0.4,
+                lengde / n + 0.03,
+                kant,
                 px,
-                gulv - ned / 2 - 0.1,
+                (h + lav - 0.4) / 2,
                 pz,
-                Math.atan2(ned, 2.8),
+                0,
                 r
             );
-            this.flate(px, gulv, pz, 2.8, 2.8, r, -ned);
+        }
+        if (ned > 0.03) {
+            const [px, pz] = ut(0, b / 2 + 0.1 + lengde / 2);
+            this.flate(px, gulv, pz, 2.6, lengde, r, -ned);
+            if (ned > 0.5)
+                // Lave vanger på hver side av de høyeste trappene.
+                for (const k of [-1, 1]) {
+                    const [vx, vz] = ut(k * 1.4, b / 2 + 0.1 + lengde / 2);
+                    d.b.boks(
+                        0.3,
+                        ned * 0.6 + 0.9,
+                        lengde + 0.1,
+                        kant,
+                        vx,
+                        gulv - ned * 0.7,
+                        vz,
+                        0,
+                        r
+                    );
+                }
         }
         // Rutene er små nok til at bare husene nær deg er fine.
         const m = h.hoved ? LYKTERUTE : RUTE,
@@ -1050,6 +1100,366 @@ export class Nyby {
             this.bod(d, 'fisk', x, z, Math.PI + 0.42, '#53656f');
         }
     }
+    /** Plasser som er tatt av lykter og ting langs gatene: x, z og radius. */
+    private opptatt: [number, number, number][] = [];
+    private glorieved: { x: number; y: number; z: number }[] = [];
+    /** Pynten står i ruter, og tegnes bare når du er i nærheten. */
+    private pyntruter = new Map<string, Bygg>();
+    private pyntet: T.Mesh[] = [];
+    private pynt(x: number, z: number) {
+        const k = `${Math.floor(x / 34)},${Math.floor(z / 34)}`,
+            b = this.pyntruter.get(k) ?? ny();
+        this.pyntruter.set(k, b);
+        return b;
+    }
+    private vegg(x: number, y: number, z: number, l: number, b: number, r: number, h: number) {
+        this.vegger.push({
+            x: x + BYMIDT.x,
+            z: z + BYMIDT.z,
+            hl: l / 2,
+            hb: b / 2,
+            r,
+            y0: y - 0.5,
+            y1: y + h,
+        });
+    }
+    /** Retningen fra et punkt i gatekanten og ut mot midten av gata. */
+    private motGata(x: number, z: number) {
+        const e = 0.4,
+            dx = tilGate(x - e, z) - tilGate(x + e, z),
+            dz = tilGate(x, z - e) - tilGate(x, z + e);
+        return Math.atan2(dx, dz);
+    }
+    /** Er det plass til en ting her, uten å stå i et hus, ei dør, ei gate eller en annen ting? */
+    private ledig(x: number, z: number, r: number, gate: number, dor = 2.4) {
+        return (
+            utenfor(x, z) < -r - 1.5 &&
+            tilGate(x, z) > gate &&
+            elvFraByen(x, z) > 12 &&
+            Math.hypot(x - TORG.x, z - TORG.z) > TORG.r + 3 &&
+            vedParaden(x, z) > 7 &&
+            Math.hypot(x - HOYDEN.x, z - HOYDEN.z) > HOYDEN.r + 11 &&
+            [ARENA, DAMMEN, KLOKKENE, FLAMMENE].every(
+                (c) => Math.hypot(x - c.x, z - c.z) > c.r + r + 1
+            ) &&
+            PLASSER.every((p) => Math.hypot(p.x - x, p.z - z) > p.r + r) &&
+            !this.opptatt.some(([a, c, q]) => Math.hypot(a - x, c - z) < q + r) &&
+            !byhusene(elvFraByen).some((h) => {
+                const dx = x - h.x,
+                    dz = z - h.z,
+                    c = Math.cos(h.r),
+                    s = Math.sin(h.r),
+                    p = dx * c - dz * s,
+                    q = dx * s + dz * c;
+                return (
+                    (Math.abs(p) < h.l / 2 + r && Math.abs(q) < h.b / 2 + r) ||
+                    Math.hypot(p, q - h.b / 2 - 1.5) < dor + r * 0.5
+                );
+            })
+        );
+    }
+    /** Ting langs husveggene, snorer over gata, og folk som er i gang med noe. */
+    private gateliv() {
+        const r = lagTilfeldig(5150),
+            { folk } = this.tjenester,
+            nr: Partial<Record<Bydel, number>> = {},
+            FOLK: Record<Bydel, Landsbyjobb['slag'][]> = {
+                torget: ['prate', 'feie', 'prate'],
+                krokene: ['feie', 'prate', 'prate', 'selge', 'prate'],
+                hagene: ['feie', 'vakt', 'prate'],
+                bryggene: ['prate', 'feie', 'selge', 'prate', 'prate'],
+                smiene: ['smed', 'prate', 'smed', 'feie', 'prate'],
+                hoyden: ['vakt', 'feie', 'prate', 'vakt', 'prate'],
+            };
+        for (const g of GATER)
+            for (let i = 1; i < g.p.length; i++) {
+                if (!g.hus) continue;
+                const [a, b] = [g.p[i - 1], g.p[i]],
+                    l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+                    [dx, dz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+                for (let s = 2; s < l - 1; s += 2.1)
+                    for (const v of [1, -1]) {
+                        if (r() < 0.3) continue;
+                        const ute = g.bred / 2 + 0.5,
+                            x = a[0] + dx * s - dz * ute * v,
+                            z = a[1] + dz * s + dx * ute * v,
+                            id = bydelVed(x, z);
+                        if (!id) continue;
+                        const n = nr[id] ?? 0,
+                            t = TING[id][n % TING[id].length],
+                            r0 = t.l / 2;
+                        // Tingen står mot veggen, så den trenger bare å gå klar av den i dybden.
+                        if (
+                            !this.ledig(x, z, 0.35, 0.1) ||
+                            this.opptatt.some(
+                                ([p, q, w]) => Math.hypot(p - x, q - z) < w + r0 + 0.3
+                            )
+                        )
+                            continue;
+                        nr[id] = n + 1;
+                        const vend = Math.atan2(dz * v, -dx * v),
+                            y = this.y(x, z),
+                            m = ny();
+                        t.lag(m, r);
+                        this.pynt(x, z).del(m, x, y, z, vend);
+                        this.vegg(x, y, z, t.l, t.b, vend, t.h);
+                        this.opptatt.push([x, z, r0]);
+                        // Hver tredje ting har noen ved siden av seg.
+                        if (n % 3 === 1) {
+                            const jobb = FOLK[id][Math.floor(n / 3) % FOLK[id].length],
+                                fx = x + dz * v * 1.3,
+                                fz = z - dx * v * 1.3,
+                                sted = (q: number) => ({
+                                    x: fx + dx * q + BYMIDT.x,
+                                    z: fz + dz * q + BYMIDT.z,
+                                });
+                            if (folk.length > 95) continue;
+                            if (jobb === 'prate') {
+                                folk.push({ slag: 'prate', ...sted(-0.7), r: Math.atan2(dx, dz) });
+                                folk.push({ slag: 'prate', ...sted(0.7), r: Math.atan2(-dx, -dz) });
+                            } else
+                                folk.push({
+                                    slag: jobb,
+                                    ...sted(0),
+                                    // Smeden ser på arbeidet sitt. Andre ser ut mot gata.
+                                    r: jobb === 'smed' ? vend + Math.PI : vend,
+                                });
+                        }
+                    }
+                // Snorer på tvers, fra vegg til vegg.
+                for (let s = 7; s < l - 5; s += 15) {
+                    const x = a[0] + dx * s,
+                        z = a[1] + dz * s,
+                        id = bydelVed(x, z),
+                        hus = byhusene(elvFraByen),
+                        vegg = (v: number) => {
+                            for (let u = g.bred / 2 + 0.6; u < g.bred / 2 + 3; u += 0.4) {
+                                const px = x - dz * u * v,
+                                    pz = z + dx * u * v;
+                                if (
+                                    hus.some((h) => {
+                                        const ex = px - h.x,
+                                            ez = pz - h.z,
+                                            c = Math.cos(h.r),
+                                            q = Math.sin(h.r);
+                                        return (
+                                            Math.abs(ex * c - ez * q) < h.l / 2 - 0.5 &&
+                                            Math.abs(ex * q + ez * c) < h.b / 2
+                                        );
+                                    })
+                                )
+                                    return u - 0.3;
+                            }
+                            return 0;
+                        },
+                        [u, w] = [vegg(1), vegg(-1)];
+                    if (
+                        !id ||
+                        id === 'torget' ||
+                        !u ||
+                        !w ||
+                        HOYDEN.r + 12 > Math.hypot(x - HOYDEN.x, z - HOYDEN.z)
+                    )
+                        continue;
+                    const y = this.y(x, z) + 5.6;
+                    for (const [lx, ly, lz] of overGata(
+                        this.pynt(x, z),
+                        id,
+                        [x - dz * u, y, z + dx * u],
+                        [x + dz * w, y + 0.4, z - dx * w],
+                        r
+                    ))
+                        this.glorieved.push({ x: lx, y: ly, z: lz });
+                }
+            }
+    }
+    /** Bak husene: hager, skjul og trær, så byen ikke bare er en rad med vegger. */
+    private bakgaardene() {
+        const r = lagTilfeldig(808);
+        let nr = 0;
+        for (const h of byhusene(elvFraByen)) {
+            if (h.hoved || h.katedral || h.navn === 'Markedshallen') continue;
+            const s = Math.sin(h.r),
+                c = Math.cos(h.r);
+            for (const [p, q, rad] of [
+                [0, -h.b / 2 - 3.2, 2.7],
+                [h.l / 2 + 2.6, -1, 2.2],
+            ]) {
+                const x = h.x + p * c + q * s,
+                    z = h.z - p * s + q * c,
+                    id = bydelVed(x, z);
+                if (!id || !this.ledig(x, z, rad, rad - 0.4)) continue;
+                const y = this.y(x, z);
+                // Der bakken er for bratt, ville halve hagen hengt i lufta.
+                if (
+                    [-2, 2].some(
+                        (e) =>
+                            Math.abs(this.y(x + e, z) - y) > 0.45 ||
+                            Math.abs(this.y(x, z + e) - y) > 0.45
+                    )
+                )
+                    continue;
+                const m = ny();
+                if (nr++ % 4 === 3) {
+                    gardstre(m, id, r);
+                    this.deler.get(id)!.b.del(m, x, y, z, r() * 6);
+                    this.vegg(x, y, z, 0.6, 0.6, 0, 3);
+                } else {
+                    bakgaard(m, id, nr, r);
+                    this.pynt(x, z).del(m, x, y, z, h.r + Math.PI);
+                    if (nr % 3 === 1) this.vegg(x, y, z, 3.4, 2.6, h.r, 2.1);
+                    else if (nr % 3 === 2) this.vegg(x + s * 0.8, y, z + c * 0.8, 4, 0.3, h.r, 2.2);
+                }
+                this.opptatt.push([x, z, rad]);
+                break;
+            }
+        }
+        // Resten av de åpne flekkene får trær.
+        for (let i = 0, n = 0; i < 500 && n < 34; i++) {
+            const x = -200 + r() * 400,
+                z = -170 + r() * 350,
+                id = bydelVed(x, z);
+            if (!id || id === 'hagene' || !this.ledig(x, z, 2.2, 2)) continue;
+            const m = ny(),
+                y = this.y(x, z);
+            gardstre(m, id, r);
+            this.deler.get(id)!.b.del(m, x, y, z, r() * 6, 1 + r() * 0.35);
+            this.vegg(x, y, z, 0.7, 0.7, 0, 3);
+            this.opptatt.push([x, z, 3.5]);
+            n++;
+        }
+    }
+    /** Plassen rundt Varden: søyler, bed, brønner og de to steinvaktene. Det er den fineste plassen i byen. */
+    private kongsplassen() {
+        const d = this.deler.get('hoyden')!,
+            { x: X, z: Z, r: R } = HOYDEN,
+            y = this.y(X, Z),
+            hus = byhusene(elvFraByen),
+            vinkel = (a: number, b: number) =>
+                Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))),
+            paa = (a: number, q: number): [number, number] => [
+                X + Math.sin(a) * q,
+                Z + Math.cos(a) * q,
+            ],
+            fri = (x: number, z: number, r: number) =>
+                !hus.some((h) => {
+                    const ex = x - h.x,
+                        ez = z - h.z,
+                        c = Math.cos(h.r),
+                        q = Math.sin(h.r);
+                    const v = ex * q + ez * c;
+                    return (
+                        Math.abs(ex * c - ez * q) < h.l / 2 + r &&
+                        Math.abs(v) < h.b / 2 + r + (v > 0 ? 3 : 0)
+                    );
+                }),
+            trapp = (a: number, luft: number) => TRAPPER.some((t) => vinkel(a, t) < luft);
+        // Søylene står i ring ytterst, med ild på toppen.
+        const N = 22;
+        for (let i = 0; i < N; i++) {
+            const a = ((i + 0.5) / N) * Math.PI * 2,
+                [x, z] = paa(a, R - 1.6);
+            if (trapp(a, 0.13) || !fri(x, z, 1.2)) continue;
+            const m = ny();
+            vaktsoyle(m, i % 2 === 0);
+            d.b.del(m, x, y, z, a + Math.PI);
+            this.vegg(x, y, z, 1.3, 1.3, a, 5);
+            this.glorieved.push({ x, y: y + 6, z });
+            if (i % 3 === 0) this.lykter.push(new T.Vector3(x + BYMIDT.x, y + 5.9, z + BYMIDT.z));
+        }
+        // Mellom søylene og tårnet: bed og brønner annenhver gang.
+        for (let i = 0; i < 8; i++) {
+            const a = ((i + 0.5) / 8) * Math.PI * 2,
+                [x, z] = paa(a, 21);
+            if (trapp(a, 0.24) || !fri(x, z, 3.4)) continue;
+            const m = ny();
+            if (i % 2) {
+                vardebronn(m);
+                this.vegger.push({
+                    x: x + BYMIDT.x,
+                    z: z + BYMIDT.z,
+                    hl: 3.1,
+                    hb: 3.1,
+                    r: 0,
+                    y0: y - 0.5,
+                    y1: y + 1,
+                    rund: true,
+                });
+            } else {
+                bed(m);
+                this.vegg(x, y, z, 5.2, 2, a, 0.9);
+            }
+            d.b.del(m, x, y, z, a);
+        }
+        // Steinvaktene og to levende vakter ved trappa fra torget.
+        for (const k of [-1, 1]) {
+            const [x, z] = paa(k * 0.24, R - 4),
+                m = ny();
+            vaktstatue(m);
+            d.b.del(m, x, y, z, k * 0.1, 1.15);
+            this.vegg(x, y, z, 2.8, 2.8, k * 0.1, 6);
+            this.glorieved.push({ x: x + 1.1, y: y + 5.6, z: z + 1.1 });
+            for (const [a, q] of [
+                [k * 0.16, R - 1],
+                [k * 0.5, 9.5],
+            ]) {
+                const [fx, fz] = paa(a, q);
+                this.tjenester.folk.push({
+                    slag: 'vakt',
+                    x: fx + BYMIDT.x,
+                    z: fz + BYMIDT.z,
+                    r: k * 0.1,
+                });
+            }
+        }
+        for (const a of [0.75, -0.8, 1.9]) {
+            const [fx, fz] = paa(a, 15.5);
+            for (const k of [-1, 1])
+                this.tjenester.folk.push({
+                    slag: 'prate',
+                    x: fx + k * 0.7 + BYMIDT.x,
+                    z: fz + BYMIDT.z,
+                    r: (-k * Math.PI) / 2,
+                });
+        }
+        // Flammen til lyktevaktene er lagt i gulvet, rett innenfor trappa.
+        const [mx, mz] = paa(0, 21),
+            g = ny(),
+            flamme = (s: number, h: number, f: string) => {
+                const p = [
+                        [0, -3.4],
+                        [1.1, -1.4],
+                        [1.9, 0.6],
+                        [1.3, 2.2],
+                        [0, 2.8],
+                        [-1.3, 2.2],
+                        [-1.6, 0.8],
+                        [-0.7, -0.9],
+                    ],
+                    o: number[] = [];
+                for (let i = 0; i < p.length; i++) {
+                    const [a, c] = [p[i], p[(i + 1) % p.length]];
+                    o.push(0, h, 0.9 * s, c[0] * s, h, c[1] * s, a[0] * s, h, a[1] * s);
+                }
+                const q = new T.BufferGeometry();
+                q.setAttribute('position', new T.Float32BufferAttribute(o, 3));
+                q.computeVertexNormals();
+                g.legg(q, f);
+            };
+        g.ror(4.6, 4.6, 0.1, 32, '#3f6a5e', 0, 0.03, 0).ror(
+            4.25,
+            4.25,
+            0.1,
+            32,
+            '#c9bda8',
+            0,
+            0.045,
+            0
+        );
+        flamme(1.1, 0.11, '#c9a24a');
+        flamme(0.85, 0.125, '#f4ecd8');
+        d.b.del(g, mx, y + 0.1, mz);
+    }
     /** Jernlykter langs gatene. */
     private gatelys() {
         const satt: [number, number][] = [],
@@ -1074,13 +1484,21 @@ export class Nyby {
                 )
                     return;
                 satt.push([x, z]);
-                const d = this.deler.get(b)!,
-                    y = this.y(x, z);
-                this.kloss(d, x, y - 0.3, z, [0.18, 3.7, 0.18], 0, '%#24232b');
-                d.b.kjegle(0.55, 0.5, 4, '%#24232b', x, y + 4.2, z, 0, Math.PI / 4);
-                d.b.boks(0.62, 0.12, 0.62, '%#24232b', x, y + 3.2, z);
-                d.lys.push({ x, y: y + 3.6, z, s: 0.46 });
-                this.lykter.push(new T.Vector3(x + BYMIDT.x, y + 3.6, z + BYMIDT.z));
+                const y = this.y(x, z),
+                    v = this.motGata(x, z),
+                    m = ny(),
+                    c = Math.cos(v),
+                    q = Math.sin(v);
+                for (const [a, h, e] of lyktestolpe(m, b, satt.length)) {
+                    const lx = x + a * c + e * q,
+                        lz = z - a * q + e * c;
+                    this.glorieved.push({ x: lx, y: y + h, z: lz });
+                    if (a <= 0 || b !== 'hoyden')
+                        this.lykter.push(new T.Vector3(lx + BYMIDT.x, y + h, lz + BYMIDT.z));
+                }
+                this.deler.get(b)!.b.del(m, x, y, z, v);
+                this.vegg(x, y, z, 0.4, 0.4, v, 3.4);
+                this.opptatt.push([x, z, 0.8]);
             };
         for (const g of GATER)
             for (let i = 1; i < g.p.length; i++) {
@@ -1124,6 +1542,29 @@ export class Nyby {
             yield;
         }
         this.ruter.clear();
+        for (const b of this.pyntruter.values()) {
+            const m = modell(b);
+            // steg() eier synligheten til disse.
+            this.ting.pop();
+            m.castShadow = false;
+            m.visible = false;
+            this.pyntet.push(m);
+            yield;
+        }
+        this.pyntruter.clear();
+    }
+    /** Gatene. Bildene og stoffene er byens egne, og ryddes bort sammen med den. */
+    private dekker: T.Mesh<T.BufferGeometry, T.MeshLambertMaterial>[] = [];
+    private *dekket(): Generator<void> {
+        const flater = yield* gateflater((x, z) => this.y(x, z));
+        for (const [id, g] of flater) {
+            const m = new T.Mesh(g, gatestoff(yield* gatebilde(id)));
+            m.position.set(BYMIDT.x, 0, BYMIDT.z);
+            m.receiveShadow = true;
+            this.s.ute.add(m);
+            this.dekker.push(m);
+            yield;
+        }
     }
     private legg(id: Bydel, d: Del) {
         const lys = ny();
@@ -1168,6 +1609,10 @@ export class Nyby {
         // Fargen i andre, så den holder seg sterk når lysene legges oppå hverandre.
         const f = new T.Color(ILDSKINN);
         f.multiply(f);
+        for (const q of this.glorieved) {
+            p.push(q.x + BYMIDT.x, q.y, q.z + BYMIDT.z);
+            c.push(f.r, f.g, f.b);
+        }
         for (const d of this.deler.values()) {
             for (const q of d.lys)
                 if (q.s < 1) {
@@ -1254,6 +1699,10 @@ export class Nyby {
             fin.visible = langt < naer;
             enkel.visible = !fin.visible && langt < (lukket && !lykt ? 60 : 500);
         }
+        for (const m of this.dekker) m.visible = !borte;
+        for (const m of this.pyntet)
+            m.visible =
+                m.geometry.boundingSphere!.distanceToPoint(kam.position) < (lukket ? 22 : 48);
         for (const k of this.klynger) k.velg(kam);
         const b = bydelVed(jeg.x - BYMIDT.x, jeg.z - BYMIDT.z);
         if (b && b !== this.her) tavle.nyttSted(BYDELER[b].navn, 'Mørkvard');
@@ -1261,9 +1710,20 @@ export class Nyby {
     }
     dispose() {
         this.arbeid = null;
-        for (const m of [...this.ting, ...this.storskinn, ...(this.skinn ? [this.skinn] : [])]) {
+        for (const m of [
+            ...this.ting,
+            ...this.pyntet,
+            ...this.storskinn,
+            ...(this.skinn ? [this.skinn] : []),
+        ]) {
             m.removeFromParent();
             m.geometry.dispose();
+        }
+        for (const m of this.dekker) {
+            m.removeFromParent();
+            m.geometry.dispose();
+            m.material.map?.dispose();
+            m.material.dispose();
         }
         for (const k of this.klynger) k.dispose();
         this.liv.dispose();
