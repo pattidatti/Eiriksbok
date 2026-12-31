@@ -376,7 +376,7 @@ export const nybystein = (wx: number, wz: number) => {
     );
     return jevn(-d, -1.2, 0.6);
 };
-/** Mellom husene er bakken tråkket hard. Bare Gravhagen er grønne. */
+/** Mellom husene er bakken tråkket hard. Bare Gravhagen er grønn. */
 export const nybytraakk = (wx: number, wz: number) => {
     const x = wx - BYMIDT.x,
         z = wz - BYMIDT.z,
@@ -589,6 +589,15 @@ let husene: Byhus[] | null = null;
  * Alle husene, likt hver gang. De står langs gatene med døra ut, og aldri oppå noe annet.
  * `elv` svarer med hvor langt det er til vannet, så kaia blir fri.
  */
+/** Hvor høye husene er i hver bydel. Krokene er eldst og lavest, og vampyrene bygde høyest. */
+const ETASJER: Record<Bydel, [number, number]> = {
+    torget: [3, 4],
+    krokene: [2, 2],
+    hagene: [3, 4],
+    bryggene: [2, 3],
+    smiene: [2, 3],
+    hoyden: [3, 3],
+};
 export const byhusene = (elv: (x: number, z: number) => number): Byhus[] => {
     if (husene) return husene;
     const r = lagTilfeldig(1207),
@@ -616,16 +625,19 @@ export const byhusene = (elv: (x: number, z: number) => number): Byhus[] => {
             for (const side of [1, -1])
                 for (let s = 1; s < lang;) {
                     const trangt = g.bred < 5,
-                        etasjer = 2 + Math.floor(r() * (trangt ? 2.8 : 2.4)),
+                        tilfeldig = r(),
                         l = trangt ? 7 + r() * 2.5 : 9 + r() * 4,
                         dyp = trangt ? 7 + r() * 1.5 : 8 + r() * 2.5,
                         ute = g.bred / 2 + dyp / 2 + (trangt ? 1.25 : 1.4),
                         // Døra vender mot gata.
                         nx = -dz * side,
                         nz = dx * side,
+                        x = a[0] + dx * (s + l / 2) + nx * ute,
+                        z = a[1] + dz * (s + l / 2) + nz * ute,
+                        etasjer = ETASJER[bydelVed(x, z) ?? 'torget'][tilfeldig < 0.55 ? 0 : 1],
                         q = {
-                            x: a[0] + dx * (s + l / 2) + nx * ute,
-                            z: a[1] + dz * (s + l / 2) + nz * ute,
+                            x,
+                            z,
                             r: Math.atan2(-nx, -nz) + (trangt ? (r() - 0.5) * 0.12 : 0),
                             l,
                             b: dyp,
@@ -668,6 +680,8 @@ export const nybyOpptatt = (
     if (foranPorten(x, z)) return true;
     if (ute > 6 + kant) return false;
     if (ute > -7 || bydelVed(x, z) !== 'hagene') return true;
+    // Trærne i Gravhagen står i klynger, så du ser gravene mellom dem.
+    if (Math.sin(x * 0.11 + 1.3) + Math.sin(z * 0.13 + x * 0.04) < 0.75) return true;
     return (
         tilGate(x, z) < 1.5 + kant ||
         runde(x, z, ARENA) < 3 + kant ||

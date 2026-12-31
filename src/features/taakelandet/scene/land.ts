@@ -1110,7 +1110,11 @@ export class Terreng {
                 no[k * 3] = -dx * l;
                 no[k * 3 + 1] = l;
                 no[k * 3 + 2] = -dz * l;
-                const dekke = h > 2 ? tetthet(vx, vz, h) * jevn(-br, -0.9, -0.55) : 0,
+                const dekke =
+                        // Det vokser ikke mose på gatene i Mørkvard.
+                        h > 2 && !(NYBY.paa && nybystein(vx, vz) > 0.1)
+                            ? tetthet(vx, vz, h) * jevn(-br, -0.9, -0.55)
+                            : 0,
                     tre = skog ? klem(dekke * 1.25, 0, 0.92) : 0;
                 // Langt borte er skråningene jevnet ut, så berget må slå inn tidligere.
                 const brL = br * (1 + d * 0.004);

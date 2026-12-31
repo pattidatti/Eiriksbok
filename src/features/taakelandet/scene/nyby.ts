@@ -51,12 +51,12 @@ const TAK = '#3a3f4e',
     GULV = '#8f8792',
     MORK = '#6f6c69',
     MURHOYDE = 7,
-    TAARNSTEIN = '#7f788a',
-    LIST = '#635d6e',
+    TAARNSTEIN = '#d8cfc0',
+    LIST = '#f0e8d6',
     PLANKE = '#a87443',
     /** Alt lys i byen er ild og stearinlys. */
     ILDSKINN = '#ffa040',
-    KOBBER = '#2f323d',
+    KOBBER = '#3f7466',
     TAARN = 34,
     RUTE = 28,
     /** Lyktehusene står tett og har mye på seg. Derfor er bare de aller nærmeste fine. */
@@ -454,7 +454,7 @@ export class Nyby {
     private lykt(d: Del, h: Byhus, y: number) {
         const x = h.x + Math.sin(h.r) * (h.b / 2 + 0.35),
             z = h.z + Math.cos(h.r) * (h.b / 2 + 0.35);
-        if (h.aapen) d.lys.push({ x, y, z, s: 0.5 });
+        if (h.aapen) d.lys.push({ x, y, z, s: 0.3 });
         else d.b.boks(0.34, 0.44, 0.34, MORK, x, y, z, 0, h.r);
     }
     /** Husene fra dagens by, gjort større, på de samme plassene. Slik ser vi hva en ferdig by kan koste. */
