@@ -1,6 +1,7 @@
 // Hvor det er skog, og hvor det er åpent: teigene, lysningene, tråkkene og de store landemerketrærne.
 // Alt her regnes ut likt for alle.
 
+import { LEIR, STORVARDEN, TROLLPLASS, VOGNA } from './aasfolk';
 import { BASERADIUS } from './baser';
 import {
     BYRADIUS,
@@ -53,10 +54,22 @@ export const linjeavstand = (x: number, z: number) => {
     }
     return best;
 };
+/**
+ * Der det slåss i historien i Åsene, står det ingen trær. Ellers havner kameraet inne i en krone midt i kampen,
+ * og Storvarden skal synes fra langt unna.
+ */
+const RYDDET: [{ x: number; z: number }, number][] = [
+    [VOGNA, 14],
+    [STORVARDEN, 24],
+    [LEIR, 18],
+    [TROLLPLASS, 11],
+];
+const ryddet = (x: number, z: number) =>
+    RYDDET.reduce((t, [p, r]) => Math.min(t, jevn(Math.hypot(p.x - x, p.z - z), r, r + 6)), 1);
 /** Hvor mye skog det er lov med her, 0-1: åpent ved byen, under flyveien, på enga og på stupet. */
 export const apent = (x: number, z: number) => {
     const by = Math.hypot(x, z);
-    if (by > 420) return 1;
+    if (by > 420) return ryddet(x, z);
     let t = 0.12 + 0.88 * jevn(by, 92, 190);
     if (z > 90) {
         t *= jevn(linjeavstand(x, z), 21, 36) * jevn(Math.hypot(x - ENGA.x, z - ENGA.z), 36, 54);
