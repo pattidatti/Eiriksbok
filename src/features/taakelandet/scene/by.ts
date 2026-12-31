@@ -1,5 +1,6 @@
 // Byen i midten, og landsbyene ute ved stedene.
 
+import type { Mester } from '../regler/prover';
 import * as T from 'three';
 import { bysted, type Bystedid } from '../regler/byfolk';
 import { AAPNINGER } from '../regler/huler';
@@ -33,6 +34,7 @@ export type Sone =
           z: number;
           r: number;
           mot?: { x: number; z: number; naer: number };
+          mester?: Mester;
       }
     | {
           slag:
@@ -548,7 +550,8 @@ export class By {
         };
         for (const { rolle, x, z } of this.arbeid) {
             const benk = rolle && HOS[rolle];
-            if (benk) this.soner.push({ slag: 'benk', benk, x, z, r: 1.7 });
+            if (benk)
+                this.soner.push({ slag: 'benk', benk, x, z, r: 1.7, mester: rolle as Mester });
             else if (rolle === 'tomt') this.soner.push({ slag: 'tomt', x, z, r: 1.7 });
         }
 

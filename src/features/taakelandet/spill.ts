@@ -77,7 +77,7 @@ import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kry
 import { nivaVed, nivaene } from './regler/nivaer';
 import { TRINN } from './scene/malmsteiner';
 import { EDELSJANSE, HENT, erStein, hentingAv, type Ting } from './regler/natur';
-import { godkjennGamle, laeresAv, mine, trengs } from './regler/prover';
+import { godkjennGamle, laeresAv, MESTER, type Mester, mine, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
 import { nykommer } from './regler/rolig';
 import {
@@ -225,7 +225,7 @@ import { Tallene } from './tallene';
 import { Fiendelapper } from './scene/fiendelapper';
 import { Navnelapper, navngi } from './scene/navnelapper';
 import { overSkiltet } from './scene/skilt';
-import { bysted, enSom } from './regler/byfolk';
+import { bysted, enSom, HJELPERE } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 import { BYMIDT, NYBY, nybyUtenGress, utAvByen } from './regler/nyby';
@@ -1216,6 +1216,8 @@ export class Spill {
     private apnetVed = { x: 0, z: 0 };
     private sekkFulgte = false;
     /** Åpner et vindu og legger det øverst. Uten navn lukkes alle. */
+    /** Du gikk bort til mesteren selv, ikke til benken. Da ligger prøvene øverst i vinduet. */
+    medMester = false;
     vindu(v: Vindu) {
         if (v && gruppen(v) === 'sted') this.apnetVed = { x: this.jeg.x, z: this.jeg.z };
         if (!v) return this.visVinduer([]);
@@ -3648,8 +3650,18 @@ export class Spill {
                 this.funn.bruk() ??
                 this.samfunn.bruk() ??
                 this.baatturen.bruk();
-            const s = b ? null : this.sonen();
-            if (s) b = this.sonebruk(s);
+            const s = b ? null : this.sonen(),
+                // Står du nærmere en av hjelperne enn benken, er det hen du vil snakke med.
+                h = b ? null : this.byliv.hjelper(j);
+            if (h && (!s || h.d < Math.hypot(s.x - j.x, s.z - j.z)))
+                b = {
+                    tekst: `Snakk med ${HJELPERE[h.id].navn}`,
+                    gjor: () => {
+                        this.vendMot(h.f);
+                        this.byliv.prat(h.id, h.f);
+                    },
+                };
+            else if (s) b = this.sonebruk(s);
             b ??= this.villmark.bruk();
         }
         // Står en hel klasse på brygga til Nils, er det fisken knappen gjelder.
@@ -3738,6 +3750,21 @@ export class Spill {
     private sonebruk(s: Sone): Bruk {
         if ((s.slag === 'smaahule' || s.slag === 'grotte') && this.nettoppUte(s)) return null;
         if (s.slag === 'benk') {
+            const m = 'mester' in s ? (s.mester as Mester) : null;
+            // Står mesteren der, er det hen du snakker med. Embla kan være ute og vise en ny vei.
+            if (
+                m &&
+                this.mestrene.iByen &&
+                !this.mestrene.sover(m) &&
+                !(m === 'smed' && this.dagen.emblaUte)
+            )
+                return {
+                    tekst: this.mestrene.tilbud(m) || `Snakk med ${MESTER[m].navn}`,
+                    gjor: () => {
+                        this.medMester = true;
+                        this.vindu(s.benk);
+                    },
+                };
             const t = 'teig' in s ? (s.teig as AndresTeig) : null,
                 faar = (t && this.nett?.faarBruke(t)) ?? 'ja',
                 tekst = {
@@ -3747,6 +3774,7 @@ export class Spill {
                     gryte: 'Bruk gryta',
                 }[s.benk],
                 merke = !t && this.mestrene.iByen && this.mestrene.vedBenken(s.benk);
+            this.medMester = false;
             if (merke) return { tekst: merke, gjor: () => this.vindu(s.benk) };
             if (faar === 'nei')
                 return {

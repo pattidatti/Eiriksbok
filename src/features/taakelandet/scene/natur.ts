@@ -187,7 +187,7 @@ ting('leire', mod.leire, false);
 ting('urt', mod.urt, false, true);
 ting('pinne', bunn.pinne, false);
 ting('smaastein', bunn.smaastein, false);
-ting('siv', bunn.siv, false, true);
+ting('siv', mod.sivknippe, false);
 malmen('jern', malm.jernstein);
 malmen('varmestein', malm.varmestein);
 malmen('stjernemalm', malm.stjernemalm);

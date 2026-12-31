@@ -1114,6 +1114,40 @@ export const siv = () => {
     }
     return slaaSammen(g, b.geo(0));
 };
+/** Sivet du kan plukke. Tett, lyst og med store kolber, så det skiller seg fra sivet som bare står til pynt. */
+export const sivknippe = () => {
+    const g = straa({
+        n: 22,
+        h: [0.8, 1.45],
+        b: 0.075,
+        ut: 0.42,
+        heng: 0.3,
+        rot: '#9fbe3c',
+        topp: '#fff36a',
+        tint: 0,
+        ledd: 3,
+        fro: 64,
+    });
+    fro(65);
+    const b = ny();
+    for (let i = 0; i < 6; i++) {
+        const a = i * 2.4,
+            x = Math.cos(a) * (0.1 + i * 0.045),
+            z = Math.sin(a) * (0.1 + i * 0.045),
+            h = 1.15 + (i % 3) * 0.17;
+        b.ror(0.022, 0.026, h, 4, '*#c8d860', x, h / 2, z).ror(
+            0.062,
+            0.062,
+            0.28,
+            6,
+            '*#ffb03a',
+            x,
+            h,
+            z
+        );
+    }
+    return slaaSammen(g, b.geo(0));
+};
 const slaaSammen = (a: T.BufferGeometry, b: T.BufferGeometry) => {
     const g = new T.BufferGeometry();
     for (const [k, n] of [

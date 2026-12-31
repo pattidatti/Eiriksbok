@@ -368,6 +368,12 @@ const tunge = (b: Bygg, x: number, y: number, z: number, r: number, h: number, f
     );
 
 const TINGMODELL: Record<Tingen, () => Bygg> = {
+    planke: () =>
+        ny()
+            .fas(0.03)
+            .boks(1.1, 0.1, 0.34, '#e2b981', 0, 0.12, 0, 0, 0.25)
+            .fas(0.03)
+            .boks(1.0, 0.1, 0.34, '#c99a63', 0.05, 0.26, 0.02, 0, -0.15),
     tre: () => {
         const b = ny();
         stokk(b, 0, 0.15, -0.17, 0.155, 0.82, 0.05);

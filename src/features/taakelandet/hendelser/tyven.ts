@@ -262,7 +262,10 @@ export class Tyven {
             const q = l.sort((a, b) => L(a.p, j) - L(b.p, j))[0];
             return q
                 ? { ...q.p, y: s.gulv(q.p.x, q.p.z) + (q.q.id === 'frakk' ? 5.1 : 3.9) }
-                : { x: 0, z: 0 };
+                : // Har du snakket med alle, velger du selv. Pila peker bare når du har gått ut av byen.
+                  this.naer && this.fremmede.length
+                  ? null
+                  : { x: 0, z: 0 };
         }
         if (t === TRINN.jakt && this.tusser.length) {
             const { k, v } = this.tusser[0];
@@ -301,7 +304,10 @@ export class Tyven {
             case TRINN.finn:
                 return m(
                     'finn',
-                    'Finn tyven på torget',
+                    // Har du snakket med alle tre, er det bare å gå tilbake til den du mistenker.
+                    this.fremmede.length && this.fremmede.every((q) => q.spurt)
+                        ? 'Gå til den du tror er tyven'
+                        : 'Finn tyven på torget',
                     'Se på føttene. Hør etter klokka.',
                     'skilt:speil'
                 );
@@ -589,16 +595,7 @@ export class Tyven {
         if ((this.ert -= dt) < 0 && !forst.inne && d < 45) {
             this.ert = venter ? 3.4 : 5.5;
             const tekst = ERTER[this.ertnr++ % (ERTER.length - 1)];
-            s.tall.vis(
-                tekst,
-                forst.k.x,
-                forst.v.y + 2.2,
-                forst.k.z,
-                'tale rop',
-                1,
-                2.2,
-                forst.k
-            );
+            s.tall.vis(tekst, forst.k.x, forst.v.y + 2.2, forst.k.z, 'tale rop', 1, 2.2, forst.k);
             villyd(s, 'bjelle', forst.k.x, forst.k.z, 0.8, 70);
         }
         if (!this.tusser.every((q) => q.inne)) return;
