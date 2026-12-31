@@ -232,7 +232,7 @@ const grunn = (
         G.sand = Math.max(G.sand, jevn(-tj.d, -2.2 - n * 1.4, -0.3) * 0.9 * jevn(tj.d, -5, -1.5));
         mot(FARGE.tjern, jevn(-tj.d, 0.2, 4));
     }
-    if (e.d < 16)
+    if (e.d < e.bred + 8)
         G.sand = Math.max(G.sand, jevn(-e.d, -e.bred - 3.8 - n * 1.6, -e.bred - 0.6) * 0.9);
     veiVed(x, z, v);
     // Sand blir ikke liggende i en fjellvegg.
@@ -1030,7 +1030,12 @@ export class Terreng {
                 fall = klem((elva.h[a] - elva.h[b]) / l / 0.12, 0, 1);
             if (i) lengde += Math.hypot(elva.x[i] - elva.x[i - 1], elva.z[i] - elva.z[i - 1]);
             for (let k = 0; k < L; k++) {
-                const t = (k / ((L - 1) / 2) - 1) * bred;
+                // I den brede havna er det dypt nesten helt inn til kaia.
+                const u = k / ((L - 1) / 2) - 1,
+                    t =
+                        L > 3 && Math.abs(u) === 0.5 && bred > 12
+                            ? Math.sign(u) * (bred - 5)
+                            : u * bred;
                 p.push(elva.x[i] - (dz / l) * t, elva.h[i] - 0.35, elva.z[i] + (dx / l) * t);
                 d.push(L > 3 ? [0.15, 1.2, 1.7, 1.2, 0.15][k] : [0.15, 1.9, 0.15][k]);
                 lop.push(t, lengde, fall);
@@ -1110,7 +1115,11 @@ export class Terreng {
                 no[k * 3] = -dx * l;
                 no[k * 3 + 1] = l;
                 no[k * 3 + 2] = -dz * l;
-                const dekke = h > 2 ? tetthet(vx, vz, h) * jevn(-br, -0.9, -0.55) : 0,
+                const dekke =
+                        // Det vokser ikke mose på gatene i Mørkvard.
+                        h > 2 && !(NYBY.paa && nybystein(vx, vz) > 0.1)
+                            ? tetthet(vx, vz, h) * jevn(-br, -0.9, -0.55)
+                            : 0,
                     tre = skog ? klem(dekke * 1.25, 0, 0.92) : 0;
                 // Langt borte er skråningene jevnet ut, så berget må slå inn tidligere.
                 const brL = br * (1 + d * 0.004);

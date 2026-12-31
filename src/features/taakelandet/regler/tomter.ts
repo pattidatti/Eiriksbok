@@ -141,7 +141,7 @@ export const iVeienFor = (x: number, z: number) => {
             Math.hypot(Math.max(0, Math.abs(p.x - x) - h), Math.max(0, Math.abs(p.z - z) - h)) < r;
     const ting: [string, readonly (readonly [P, number])[]][] = [
         ['Byen', [[{ x: 0, z: 0 }, BYRADIUS + 10]]],
-        ['Lyktestad', [[LYKTESTAD, LYKTESTAD.r - 20]]],
+        ['Mørkvard', [[LYKTESTAD, LYKTESTAD.r - 20]]],
         ['en base', STED.filter((s) => s.i).map((s) => [s, BASERADIUS] as const)],
         ['en leirplass', STED.filter((s) => s.i).map((s) => [leirplass(s.i), LEIRRADIUS] as const)],
         ['en hule', [...HULER.map((q) => [q, 12] as const), [DALGROTTA, 30]]],

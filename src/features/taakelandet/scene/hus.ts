@@ -31,7 +31,7 @@ export const K = {
 };
 /** Antall kanter: mange på den fine, få på den grove. */
 export const kanter = (n: number) => (K.fin ? n : Math.max(5, Math.round(n * 0.5)));
-type Farger = [string, string, string];
+export type Farger = [string, string, string];
 /** Takfargene, hver med tre nesten like toner. */
 export const TAKENE: Record<'rod' | 'bla' | 'gronn' | 'gul' | 'plomme' | 'straa', Farger> = {
     rod: ['#cf5b41', '#bf4d3a', '#de6e4c'],

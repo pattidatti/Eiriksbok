@@ -1,14 +1,14 @@
-# Eventyrmarka: Lyktestad, den nye byen
+# Eventyrmarka: Mørkvard, den nye byen
 
-Status: 31. desember 2026. Byen står i landet, uten folk, tjenester, oppdrag og underby. Koden ligger i `src/features/taakelandet/`.
+Status: 31. desember 2026. Byen står i landet med bank, marked og verksteder, uten oppdrag og underby. Koden ligger i `src/features/taakelandet/`.
 
-**Les [`VERDENSPLAN.md`](VERDENSPLAN.md) først.** Den bestemmer hvilken rolle Lyktestad har, og når den bygges: etter Storskogen og Kysten.
+**Les [`VERDENSPLAN.md`](VERDENSPLAN.md) først.** Den bestemmer hvilken rolle Mørkvard har, og når den bygges: etter Storskogen og Kysten.
 
-**Hele ideen:** Vi bygger en ny by nesten ni ganger så stor som dagens, ved elvesvingen to minutters gange unna. Den heter Lyktestad. Du kan gå inn i husene, og under gatene ligger en egen verden. Den gamle byen blir stående som den lille landsbyen der nye elever begynner. Ingen mister noe.
+**Hele ideen:** Vi bygger en ny by nesten ni ganger så stor som dagens, ved elvesvingen to minutters gange unna. Den heter Mørkvard. Du kan gå inn i husene, og under gatene ligger en egen verden. Den gamle byen blir stående som den lille landsbyen der nye elever begynner. Ingen mister noe.
 
-![Skisse av Lyktestad på det ekte terrenget](byen-kart.png)
+![Skisse av Mørkvard på det ekte terrenget](byen-kart.png)
 
-_1 Storlykta. 2 Markedshallen ved det åpne torget. 3 De tre klokkene. 4 De fire flammene. 5 Arenaen. 6 Nattmarkedet. 7 Smuglerkaia. 8 Dammen. Husene er en skisse. Bakken, veien, elva og steinene med klokker og flammer finnes der i dag._
+_1 Varden. 2 Markedshallen ved det åpne torget. 3 De tre klokkene. 4 De fire flammene. 5 Arenaen. 6 Nattmarkedet. 7 Smuglerkaia. 8 Dammen. Husene er en skisse. Bakken, veien, elva og steinene med klokker og flammer finnes der i dag._
 
 ## 1. Hvorfor ikke bare utvide byen vi har?
 
@@ -24,26 +24,35 @@ Stedet er midt mellom byen og Elva, rundt (-690, 330). Veien går tvers gjennom 
 
 ## 2. Navnet
 
-**Lyktestad.** Byen lyser i mørket, og lyset holder tåka unna. Midt på høyden står **Storlykta**, et tårn du ser fra store deler av Dalen. Er du borte om natta, går du mot lyset.
+**Mørkvard.** Valgt av Eirik 31.12.2026. Byen er mørk, slitt og storslått. Det er alltid kveld der.
 
-Lysene hjelper deg også å finne fram, for hver bydel har sin farge og sitt tegn. De samme fargene og tegnene står på skilt, kart og kompass.
+**Historien** (godkjent av Eirik 31.12.2026):
 
-Andre navn som passer: **Elvestad**, **Tåkeborg**, **Storvad**.
+- Kongen av Mørkvard ville leve evig. Vampyrene lovet kongen det, og kongen slapp dem inn i byen. Siden har det aldri blitt dag der.
+- For seksti år siden tok **lyktevaktene** byen tilbake, sammen med smeder og bønder fra Dalen. Merket deres er ei hvit flamme på grønn duk. Det er de samme vaktene som holder tåka tilbake i Tåka.
+- Kongen ble aldri funnet. Kista var tom, og sporene gikk ut i tåka. Det var samme natt som Tiril forsvant.
+- Ingen i spillet forteller dette ennå. Du ser det på krona som henger over torget, på statuen, kistene og ruinene. Et oppdrag kan binde historiene sammen senere.
 
 Dagens by heter **Klokkeheim** (valgt 31.12.2026), etter klokketårnet. I resten av planen er «den gamle byen» Klokkeheim.
 
 ## 3. Seks bydeler
 
-| Bydel           | Lys    | Følelsen                              | Det du finner                                                       |
-| --------------- | ------ | ------------------------------------- | ------------------------------------------------------------------- |
-| **Torget**      | Gult   | Stort og åpent                        | Markedshall, bank og et vertshus i tre etasjer               |
-| **Bryggene**    | Blått  | Skip, måker og tønner                 | Fiskemarked, lager, båt til Havna, smuglerkai                       |
-| **Smiene**      | Oransje| Røyk, gnister og hammerslag           | Smie, garver, snekker, glassblåser, vannhjul                        |
-| **Hagene**      | Grønt  | Stille, med trær og en dam            | Stall, arena, urtehage, gravlund med en luke                        |
-| **Lyktehøyden** | Hvitt  | Høyt oppe, med utsikt over alt        | Storlykta, bibliotek, kartrom, vaktene                              |
-| **Krokene**     | Lilla  | Trange smug, trapper og skjeve hus    | Nattmarked, spåkone, pantelåner, dører som ikke står på kartet      |
+Hver bydel viser sin egen tid i byens historie (Eirik 31.12.2026: «Distriktene kan være litt ulike for å markere ulike Era»). Lyktevaktene har den peneste delen.
 
-- Torget blir nesten 80 meter bredt, mot under 40 mellom lyktene i dag. På hovedgata er det rundt 14 meter mellom husene.
+| Bydel           | Tid                              | Slik ser den ut                                                      | Det du finner                                                  |
+| --------------- | -------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Krokene**     | Eldst, fra før kongen            | Lave, mørke tømmerhus med mose på taket og smale gater               | Nattmarked, spåkone, pantelåner, dører som ikke står på kartet |
+| **Kongstorget** | Kongens storhetstid              | Høye steinhus med spir, katedral, galleri og kongens krone           | Markedshall, bank og vertshus                                  |
+| **Gravhagen**   | Vampyrenes tid                   | Nesten svart stein, vinrødt glass, steinfigurer og skjeve graver     | Stall, arena, dam, gravlund med en luke                        |
+| **Svartkaia**   | Bygd opp igjen etter kampen      | Gammel mur nederst, tjærede bord over, heisebommer og båter          | Fiskemarked, lager, båt til Havna, smuglerkai                  |
+| **Sølvsmiene**  | Bygd opp igjen etter kampen      | Gammel mur nederst, nye bord over, store piper som gløder            | Smie, ovn, arbeidsbenk, garver, glassblåser                    |
+| **Kongshøyden** | Lyktevaktenes tid, den peneste   | Lys, hel stein, grønne tak, lys i vinduene og faner på alle husene   | Varden, bibliotek, kartrom, vaktene                            |
+
+Det som binder byen sammen, er kveldslyset, lyset fra ild og stearin, og muren. Husene lages i `scene/lyktehus.ts`, og tidene står i `TIDER` der. Hver bydel har også sitt eget gatedekke (`scene/gatedekke.ts`), sine egne lyktestolper og sine egne ting langs veggene og i bakgårdene (`scene/bydelspynt.ts`).
+
+**Fart:** langt borte tegnes bare tak og vinduer (`lyktefjern`), pynten bare innen 48 meter, og torget bare når du kan se det. Husene får detaljene sine først når du er like ved, småting tegnes bare innen 72 meter, og byen bygges i små biter mens du går mot den. Målt på Enkel 31.12.2026: høyst 245 000 trekanter i byen, mot 330 000 i Klokkeheim. Langt unna koster byen ingenting.
+
+- Kongstorget blir nesten 80 meter bredt, mot under 40 mellom lyktene i dag. På hovedgata er det rundt 14 meter mellom husene.
 - Trangt er det bare i Krokene, og der er det med vilje.
 - Høyden bygges opp til rundt ti meter over torget. Da får byen trapper, terrasser og tak å klatre på.
 
@@ -94,9 +103,9 @@ Alt henger sammen, og hver etasje er farligere. Da er det alltid en grunn til å
 
 | Etasje            | Fiendenivå | Hva det er                                                | Veier ned                                  |
 | ----------------- | ---------- | --------------------------------------------------------- | ------------------------------------------ |
-| **Kjellerne**     | 5-15       | Vinkjellere, tusseganger og avløp under husene            | Vertshuset, brønnen, risten ved Bryggene   |
+| **Kjellerne**     | 5-15       | Vinkjellere, tusseganger og avløp under husene            | Vertshuset, brønnen, risten ved Svartkaia   |
 | **Den gamle byen**| 15-40      | En hel gate som ble bygd over, med hus du kan gå inn i    | Luka på gravlunden, smuglerkaia            |
-| **Mørket**        | 40-99      | Her virker ikke vanlige lykter. Du må lage din egen       | Porten under Storlykta                     |
+| **Mørket**        | 40-99      | Her virker ikke vanlige lykter. Du må lage din egen       | Porten under Varden                     |
 
 Etasjene åpner snarveier opp til bydelene, så byen blir mindre å gå i jo bedre du kjenner den. I Kjellerne får hver bydel sin egen lille hule med plan, etter mønster av Krimskramshula.
 
@@ -104,10 +113,10 @@ Etasjene åpner snarveier opp til bydelene, så byen blir mindre å gå i jo bed
 
 Alle krever at du lager noe som brukes i oppdraget.
 
-1. **Storlykta** er tråden gjennom hele byen. Tåka ligger over bydelene. For hver del av lykta du reparerer, letter den over en ny.
+1. **Varden** er tråden gjennom hele byen. Tåka ligger over bydelene. For hver del av lykta du reparerer, letter den over en ny.
 2. **Skyggen som stakk av.** Den nye lykta er så sterk at skyggen din river seg løs og løper over takene. Du lager en lyktefelle for å fange den.
 3. **Sverdet som ville ha mer.** Pantelåneren i Krokene selger et sverd som snakker, og som alltid er sultent.
-4. **Slukt!** Noe under Bryggene spiser båter. Det spiser deg også.
+4. **Slukt!** Noe under Svartkaia spiser båter. Det spiser deg også.
 5. **Huset med én etasje for mye.** Hvem bor i den tredje?
 
 Nummer 2, 3 og 4 er ideene som ble igjen da du valgte Brutrollet.
@@ -116,13 +125,13 @@ Nummer 2, 3 og 4 er ideene som ble igjen da du valgte Brutrollet.
 
 ## 8. Slik flytter vi over
 
-**Ingen flytter den dagen byen åpner.** Dagens fjorten blir i den gamle byen. De første timene og tyven i byen er bygd rundt dem. Lyktestad får sine egne folk.
+**Ingen flytter den dagen byen åpner.** Dagens fjorten blir i den gamle byen. De første timene og tyven i byen er bygd rundt dem. Mørkvard får sine egne folk.
 
 | Hva                        | Hva skjer                                                                                                       |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Penger, sekk, nivå, skatter| Ingenting. Banken og prisene er de samme i begge byene                                                          |
 | Ferdige oppdrag og funn    | Ingenting. Klokkene og flammene blir stående, og er nå inne i byen                                              |
-| Nye elever                 | Begynner som før. «Følg lyset til Lyktestad» kommer som mål etter Haugkallen, men alle kan gå dit når de vil   |
+| Nye elever                 | Begynner som før. «Følg lyset til Mørkvard» kommer som mål etter Haugkallen, men alle kan gå dit når de vil   |
 | Elever som er lenger       | Får det nye målet med en gang                                                                                   |
 | Tomter der byen kommer     | Flyttes av tjeneren til nærmeste ledige sted, med hus, møbler og kasse. Eleven får beskjed og en gave            |
 | Den som logget ut der      | Våkner ved porten                                                                                               |
@@ -142,11 +151,12 @@ Hvert steg kan legges ut alene.
 3. **Rydd i koden.** I dag regner 46 filer med at det bare finnes én by, og at den er rund og ligger midt på kartet. Spillet skal se helt likt ut etterpå.
 4. **Byen i grått.** Gater, høyder, murer og enkle hus, bare synlig med `?by=ny` når du spiller alene. Du går rundt og sier hva som er for stort, trangt eller kjedelig. Farten måles.
    **Bygd 31.12.2026** (`regler/nyby.ts` og `scene/nyby.ts`): `?by=ny` viser den, `&natt` begynner om kvelden, og `&hus=ekte` bytter til husene fra Byen, som er like tunge som ferdige hus. Ingenting lagres, og tjeneren er ikke med. 184 hus, 52 åpne.
-   Målt i sky-økt på Vanlig, verste retning: 279 000 trekanter på Torget med ekte hus, mot 391 000 på torget i Byen, og omtrent like mange tegnekall. Lyktestad mangler folk og boder, som kommer oppå. En ekte Chromebook er ikke prøvd ennå.
-   **Torget pyntet 31.12.2026** (`scene/nybytorg.ts`): husene på Torget har puss, bindingsverk, vinduer og takstein, markedet har to åpne haller med boder, og vertshuset har bord utenfor. Folk og tjenester (salg, bank, verksteder) er ikke med, for de hører til steg 3.
-   **I landet for alle 31.12.2026** (etter ja fra Eirik): byen står der uten `?by=ny`. Alle seks bydelene er pyntet. Den bygges litt av gangen når du nærmer deg, og langveisfra tegnes bare tårnet. Står du eller sekken din i et hus fra en gammel lagring, flyttes dere ut i gata, og gamle tomter der byen står, flyttes. Portene er åpne, og det finnes ingen dører du kan bli stengt inne bak.
-5. **Åpningen.** Torget, Bryggene og Storlykta er ferdige, med Kjellerne og Skyggen som stakk av. Tåka letter for alle samtidig. De fire andre bydelene ligger fortsatt i tåke.
-6. **En bydel om gangen.** Hver kommer med egne hus, et oppdrag og mer av Underbyen: Krokene, Smiene, Hagene, Lyktehøyden.
+   Målt i sky-økt på Vanlig, verste retning: 279 000 trekanter på Torget med ekte hus, mot 391 000 på torget i Byen, og omtrent like mange tegnekall. Mørkvard mangler folk og boder, som kommer oppå. En ekte Chromebook er ikke prøvd ennå.
+   **Mørk og storslått 31.12.2026:** byen er bygd om til Mørkvard, med ny port, hovedgate, torg og egne hus i hver bydel. Det gamle, fargerike utseendet er borte.
+   **I landet for alle 31.12.2026** (etter ja fra Eirik): byen står der uten `?by=ny`. Den bygges litt av gangen når du nærmer deg, og langveisfra tegnes bare tårnet. Står du eller sekken din i et hus fra en gammel lagring, flyttes dere ut i gata, og gamle tomter der byen står, flyttes. Portene er åpne, og det finnes ingen dører du kan bli stengt inne bak.
+   **Tjenester 31.12.2026** (`scene/nybytjenester.ts`): bank og gryte på Kongstorget, to markedshaller, og smie, ovn og arbeidsbenk i Sølvsmiene, med folk og skilt. Det gamle vertshuset, kartrommet, tomtekontoret og skyssen har bare Klokkeheim.
+5. **Åpningen.** Kongstorget, Svartkaia og Varden er ferdige, med Kjellerne og Skyggen som stakk av. Tåka letter for alle samtidig. De fire andre bydelene ligger fortsatt i tåke.
+6. **En bydel om gangen.** Hver kommer med egne hus, et oppdrag og mer av Underbyen: Krokene, Sølvsmiene, Gravhagen, Kongshøyden.
 7. **Flytt det som hører til senere i spillet.**
 
 ## 10. For den som bygger
@@ -157,7 +167,7 @@ Hvert steg kan legges ut alene.
 - **Terrenget bytter for alle på én gang.** Tjeneren bruker de samme høydene for monstre og tomter. Derfor virker `?by=ny` bare alene. En endring i `regler/` på `main` legger ut tjeneren av seg selv, så byen må ikke slås på der før dere sier ja.
 - **Funnene:** De tre klokkene (`-4,1`) og De fire flammene (`-4,2`) skal beholde id og plass. Røyksignalet (`-5,2`) ligger like ved vestporten. En test må sjekke at alle andre funn, reir, huler og leirer er uendret.
 - **Tomtene:** `klosser` følger tomta, men `bygg` har plass i verden og må flyttes like langt. Høydene regnes ut på nytt. Flyttingen skjer én gang, og en gammel kopi i nettleseren må ikke overstyre den.
-- **Fart:** Byen bygges som én `Klynge` per bydel, laget først når du nærmer deg. Bare den nærmeste får folk og møbler. Kravet er at ingen plass i Lyktestad er tyngre på Enkel enn torget er i dag. Mål dagens torg først, med `?fart` på en ekte Chromebook. `syn.mur` og `Klynge` deler i dag opp rundt (0, 0) og må få et midtpunkt.
+- **Fart:** Byen bygges som én `Klynge` per bydel, laget først når du nærmer deg. Bare den nærmeste får folk og møbler. Kravet er at ingen plass i Mørkvard er tyngre på Enkel enn torget er i dag. Mål dagens torg først, med `?fart` på en ekte Chromebook. `syn.mur` og `Klynge` deler i dag opp rundt (0, 0) og må få et midtpunkt.
 - **Det gamle torget:** Alle stedene står i `TORGET` øverst i `scene/by.ts`, som vinkel og avstand fra midten. Markedshuset, de tre verkstedene og klesbutikken tegnes i `scene/torgdeler.ts`. `torget.test.ts` blir rød hvis noe står for trangt.
 - **Veivisning:** `finnSti` stopper etter 4000 ruter og går gjennom hele lista for hvert steg. I en by på denne størrelsen trengs faste punkter i gatekryssene. `forbiMuren` må forstå en mur som ikke er rund.
 - **Underbyen:** En `Plan` har én inngang i dag. Den må kunne ha flere, og huske hvor du kom fra.

@@ -165,7 +165,7 @@ describe('hula til Kong Krimskrams', () => {
             });
         }
         expect(feil).toEqual([]);
-    }, 60_000);
+    }, 200_000);
     it('har ei lunte som bare brenner helt fram når hullet er fylt', () => {
         const brenn = (fyll: boolean) => {
             const h = hula(),

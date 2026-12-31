@@ -26,7 +26,7 @@ Vi kaller hvert slikt sted en **base**. Alle basene ligger på steder som alt fi
 | Coldridge Valley: lukket startsted der du lærer å spille    | **Øya**, som finnes                  |
 | Kharanos: den første lille landsbyen                        | **Klokkeheim**, som finnes                 |
 | Vest i sonen, så øst i sonen                                | **Åsene** i øst, så **Elva** i vest  |
-| Ironforge: storbyen midt i sonen, som du kommer tilbake til | **Lyktestad**, mellom Klokkeheim og Elva   |
+| Ironforge: storbyen midt i sonen, som du kommer tilbake til | **Mørkvard**, mellom Klokkeheim og Elva   |
 | Loch Modan: neste sone, gjennom et pass                     | **Storskogen**, langs veien fra Elva |
 
 Fire ting gjør at det flyter der, og de er reglene våre også:
@@ -116,9 +116,9 @@ Tussene skal ikke være svaret overalt. Trenger du fiender et sted, velg den som
 | Fra → til           | Hva du mangler                     | Slik kommer du dit                                                                             |
 | ------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Øya → Klokkeheim          | Fastlandet                         | Båten du bygger. Finnes                                                                        |
-| Dalen → Storskogen  | Silke, til utstyr du ikke har ennå | Veien fra Elva, 4 minutter. Innom Lyktestad først                                              |
-| Storskogen → Kysten | Fett og olje                       | Tilbake til Lyktestad, og på **flåte ned elva** til Havna                                      |
-| Kysten → Fjellet    | Jern                               | Båt fra Revet hjem til Lyktestad, og så nordover forbi Klokkeheim. Du er nivå 36, og folk husker deg |
+| Dalen → Storskogen  | Silke, til utstyr du ikke har ennå | Veien fra Elva, 4 minutter. Innom Mørkvard først                                              |
+| Storskogen → Kysten | Fett og olje                       | Tilbake til Mørkvard, og på **flåte ned elva** til Havna                                      |
+| Kysten → Fjellet    | Jern                               | Båt fra Revet hjem til Mørkvard, og så nordover forbi Klokkeheim. Du er nivå 36, og folk husker deg |
 | Fjellet → Ildlandet | Varme. Jern sprekker i kulda       | **Tunnelen** fra Isen til Askeveien. Den er en hule du må gjennom                              |
 | Ildlandet → Tåka    | Stjernemalm                        | Veien fra Glohavna til Sørtåka, 6 minutter                                                     |
 | Rundt i Tåka        | Det siste metallet i hvert område  | Vogn eller vinge                                                                               |
@@ -207,7 +207,7 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 
 - **Én hall for alle.** Du legger ut det du vil selge eller kjøpe, og prisen du vil ha. Handelen skjer også når du er logget av.
 - **Du må til hallen for å legge ut noe.** Pengene og varene kan du hente i banken på alle baser. Prisene ser du hos den som driver markedet på hver base.
-- **Den ligger i Lyktestad.** Til byen er bygd, ligger den i markedshuset i Klokkeheim.
+- **Den ligger i Mørkvard.** Til byen er bygd, ligger den i markedshuset i Klokkeheim.
 - **Folkene i hallen kjøper og selger også**, men til dårlige priser. Da går det an å handle når få elever er inne, og ingen blir sittende fast.
 
 ### Reglene som gjør at handel og reisen passer sammen
@@ -273,7 +273,7 @@ Mesterne blir i Klokkeheim og lærer deg begynnelsen. Resten av prøvene gis av 
 | Askeveien  | Ti varmesteiner, våpenet som gløder                                                              |
 | Krateret   | Glokallen                                                                                        |
 | Sørtåka    | Smi noe av en stjerne, glasuren som aldri slokner                                                |
-| Lyktestad  | Varer fra fem land, storsekken, gullfisken, kongens gjestebud, ta et sted tilbake                |
+| Mørkvard  | Varer fra fem land, storsekken, gullfisken, kongens gjestebud, ta et sted tilbake                |
 
 **De fire store historiene blir der de er.** Krimskramshula og Haugen hører til Klokkeheim. Brutrollet og Bryllupet ligger på veien vestover, og passer mens du er på vei til Elva.
 
@@ -293,7 +293,7 @@ Dette gjelder for alt nytt utstyr:
 - **Det synes på figuren**, så andre ser hvor langt du er kommet.
 - **Summen må passe nivået.** Flere plasser skal ikke gjøre deg sterkere enn monstrene er regnet ut for. `balanse.test.ts` passer på det.
 
-## 9. Lyktestad i denne planen
+## 9. Mørkvard i denne planen
 
 Byplanen (`PLAN-byen.md`) står, men byen får en tydelig rolle.
 
@@ -339,7 +339,7 @@ Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
    Elva er bygd: «Krukkene som kom flytende», båten Lomvi og Berta og ringen, med sjefen Anders. Stien går ned til en brygge med pottemaker. Stedene og replikkene står i `regler/elvfolk.ts`, det som skjer ute i `hendelser/elva.ts`, og det som skjer med Jon nede i Dalgrotta i `hendelser/jon.ts` (bølgene i `regler/jonsflokk.ts` styres av tjeneren når flere er inne).
 4. **Storskogen** (de fire oppdragene på Skogkanten er bygd): Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra. Nå er det to land med ulike varer, og **Handelshallen** åpner i markedshuset i Klokkeheim.
 5. **Kysten:** Havna og Revet, og flåten.
-6. **Lyktestad**, etter byplanen.
+6. **Mørkvard**, etter byplanen.
 7. **Fjellet**, med tunnelen.
 8. **Ildlandet.**
 9. **Tåka.**
@@ -360,7 +360,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - Tårnskogen har formen sin, men ingen historier ennå. Tre er godkjent 31. desember 2026: «Skogen som går om natta», «Klokka som holdt dem i ro» og «Trollmora på brua». Slutten på «Huset som forsvant» sender med vilje ingen dit før de er bygd.
 - Oppdragene på Skogkanten er spilt gjennom med hurtigspoling i nettleseren, av én spiller. De er ikke prøvd av to samtidig, og ikke på en ekte Chromebook eller telefon.
 
-**På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Tomta til Lyktestad og plassen rundt basene er fredet fra steg 1, så ingen nye elever bygger der. Grendene kommer sammen med hver base, og eiendomsmarkedet sammen med Handelshallen.
+**På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Tomta til Mørkvard og plassen rundt basene er fredet fra steg 1, så ingen nye elever bygger der. Grendene kommer sammen med hver base, og eiendomsmarkedet sammen med Handelshallen.
 
 ## 12. For den som bygger
 
@@ -380,7 +380,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Klokkeheim. Den som alt har tatt en prøve, beholder den.
 - **Flere plasser:** `utstyr` er i dag ett tall fra 0 til 5 for hver plass, og det lagres og sendes til tjeneren. Nye plasser må ha en standardverdi, så gamle lagringer og en gammel nettside tåler dem. Skal det finnes flere ting på samme trinn, holder ikke ett tall per plass.
 - **Handel:** Elever kan bytte direkte med hverandre og handle i Handelshallen i Klokkeheim (`regler/bytte.ts`, `regler/hallen.ts`). Bare ting som kan ligge i bunke, kan byttes. Utstyr og oppdragsting kan ikke det. Det som gjenstår av tryggheten: Tjeneren setter tak på hvor fort pengene vokser, men sjekker ikke hver ting i sekken (`cloudflare/taakelandet/LESMEG.md`). En elev som kan programmere, kan lage seg gjenstander. Det går for én klasse, men før mange fremmede spiller sammen, må tjeneren eie banken og vite hvor tingene kommer fra. Spiller du alene uten tjener, er hallen stengt.
-- **Tomtene:** De faste plassene står i `regler/tomter.ts`, og `hvorforIkkeTa` sier om en av dem er ledig. Tjeneren spør om det samme og holder på én per elev. `kanLigge` sjekker plassene mot terreng, vei, funn og historier, og `tomter.test.ts` blir rød hvis noe nytt legges oppå en tomt. Et nytt fast sted skal også inn i `iVeienFor`, så gamle hus der blir flyttet. En ny grend er én rad i `GRENDER` og et punkt i `GRENDEMIDT` i `regler/skog.ts`. `regler/flytting.ts` flytter huset når noen bytter tomt. Klossene følger tomta, men møbler og benker har plass i verden og må flyttes like langt (se `PLAN-byen.md`, del 10). Den samme flyttingen trengs til Lyktestad.
+- **Tomtene:** De faste plassene står i `regler/tomter.ts`, og `hvorforIkkeTa` sier om en av dem er ledig. Tjeneren spør om det samme og holder på én per elev. `kanLigge` sjekker plassene mot terreng, vei, funn og historier, og `tomter.test.ts` blir rød hvis noe nytt legges oppå en tomt. Et nytt fast sted skal også inn i `iVeienFor`, så gamle hus der blir flyttet. En ny grend er én rad i `GRENDER` og et punkt i `GRENDEMIDT` i `regler/skog.ts`. `regler/flytting.ts` flytter huset når noen bytter tomt. Klossene følger tomta, men møbler og benker har plass i verden og må flyttes like langt (se `PLAN-byen.md`, del 10). Den samme flyttingen trengs til Mørkvard.
 - **Tunnelen:** En hule har én inngang i dag. Den må kunne ha to. Underbyen trenger det samme.
 - **Oppskriftene** på smiing stopper på nivå 37, mens ferdigheten går til 99. Det er plass til mye i Tåka.
 - **Tjeneren:** Alt i `regler/` på `main` legges ut på tjeneren av seg selv. Nye nivåer flytter styrken på monstre for alle samtidig, så steg 1 må prøves alene først. Ingen base trenger mer trafikk til tjeneren enn i dag, og vi blir på gratisnivået.
@@ -399,4 +399,4 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 - [`PLAN-utstyr.md`](PLAN-utstyr.md): utstyrsplasser, malm, forsterking og edelsteiner. Godkjent, ikke bygd.
 - [`PLAN-fare-og-utstyr.md`](PLAN-fare-og-utstyr.md): nivåer, leirer, festninger og balanse. Bygd.
-- [`PLAN-byen.md`](PLAN-byen.md): Lyktestad og torget i Klokkeheim. Torget er bygd.
+- [`PLAN-byen.md`](PLAN-byen.md): Mørkvard og torget i Klokkeheim. Torget er bygd.
