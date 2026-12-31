@@ -21,6 +21,7 @@ import {
     FORSTE,
     FRED,
     LYSRING,
+    MERMAKS,
     VENN,
     glidManus,
     harManus,
@@ -285,13 +286,15 @@ export class Leder {
                 ft: 0,
                 styrke:
                     ganger * (k.niva ? styrkeFor(kampniva(k, niva(s.sp, 'slaas'))) : this.styrke),
-                mer:
+                mer: Math.min(
+                    MERMAKS,
                     flere +
-                    (k.id !== 'folgeren'
-                        ? +(u > 1500)
-                        : forste
-                          ? 0
-                          : Math.min(2, Math.floor(u / 1200))),
+                        (k.id !== 'folgeren'
+                            ? +(u > 1500)
+                            : forste
+                              ? 0
+                              : Math.min(2, Math.floor(u / 1200)))
+                ),
                 flagg:
                     ((g.ulvevenn ?? 0) > 0 && Math.random() < 0.6 ? VENN : 0) |
                     (forste ? FORSTE : 0) |
