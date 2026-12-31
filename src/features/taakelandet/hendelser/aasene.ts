@@ -796,6 +796,11 @@ export class Aasene extends Fortelling<Aasoppdrag> {
                         } else if (t === V.aske) {
                             this.til('varde', V.plan);
                             this.siAlt(SIER.plan);
+                            // Skinnet får du av henne. Kobberet hakker du ut rett ved basen.
+                            if (!this.har('skinn')) {
+                                const { x, y, z } = this.personer.jorunn.f;
+                                s.slippTing('skinn', 1, x, y + 1.2, z);
+                            }
                         } else if (t === V.gneist) this.takk();
                         else if (t === V.speil && this.knust) this.reis();
                         else

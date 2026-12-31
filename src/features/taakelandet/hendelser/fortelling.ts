@@ -199,6 +199,7 @@ export abstract class Fortelling<O extends string> {
     protected til(o: O, trinn: number) {
         const { s } = this;
         if (!videre(s.sp, this.bok, o, trinn)) return false;
+        this.trenger.clear();
         this.sist = o;
         // Pila følger historien du nettopp gjorde noe i.
         delete s.sp.gjort['folger:stor'];
@@ -248,12 +249,16 @@ export abstract class Fortelling<O extends string> {
         const q = this.s.samfunn.soner.find((z) => z.slag === 'benk' && z.benk === b);
         return q ?? this.midt;
     }
+    /** Det du må ha for å lage neste ting i historien. Slikt får alltid plass i sekken. */
+    readonly trenger = new Set<Tingen>();
     /** Noe du må lage. Mangler du noe, viser pila deg det først. Så viser den deg benken. */
     protected lages(ting: Tingen, id: string, tekst: string, raad: string): Skritt {
         const { s } = this,
             op = OPPSKRIFTER.find((q) => 'ting' in q.ut && q.ut.ting === ting),
             v = op && varene(s.sp, op.inn),
             hent = v?.sted && !v.sted.startsWith('benk') ? punktet(s, v.sted) : null;
+        this.trenger.clear();
+        for (const [t] of op?.inn ?? []) this.trenger.add(t);
         return v && hent
             ? {
                   id: `${id}:${v.sted}`,

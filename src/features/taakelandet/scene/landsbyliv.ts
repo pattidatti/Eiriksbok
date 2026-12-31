@@ -1,7 +1,7 @@
 // Folk og høner i landsbyen du er i. Bare pynt, og de samme for alle som går forbi.
 
 import * as T from 'three';
-import { NAVNLANGT, YRKE, enSom, stedstall } from '../regler/byfolk';
+import { NAVNLANGT, YRKE, enSom, folkenavnet, stedstall } from '../regler/byfolk';
 import { gulv } from '../regler/kart';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles } from './bygg';
@@ -34,6 +34,13 @@ export class Landsbyliv {
     flytt(jobber: Landsbyjobb[], honer: [number, number][], lag = 1) {
         const forst = jobber[0],
             r = lagTilfeldig(forst ? Math.abs(Math.round(forst.x * 7 + forst.z * 13)) + 3 : 1);
+        // Ingen i den samme landsbyen heter det samme.
+        const brukt = new Set(jobber.flatMap((j) => (j.hvem ? [j.hvem.navn] : []))),
+            egen = (hode: string, n: number, rolle?: string) => {
+                while (brukt.has(folkenavnet(hode, n))) n += 2;
+                brukt.add(folkenavnet(hode, n));
+                return enSom(hode, n, rolle);
+            };
         this.folk = jobber.map((j) => {
             const vakt = j.slag === 'vakt',
                 f = j.rolle ? nyRolle(j.rolle) : nyFigur(j.ser ?? tilfeldigUtseende(r));
@@ -41,7 +48,7 @@ export class Landsbyliv {
                 f,
                 j.hvem
                     ? { ...j.hvem, langt: NAVNLANGT.vei }
-                    : enSom(f.hode, stedstall(j.x, j.z), vakt ? 'Vakt' : j.rolle && YRKE[j.rolle])
+                    : egen(f.hode, stedstall(j.x, j.z), vakt ? 'Vakt' : j.rolle && YRKE[j.rolle])
             );
             if (vakt) {
                 // Vaktene går i det beste folk har her i landet.
@@ -74,7 +81,7 @@ export class Landsbyliv {
                 const f = nyFigur(tilfeldigUtseende(r));
                 f.stor = 0.68 + i * 0.06;
                 f.hode = i ? 'fletter' : 'krolle';
-                navngi(f, enSom(f.hode, stedstall(midt[0].x, midt[0].z) + i * 3));
+                navngi(f, egen(f.hode, stedstall(midt[0].x, midt[0].z) + i * 3));
                 // Krakkene står tre meter fra bålet og ser mot det.
                 const x = midt[0].x + Math.sin(midt[0].r) * 3,
                     z = midt[0].z + Math.cos(midt[0].r) * 3;
