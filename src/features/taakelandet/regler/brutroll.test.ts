@@ -351,11 +351,13 @@ describe('historien om brutrollet', () => {
         expect(kanBegynne(s)).toBe(false);
         expect(videre(s, 1)).toBe(false);
     });
-    it('sender deg ikke til brua før du har møtt byen', () => {
+    it('sender deg ikke til brua før du er på vei til Elva', () => {
         const s = { gjort: { iland: 1, landet: 1 } as Record<string, number> };
         expect(kanBegynne(s)).toBe(true);
         expect(visesVei(s)).toBe(false);
         s.gjort['lagd:sverd1'] = 1;
+        expect(visesVei(s)).toBe(false);
+        s.gjort['aas:varde'] = 12;
         expect(visesVei(s)).toBe(true);
         videre(s, 1);
         expect(visesVei(s)).toBe(false);
