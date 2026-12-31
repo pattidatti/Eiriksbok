@@ -437,8 +437,8 @@ export const TING: Record<Bydel, Ting[]> = {
         ting(1.4, 0.8, 1.2, (b) => {
             // En slipestein med sveiv.
             for (const s of [-1, 1])
-                (stang(b, [s * 0.4, 0, 0.3], [s * 0.2, 0.85, 0], 0.05, 0.05, TRE, 4),
-                    stang(b, [s * 0.4, 0, -0.3], [s * 0.2, 0.85, 0], 0.05, 0.05, TRE, 4));
+                for (const q of [0.3, -0.3])
+                    stang(b, [s * 0.4, 0, q], [s * 0.2, 0.85, 0], 0.05, 0.05, TRE, 4);
             b.ror(0.42, 0.42, 0.16, 12, '#a9a4a0', 0, 0.85, 0, 0, 0, Math.PI / 2);
             stang(b, [-0.35, 0.85, 0], [0.4, 0.85, 0], 0.03, 0.03, JERN, 4);
             b.boks(0.05, 0.3, 0.05, JERN, 0.4, 0.98, 0);
@@ -449,10 +449,10 @@ export const TING: Record<Bydel, Ting[]> = {
             for (const s of [-1, 1]) b.boks(0.1, 1.5, 0.12, TRE, s * 0.65, 0.75, -0.1);
             for (let i = 0; i < 4; i++) {
                 const x = -0.45 + i * 0.3;
-                if (i % 2)
-                    (stang(b, [x, 0, 0.05], [x, 2.1, -0.08], 0.03, 0.03, PLANKE, 4),
-                        b.kjegle(0.07, 0.35, 4, '%#c4ccd8', x, 2.25, -0.09));
-                else
+                if (i % 2) {
+                    stang(b, [x, 0, 0.05], [x, 2.1, -0.08], 0.03, 0.03, PLANKE, 4);
+                    b.kjegle(0.07, 0.35, 4, '%#c4ccd8', x, 2.25, -0.09);
+                } else
                     b.boks(0.1, 1.05, 0.03, '%#c4ccd8', x, 0.95, 0.02)
                         .boks(0.32, 0.06, 0.07, '%#c9a24a', x, 1.48, 0.02)
                         .boks(0.05, 0.24, 0.05, MORKTRE, x, 1.62, 0.02);
@@ -544,10 +544,15 @@ export const overGata = (b: Bygg, id: Bydel, a: V3, c: V3, r: () => number): V3[
             // Hvite og grønne vimpler, og lykter imellom.
             if (i % 2)
                 b.kjegle(0.28, 0.6, 3, i % 4 === 1 ? HVIT : '#3f7466', x, y - 0.3, z, Math.PI, v);
-            else (papirlykt(b, x, y, z, 0.42, '*#eab04a'), lys.push([x, y - 0.4, z]));
+            else {
+                papirlykt(b, x, y, z, 0.42, '*#eab04a');
+                lys.push([x, y - 0.4, z]);
+            }
         } else if (id === 'hagene') {
-            if (i % 3 === 0) (papirlykt(b, x, y, z, 0.42, '*#a83a1c'), lys.push([x, y - 0.4, z]));
-            else b.boks(0.05, 0.4 + r() * 0.5, 0.05, JERN, x, y - 0.3, z);
+            if (i % 3 === 0) {
+                papirlykt(b, x, y, z, 0.42, '*#a83a1c');
+                lys.push([x, y - 0.4, z]);
+            } else b.boks(0.05, 0.4 + r() * 0.5, 0.05, JERN, x, y - 0.3, z);
         } else if (id === 'bryggene') {
             if (i % 2)
                 for (const k of [-0.18, 0.18])
@@ -561,7 +566,10 @@ export const overGata = (b: Bygg, id: Bydel, a: V3, c: V3, r: () => number): V3[
                         y - 0.46,
                         z - Math.sin(v) * k
                     );
-            else (papirlykt(b, x, y, z, 0.38, LYS), lys.push([x, y - 0.4, z]));
+            else {
+                papirlykt(b, x, y, z, 0.38, LYS);
+                lys.push([x, y - 0.4, z]);
+            }
         } else {
             // Klesvask. Folk har flyttet inn igjen.
             const f = ['#c9bda8', '#8a5a52', '#6f7f88', '#b09a6a', '#7f7a62'][Math.floor(r() * 5)],

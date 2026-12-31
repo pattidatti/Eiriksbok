@@ -712,8 +712,8 @@ export class Nyby {
                     z + q * (B / 2 - 0.4)
                 );
         for (let h = 5; h < TAARN - 3; h += 5.4) {
-            d.b.boks(B + 0.2, 0.5, B + 0.2, KOBBER, x, y + h, z);
-            d.b.boks(B + 0.26, 0.14, B + 0.26, LIST, x, y + h + 0.32, z);
+            d.b.boks(B + 0.5, 0.5, B + 0.5, KOBBER, x, y + h, z);
+            d.b.boks(B + 0.6, 0.14, B + 0.6, LIST, x, y + h + 0.32, z);
         }
         // Sokkel, en lys list øverst, og vinduer som lyser oppover tårnet.
         d.b.boks(B + 0.7, 2.2, B + 0.7, MUR, x, y + 0.6, z);
