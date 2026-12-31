@@ -32,6 +32,7 @@ import {
 import { AASBOKA, AASENE, VOGNA } from './regler/aasfolk';
 import { ELVA } from './regler/elvfolk';
 import { trinnet } from './regler/fortelling';
+import { SKOGKANTEN } from './regler/skogfolk';
 import { ANNET } from './regler/logg';
 import { LYSENE, MAAL, MAALNIVA, naaMaal, niva, paaOya, teller, type Maal } from './regler/spiller';
 import { skrittet, varene } from './regler/veien';
@@ -96,6 +97,8 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
         return s.aasene.punkt ?? (trinnet(s.sp, AASBOKA, 'varde') ? STED[AASENE] : VOGNA);
     if (sted === 'elv') return s.elva.punkt ?? STED[ELVA];
     if (sted === 'jon') return s.jon.punkt;
+    if (sted === 'hus') return s.huset.punkt ?? STED[SKOGKANTEN];
+    if (sted === 'rot') return s.rothula.punkt;
     const prove = sted && provepunkt(s, sted);
     if (prove !== undefined && sted) return prove;
     const { x, z } = s.jeg,
@@ -255,7 +258,7 @@ const TRENGS: Record<string, [Tingen, number][]> = {
     kast: [['ild', 1]],
 };
 /** Historiene i basene. Målet i eventyret er da det neste skrittet i historien. */
-const HISTORIER: Record<string, string> = { aasene: 'aas', elva: 'elv' };
+const HISTORIER: Record<string, string> = { aasene: 'aas', elva: 'elv', huset: 'hus' };
 const eventyret = (s: Spill, m: Maal): Naa => {
     const h = HISTORIER[m.id] && s.historier[HISTORIER[m.id]].maal;
     if (h) return h;
@@ -384,6 +387,8 @@ export const gjoremaal = (s: Spill): Naa[] => {
             : [{ id: `brutroll:${bru.tekst}`, ikon: 'tegn:hule', sted: 'brutroll', ...bru }];
     const jon = s.jon.gjoremaal;
     if (jon) return [{ id: `jon:${jon.tekst}`, ikon: 'krukkekurv', sted: 'jon', ...jon }];
+    const rot = s.rothula.gjoremaal;
+    if (rot) return [{ id: `hus:rot:${rot.tekst}`, ikon: 'snelle', sted: 'rot', ...rot }];
     // Holder du på med et stort eventyr, går det foran, med mindre du har valgt noe annet i oppdragsboka.
     // Men natta venter ikke på noen.
     const t = s.hule || s.falk.laaner || paaOya(s.sp) ? null : stortMaal(s);
@@ -396,7 +401,7 @@ const NATTA = ['baal', 'natt', 'stille', 'sov'];
 /** Det store eventyret du har valgt, eller det første som er i gang. */
 const stortMaal = (s: Spill): Naa | null => {
     // Rekkefølgen er den samme som i `stortFra`. Oppdragene på stedet du er, går foran de andre.
-    const [tyven, haugen, bryllup, brutroll, skogen, aasene, elva] = [
+    const [tyven, haugen, bryllup, brutroll, skogen, aasene, elva, huset] = [
         s.tyven.maal,
         s.borghild.maal,
         s.perpost.maal,
@@ -404,11 +409,12 @@ const stortMaal = (s: Spill): Naa | null => {
         s.skogen.maal,
         s.aasene.maal,
         s.elva.maal,
+        s.huset.maal,
     ];
-    const valgt = [tyven, haugen, bryllup, brutroll, skogen, aasene, elva][
+    const valgt = [tyven, haugen, bryllup, brutroll, skogen, aasene, elva, huset][
         (s.sp.gjort['folger:stor'] ?? 0) - 1
     ];
-    return valgt ?? skogen ?? aasene ?? elva ?? tyven ?? haugen ?? bryllup ?? brutroll;
+    return valgt ?? huset ?? skogen ?? aasene ?? elva ?? tyven ?? haugen ?? bryllup ?? brutroll;
 };
 const andreMaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];

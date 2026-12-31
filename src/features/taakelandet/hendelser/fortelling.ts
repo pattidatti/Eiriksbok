@@ -50,6 +50,8 @@ export type Person = {
     fart?: number;
     /** Noe annet styrer hvor de står, så la dem være. */
     fri?: () => boolean;
+    /** Historien tegner den selv, med navnelapp og alt. */
+    tegner?: true;
 };
 /** Noe du kan gjøre akkurat nå. */
 export type Handling = { p: P; r: number; tekst: string; gjor: () => void };
@@ -498,8 +500,8 @@ export abstract class Fortelling<O extends string> {
             { royk, skjaer } = this,
             c = s.kamera.c.position;
         for (const id of this.satt) {
-            const { f } = this.personer[id];
-            if (L(f, s.jeg) < 130) s.folk.tegn(f);
+            const { f, tegner } = this.personer[id];
+            if (!tegner && L(f, s.jeg) < 130) s.folk.tegn(f);
         }
         royk!.tom();
         skjaer!.tom();
