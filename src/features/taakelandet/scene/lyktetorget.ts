@@ -3,6 +3,7 @@
 // Hvor alt står, bestemmes i regler/nyby.ts.
 
 import * as T from 'three';
+import { delOpp } from './delopp';
 import type { Flate, Vegg } from '../regler/flater';
 import {
     BYMIDT,
@@ -47,8 +48,8 @@ export class Lyktetorget {
     readonly store: { p: T.Vector3; s: number }[] = [];
     /** Ild som brenner, i verden. */
     readonly baal: Ildsted[] = [];
-    private skaar: T.Mesh;
-    private flaggermus: T.InstancedMesh;
+    private skaar!: T.Mesh;
+    private flaggermus!: T.InstancedMesh;
     private bakke: (x: number, z: number) => number;
     private vegger: Vegg[];
     private flater: Flate[];
@@ -68,24 +69,34 @@ export class Lyktetorget {
         this.mat = mat;
         this.y0 = bakke(TORG.x, TORG.z);
         this.gruppe.position.set(BYMIDT.x, 0, BYMIDT.z);
-        this.dekke();
-        this.gata();
-        this.lyktetraer();
-        this.galleriet();
-        this.taarnene();
-        this.porten();
-        this.hjertelykta();
+    }
+    /** Bygger torget litt om gangen, så bildet ikke stopper opp når du kommer gående. */
+    *bygg(): Generator<void> {
+        for (const del of [
+            this.dekke,
+            this.gata,
+            this.lyktetraer,
+            this.galleriet,
+            this.taarnene,
+            this.porten,
+            this.hjertelykta,
+        ]) {
+            del.call(this);
+            yield;
+        }
         this.skaar = this.lysskaar();
         this.flaggermus = this.flaggermusene();
     }
     private modell(b: Bygg, skygge = true) {
         const g = blaastGlass(b.geo(0));
         undertak(g, 1e9);
-        const m = new T.Mesh(g, this.mat);
-        m.castShadow = skygge;
-        m.receiveShadow = true;
-        this.gruppe.add(m);
-        return m;
+        // Det store deles, så bare det du ser mot, tegnes.
+        for (const bit of g.attributes.position.count > 9000 ? delOpp(g, 45) : [g]) {
+            const m = new T.Mesh(bit, this.mat);
+            m.castShadow = skygge;
+            m.receiveShadow = true;
+            this.gruppe.add(m);
+        }
     }
     private vegg(
         x: number,
@@ -182,8 +193,7 @@ export class Lyktetorget {
                 true
             );
         }
-        const m = this.modell(b, false);
-        m.receiveShadow = true;
+        this.modell(b, false);
         this.flater.push({
             x: TORG.x + BYMIDT.x,
             z: TORG.z + BYMIDT.z,

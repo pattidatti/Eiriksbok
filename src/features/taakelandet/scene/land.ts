@@ -1030,7 +1030,12 @@ export class Terreng {
                 fall = klem((elva.h[a] - elva.h[b]) / l / 0.12, 0, 1);
             if (i) lengde += Math.hypot(elva.x[i] - elva.x[i - 1], elva.z[i] - elva.z[i - 1]);
             for (let k = 0; k < L; k++) {
-                const t = (k / ((L - 1) / 2) - 1) * bred;
+                // I den brede havna er det dypt nesten helt inn til kaia.
+                const u = k / ((L - 1) / 2) - 1,
+                    t =
+                        L > 3 && Math.abs(u) === 0.5 && bred > 12
+                            ? Math.sign(u) * (bred - 5)
+                            : u * bred;
                 p.push(elva.x[i] - (dz / l) * t, elva.h[i] - 0.35, elva.z[i] + (dx / l) * t);
                 d.push(L > 3 ? [0.15, 1.2, 1.7, 1.2, 0.15][k] : [0.15, 1.9, 0.15][k]);
                 lop.push(t, lengde, fall);

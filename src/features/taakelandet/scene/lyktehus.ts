@@ -302,7 +302,38 @@ export const lyktefjern = (h: Byhus): Bygg => {
         }
     }
     const n = h.lykt!,
-        etg = (H - 0.5) / n;
+        etg = (H - 0.5) / n,
+        kant = lyktekant(h),
+        // En flate utenpå veggen, midt på siden `a`: 0 er fronten.
+        flate = (a: number, w: number, hh: number, f: string, x: number, y: number) => {
+            const ut = (a % 2 ? l : br) / 2 + 0.06,
+                v = (a * Math.PI) / 2;
+            b.legg(
+                new T.PlaneGeometry(w, hh),
+                f,
+                Math.sin(v) * ut + Math.cos(v) * x,
+                y,
+                Math.cos(v) * ut - Math.sin(v) * x,
+                0,
+                v
+            );
+        };
+    // Bjelker og hjørnestolper, så veggene ikke er blanke når du ser byen utenfra.
+    for (let a = 0; a < 4; a++) {
+        const w = a % 2 ? br : l;
+        for (let e = 1; e <= n; e++) flate(a, w, 0.3, kant, 0, e * etg - (e === n ? 0.2 : 0));
+        for (const x of [-w / 2 + 0.15, w / 2 - 0.15]) flate(a, 0.3, H, kant, x, H / 2);
+        for (let e = 0; e < n; e++)
+            for (const x of a % 2 ? [0] : a ? [-l * 0.28, l * 0.28] : [])
+                flate(
+                    a,
+                    0.9,
+                    1.3,
+                    (nr(h, 53) + e * 3 + a + (x > 0 ? 2 : 0)) % 3 ? '#1e1b22' : N.glass[e % 3],
+                    x,
+                    (e + 0.45) * etg
+                );
+    }
     for (let e = 0; e < n; e++)
         for (const s of [-1, 1]) {
             const g = new T.PlaneGeometry(1, 1.5);

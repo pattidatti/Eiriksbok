@@ -2,6 +2,7 @@
 // Hvor alt står, bestemmes i regler/nyby.ts. Lyser lykta over døra, kan du gå inn.
 
 import * as T from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bakke, elvFraByen, elvVed } from '../regler/kart';
 import type { Flate, Vegg } from '../regler/flater';
 import {
@@ -14,6 +15,7 @@ import {
     HOYDEN,
     KLOKKENE,
     KAIKANT,
+    tilKaikant,
     MURSTYKKER,
     NYBY,
     PLASSER,
@@ -39,6 +41,7 @@ import { lysstoff } from './funn';
 import { HUSENE, INFO, K, vindu } from './hus';
 import {
     blaastGlass,
+    fane,
     katedral,
     kloss4,
     lyktefarge,
@@ -60,7 +63,8 @@ import {
 import type { Landsbyjobb } from './steder';
 import { gatebilde, gateflater, gatestoff } from './gatedekke';
 import { Lyktetorget } from './lyktetorget';
-import { baat } from './baat';
+import { lasteskip, robaat } from './kaibaat';
+import { delOpp } from './delopp';
 import { Ildsted } from './ild';
 import { bodvarer } from './bydeler';
 import { tonne } from './krimsdeler';
@@ -80,6 +84,8 @@ const KAIHOYDE = 9.62,
     KAIKRONE = '#8a858c',
     MORKTRE = '#382c2a',
     PLANKENE = ['#6b5140', '#5c4638', '#76594a'];
+const MURFOT = '#565160',
+    HJORNE = '#8b8590';
 const TAK = '#3a3f4e',
     MUR = '#8d8693',
     GULV = '#8f8792',
@@ -114,32 +120,11 @@ const skinnbilde = (r: number, g: number, b: number) => {
 
 type Del = {
     b: Bygg;
+    /** Trinn, disker og annet smått. Det tegnes ikke langt unna. */
+    smaa: Bygg;
+    /** Husene, muren og Varden, når de er ferdige. */
+    stor?: Bygg;
     lys: { x: number; y: number; z: number; s: number }[];
-};
-
-/** Deler en stor modell i ruter, så bare det du ser mot, tegnes. */
-const delOpp = (g: T.BufferGeometry, m: number): T.BufferGeometry[] => {
-    const p = g.attributes.position,
-        r = new Map<string, number[]>();
-    for (let i = 0; i < p.count; i += 3) {
-        const k = `${Math.floor(p.getX(i) / m)},${Math.floor(p.getZ(i) / m)}`;
-        (r.get(k) ?? r.set(k, []).get(k)!).push(i, i + 1, i + 2);
-    }
-    if (r.size < 2) return [g];
-    const ut = [...r.values()].map((l) => {
-        const q = new T.BufferGeometry();
-        for (const [navn, a] of Object.entries(g.attributes) as [string, T.BufferAttribute][]) {
-            const n = a.itemSize,
-                d = new (a.array.constructor as Float32ArrayConstructor)(l.length * n);
-            for (let i = 0; i < l.length; i++)
-                for (let k = 0; k < n; k++) d[i * n + k] = a.array[l[i] * n + k];
-            q.setAttribute(navn, new T.BufferAttribute(d, n, a.normalized));
-        }
-        q.computeBoundingSphere();
-        return q;
-    });
-    g.dispose();
-    return ut;
 };
 
 export class Nyby {
@@ -156,15 +141,25 @@ export class Nyby {
     private tarn = new Set<T.Object3D>();
     /** Store biter som bare kaster skygge når de er nær. */
     private skygger = new Set<T.Object3D>();
+    /** Biter med bare små ting i. De tegnes ikke langt unna. */
+    private smaating = new Set<T.Object3D>();
     /** Det fine tegnes bare i bydelene nær deg. Langt borte står en enkel utgave. */
     private avstand: {
-        fin: T.Mesh;
+        /** Bygges først når du er like ved. De fleste husene kommer du aldri så nær. */
+        fin: T.Mesh | null;
+        naerbygg: Bygg | null;
+        hus: { h: Byhus; gulv: number }[];
         enkel: T.Mesh;
-        ytterst: T.Mesh;
-        naer: number;
+        ytterst: Uint32Array;
         lykt: boolean;
     }[] = [];
-    private ruter = new Map<string, { naer: Bygg; fjern: Bygg; ytterst: Bygg }>();
+    private ruter = new Map<
+        string,
+        { hus: { h: Byhus; gulv: number }[]; fjern: Bygg; ytterst: Bygg }
+    >();
+    /** Den ytterste utgaven av alle husene er én modell. Lista over trekanter byttes når du flytter deg. */
+    private ytterst!: T.Mesh;
+    private ytterstNaa = '';
     private klynger: Klynge[] = [];
     readonly tjenester: Tjenester;
     readonly liv: Landsbyliv;
@@ -179,7 +174,8 @@ export class Nyby {
 
     constructor(s: Spill) {
         this.s = s;
-        for (const id of Object.keys(BYDELER) as Bydel[]) this.deler.set(id, { b: ny(), lys: [] });
+        for (const id of Object.keys(BYDELER) as Bydel[])
+            this.deler.set(id, { b: ny(), smaa: ny(), lys: [] });
         this.tjenester = new Tjenester(this.vegger, this.mat, (m) => {
             s.ute.add(m);
             this.ting.push(m);
@@ -206,18 +202,18 @@ export class Nyby {
                 else this.graattHus(h);
                 yield;
             }
-        for (const del of [
-            this.muren,
-            this.storlykta,
-            this.plassene,
-            this.gatelys,
-            this.kongsplassen,
-            this.gateliv,
-            this.bakgaardene,
-        ]) {
-            del.call(this);
-            yield;
-        }
+        yield* this.muren();
+        yield;
+        this.storlykta();
+        // Resten er mindre ting, som bare tegnes når du er i nærheten.
+        for (const d of this.deler.values()) [d.stor, d.b] = [d.b, d.smaa];
+        yield;
+        yield* this.plassene();
+        yield* this.gatelys();
+        this.kongsplassen();
+        yield;
+        yield* this.gateliv();
+        yield* this.bakgaardene();
         for (const p of this.lykter) this.egetSkinn.add(p);
         this.lyktetorg = new Lyktetorget(
             (x, z) => this.y(x, z),
@@ -225,6 +221,7 @@ export class Nyby {
             this.flater,
             this.mat
         );
+        yield* this.lyktetorg.bygg();
         s.ute.add(this.lyktetorg.gruppe);
         this.lykter.push(...this.lyktetorg.lykter);
         this.tjenester.baal.push(...this.lyktetorg.baal);
@@ -233,6 +230,7 @@ export class Nyby {
             this.legg(id, d);
             yield;
         }
+        yield* this.leggBiter();
         yield* this.leggRuter();
         yield* this.dekket();
         this.tjenestene();
@@ -329,6 +327,8 @@ export class Nyby {
             DH = 3,
             t = 0.35,
             vf = lyktefarge(h),
+            /** Det som bare synes på nært hold. */
+            inne = { ...d, b: d.smaa },
             kant = lyktekant(h);
         // Grunnmuren går ned til den laveste bakken.
         this.kloss(d, x, lav - 0.6, z, [l + 0.2, gulv - lav + 0.6, b + 0.2], r, MORK);
@@ -348,9 +348,9 @@ export class Nyby {
             vegg(0, b / 2 - t / 2, DOR, t, h.h - DH, DH);
             // En disk og en benk, så du ser hvor stort rommet er.
             const [a, e] = ut(-l * 0.18, -b / 2 + 2.2);
-            this.kloss(d, a, gulv, e, [Math.min(4, l * 0.4), 1.05, 0.8], r, GULV);
+            this.kloss(inne, a, gulv, e, [Math.min(4, l * 0.4), 1.05, 0.8], r, GULV);
             const [f, g] = ut(l / 2 - 1.3, 0);
-            this.kloss(d, f, gulv, g, [0.7, 0.5, Math.min(3, b * 0.4)], r, GULV);
+            this.kloss(inne, f, gulv, g, [0.7, 0.5, Math.min(3, b * 0.4)], r, GULV);
             this.lykter.push(
                 new T.Vector3(x + BYMIDT.x, gulv + Math.min(3.4, h.h - 0.4), z + BYMIDT.z)
             );
@@ -369,7 +369,7 @@ export class Nyby {
         for (let i = 0; i < n; i++) {
             const [px, pz] = ut(0, b / 2 + 0.1 + ((i + 0.5) / n) * lengde),
                 h = gulv - (i * ned) / n - (i ? 0.02 : 0);
-            d.b.boks(
+            d.smaa.boks(
                 2.5,
                 h - lav + 0.4,
                 lengde / n + 0.03,
@@ -388,7 +388,7 @@ export class Nyby {
                 // Lave vanger på hver side av de høyeste trappene.
                 for (const k of [-1, 1]) {
                     const [vx, vz] = ut(k * 1.4, b / 2 + 0.1 + lengde / 2);
-                    d.b.boks(
+                    d.smaa.boks(
                         0.3,
                         ned * 0.6 + 0.9,
                         lengde + 0.1,
@@ -404,14 +404,14 @@ export class Nyby {
         // Rutene er små nok til at bare husene nær deg er fine.
         const m = h.hoved ? LYKTERUTE : RUTE,
             rute = `${h.hoved ? 'hoved' : ''}${Math.floor(x / m)},${Math.floor(z / m)}`,
-            q = this.ruter.get(rute) ?? { naer: ny(), fjern: ny(), ytterst: ny() };
+            q = this.ruter.get(rute) ?? { hus: [], fjern: ny(), ytterst: ny() };
         this.ruter.set(rute, q);
         if (h.aapen) {
-            d.b.boks(l - 0.4, 0.3, b - 0.4, '#7a5a3c', x, gulv + 4.6, z, 0, r);
+            d.smaa.boks(l - 0.4, 0.3, b - 0.4, '#7a5a3c', x, gulv + 4.6, z, 0, r);
             this.lykt(d, h, gulv + 3.45);
         }
         const lag = h.katedral ? katedral : lyktepynt;
-        q.naer.del(lag(h), x, gulv, z, r);
+        q.hus.push({ h, gulv });
         K.fin = false;
         q.fjern.del(lag(h), x, gulv, z, r);
         q.ytterst.del(h.katedral ? katedral(h) : lyktefjern(h), x, gulv, z, r);
@@ -425,7 +425,7 @@ export class Nyby {
             c = Math.cos(h.r),
             s = Math.sin(h.r),
             { l, b, stolper } = HALLER.markedshus,
-            geo = TORGHUS.markedshus(),
+            geo = undertak(TORGHUS.markedshus(), 1e9),
             info = INFO.markedshus;
         this.kloss(d, h.x, lav - 0.6, h.z, [h.l + 1, y - lav + 0.6, h.b], h.r, MORK);
         Object.assign(this.vegger.at(-1)!, { y1: y - 0.4, sokkel: true });
@@ -478,7 +478,7 @@ export class Nyby {
         }
     }
     /** Boder langs kanten av torget, og folk som handler, prater og feier. Midten er fri. */
-    private torgliv() {
+    private *torgliv(): Generator<void> {
         const d = this.deler.get('torget')!,
             { folk } = this.tjenester,
             staa = (slag: 'prate' | 'feie' | 'selge', x: number, z: number, r: number) =>
@@ -494,6 +494,7 @@ export class Nyby {
                 [sx, sz] = paaTorget(a, 30.9),
                 [kx, kz] = paaTorget(a + 0.04, 27.6);
             this.bod(d, vare, x, z, a + Math.PI, duk);
+            yield;
             staa('selge', sx, sz, a + Math.PI);
             staa('prate', kx, kz, a);
         }
@@ -600,12 +601,56 @@ export class Nyby {
     }
 
     /* ---------- muren, trappene og plassene ---------- */
-    private muren() {
+    private *muren(): Generator<void> {
         const taarn = (x: number, z: number, h: number, bred: number, r = 0) => {
             const d = this.deler.get(bydelVed(x * 0.96, z * 0.96) ?? 'torget')!,
                 y = this.y(x, z) - 1.5;
             this.kloss(d, x, y, z, [bred, h + 1.5, bred], r, MUR);
             d.b.kjegle(bred * 0.85, 4, 4, TAK, x, y + h + 3.5, z, 0, r + Math.PI / 4);
+            // Skrå fot, lyse hjørnesteiner, et utkraget bånd under taket, skyteskår og vakt med lys i vinduet.
+            const m = ny(),
+                H = h + 1.5,
+                R = bred / 2;
+            kloss4(m, [bred + 1.6, bred + 1.6], [bred + 0.1, bred + 0.1], 3.6, MURFOT, 0, 0, 0);
+            for (const p of [-1, 1])
+                for (const q of [-1, 1])
+                    for (let i = 0; i * 1.15 < H - 4.6; i++) {
+                        const k = i % 2 ? 0.62 : 0.95;
+                        m.boks(
+                            k,
+                            0.62,
+                            1.57 - k,
+                            HJORNE,
+                            p * (R - k / 2 + 0.07),
+                            4 + i * 1.15,
+                            q * (R - 0.785 + k / 2 + 0.07)
+                        );
+                    }
+            m.boks(bred + 0.7, 0.55, bred + 0.7, HJORNE, 0, H - 0.3, 0);
+            m.boks(bred + 0.3, 0.35, bred + 0.3, MURFOT, 0, H - 2.6, 0);
+            for (let i = 0; i < 4; i++) {
+                const a = (i * Math.PI) / 2,
+                    si = Math.sin(a) * (R + 0.02),
+                    co = Math.cos(a) * (R + 0.02);
+                m.boks(0.95, 1.35, 0.12, '#2a2830', si, H - 1.5, co, 0, a);
+                m.boks(0.66, 1.05, 0.16, i % 2 ? '*#e09a48' : '*#f0b254', si, H - 1.5, co, 0, a);
+                m.boks(0.09, 1.1, 0.2, '#2a2830', si, H - 1.5, co, 0, a);
+                m.boks(0.3, 1.7, 0.12, '#201e26', si, H * 0.52, co, 0, a);
+                // Knekter under båndet.
+                for (const q of [-0.36, 0, 0.36])
+                    m.boks(
+                        0.3,
+                        0.5,
+                        0.36,
+                        MURFOT,
+                        si + Math.cos(a) * q * bred,
+                        H - 0.8,
+                        co - Math.sin(a) * q * bred,
+                        0,
+                        a
+                    );
+            }
+            d.b.del(m, x, y, z, r);
         };
         for (const [a, b] of MURSTYKKER) {
             const lang = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -617,6 +662,31 @@ export class Nyby {
                     z = a[1] + (b[1] - a[1]) * t,
                     d = this.deler.get(bydelVed(x * 0.96, z * 0.96) ?? 'torget')!;
                 this.kloss(d, x, this.y(x, z) - 2, z, [lang / n + 0.3, MURHOYDE + 2, 2.2], r, MUR);
+                yield;
+                // Skrå fot, støttepilar i hver skjøt, en list under tindene og skyteskår. Noen steiner stikker ut.
+                const m = ny(),
+                    w = lang / n;
+                kloss4(m, [w + 0.3, 3.5], [w + 0.3, 2.3], 3.4, MURFOT, 0, 0, 0);
+                kloss4(m, [1.5, 4], [1.1, 2.7], MURHOYDE + 0.6, i % 3 ? MUR : MURFOT, -w / 2, 0, 0);
+                m.boks(w + 0.3, 0.34, 2.75, HJORNE, 0, MURHOYDE + 1.75, 0);
+                for (const v of [-1, 1]) {
+                    if (i % 2)
+                        m.boks(0.28, 1.5, 0.1, '#201e26', w * 0.12, MURHOYDE * 0.72 + 1.4, v * 1.1);
+                    for (let k = 0; k < 4; k++) {
+                        const u = ((i * 7 + k * 5 + (v > 0 ? 3 : 0)) % 11) / 11 - 0.45,
+                            o = 3.7 + ((i * 3 + k * 4) % 7) * 0.13 * MURHOYDE * 0.7;
+                        m.boks(
+                            0.9 + (k % 3) * 0.25,
+                            0.5,
+                            0.14,
+                            k % 2 ? HJORNE : MURFOT,
+                            u * w,
+                            Math.min(o, MURHOYDE + 1),
+                            v * 1.09
+                        );
+                    }
+                }
+                d.b.del(m, x, this.y(x, z) - 2, z, r);
                 // Tinder oppå muren. Noen er slått av.
                 for (const k of [-1, 0, 1]) {
                     if ((i * 5 + k + 1) % 7 === 3) continue;
@@ -670,6 +740,16 @@ export class Nyby {
             this.kloss(d, p, y - 6, q, [e, 6, 3.6], a, MUR);
             this.flate(p, y, q, e, 3.6, a);
             this.kloss(d, u, y, v, [e, 0.9, 0.4], a, MUR);
+            // Lys krone, skrå fot, pilarer og lyktevaktenes faner, så den høye muren ikke er glatt.
+            const m = ny();
+            m.boks(e, 0.24, 0.62, LIST, 0, 0.98, 1.7);
+            m.boks(e, 0.3, 0.3, LIST, 0, -0.35, 1.84);
+            kloss4(m, [e, 1.4], [e, 0.5], 1.5, MURFOT, 0, -6, 1.75);
+            if (i % 2 === 0) {
+                kloss4(m, [1.3, 1.5], [0.9, 0.8], 5.6, HJORNE, 0, -6, 1.8);
+                m.boks(1.1, 0.35, 1, LIST, 0, -0.35, 1.85);
+            } else if (i % 4 === 1) fane(m, 0, -0.75, 1.95, 0, 1.2, 3.2);
+            d.b.del(m, p, y, q, a);
         }
         for (const a of TRAPPER) {
             const inne = r - 1.5,
@@ -805,7 +885,7 @@ export class Nyby {
         this.toppen = new T.Vector3(x + BYMIDT.x, topp + 3.4, z + BYMIDT.z);
     }
     private toppen = new T.Vector3();
-    private plassene() {
+    private *plassene(): Generator<void> {
         // Benkene rundt arenaen, i to høyder, med inngang mot gata.
         const d = this.deler.get('hagene')!;
         for (const [k, h] of [
@@ -828,12 +908,13 @@ export class Nyby {
                     MUR
                 );
             }
-        this.kailiv();
-        this.torgliv();
-        this.verksteder();
+        yield* this.kailiv();
+        yield* this.torgliv();
+        yield* this.verksteder();
         this.nattmarked();
         this.hagebenker();
         this.gravene();
+        yield;
         // Uteplassen til vertshuset. Stien fra døra er fri.
         const bord = TORGHUS.langbord();
         for (const [i, [x, z]] of [
@@ -1014,7 +1095,7 @@ export class Nyby {
         return null;
     }
     /** Smia, pottemakeren og snekkeren har hver sin åpne hall i Sølvsmiene. */
-    private verksteder() {
+    private *verksteder(): Generator<void> {
         const d = this.deler.get('smiene')!,
             brukt: [number, number][] = [];
         for (const [navn, x0, z0] of [
@@ -1022,6 +1103,7 @@ export class Nyby {
             ['pottemakeri', -125, 90],
             ['snekkeri', -150, 110],
         ] as const) {
+            yield;
             const p = this.ledigPlass(x0, z0, 5, brukt);
             if (!p) continue;
             const [x, z] = p,
@@ -1032,6 +1114,31 @@ export class Nyby {
             this.hall(navn, x, y, z, r);
             this.tjenester.verksted(navn, { x: x + BYMIDT.x, y, z: z + BYMIDT.z, r });
             d.b.boks(l + 0.4, 1.2, b + 0.4, MORK, x, y - 0.55, z, 0, r);
+            // Baksiden vender mot gata bak, så den får stolper, en luke og ting langs veggen.
+            const bak = ny();
+            for (const p of [-0.5, -0.17, 0.17, 0.5])
+                bak.boks(
+                    0.24,
+                    HALLHOYDE,
+                    0.16,
+                    MORKTRE,
+                    p * (l - 0.3),
+                    HALLHOYDE / 2,
+                    -b / 2 - 0.12
+                );
+            bak.boks(l, 0.22, 0.18, MORKTRE, 0, HALLHOYDE * 0.55, -b / 2 - 0.13);
+            for (const [i, p] of [-l * 0.3, l * 0.3].entries()) {
+                const t = TING.smiene[i * 3 + (navn === 'smed' ? 1 : 0)],
+                    m = ny(),
+                    ut = -b / 2 - 0.3 - t.b / 2,
+                    px = x + p * Math.cos(r) + ut * Math.sin(r),
+                    pz = z - p * Math.sin(r) + ut * Math.cos(r);
+                t.lag(m, lagTilfeldig(i + 40));
+                bak.del(m, p, 0, ut, Math.PI);
+                this.vegg(px, y, pz, t.l, t.b, r, t.h);
+                this.opptatt.push([px, pz, t.l / 2]);
+            }
+            d.b.del(bak, x, y, z, r);
         }
     }
     /** En av hallene fra torget i Klokkeheim, med vegger og tak du kan støte borti. */
@@ -1052,7 +1159,7 @@ export class Nyby {
                     y1: y + hh,
                 });
             },
-            m = new T.Mesh(TORGHUS[navn](), this.mat),
+            m = new T.Mesh(undertak(TORGHUS[navn](), 1e9), this.mat),
             info = INFO[navn];
         m.position.set(x + BYMIDT.x, y, z + BYMIDT.z);
         m.rotation.y = r;
@@ -1204,7 +1311,7 @@ export class Nyby {
         }
     }
     /** Båter ved bryggene, tønner og kasser, og fiskeboder på kaia. */
-    private kailiv() {
+    private *kailiv(): Generator<void> {
         const d = this.deler.get('bryggene')!,
             hus = byhusene(elvFraByen),
             // Ikke inne i et hus, og ikke nærmere veggen enn `r`.
@@ -1219,22 +1326,12 @@ export class Nyby {
                         Math.abs(dx * q + dz * c) < h.b / 2 + r
                     );
                 });
-        const skrog = baat(false),
-            seil = baat(true);
-        // Slitte skip i dempede farger. Den glade fargen hører til ellers i landet.
-        for (const g of [skrog, seil]) {
-            const f = g.getAttribute('color');
-            for (let i = 0; i < f.count; i++) {
-                const l = (f.getX(i) + f.getY(i) + f.getZ(i)) / 3,
-                    m = (v: number) => (v * 0.45 + l * 0.55) * 0.72;
-                f.setXYZ(i, m(f.getX(i)), m(f.getY(i)), m(f.getZ(i)));
-            }
-        }
-        const vann = elvVed(KAIKANT[2][0] + BYMIDT.x, KAIKANT[2][1] + BYMIDT.z).h - 0.3,
+        const rob = robaat(),
+            vann = elvVed(KAIKANT[2][0] + BYMIDT.x, KAIKANT[2][1] + BYMIDT.z).h - 0.35,
             legg = (g: T.BufferGeometry, t: number, ut: number, vri: number, st: number) => {
                 const { x, z, r } = this.vedKaia(t, ut),
-                    m = new T.Mesh(g.clone(), this.mat);
-                m.position.set(x + BYMIDT.x, vann + 0.3 * st, z + BYMIDT.z);
+                    m = new T.Mesh(undertak(g.clone(), 1e9), this.mat);
+                m.position.set(x + BYMIDT.x, vann, z + BYMIDT.z);
                 m.rotation.y = r + vri;
                 m.scale.setScalar(st);
                 m.castShadow = true;
@@ -1244,8 +1341,9 @@ export class Nyby {
             };
         // Båtene ligger langs bryggene, annenhver med seilet oppe.
         for (const [i, t] of KAIBRYGGER.entries()) {
-            legg(i % 2 ? seil : skrog, t + 3.6, 8 + (i % 3), Math.PI * (i % 2), 1);
-            if (i % 2) legg(skrog, t - 3.4, 6.5, 0.05, 0.9);
+            legg(rob, t + 2.9, 7 + (i % 3) * 1.6, Math.PI * (i % 2) + 0.06, 1);
+            if (i % 2) legg(rob, t - 2.9, 5.5, -0.05, 0.92);
+            yield;
             // Last på land ved roten av brygga.
             for (const [q, ut, type] of [
                 [-2.6, -1.5, 0],
@@ -1253,6 +1351,7 @@ export class Nyby {
                 [2.7, -1.6, 1],
                 [3.9, -1.4, 1],
             ]) {
+                yield;
                 const { x, z } = this.vedKaia(t + q, ut);
                 if (type) {
                     this.kloss(d, x, KAIHOYDE, z, [1, 0.9, 1], q, '#a87443');
@@ -1264,26 +1363,60 @@ export class Nyby {
             }
         }
         // To store skip ligger langs selve kaia.
-        for (const t of KAISKIP) {
-            const { x, z, r } = legg(seil, t, 5, Math.PI / 2, 2.1);
+        for (const [i, t] of KAISKIP.entries()) {
+            const skip = lasteskip(!i),
+                { x, z, r } = legg(skip, t, 4.1, Math.PI / 2, 1);
+            skip.dispose();
+            yield;
+            // Landgangen fra kaia.
+            const g = this.vedKaia(t + 1.2, 1);
+            this.kloss(d, g.x, KAIHOYDE + 0.05, g.z, [1.1, 0.12, 2.4], g.r, PLANKENE[2], false);
             this.vegger.push({
                 x: x + BYMIDT.x,
                 z: z + BYMIDT.z,
-                hl: 2,
-                hb: 7,
+                hl: 2.5,
+                hb: 7.2,
                 r,
                 y0: vann - 3,
                 y1: vann + 2,
             });
         }
-        skrog.dispose();
-        seil.dispose();
+        rob.dispose();
+        // Folk på kaia: de som selger fisk, bærer last, feier, prater og ser ut på elva.
+        const { folk } = this.tjenester,
+            staa = (slag: Landsbyjobb['slag'], t: number, ut: number, vri: number, oppe = true) => {
+                const { x, z, r } = this.vedKaia(t, ut);
+                folk.push({
+                    slag,
+                    x: x + BYMIDT.x,
+                    z: z + BYMIDT.z,
+                    r: r + vri,
+                    y: oppe ? KAIHOYDE : undefined,
+                });
+            };
+        for (const [i, t] of KAIBODER.entries()) {
+            staa('selge', t, -0.6, Math.PI);
+            if (i % 2) staa('prate', t + 0.5, -4.7, 0.2, false);
+        }
+        for (const t of [33, 85, 109, 141, 172]) {
+            staa('prate', t - 0.7, -2.2, Math.PI / 2);
+            staa('prate', t + 0.7, -2.2, -Math.PI / 2);
+        }
+        for (const [t, ut] of [
+            [66, 12],
+            [190, 12.4],
+            [150, 11],
+        ])
+            staa('sitte', t + 0.6, ut, 0);
+        for (const t of [51, 128, 202]) staa('feie', t, -6.4, 0, false);
+        for (const t of [90, 164]) staa('vakt', t, -1, Math.PI);
         // Fiskebodene, med et tak av stripet duk.
         for (const t of KAIBODER) {
             const { x, z, r } = this.vedKaia(t, -1.5);
             if (!tom(x, z, 2)) continue;
             // Fronten vender inn mot byen.
             this.bod(d, 'fisk', x, z, Math.PI + r, '#53656f', KAIHOYDE);
+            yield;
         }
     }
     /** Plasser som er tatt av lykter og ting langs gatene: x, z og radius. */
@@ -1345,7 +1478,7 @@ export class Nyby {
         );
     }
     /** Ting langs husveggene, snorer over gata, og folk som er i gang med noe. */
-    private gateliv() {
+    private *gateliv(): Generator<void> {
         const r = lagTilfeldig(5150),
             { folk } = this.tjenester,
             nr: Partial<Record<Bydel, number>> = {},
@@ -1363,7 +1496,8 @@ export class Nyby {
                 const [a, b] = [g.p[i - 1], g.p[i]],
                     l = Math.hypot(b[0] - a[0], b[1] - a[1]),
                     [dx, dz] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
-                for (let s = 2; s < l - 1; s += 2.1)
+                for (let s = 2; s < l - 1; s += 2.1) {
+                    yield;
                     for (const v of [1, -1]) {
                         if (r() < 0.3) continue;
                         const ute = g.bred / 2 + 0.5,
@@ -1399,7 +1533,7 @@ export class Nyby {
                                     x: fx + dx * q + BYMIDT.x,
                                     z: fz + dz * q + BYMIDT.z,
                                 });
-                            if (folk.length > 95) continue;
+                            if (folk.length > 130) continue;
                             if (jobb === 'prate') {
                                 folk.push({ slag: 'prate', ...sted(-0.7), r: Math.atan2(dx, dz) });
                                 folk.push({ slag: 'prate', ...sted(0.7), r: Math.atan2(-dx, -dz) });
@@ -1412,8 +1546,10 @@ export class Nyby {
                                 });
                         }
                     }
+                }
                 // Snorer på tvers, fra vegg til vegg.
                 for (let s = 7; s < l - 5; s += 15) {
+                    yield;
                     const x = a[0] + dx * s,
                         z = a[1] + dz * s,
                         id = bydelVed(x, z),
@@ -1460,11 +1596,12 @@ export class Nyby {
             }
     }
     /** Bak husene: hager, skjul og trær, så byen ikke bare er en rad med vegger. */
-    private bakgaardene() {
+    private *bakgaardene(): Generator<void> {
         const r = lagTilfeldig(808);
         let nr = 0;
         for (const h of byhusene(elvFraByen)) {
             if (h.hoved || h.katedral || h.navn === 'Markedshallen') continue;
+            yield;
             const s = Math.sin(h.r),
                 c = Math.cos(h.r);
             for (const [p, q, rad] of [
@@ -1502,6 +1639,7 @@ export class Nyby {
         }
         // Resten av de åpne flekkene får trær.
         for (let i = 0, n = 0; i < 500 && n < 34; i++) {
+            if (i % 8 === 0) yield;
             const x = -200 + r() * 400,
                 z = -170 + r() * 350,
                 id = bydelVed(x, z);
@@ -1647,7 +1785,7 @@ export class Nyby {
         d.b.del(g, mx, y + 0.1, mz);
     }
     /** Jernlykter langs gatene. */
-    private gatelys() {
+    private *gatelys(): Generator<void> {
         const satt: [number, number][] = [],
             hus = byhusene(elvFraByen),
             stolpe = (x: number, z: number) => {
@@ -1691,6 +1829,7 @@ export class Nyby {
                 const [a, b] = [g.p[i - 1], g.p[i]],
                     l = Math.hypot(b[0] - a[0], b[1] - a[1]),
                     kant = g.bred / 2 - 0.3;
+                yield;
                 for (let s = 4, k = 0; s < l; s += 9, k++) {
                     const v = k % 2 ? 1 : -1,
                         x = a[0] + ((b[0] - a[0]) * s) / l - ((b[1] - a[1]) / l) * kant * v,
@@ -1702,40 +1841,50 @@ export class Nyby {
     }
 
     /* ---------- til skjermen ---------- */
+    private modell(b: Bygg) {
+        const g = blaastGlass(b.geo(0));
+        undertak(g, 1e9);
+        g.translate(BYMIDT.x, 0, BYMIDT.z);
+        g.computeBoundingSphere();
+        const m = new T.Mesh(g, this.mat);
+        m.receiveShadow = true;
+        // Ingen av dem vises før steg() har valgt hvilken.
+        m.visible = false;
+        this.s.ute.add(m);
+        return m;
+    }
     private *leggRuter(): Generator<void> {
-        const modell = (b: Bygg) => {
-            const g = blaastGlass(b.geo(0));
-            undertak(g, 1e9);
-            g.translate(BYMIDT.x, 0, BYMIDT.z);
-            g.computeBoundingSphere();
-            const m = new T.Mesh(g, this.mat);
-            m.receiveShadow = true;
-            this.s.ute.add(m);
-            this.ting.push(m);
-            return m;
-        };
-        for (const [navn, { naer, fjern, ytterst: y }] of this.ruter) {
-            const lykt = navn.startsWith('hoved');
-            const fin = modell(naer);
-            // Veggene bak lyktehusene kaster skygge alt.
-            fin.castShadow = false;
-            // Ingen av dem vises før steg() har valgt hvilken.
-            fin.visible = false;
-            yield;
-            const enkel = modell(fjern);
-            enkel.visible = false;
-            const ytterst = modell(y);
-            ytterst.visible = false;
-            this.avstand.push({ fin, enkel, ytterst, naer: 10, lykt });
+        const alle: T.BufferGeometry[] = [];
+        let fra = 0;
+        for (const [navn, { hus, fjern, ytterst }] of this.ruter) {
+            const enkel = this.modell(fjern),
+                n = ytterst.punkter,
+                start = fra,
+                m = this.modell(ytterst);
+            m.removeFromParent();
+            alle.push(m.geometry);
+            fra += n;
+            this.avstand.push({
+                fin: null,
+                naerbygg: null,
+                hus,
+                enkel,
+                ytterst: Uint32Array.from({ length: n }, (_, i) => start + i),
+                lykt: navn.startsWith('hoved'),
+            });
             yield;
         }
         this.ruter.clear();
+        const g = mergeGeometries(alle)!;
+        for (const q of alle) q.dispose();
+        g.setIndex(new T.BufferAttribute(new Uint32Array(fra), 1).setUsage(T.DynamicDrawUsage));
+        g.computeBoundingSphere();
+        this.ytterst = new T.Mesh(g, this.mat);
+        this.ytterst.receiveShadow = true;
+        this.s.ute.add(this.ytterst);
+        yield;
         for (const b of this.pyntruter.values()) {
-            const m = modell(b);
-            // steg() eier synligheten til disse.
-            this.ting.pop();
-            m.castShadow = false;
-            m.visible = false;
+            const m = this.modell(b);
             this.pyntet.push(m);
             yield;
         }
@@ -1746,11 +1895,16 @@ export class Nyby {
     private *dekket(): Generator<void> {
         const flater = yield* gateflater((x, z) => this.y(x, z));
         for (const [id, g] of flater) {
-            const m = new T.Mesh(g, gatestoff(yield* gatebilde(id)));
-            m.position.set(BYMIDT.x, 0, BYMIDT.z);
-            m.receiveShadow = true;
-            this.s.ute.add(m);
-            this.dekker.push(m);
+            const stoff = gatestoff(yield* gatebilde(id));
+            g.translate(BYMIDT.x, 0, BYMIDT.z);
+            for (const bit of delOpp(g.toNonIndexed(), 90)) {
+                const m = new T.Mesh(bit, stoff);
+                bit.computeBoundingSphere();
+                m.receiveShadow = true;
+                this.s.ute.add(m);
+                this.dekker.push(m);
+            }
+            g.dispose();
             yield;
         }
     }
@@ -1759,11 +1913,12 @@ export class Nyby {
         // Lyktene får fargen til bydelen, og gløder om natta.
         for (const q of d.lys) lys.boks(q.s, q.s * 1.3, q.s, '#ffffff', q.x, q.y, q.z);
         const f = new T.Color(ILDSKINN);
-        for (const [b, glo] of [
-            [d.b, false],
-            [lys, true],
+        for (const [b, glo, stor] of [
+            [d.stor, false, true],
+            [d.b, false, false],
+            [lys, true, false],
         ] as const) {
-            if (!b.punkter) continue;
+            if (!b?.punkter) continue;
             const g = b.geo(0);
             if (glo) {
                 const c = g.attributes.color as T.BufferAttribute,
@@ -1777,17 +1932,40 @@ export class Nyby {
             undertak(g, 1e9);
             g.translate(BYMIDT.x, 0, BYMIDT.z);
             g.computeBoundingSphere();
-            const biter = glo ? [g] : delOpp(g, 64);
-            for (const bit of biter) {
-                const m = new T.Mesh(bit, this.mat);
-                m.castShadow = !glo;
-                if (!glo) this.skygger.add(m);
-                m.receiveShadow = !glo;
-                this.s.ute.add(m);
-                this.ting.push(m);
-                if (id === 'hoyden') this.tarn.add(m);
+            if (glo || !(stor && id === 'hoyden')) {
+                const m = stor ? 64 : 48;
+                for (const bit of glo ? [g] : delOpp(g, m)) {
+                    const { position: p } = bit.attributes,
+                        k = glo
+                            ? 'lys'
+                            : `${stor ? 'stor' : 'smaa'}${Math.floor(p.getX(0) / m)},${Math.floor(p.getZ(0) / m)}`;
+                    (this.biter.get(k) ?? this.biter.set(k, []).get(k)!).push(bit);
+                }
+                continue;
             }
+            for (const bit of delOpp(g, 64)) this.tarn.add(this.sett(bit, true));
         }
+    }
+    /** Biter av landet på tvers av bydelene, så hver bit er ett tegnekall. */
+    private biter = new Map<string, T.BufferGeometry[]>();
+    private sett(g: T.BufferGeometry, skygge: boolean) {
+        const m = new T.Mesh(g, this.mat);
+        g.computeBoundingSphere();
+        m.castShadow = m.receiveShadow = skygge;
+        if (skygge) this.skygger.add(m);
+        this.s.ute.add(m);
+        this.ting.push(m);
+        return m;
+    }
+    private *leggBiter(): Generator<void> {
+        for (const [k, l] of this.biter) {
+            const g = l.length > 1 ? mergeGeometries(l)! : l[0];
+            if (l.length > 1) for (const q of l) q.dispose();
+            const m = this.sett(g, k !== 'lys');
+            if (k.startsWith('smaa')) this.smaating.add(m);
+            yield;
+        }
+        this.biter.clear();
     }
     /** Et mykt skinn rundt hver lykt om natta. Alle tegnes samlet. */
     private glorier() {
@@ -1849,8 +2027,20 @@ export class Nyby {
         this.s.ute.add(m);
         return m;
     }
+    private byggNaer(a: Nyby['avstand'][number]) {
+        const b = (a.naerbygg ??= ny()),
+            q = a.hus.shift();
+        if (q) b.del((q.h.katedral ? katedral : lyktepynt)(q.h), q.h.x, q.gulv, q.h.z, q.h.r);
+        if (a.hus.length) return;
+        a.fin = this.modell(b);
+        a.naerbygg = null;
+    }
     steg(kam: T.Camera) {
-        if (!this.fortsett(6)) return;
+        // Er du nesten framme, får byen mer av tida.
+        const { x: X, z: Z } = this.s.jeg;
+        // Har du kommet helt fram, må alt stå, så ingen vegger dukker opp rundt deg.
+        const igjen = utenfor(X - BYMIDT.x, Z - BYMIDT.z);
+        if (this.arbeid && !this.fortsett(igjen < 8 ? Infinity : igjen < 110 ? 12 : 6)) return;
         const { jeg, tavle, himmel } = this.s,
             m = this.skinn,
             d = m.position.distanceTo(kam.position);
@@ -1874,34 +2064,69 @@ export class Nyby {
         const jx = jeg.x - BYMIDT.x,
             jz = jeg.z - BYMIDT.z,
             lukket = Math.hypot(jx - TORG.x, jz - TORG.z) < TORG.r || vedParaden(jx, jz) < 7;
-        // Pynten på torget ser du fra torget, fra hovedgata, utenfra og ovenfra. Ellers står husene i veien.
+        // Står du høyt, ser du over takene.
+        const oppe = jeg.y > this.y(jx, jz) + 5 || kam.position.y > this.y(jx, jz) + 14,
+            ute = utenfor(jx, jz);
+        // Pynten på torget ser du fra torget, fra hovedgata, ovenfra og fra høydene utenfor. Ellers står husene i veien.
         this.lyktetorg.gruppe.visible =
             d < 520 &&
-            (Math.hypot(jx - TORG.x, jz - TORG.z) < 95 ||
+            (Math.hypot(jx - TORG.x, jz - TORG.z) < (tilKaikant(jx, jz).d < 25 ? 70 : 95) ||
                 vedParaden(jx, jz) < 14 ||
-                utenfor(jx, jz) > -4 ||
-                jeg.y > this.y(jx, jz) + 5);
+                ute > 60 ||
+                oppe);
         for (const t of this.ting) {
             if (this.skygger.has(t))
                 t.castShadow = t.geometry.boundingSphere!.distanceToPoint(kam.position) < 45;
             if (this.tarn.has(t)) continue;
+            if (this.smaating.has(t)) {
+                t.visible =
+                    !borte &&
+                    t.geometry.boundingSphere!.distanceToPoint(kam.position) <
+                        (oppe ? 120 : lukket ? 48 : 72);
+                continue;
+            }
             // Båter, boder og verksteder er små, og synes ikke langt unna.
             const b = (t.geometry.boundingSphere ??
                 (t.geometry.computeBoundingSphere(), t.geometry.boundingSphere))!;
             const stort = b.radius > 12 || !t.position.lengthSq(),
                 langt = stort ? 0 : t.position.distanceTo(kam.position);
-            t.visible = !borte && langt < (lukket ? 75 : 110);
+            t.visible = !borte && langt < (oppe ? 130 : lukket ? 62 : 85);
             // Skyggen av en båt langt nede på kaia ser ingen.
             if (!stort) t.castShadow = langt < 32;
         }
-        for (const { fin, enkel, ytterst, naer, lykt } of this.avstand) {
-            const langt = fin.geometry.boundingSphere!.distanceToPoint(kam.position);
-            fin.visible = langt < naer;
-            enkel.visible = !fin.visible && langt < (lykt ? 85 : 42);
-            ytterst.visible =
-                !fin.visible && !enkel.visible && langt < (lukket && !lykt ? 90 : 500);
+        let valgt = '',
+            bygd = false;
+        for (const a of this.avstand) {
+            const langt = a.enkel.geometry.boundingSphere!.distanceToPoint(kam.position);
+            // Ett hus om gangen, så bildet ikke stopper opp.
+            if (langt < 34 && !a.fin && !bygd) {
+                bygd = true;
+                this.byggNaer(a);
+            }
+            if (a.fin) a.fin.visible = langt < 7;
+            a.enkel.visible = !a.fin?.visible && langt < (a.lykt ? 62 : 46);
+            valgt +=
+                a.fin?.visible || a.enkel.visible || langt > (lukket && !a.lykt ? 90 : 500)
+                    ? '0'
+                    : '1';
         }
-        for (const m of this.dekker) m.visible = !borte;
+        if (valgt !== this.ytterstNaa) {
+            this.ytterstNaa = valgt;
+            const ix = this.ytterst.geometry.index!;
+            let n = 0;
+            for (const [i, a] of this.avstand.entries())
+                if (valgt[i] === '1') {
+                    (ix.array as Uint32Array).set(a.ytterst, n);
+                    n += a.ytterst.length;
+                }
+            ix.needsUpdate = true;
+            this.ytterst.geometry.setDrawRange(0, n);
+            this.ytterst.visible = n > 0;
+        }
+        for (const m of this.dekker)
+            m.visible =
+                !borte &&
+                m.geometry.boundingSphere!.distanceToPoint(kam.position) < (oppe ? 260 : 95);
         for (const m of this.pyntet)
             m.visible =
                 m.geometry.boundingSphere!.distanceToPoint(kam.position) < (lukket ? 22 : 48);
@@ -1915,6 +2140,8 @@ export class Nyby {
         for (const m of [
             ...this.ting,
             ...this.pyntet,
+            ...this.avstand.flatMap((a) => (a.fin ? [a.fin, a.enkel] : [a.enkel])),
+            ...(this.ytterst ? [this.ytterst] : []),
             ...this.storskinn,
             ...(this.skinn ? [this.skinn] : []),
         ]) {

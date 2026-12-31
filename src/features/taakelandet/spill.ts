@@ -3957,7 +3957,7 @@ export class Spill {
             this.natur.voks(this.naa);
             this.by.steg(dt, this.kamera.c);
             // Byen bygges først når du er på vei dit.
-            if (NYBY.paa && !this.nyby && Math.hypot(j.x - BYMIDT.x, j.z - BYMIDT.z) < 450)
+            if (NYBY.paa && !this.nyby && Math.hypot(j.x - BYMIDT.x, j.z - BYMIDT.z) < 500)
                 this.nyby = new Nyby(this);
             this.nyby?.steg(this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
