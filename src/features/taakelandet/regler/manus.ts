@@ -200,14 +200,15 @@ type Skrift = {
 /* ---------- tyvene på enga: den aller første kampen ---------- */
 const engtyvene: Skrift = {
     lag(q) {
-        // To er nok for én. Kommer dere flere, er det litt mer å ta seg av.
-        const n = 2 + Math.min(3, q.m.mer);
+        // Tre små og en stor som bestemmer. Kommer dere flere, er det litt mer å ta seg av.
+        const n = 4 + Math.min(3, q.m.mer);
         for (let i = 0; i < n; i++) {
             const a = (i / n) * 6.283 + 0.4;
             q.ny('tusse', [q.m.x + Math.cos(a) * 1.5, q.m.z + Math.sin(a) * 1.5], {
                 vaken: 0.35,
-                stor: i % 2 ? 1.1 : 0.95,
-                styrke: 0.55,
+                // Den første er sjefen: høyere, og han slår hardere.
+                stor: i ? 0.95 : 1.4,
+                styrke: i ? 0.6 : 1,
             });
         }
     },

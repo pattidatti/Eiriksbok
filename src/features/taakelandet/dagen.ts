@@ -69,6 +69,15 @@ export class Dagen {
         const g = this.s.sp.gjort;
         return !g.tyver && igang(this.s.sp, proven('vaktsjef1')!);
     }
+    /** Tussene er jaget, men kassa står igjen i gresset til noen tar den. */
+    get kassaPaaEnga() {
+        const g = this.s.sp.gjort;
+        return !!g.tyver && !g.kassa && igang(this.s.sp, proven('vaktsjef1')!);
+    }
+    /** Du har kassa på ryggen til Sigrun har fått den. */
+    get baerKassa() {
+        return !!this.s.sp.gjort.kassa && igang(this.s.sp, proven('vaktsjef1')!);
+    }
     private enga() {
         const { s } = this,
             g = s.sp.gjort,
