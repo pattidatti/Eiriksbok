@@ -6,7 +6,7 @@ Les først: `docs/serier/mattebyen.md` (kartet), `storfilm/OYARUTINE.md`, `storf
 
 ## Rekkefølgen
 
-Begynn med `git fetch origin main '+refs/heads/claude/matte-*:refs/remotes/origin/claude/matte-*'`. «Hva er neste steg?» i `OYARUTINE.md` gjelder, også at manuset ikke venter på eieren, og at filmen går ut uten godkjenning når kontrollen i `storfilm/KONTROLL.md` er i orden. Adressen er `https://bok.haaland.de/film/kanal/matte/matte-<navn>`.
+Begynn med `git fetch origin main '+refs/heads/claude/matte-*:refs/remotes/origin/claude/matte-*'`. «Hva er neste steg?» i `OYARUTINE.md` gjelder, også at manuset ikke venter på eieren, og at filmen går ut uten godkjenning når kontrollen i `storfilm/KONTROLL.md` er i orden. Adressen er `https://xn--lrmeg-sra.no/film/kanal/matte/matte-<navn>`.
 
 1. Følg «Stilen» under. Mønsterfilmen er `storfilm/filmer/matte-brok/`.
 2. Lag «Første kjede» i kartet, i rekkefølge. Neste er den første som verken står under «Ferdige videoer» eller har en ferdig film på en gren. Er hele kjeden laget, spør du eieren hvilken bydel som er neste, og avslutter.
