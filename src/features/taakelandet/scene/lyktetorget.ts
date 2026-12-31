@@ -1062,15 +1062,6 @@ export class Lyktetorget {
             this.ildfat(b, ix, iz, 0.9);
         }
         this.modell(b);
-        // Brystvern med tagger på muren nærmest porten.
-        const t = ny();
-        for (const k of [-1, 1])
-            for (let i = 0; i < 9; i++) {
-                const [wx, , wz] = P(k * (12 + i * 2.2), 0, -1.5);
-                if ((i * 5 + (k > 0 ? 1 : 0)) % 7 === 3) continue;
-                kloss4(t, [1.2, 1], [0.5, 0.5], 1.6, MORK, wx, this.bakke(wx, wz) + 6.2, wz, q.r);
-            }
-        this.modell(t, false);
     }
 
     /* ---------- lys og liv ---------- */

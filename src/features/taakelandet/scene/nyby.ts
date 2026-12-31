@@ -36,7 +36,7 @@ import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
 import { HUSENE, INFO, K, vindu } from './hus';
 import { pynt, veggfarge } from './nybytorg';
-import { blaastGlass, katedral, lyktefarge, lyktepynt } from './lyktehus';
+import { blaastGlass, katedral, kloss4, lyktefarge, lyktepynt } from './lyktehus';
 import { Lyktetorget } from './lyktetorget';
 import { baat } from './baat';
 import { bodvarer } from './bydeler';
@@ -529,6 +529,22 @@ export class Nyby {
                     z = a[1] + (b[1] - a[1]) * t,
                     d = this.deler.get(bydelVed(x * 0.96, z * 0.96) ?? 'torget')!;
                 this.kloss(d, x, this.y(x, z) - 2, z, [lang / n + 0.3, MURHOYDE + 2, 2.2], r, MUR);
+                // Tinder oppå muren. Noen er slått av.
+                for (const k of [-1, 0, 1]) {
+                    if ((i * 5 + k + 1) % 7 === 3) continue;
+                    const q = (k * lang) / n / 3;
+                    kloss4(
+                        d.b,
+                        [1.5, 1.7],
+                        [1.1, 1.3],
+                        1.5,
+                        MUR,
+                        x + Math.cos(r) * q,
+                        this.y(x, z) + MURHOYDE - 0.05,
+                        z - Math.sin(r) * q,
+                        r
+                    );
+                }
             }
             taarn(a[0], a[1], MURHOYDE + 3, 5, r);
         }

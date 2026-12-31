@@ -82,8 +82,9 @@ export const HOVEDGATA: P2[] = [
     ...PARADEN,
     [42, 68],
     [31, 84],
-    [4, 94],
-    [-40, 99],
+    [8, 97],
+    [-12, 103],
+    [-40, 103],
     [-82, 107],
     [-124, 117],
     [-178, 125],
@@ -91,7 +92,7 @@ export const HOVEDGATA: P2[] = [
 ];
 export const GATER: Gate[] = [
     { bred: 11, p: PARADEN },
-    { bred: 14, p: HOVEDGATA.slice(2), hus: true },
+    { bred: 12, p: HOVEDGATA.slice(2), hus: true },
     // Fra torget opp til Storlykta.
     {
         bred: 9,
@@ -417,7 +418,7 @@ export const INNGANGER: P2[] = [
     [2.17, 0.17],
     [1.5, 0.08],
     [0.28, 0.15],
-    [5.76, 0.27],
+    [5.87, 0.22],
     [3.34, 0.15],
 ];
 export const vedInngang = (a: number, luft = 0) =>
@@ -430,7 +431,7 @@ export const GALLERITRAPPER: P2[] = [
 ];
 /** Fire slanke tårn som Hjertelykta henger i. */
 export const LYKTETAARN = [0.62, 1.78, 3.68];
-export const KATEDRAL = { a: 5.24, r: 42, l: 21, b: 20 };
+export const KATEDRAL = { a: 5.2, r: 42, l: 20, b: 13 };
 /** Buene med hus mellom gatene: fra og til vinkel, og bredden på husene i radianer. Navn gir et sted. */
 const RINGEN: [number, number, string?][] = [
     [2.36, 2.7, 'Banken'],
@@ -440,15 +441,15 @@ const RINGEN: [number, number, string?][] = [
     [3.71, 3.9],
     [3.91, 4.08],
     [4.09, 4.27],
-    [-0.23, -0.06],
-    [-0.05, 0.11],
+    [-0.16, 0],
+    [0.01, 0.11],
     [0.45, 0.63],
     [0.64, 0.83],
     [0.84, 1.02],
     [1.03, 1.21],
     [1.22, 1.4],
     [1.6, 1.78],
-    [1.79, 1.98],
+    [1.79, 1.92],
 ];
 /** Lyktehusene: rundt torget, bak markedet, og vegg i vegg langs Paradegata. */
 const lyktehusene = () => {
@@ -518,10 +519,10 @@ const lyktehusene = () => {
         lykt: 1,
         katedral: true,
     });
-    [4.38, 4.55, 4.72].forEach((a, k) => i(a, 54, 8.6, 9, 6 + ((k * 3) % 4)));
+    [4.38, 4.55, 4.72].forEach((a, k) => i(a, 56, 8.6, 9, 6 + ((k * 3) % 4)));
     // Også de andre gatene ut fra torget begynner mellom lyktehus, så torget er lukket mot himmelen.
     rekke(PARADEN[1], PARADEN[2], 11, 9, 6);
-    rekke([6, 94], [-46, 100], 14, 8, 0);
+    rekke([-10, 103], [-46, 103], 12, 0, 0);
     rekke([18, 19], [3, -25], 9, 11, 0);
     rekke([38, 97], [49, 123], 9, 8, 0);
     return ut;
