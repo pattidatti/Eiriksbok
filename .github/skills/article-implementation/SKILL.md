@@ -1,6 +1,6 @@
 ---
 name: article-implementation
-description: Technical and pedagogical standards for implementing articles in Gravity. Use when asked to "build an article", "modernize content", or "audit an article".
+description: Technical and pedagogical standards for implementing articles in LærMeg. Use when asked to "build an article", "modernize content", or "audit an article".
 ---
 
 # Article Implementation Standard (The "Rich Spec")

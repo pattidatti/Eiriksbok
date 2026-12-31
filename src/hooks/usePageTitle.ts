@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 export const usePageTitle = (title: string, exact: boolean = false) => {
     useEffect(() => {
         const prevTitle = document.title;
-        document.title = exact ? title : `${title} - LærMeg.no`;
+        document.title = exact ? title : `${title} - LærMeg`;
 
         return () => {
             document.title = prevTitle;

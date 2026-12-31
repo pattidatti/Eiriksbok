@@ -636,7 +636,6 @@ export class Krims {
         lyd('ring', 0.7 * v, 2);
         s.kamera.stot(0.55 * v);
         s.frys = Math.max(s.frys, 0.07);
-        s.tall.vis('BANG!', x, y + 4.4, z, 'ord', 2, 1.4);
         s.smellring.vis(x, y + 0.12, z, 4.5);
         s.effekter.sprut(x, y + 2, z, 34, ['#8f8799', ...STOV], {
             fart: 6,

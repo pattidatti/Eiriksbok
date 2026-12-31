@@ -66,7 +66,7 @@ export function LandingPage() {
     const { manifest, recentLessons, isLoading } = useManifestData();
     const { filmer } = useFilmer();
     const { openSearch } = useLayout();
-    usePageTitle('LærMeg.no', true);
+    usePageTitle('LærMeg', true);
 
     if (isLoading || !manifest) return <PageSkeleton />;
 

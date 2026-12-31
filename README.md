@@ -1,107 +1,53 @@
-# Gravity: Eiriksbok 📚
-> **En digital, immersiv lærebok bygget for fremtiden.**
+<p align="center">
+  <a href="https://bok.haaland.de/"><img src="public/delingsbilde.jpg" alt="LærMeg.no, lærebok på nett med artikler, filmer og spill" width="800"></a>
+</p>
 
-Gravity er ikke bare en nettside; det er et økosystem for læring. Det er designet for å gi elever en moderne og immersiv opplevelse der historie, samfunnsfag og norsk blir levende gjennom interaktive modeller, spillmekanikk og en sammenhengende narrativ struktur.
+# LærMeg
 
----
+**En gratis, norsk lærebok på nett for ungdomsskolen.** Elevene kan lese, se film, øve og spille seg gjennom norsk, samfunnskunnskap, historie, KRLE og musikk. Boken virker rett i nettleseren og er laget for Chromebook.
 
-## 🎨 Designfilosofi: lyst, flatt og lett å finne fram i
-Alt utseende styres fra `src/styles/tema.css`, og sidene bygges av byggeklossene i `src/components/ui/`. Reglene står under «Styling» i `CLAUDE.md`, og resultatet vises på `/admin/design`.
-- **Lyst og flatt**: Hvit side, marine tekst, kobolt som aksent og egne fagfarger. Store bilder, ingen gradienter, glass eller pynteskygger.
-- **Narrativ Dybde**: Hvert emne er ikke bare en liste med artikler, men en reise med en begynnelse, midte og slutt (3-akters modellen).
-- **Usynlig UX**: Brukergrensesnittet skal føles enkelt og raskt.
+**[Åpne læreboken](https://bok.haaland.de/)**
 
----
+| | |
+|---|---|
+| ![Forsiden med søk, fag og snarveier](docs/bilder/forside.webp) | ![En artikkel om rikssamlingen](docs/bilder/artikkel.webp) |
+| ![Spillsiden med Kjøpmannen og Eventyrmarka](docs/bilder/spill.webp) | ![Verdensatlaset med hendelser på kartet](docs/bilder/atlas.webp) |
 
-## 🛠️ Hurtigstart (Developer Quickstart)
+## Dette finner du i boken
 
-1.  **Installer avhengigheter**:
-    ```bash
-    npm install
-    ```
-2.  **Start utviklingsserver**:
-    ```bash
-    npm run dev
-    ```
-3.  **Innholdsredigering**:
-    ```bash
-    # Innhold redigeres direkte som JSON under public/content/
-    ```
-    Gå til `http://localhost:5173/admin` for å redigere innhold visuelt.
+- **Over 700 artikler** skrevet for 14-åringer, med bilder, oppgaver og kilder.
+- **Nesten 300 filmer**, fra korte klipp til hele serier om økonomi og matematikk.
+- **Læringsstier** som tar eleven gjennom et helt tema, steg for steg.
+- **Spill** der eleven driver handel i hansatiden, leder slag eller bygger katedraler, og over 200 mikrospill inne i artiklene.
+- **Øving** med quiz, flashcards, kryssord, detektivsaker og tidsreiser.
+- **Verdensatlas og tidslinje** som viser hvor og når ting skjedde.
+- **Musikkstudio, gitarstudio og trommeskole** der eleven lager og spiller musikk selv.
+- **Min læring**, der eleven ser fremgangen sin. Ingen konto trengs.
 
----
+## For lærere
 
-## 🏗️ The "Architect" Workflow
-For å sikre akademisk kvalitet og teknisk konsistens, følger vi en streng arbeidsflyt styrt av AI-agenter og arkitekter.
+Alt er åpent, og elevene trenger ikke å logge inn. Oversikten over [kompetansemålene](https://bok.haaland.de/oving/kompetansemal) viser hvilket innhold som passer til hvert mål i LK20. Noen av læringsstiene kan også vises som presentasjon i klassen.
 
-1.  **`/plan_topic [id]`**: Skaper en **Blueprint**. Her defineres "sjelen" til emnet, det narrative arket, og bilde-prompts som sikrer en rød tråd.
-2.  **`/plan_article [path]`**: Dypdykk i én enkelt leksjon. Her defineres pedagogiske "beats", misforståelser som skal knuses, og interaktive elementer.
-3.  **`LEARNING_PATH_GUIDE`**: Definerer strukturen på **Læringsstien** (styres av `[emne]-sti.json`). Vi bruker en 3-akters modell:
-    - **Prolog (Steg 0)**: Onboarding og kontekst.
-    - **Opptakt -> Konfrontasjon -> Resolusjon**: En spenningskurve gjennom hele emnet.
-4.  **`/build_topic [id]`**: "The Builder". Leser Blueprints og genererer de fysiske JSON-filene, bildene og manifest-oppføringene.
+Har du funnet en feil eller savner du noe? Bruk snakkeboblen øverst på siden.
 
----
+## For utviklere
 
-## 📂 Innholdsarkitektur (Content as Data)
+Boken er laget med React, TypeScript, Vite og Tailwind. Alt innhold er JSON-filer i `public/content/`, så en ny artikkel er en ny fil. Du trenger Node 22.
 
-Alt innhold lagres som JSON i `public/content/`. Dette muliggjør deterministisk generering og enkel redigering.
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # ferdig side i dist/
+npm test
+```
 
-- **`manifest.json`**: Skjelettet i appen. Bestemmer ruting og hierarki (Fag -> Emne -> Leksjon).
-- **`global-timeline.json`**: "Single source of truth" for alle historiske hendelser. Alle artikler henter tidslinje-data herfra.
-- **`concepts/*.json`**: Det automatiske begrepssystemet. Ord som er definert her blir automatisk gjenkjent og lenket i artikler (Flashcards).
-- **`Rich Layout`**: Aktiveres med `"layout": "rich"` i JSON. Gir et sidefelt med innhold, nøkkelpunkter, tidslinje og les også.
+| Vil du vite mer om | Les |
+|---|---|
+| Hvordan alt henger sammen, i enkle ord | [Hvordan dette fungerer](docs/HVORDAN_DETTE_FUNGERER.md) |
+| Artikler, tidslinje og begreper | [Innholdssystemet](docs/CONTENT_SYSTEM.md) |
+| Læringsstier | [Læringssti v3](docs/LEARNING_PATH_V3.md) |
+| Filmer | [Filmmotoren](storfilm/LESMEG.md) |
+| 3D-spill | [Spillguiden](.agent/workflows/BUILD_GAME_GUIDE.md) |
+| Regler for kode og språk | [CLAUDE.md](CLAUDE.md) |
 
----
-
-## 🕹️ Interaktivitet & Moduler
-Vi bygger bro mellom tekst og forståelse gjennom spesialiserte komponenter:
-- **`ScenarioRoleplay`**: Eleven tar valg som påvirker historiske utfall.
-- **`PackTheBag`**: Forberedelse til ekspedisjoner eller krig.
-- **`Quiz Battle`**: Flerspiller-konkurranser (Firebase-drevet).
-- **`Historisk Detektiv`**: Case-basert læring der man må analysere kilder.
-
----
-
-## 📢 Tilbakemelding & Feedback
-Vi har et innebygd system for brukertilbakemeldinger. Data lagres i Firebase og kan hentes ut av administratorer.
-
-### For Administratorer: Hente ut data
-Siden tilbakemeldinger kan inneholde sensitiv info, er databasen **ikke** offentlig lesbar. Du trenger en `Database Secret` for å laste ned dataene.
-
-1. **Hent Secret**: Gå til Firebase Console -> Project Settings -> Service Accounts -> Database Secrets.
-2. **Kjør Script**:
-   ```bash
-   node scripts/fetch_feedback.cjs DIN_HEMMELIGHET_HER
-   ```
-3. **Resultat**: En fil `feedback_data.json` genereres med all historikk, inkludert nyttig context (URL, skjermstørrelse, user-agent).
-
----
-
-## 🔌 Teknisk Stack
-- **Framework**: React 19 + Vite
-- **Styling**: Tailwind CSS v4 (Vanilla logic)
-- **Animations**: Framer Motion
-- **Data**: JSON-driven architecture
-- **CMS**: Ingen - innhold er JSON i repoet
-- **Backend**: Firebase (for Quiz Battle og Multiplayer)
-
----
-
-## 🤖 AI Agent Protocol (Viktig for bidragsytere)
-Hvis du er en AI-agent som jobber på dette prosjektet:
-1.  **Følg Blueprints**: Endre aldri innholdet uten å sjekke `docs/Design documents/` først.
-2.  **Struktur først**: Alltid oppdater `manifest.json` og `global-timeline.json` når du legger til innhold.
-3.  **Ingen fet skrift**: Bruk begrepssystemet (`concepts`) i stedet for `**bold**` i brødtekst for å utheve viktige fagord.
-4.  **Flat struktur**: Unngå nøstede seksjoner i JSON hvis ikke strengt nødvendig; bruk `header`-blokker.
-
----
-
-## 📚 Videre lesning
-- [The Architect's Handbook](docs/THE_ARCHITECTS_HANDBOOK.md) - For dyp forståelse av arbeidsflyten.
-- [Hvordan dette fungerer (ELI5)](docs/HVORDAN_DETTE_FUNGERER.md) - En enkel introduksjon til arkitekturen (LEGO-prinsippet).
-- [Learning Path Guide](.agent/workflows/LEARNING_PATH_GUIDE.md) - Hvordan bygge pedagogiske reiser.
-- [Content System](docs/CONTENT_SYSTEM.md) - Det tekniske oppsettet for JSON-filer.
-
-> [!TIP]
-> Sjekk [docs/](docs/) mappen for flere dybdeguider om bildestiler, terminologi og spesifikke moduler som "Historisk Detektiv".
+Repoet og noen tekniske navn heter fortsatt `eiriksbok`, som var det gamle navnet på boken.

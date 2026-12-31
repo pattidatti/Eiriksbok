@@ -1,6 +1,6 @@
 # Terminologi og Hierarki
 
-Dette dokumentet beskriver strukturen og terminologien som brukes i Gravity Lærebok-prosjektet.
+Dette dokumentet beskriver strukturen og terminologien som brukes i LærMeg-prosjektet.
 
 ## Hierarki
 

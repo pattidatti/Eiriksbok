@@ -3,7 +3,7 @@ import type { TextEntry } from '../types';
 export const solvknapper: TextEntry = {
     id: 'solvknapper',
     title: 'Sølvknapper',
-    author: 'LærMeg.no',
+    author: 'LærMeg',
     genre: 'Novelle',
     language: 'bm.',
     theme: ['Barndom', 'Forventning', '17. mai', 'Familie'],

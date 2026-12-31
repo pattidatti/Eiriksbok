@@ -202,7 +202,7 @@ export const FeedbackWidget: React.FC = () => {
                             {status !== 'success' && (
                                 <div className="px-6 py-3 bg-black/5 dark:bg-white/5 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[10px] text-text-muted">
                                     <span>Inkluderer automatisk sideinfo</span>
-                                    <span className="opacity-50">LærMeg.no v0.1</span>
+                                    <span className="opacity-50">LærMeg v0.1</span>
                                 </div>
                             )}
                         </div>

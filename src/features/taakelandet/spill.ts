@@ -1759,7 +1759,6 @@ export class Spill {
             );
             if (sov) {
                 gjor(this.sp, 'overrumplet');
-                this.tall.vis('Overrumplet!', k.x, y + b + 1, k.z, 'ord', 1.6, 1.6);
             }
             this.effekter.sprut(k.x, y, k.z, tung ? 18 : 9, ['#ffffff', '#ffd23f', '#ff5d73'], {
                 fart: tung ? 5 : 3,

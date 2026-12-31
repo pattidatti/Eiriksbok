@@ -85,7 +85,7 @@ function buildEndText(engine: GameEngineRef): string {
     return (
         `${karakterlinje}\n\n` +
         tilbakemelding +
-        'Les mer på LærMeg.no:\n' +
+        'Les mer på LærMeg:\n' +
         '- Muntlig eksamen i norsk (hele oppskriften): /norsk/eksamen/muntlig\n' +
         '- Slik ser en 6-er ut (modellsvar): /norsk/eksamen/muntlig-modell\n' +
         '- Tekstbiblioteket: /norsk/bibliotek'

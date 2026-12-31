@@ -1,6 +1,6 @@
 # Arkitektur & Teknisk Oversikt 🏗️
 
-Dette dokumentet gir en oversikt over hvordan Gravity Lærebok er bygget opp teknisk.
+Dette dokumentet gir en oversikt over hvordan LærMeg er bygget opp teknisk.
 
 ## 🛠️ Teknologistack
 

@@ -26,7 +26,7 @@ export const UpdatePrompt: React.FC = () => {
                         <div className="flex-1">
                             <h3 className="font-bold text-slate-800 mb-1">Ny versjon tilgjengelig</h3>
                             <p className="text-sm text-slate-600 mb-3">
-                                En ny versjon av LærMeg.no er klar. Oppdater for å få med deg de siste endringene.
+                                En ny versjon av LærMeg er klar. Oppdater for å få med deg de siste endringene.
                             </p>
                             <div className="flex gap-2">
                                 <button

@@ -11,7 +11,7 @@ import { ERA_ORDER, eraMeta } from '../components/people/peopleMeta';
 import { PageSkeleton } from '../components/Skeleton';
 
 /**
- * Persongalleriet - et oppslagsverk over menneskene på LærMeg.no.
+ * Persongalleriet - et oppslagsverk over menneskene på LærMeg.
  *
  * URL-en er kilden til sannhet for søk, filtre og sortering (?q=, ?fag=, ?epoke=,
  * ?tag=, ?sort=), slik at en filtrert visning kan deles og tilbakeknappen virker.
@@ -171,7 +171,7 @@ export const PersonGallery: React.FC = () => {
                     Persongalleri
                 </h1>
                 <p className="text-sm text-slate-500">
-                    Menneskene bak historien, litteraturen og religionene på LærMeg.no.
+                    Menneskene bak historien, litteraturen og religionene på LærMeg.
                 </p>
             </header>
 
