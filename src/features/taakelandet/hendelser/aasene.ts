@@ -194,7 +194,7 @@ export class Aasene extends Fortelling<Aasoppdrag> {
             }),
             hoyt = (p: P, h: number) => ({ ...p, y: bakke(p.x, p.z) + h }),
             lag = (ting: 'solspeil' | 'halsbaand' | 'baerestol', tekst: string) =>
-                m(this.benk('arbeidsbenk'), tekst, q.raad, ting);
+                this.lages(ting, `${t}lag`, tekst, q.raad ?? '');
         if (o === 'varde')
             switch (t) {
                 case V.vogn:
@@ -796,6 +796,11 @@ export class Aasene extends Fortelling<Aasoppdrag> {
                         } else if (t === V.aske) {
                             this.til('varde', V.plan);
                             this.siAlt(SIER.plan);
+                            // Skinnet får du av henne. Kobberet hakker du ut rett ved basen.
+                            if (!this.har('skinn')) {
+                                const { x, y, z } = this.personer.jorunn.f;
+                                s.slippTing('skinn', 1, x, y + 1.2, z);
+                            }
                         } else if (t === V.gneist) this.takk();
                         else if (t === V.speil && this.knust) this.reis();
                         else

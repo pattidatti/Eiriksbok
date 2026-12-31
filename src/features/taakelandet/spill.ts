@@ -72,7 +72,7 @@ import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kry
 import { nivaVed, nivaene } from './regler/nivaer';
 import { TRINN } from './scene/malmsteiner';
 import { EDELSJANSE, HENT, erStein, hentingAv, type Ting } from './regler/natur';
-import { godkjennGamle, laeresAv, trengs } from './regler/prover';
+import { godkjennGamle, laeresAv, mine, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
 import { nykommer } from './regler/rolig';
 import {
@@ -1170,6 +1170,9 @@ export class Spill {
     vindu(v: Vindu) {
         if (v && gruppen(v) === 'sted') this.apnetVed = { x: this.jeg.x, z: this.jeg.z };
         if (!v) return this.visVinduer([]);
+        // Har Sigrun sendt deg hit for å høre om hulene, viser pila etterpå hvor du skal lete.
+        if (v === 'vertshus' && mine(this.sp).some((p) => p.id === 'vaktsjef6'))
+            this.sp.gjort.rykter = 1;
         const andre = this.tavle.s.vinduer.filter((q) => gruppen(q) !== gruppen(v));
         // Disken og banken tar fram sekken, når det er plass til begge.
         if (
@@ -1403,8 +1406,36 @@ export class Spill {
     }
     private plukket = 0;
     private plukktid = 0;
+    private iHistorien(t: Tingen) {
+        return this.historiene.some((h) => h.trenger.has(t));
+    }
+    /** Du trenger dette i historien, og sekken er full. Da går den billigste varen i banken. */
+    private gjorPlass(for_: Tingen, bruker: readonly (readonly [Tingen, number])[] = []) {
+        const { sekk, bank } = this.sp,
+            verdi = (i: number) => TING[sekk[i]!.t].pris * sekk[i]!.n,
+            [i] = sekk
+                .flatMap((p, i) =>
+                    p &&
+                    p.t !== for_ &&
+                    !bruker.some(([t]) => t === p.t) &&
+                    TING[p.t].slag === 'vare' &&
+                    !trengs(this.sp, p.t) &&
+                    !this.iHistorien(p.t) &&
+                    plassTil(bank, p.t) >= p.n
+                        ? [i]
+                        : []
+                )
+                .sort((a, b) => verdi(a) - verdi(b));
+        if (i === undefined) return false;
+        const p = sekk[i]!;
+        sekk[i] = null;
+        legg(bank, p.t, p.n);
+        this.tavle.si(`Sekken var full. ${TING[p.t].navn} gikk i banken.`, 'vanlig');
+        return true;
+    }
     faTing(t: Tingen, n: number) {
-        const rest = legg(this.sp.sekk, t, n);
+        let rest = legg(this.sp.sekk, t, n);
+        if (rest && this.iHistorien(t) && this.gjorPlass(t)) rest = legg(this.sp.sekk, t, rest);
         if (rest < n) {
             this.plukket = this.naa - this.plukktid < 1.2 ? this.plukket + 1 : 0;
             this.plukktid = this.naa;
@@ -1752,7 +1783,12 @@ export class Spill {
         const h = hentingAv(t),
             j = this.jeg,
             u = this.sp.utstyr;
-        if (h.redskap !== 'hand' && plassTil(this.sp.sekk, h.ut[0][0]) === 0) {
+        const [forst] = h.ut[0];
+        if (
+            h.redskap !== 'hand' &&
+            plassTil(this.sp.sekk, forst) === 0 &&
+            !this.iHistorien(forst)
+        ) {
             this.fullSekk('Det du hogger nå, blir liggende.');
         }
         if (h.redskap !== 'hand' && !u[h.redskap]) return this.manglerRedskap(t, h.redskap);
@@ -2424,7 +2460,9 @@ export class Spill {
             paaOya_ = !g.iland,
             hjem = paaOya_
                 ? { ...this.oya.vaaknested, r: Math.PI, y: undefined, hvor: 'ved bålet på øya' }
-                : (this.aasene.vaaknested ?? this.samfunn.vaknested(this.jeg.x, this.jeg.z));
+                : (this.aasene.vaaknested ??
+                  this.elva.vaaknested ??
+                  this.samfunn.vaknested(this.jeg.x, this.jeg.z));
         this.fiender.tom();
         // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
         const d = Math.hypot(v.x, v.z),
@@ -2623,7 +2661,17 @@ export class Spill {
             if (s.sekk.length >= plasser) return false;
             lag(s.sekk, op, bank);
             this.nySekk(plasser);
-        } else if (!lag(s.sekk, op, bank) && !(this.brutroll.her && lag(s.bank, op, s.sekk))) {
+        } else if (
+            !lag(s.sekk, op, bank) &&
+            !(this.brutroll.her && lag(s.bank, op, s.sekk)) &&
+            // Det historien ber deg lage, får alltid plass.
+            !(
+                'ting' in op.ut &&
+                this.iHistorien(op.ut.ting) &&
+                this.gjorPlass(op.ut.ting, op.inn) &&
+                lag(s.sekk, op, bank)
+            )
+        ) {
             this.fullSekk('Selg noe, eller legg det i banken.');
             return false;
         }

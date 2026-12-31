@@ -162,6 +162,13 @@ export class Elva extends Fortelling<Elvoppdrag> {
             },
         };
     }
+    /** Byen er langt unna, og leiren ligger et stykke fra brygga. Taper du her, prøver du igjen herfra. */
+    get vaaknested() {
+        if (this.trinn('ring') >= R.ferdig || !this.naer(PLASSEN, 260)) return null;
+        return this.trinn('krukke')
+            ? { ...PLASSEN, r: 0, y: undefined, hvor: 'på brygga' }
+            : { ...ELVESTI[2], r: Math.PI / 2, y: undefined, hvor: 'på stien langs elva' };
+    }
     /** Jon er funnet, og Jon er fri. Kommer fra Dalgrotta. */
     jon(trinn: number) {
         this.til('krukke', trinn);
@@ -241,11 +248,11 @@ export class Elva extends Fortelling<Elvoppdrag> {
                 }
                 case E.siv:
                     if (!this.har('krukkekurv'))
-                        return m(
-                            this.benk('arbeidsbenk'),
+                        return this.lages(
+                            'krukkekurv',
+                            `${t}lag`,
                             'Lag en krukkekurv',
-                            '4 siv og 2 tre på arbeidsbenken',
-                            'krukkekurv'
+                            '4 siv og 2 tre på arbeidsbenken'
                         );
                     return m({ x: DALGROTTA.x, z: DALGROTTA.z }, undefined, q.raad, 'krukkekurv');
                 case E.jon:
@@ -260,11 +267,11 @@ export class Elva extends Fortelling<Elvoppdrag> {
                   ? m(this.personer.signy.f, 'Fortell Signy at Lomvi er hjemme')
                   : this.har('tau')
                     ? m(BAATEN, 'Dra Lomvi løs med tauet', '', 'tau')
-                    : m(
-                          this.benk('arbeidsbenk'),
+                    : this.lages(
+                          'tau',
+                          `${t}lag`,
                           'Skaff et tau',
-                          'Lag det av urter på arbeidsbenken',
-                          'tau'
+                          'Lag det av urter på arbeidsbenken'
                       );
         return t === R.spurt
             ? m(this.langs(VRAKET), undefined, '', 'tegn:fare')

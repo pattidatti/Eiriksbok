@@ -129,11 +129,19 @@ export class Jon {
     }
 
     /* ---------- mål og pil ---------- */
+    /** Falt du etter at Jon gikk hjem, våkner du ved bålet, og veien videre er fortsatt opp. */
+    private get stigenOpp(): P | null {
+        const h = this.s.hule?.h;
+        return h && !h.sted && this.t === E.ute
+            ? (h.pynt.find((p) => p.slag === 'stige' && p.rom === JONS_ROM) ?? null)
+            : null;
+    }
     get gjoremaal(): { tekst: string; om: string; har: number; av: number } | null {
-        const { h, s, t } = this;
+        const { h, s, t } = this,
+            opp = { tekst: 'Klatre opp stigen ved bålet', om: 'Jon går hjem', har: 0, av: 1 };
+        if (!h && this.stigenOpp) return opp;
         if (!h || s.hule?.h !== h) return null;
-        if (this.gaar || t >= E.ute)
-            return { tekst: 'Klatre opp stigen ved bålet', om: 'Jon går hjem', har: 0, av: 1 };
+        if (this.gaar || t >= E.ute) return opp;
         if (this.flokk >= 0)
             return {
                 tekst: 'Slåss sammen med Jon',
@@ -156,7 +164,7 @@ export class Jon {
     }
     get punkt(): (P & { y?: number }) | null {
         const { h, s } = this;
-        if (!h) return null;
+        if (!h) return this.stigenOpp;
         if (this.gaar || this.t >= E.ute) return this.stige;
         if (this.flokk >= 0) return null;
         if (this.iRommet) return this.f;

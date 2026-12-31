@@ -1,5 +1,5 @@
 {
-  "buildId": 31802371961470,
+  "buildId": 15743086833117,
   "contentMap": {
     "concept-abdul-baha": [
       "content/concepts/abdul-baha.json"
@@ -5059,6 +5059,9 @@
     "opplysningstid": [
       "content/samfunnskunnskap/styringsformer/opplysningstid.json"
     ],
+    "regjeringen": [
+      "content/samfunnskunnskap/styringsformer/regjeringen.json"
+    ],
     "stortinget": [
       "content/samfunnskunnskap/styringsformer/stortinget.json"
     ],
@@ -6821,6 +6824,7 @@
     "samfunnskunnskap/styringsformer/makt-og-legitimitet": "content/samfunnskunnskap/styringsformer/makt-og-legitimitet.json",
     "samfunnskunnskap/styringsformer/monarkiet": "content/samfunnskunnskap/styringsformer/monarkiet.json",
     "samfunnskunnskap/styringsformer/opplysningstid": "content/samfunnskunnskap/styringsformer/opplysningstid.json",
+    "samfunnskunnskap/styringsformer/regjeringen": "content/samfunnskunnskap/styringsformer/regjeringen.json",
     "samfunnskunnskap/styringsformer/stortinget": "content/samfunnskunnskap/styringsformer/stortinget.json",
     "samfunnskunnskap/styringsformer/teokrati-teknokrati": "content/samfunnskunnskap/styringsformer/teokrati-teknokrati.json",
     "samfunnskunnskap/styringsformer/uten-hersker": "content/samfunnskunnskap/styringsformer/uten-hersker.json",

@@ -504,6 +504,7 @@ const RettferdigKrigTest = lazy(() => import('./content/interactive/RettferdigKr
 const ArgumentBlinken = lazy(() => import('./content/interactive/ArgumentBlinken').then(m => ({ default: m.ArgumentBlinken })));
 const VinterPaKrim = lazy(() => import('./content/interactive/VinterPaKrim').then(m => ({ default: m.VinterPaKrim })));
 const KommuneKuttet = lazy(() => import('./content/interactive/KommuneKuttet').then(m => ({ default: m.KommuneKuttet })));
+const RegjeringsTesten = lazy(() => import('./content/interactive/RegjeringsTesten').then(m => ({ default: m.RegjeringsTesten })));
 const KrigsbarnUtvalget = lazy(() => import('./content/interactive/KrigsbarnUtvalget').then(m => ({ default: m.KrigsbarnUtvalget })));
 const RedaksjonenForFrist = lazy(() => import('./content/interactive/RedaksjonenForFrist').then(m => ({ default: m.RedaksjonenForFrist })));
 const ProgresjonAnalysator = lazy(() => import('./content/interactive/ProgresjonAnalysator').then(m => ({ default: m.ProgresjonAnalysator })));
@@ -1028,6 +1029,7 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
     ArgumentBlinken,
     VinterPaKrim,
     KommuneKuttet,
+    RegjeringsTesten,
     KrigsbarnUtvalget,
     RedaksjonenForFrist,
     ProgresjonAnalysator,

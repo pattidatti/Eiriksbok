@@ -84,7 +84,7 @@ export const SJEFER: Record<Sjef, Sjefen> = {
     // Tussen som tenner den gale varden i Åsene. Han er sjef i en leir, og ikke i en festning.
     gneist: { navn: 'Gneisten',    dyr: 'tusse',     liv: 9,   skade: 1.05, fart: 0.9, xp: 20, stor: 2.5, bred: 0.9,  rekke: 3.6,  varsel: 0.85, slag: ['ildsving', 'ildspor'] },
     // Han som druknet i Elva for førti år siden, og leter etter ringen sin.
-    anders: { navn: 'Anders',      dyr: 'tusse',     liv: 11, skade: 1,    fart: 0.62, xp: 20, stor: 2.35, bred: 0.85, rekke: 3.4,  varsel: 0.95, slag: ['flom', 'kulper'] },
+    anders: { navn: 'Anders',      dyr: 'tusse',     liv: 17, skade: 1,    fart: 0.62, xp: 20, stor: 2.35, bred: 0.85, rekke: 3.4,  varsel: 0.95, slag: ['flom', 'kulper'] },
 };
 /** Rekkefølgen går over nettet. Nye legges til sist, og det er plass til femten. */
 export const VERV: Verv[] = [

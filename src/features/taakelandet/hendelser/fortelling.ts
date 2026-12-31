@@ -5,7 +5,7 @@
 
 import * as T from 'three';
 import { lyd } from '../lyd';
-import type { Naa } from '../maalene';
+import { punktet, type Naa } from '../maalene';
 import {
     erFerdig,
     iGang,
@@ -22,7 +22,8 @@ import { TAPT } from '../regler/manus';
 import type { Kort } from '../regler/regissor';
 import { paaOya } from '../regler/spiller';
 import { klem } from '../regler/tall';
-import { antall, ta, type Tingen } from '../regler/ting';
+import { OPPSKRIFTER, TING, antall, ta, type Tingen } from '../regler/ting';
+import { varene } from '../regler/veien';
 import { drei, type Figur } from '../scene/figur';
 import { Myk } from '../scene/myk';
 import { navnPaa } from '../scene/navnelapper';
@@ -198,6 +199,7 @@ export abstract class Fortelling<O extends string> {
     protected til(o: O, trinn: number) {
         const { s } = this;
         if (!videre(s.sp, this.bok, o, trinn)) return false;
+        this.trenger.clear();
         this.sist = o;
         // Pila følger historien du nettopp gjorde noe i.
         delete s.sp.gjort['folger:stor'];
@@ -246,6 +248,35 @@ export abstract class Fortelling<O extends string> {
     protected benk(b: string): P {
         const q = this.s.samfunn.soner.find((z) => z.slag === 'benk' && z.benk === b);
         return q ?? this.midt;
+    }
+    /** Det du må ha for å lage neste ting i historien. Slikt får alltid plass i sekken. */
+    readonly trenger = new Set<Tingen>();
+    /** Noe du må lage. Mangler du noe, viser pila deg det først. Så viser den deg benken. */
+    protected lages(ting: Tingen, id: string, tekst: string, raad: string): Skritt {
+        const { s } = this,
+            op = OPPSKRIFTER.find((q) => 'ting' in q.ut && q.ut.ting === ting),
+            v = op && varene(s.sp, op.inn),
+            hent = v?.sted && !v.sted.startsWith('benk') ? punktet(s, v.sted) : null;
+        this.trenger.clear();
+        for (const t of [ting, ...(op?.inn ?? []).map(([t]) => t)]) this.trenger.add(t);
+        return v && hent
+            ? {
+                  id: `${id}:${v.sted}`,
+                  tekst,
+                  om: `${v.tekst}, ${v.har} av ${v.av}`,
+                  ikon: v.ikon,
+                  p: hent,
+              }
+            : {
+                  id,
+                  tekst,
+                  // Må du lage noe til den først, som tauet til bærestolen, sier målet det.
+                  om: v
+                      ? `Lag ${TING[v.ikon as Tingen]?.navn.toLowerCase()} på benken først`
+                      : raad,
+                  ikon: v?.ikon ?? ting,
+                  p: this.benk('arbeidsbenk'),
+              };
     }
     /** Det siste du gjorde noe med, er det pila viser vei til. Så de andre du har begynt på. */
     private get aktiv() {
@@ -439,7 +470,8 @@ export abstract class Fortelling<O extends string> {
             return;
         }
         if (!this.mat) {
-            if (L(this.midt, s.jeg) > this.rekke - 40) return;
+            // Pila viser alt nå til folkene her, så de må stå på plass før du ser dem.
+            if (L(this.midt, s.jeg) > this.rekke - 40) return this.folkene(dt);
             this.mat = skogstoff();
             s.ute.add(this.rot);
             this.royk = new Myk(this.rot, 90, { kant: 0 });

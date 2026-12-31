@@ -5,7 +5,7 @@ import { Annenvindu } from './annen';
 import { useSpill, useVelg } from './brukspill';
 import { useMesterfaner } from './mesterfaner';
 import { Mestervindu } from './mestervindu';
-import { HULER } from './regler/huler';
+import { HULER, ryktene } from './regler/huler';
 import { trengs } from './regler/prover';
 import { nykommer } from './regler/rolig';
 import { SEKKSALG, TING, antall, plassTil, type Tingen } from './regler/ting';
@@ -232,7 +232,9 @@ const Vertshus = ({ s }: Felles) => (
 /** Det folk snakker om ved peisen: hvor de hemmelige hulene er. */
 const Rykter = ({ s }: { s: Spill }) => {
     const g = s.sp.gjort,
-        igjen = HULER.filter((h) => !g[`hule:${h.id}`]);
+        ute = HULER.filter((h) => !g[`hule:${h.id}`]),
+        nye = ryktene(s.sp),
+        igjen = nye.length ? nye : ute;
     return (
         <>
             <h3>Det folk hvisker om</h3>

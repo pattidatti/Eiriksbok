@@ -1,0 +1,269 @@
+{
+  "id": "regjeringen",
+  "title": "Regjeringen: Hvem styrer Norge, og hvem kan kaste dem?",
+  "layout": "rich",
+  "year": "1963",
+  "category": "Demokrati",
+  "readTime": "8 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Regjeringen får vedtakene til Stortinget til å skje",
+    "Den kan styre uten flertall, så lenge ikke flertallet er mot den",
+    "I 1963 var to representanter nok til å felle regjeringen"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "I august 1963 satt noen av politikerne på Stortinget med solbriller inne. NRK sendte debatten på TV, og lyskasterne var så sterke at de blendet. Det første møtet varte i tolv timer. Da det var over ved midnatt, sto det fortsatt en stor gruppe mennesker utenfor og ventet (Stortinget, 2022)."
+    },
+    {
+      "type": "text",
+      "content": "Alle lurte på det samme: Må regjeringen gå av? Året før hadde 21 gruvearbeidere dødd i en eksplosjon på [Svalbard](/historie/norge-i-moderne-tid/svalbard). Gruva tilhørte staten. Nå mente flere partier at regjeringen til Einar Gerhardsen ikke hadde passet godt nok på sikkerheten, og at den ikke hadde fortalt Stortinget alt (Agøy, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "De to sidene var nesten like store. Et lite parti med bare to representanter kunne avgjøre alt. Da stemmene var talt 23. august, hadde 76 stemt mot regjeringen og 74 for den. De to hadde stemt mot (Stortinget, 2022). Fem dager senere var Gerhardsen ikke lenger statsminister."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Politikere med solbriller i stortingssalen i 1963",
+      "caption": "Lyskasterne til NRK var så sterke at flere politikere tok på seg solbriller."
+    },
+    {
+      "type": "text",
+      "content": "Hvordan kan to personer være nok til å felle en hel regjering? For å forstå det må vi se på hva regjeringen er, og hvem den er avhengig av."
+    },
+    {
+      "type": "header",
+      "text": "Hva er regjeringen?"
+    },
+    {
+      "type": "text",
+      "content": "Regjeringen er gruppa som styrer Norge fra dag til dag. Sjefen heter statsministeren. De andre kalles statsråder eller ministre, og de fleste leder hvert sitt departement. Et departement er et stort kontor som jobber med ett område, for eksempel skole, helse eller penger (Hovde, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Grunnloven sier at det må være en statsminister og minst sju andre medlemmer (Grunnloven, 1814, § 12). Men ofte er det mange flere. Sommeren 2026 var de 19 til sammen (Hovde, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Mange blander regjeringen og [Stortinget](/samfunnskunnskap/styringsformer/stortinget). Tenk på en skolefest. Elevrådet bestemmer at det skal være fest og hvor mye den kan koste. Festkomiteen får det til å skje: Den bestiller musikk, pynter og rydder. Stortinget er elevrådet, og regjeringen er festkomiteen."
+    },
+    {
+      "type": "component",
+      "name": "FactBox",
+      "props": {
+        "title": "Hvem gjør hva?",
+        "content": "1. **Stortinget** vedtar lovene og bestemmer hva staten skal bruke penger på.\n2. **Regjeringen** får vedtakene til å skje. Den foreslår også de fleste sakene Stortinget stemmer over.\n3. **Domstolene** dømmer når noen er uenige om loven, eller når noen har brutt den."
+      }
+    },
+    {
+      "type": "text",
+      "content": "Regjeringen gjør altså mer enn å følge ordre. Den foreslår nye lover og lager et forslag til [statsbudsjett](/samfunnskunnskap/velferd/statsbudsjettet) hvert år. Den har også ansvar for sykehusene, forsvaret og hvordan Norge snakker med andre land (Hovde, 2026)."
+    },
+    {
+      "type": "header",
+      "text": "Fredager på Slottet"
+    },
+    {
+      "type": "text",
+      "content": "Hver fredag møtes regjeringen hos kongen på Slottet. Møtet heter statsråd, akkurat som tittelen til ministrene. Kongen leder møtet og skriver under på vedtakene. Det ser ut som om han bestemmer, men det gjør han ikke. Alt er avgjort på forhånd (Hovde, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "De viktigste diskusjonene kommer tidligere i uka. Da møtes regjeringen uten kongen, vanligvis mandag og torsdag. Her er det statsministeren som leder (Hovde, 2026). Er statsrådene uenige, er det her de må bli ferdige med å krangle."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Konge og statsråder rundt et langt bord på Slottet",
+      "caption": "På fredager er det statsråd på Slottet. Kongen leder møtet, men regjeringen har bestemt seg på forhånd."
+    },
+    {
+      "type": "header",
+      "text": "Ingen stemmer på regjeringen"
+    },
+    {
+      "type": "text",
+      "content": "Ved stortingsvalget velger folk hvem som skal sitte på Stortinget. Ingen får en stemmeseddel der det står «regjering». Hvem som får styre, kommer an på hvordan plassene på Stortinget blir fordelt."
+    },
+    {
+      "type": "text",
+      "content": "Stortinget har 169 plasser. Får du med deg 85, har du flertall, altså mer enn halvparten. Etter valget snakker partiene sammen for å finne ut hvem som kan samarbeide. Det kan ta noen dager eller flere uker (Berg & Broderstad, 2026). Når flere partier styrer sammen, kaller vi det en koalisjon."
+    },
+    {
+      "type": "text",
+      "content": "Men her kommer det rare. En regjering i Norge trenger ikke flertall. Den kan ha færre enn 85 plasser og styre likevel. Da kalles den en mindretallsregjering, og det er vanlig hos oss (Berg & Broderstad, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Grunnen er en enkel regel: Regjeringen får sitte helt til et flertall på Stortinget sier stopp. Ingen må stemme ja til den når den starter. Det holder at ikke for mange stemmer nei (Hovde, 2026). Prøv selv med fem oppdiktede partier."
+    },
+    {
+      "type": "component",
+      "name": "RegjeringsTesten",
+      "props": {
+        "title": "Hvilken regjering overlever?"
+      }
+    },
+    {
+      "type": "header",
+      "text": "Slik kan Stortinget kaste regjeringen"
+    },
+    {
+      "type": "text",
+      "content": "Hvis noen på Stortinget vil ha bort regjeringen, kan de komme med et mistillitsforslag. Det betyr at de foreslår å si: «Vi stoler ikke på dere lenger.» Får forslaget flertall, må regjeringen gå av. De som foreslår det, trenger ikke engang å gi noen grunn (Holmøyvik & Wyller, 2024). Stortinget kan også velge å kaste bare én statsråd (Grunnloven, 1814, § 15)."
+    },
+    {
+      "type": "text",
+      "content": "Slike forslag kommer ofte, men de får sjelden flertall (Holmøyvik & Wyller, 2024). I 1928 gikk det likevel fort. Da fikk Arbeiderpartiet sin aller første regjering, med gårdbrukeren Christopher Hornsrud som statsminister. Den varte i under tre uker før Stortinget felte den (Terjesen & Kjølås, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Regjeringen har også et knep. Den kan si: «Stem for dette, ellers går vi av.» Det heter kabinettsspørsmål. Noen ganger virker det, fordi de andre partiene ikke er klare til å ta over. Men det er farlig å true. I 2000 gikk regjeringen til Kjell Magne Bondevik av etter en slik trussel, i en sak om gasskraftverk (Hovde, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "En ting kan den ikke gjøre. I mange land kan regjeringen be om et nytt valg hvis alt låser seg. Det går ikke i Norge (Nordby & Thorsen, 2026). Her må politikerne finne ut av det med det Stortinget folket har valgt."
+    },
+    {
+      "type": "header",
+      "text": "Hvor kommer regelen fra?"
+    },
+    {
+      "type": "text",
+      "content": "Grunnloven sier at kongen velger regjeringen selv (Grunnloven, 1814, § 12). På 1800-tallet var det ekte makt. Tre ganger stemte Stortinget for at regjeringen skulle møte opp der, og tre ganger sa kongen nei. Striden endte med en [riksrettssak i 1884](/historie/norge-i-moderne-tid/riksretten-1884), og Stortinget vant. Da ble Johan Sverdrup statsminister, med flertallet på Stortinget bak seg. Når regjeringen er avhengig av Stortinget på denne måten, kaller vi det parlamentarisme (Nordby & Thorsen, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "I 1908 satt det tre partier på Stortinget, og ingen av dem hadde flertall alene. Statsminister Gunnar Knudsen sa at han ble sittende til noen felte ham eller partiet hans tapte et valg. Ingen protesterte, og slik har det vært siden (Nordby & Thorsen, 2026). Regelen om mistillit kom ikke inn i Grunnloven før i 2007. I nesten hundre år fulgte politikerne den fordi alle var enige om at det var slik det skulle være."
+    },
+    {
+      "type": "header",
+      "text": "Er det en god ordning?"
+    },
+    {
+      "type": "text",
+      "content": "Folk er uenige. En mindretallsregjering må spørre andre partier om hjelp i sak etter sak. Da får flere være med og bestemme, og regjeringen må lytte. Men det kan også ta tid, og det kan bli vanskelig å vite hvem som har skylda når noe går galt."
+    },
+    {
+      "type": "text",
+      "content": "Små partier kan dessuten få mye makt. Det så vi i 1963. Er det rettferdig at to av 150 kan avgjøre hvem som styrer? Eller er det nettopp slik det skal være, når de andre er delt på midten?"
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "To statsministre møtes på Stortingets talerstol i 1963",
+      "caption": "Einar Gerhardsen går ned fra talerstolen, og John Lyng er på vei opp. Noen dager senere tok Lyng over som statsminister."
+    },
+    {
+      "type": "text",
+      "content": "Etter Gerhardsen tok John Lyng fra Høyre over, sammen med tre andre partier. Det gikk ikke lenge. Etter fire uker felte Stortinget ham også, og det lille partiet var igjen med på å avgjøre (Agøy, 2026). 25. september var Gerhardsen tilbake som statsminister (Stortinget, 2022). På litt over en måned hadde Norge hatt tre regjeringer. Og det hadde ikke vært noe nytt stortingsvalg."
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Agøy, N. I. (2026). *Kings Bay-saken*. Store norske leksikon. Hentet 31.12.2026 fra [snl.no/Kings_Bay-saken](https://snl.no/Kings_Bay-saken)",
+          "Berg, O. T. & Broderstad, T. S. (2026). *Regjering*. Store norske leksikon. Hentet 31.12.2026 fra [snl.no/regjering](https://snl.no/regjering)",
+          "Grunnloven. (1814). *Kongeriket Norges Grunnlov* (LOV-1814-05-17). Lovdata. Hentet 31.12.2026 fra [lovdata.no/lov/1814-05-17](https://lovdata.no/dokument/NL/lov/1814-05-17)",
+          "Holmøyvik, E. & Wyller, T. C. (2024). *Mistillitsforslag*. Store norske leksikon. Hentet 31.12.2026 fra [snl.no/mistillitsforslag](https://snl.no/mistillitsforslag)",
+          "Hovde, K.-O. (2026). *Regjeringen*. Store norske leksikon. Hentet 31.12.2026 fra [snl.no/regjeringen](https://snl.no/regjeringen)",
+          "Nordby, T. & Thorsen, D. E. (2026). *Parlamentarisme*. Store norske leksikon. Hentet 31.12.2026 fra [snl.no/parlamentarisme](https://snl.no/parlamentarisme)",
+          "Stortinget. (2022). *Kings Bay-saken*. Hentet 31.12.2026 fra [stortinget.no](https://www.stortinget.no/no/Stortinget-og-demokratiet/Historikk/Historisk-dokumentasjon/Kings-Bay-saken/)",
+          "Terjesen, E. A. & Kjølås, H. (2026). *Christopher Hornsrud*. Store norske leksikon. Hentet 31.12.2026 fra [snl.no/Christopher_Hornsrud](https://snl.no/Christopher_Hornsrud)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hvorfor måtte regjeringen til Einar Gerhardsen gå av i 1963?",
+          "Hva er forskjellen på Stortinget og regjeringen?",
+          "Hvor mange plasser må til for å ha flertall på Stortinget?",
+          "Hva er et mistillitsforslag, og hva er et kabinettsspørsmål?"
+        ],
+        "reflekter": [
+          "Forklar med egne ord hvorfor en regjering kan styre uten å ha flertall.",
+          "Hvorfor møter regjeringen kongen hver fredag når alt er bestemt på forhånd?",
+          "Er det rettferdig at et parti med to representanter kan avgjøre hvem som styrer? Skriv én grunn for og én grunn mot.",
+          "Hva kan være bra og dårlig med at regjeringen i Norge ikke kan be om et nytt valg?"
+        ],
+        "gaaVidere": [
+          "Finn ut hvem som sitter i regjeringen i dag. Hvilke partier er med, og har de flertall på Stortinget?",
+          "Velg én statsråd og finn en nyhet om noe hen har gjort denne måneden. Hvilken del av jobben til regjeringen handler saken om?",
+          "Lek regjeringsdannelse i klassen: Del dere i fem partier av ulik størrelse, bestem tre saker hvert parti bryr seg om, og forhandle fram en regjering. Stem til slutt over om den får sitte."
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "title": "Test deg selv: regjeringen",
+        "questions": [
+          {
+            "question": "Hvem leder regjeringen i Norge?",
+            "options": [
+              "Kongen",
+              "Stortingspresidenten",
+              "Statsministeren",
+              "Finansministeren"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Statsministeren er sjefen. Kongen leder møtet på Slottet på fredager, men da er alt bestemt på forhånd."
+          },
+          {
+            "question": "En regjering har 60 av 169 plasser. Når må den gå av?",
+            "options": [
+              "Når minst 85 stemmer for mistillit",
+              "Med en gang, for den har ikke flertall",
+              "Når kongen er uenig med den",
+              "Etter fire uker"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Regjeringen trenger ikke flertallet med seg. Den må bare ikke få flertallet mot seg."
+          },
+          {
+            "question": "Hva gjør regjeringen?",
+            "options": [
+              "Dømmer folk som bryter loven",
+              "Velger hvem som får sitte på Stortinget",
+              "Bestemmer alene over alle lover",
+              "Får vedtakene til Stortinget til å skje"
+            ],
+            "correctAnswer": 3,
+            "explanation": "Stortinget vedtar lover og budsjett. Regjeringen foreslår mye av det, og får det til å skje."
+          },
+          {
+            "question": "Hva betyr det at regjeringen stiller kabinettsspørsmål?",
+            "options": [
+              "Den spør kongen om råd",
+              "Den sier at den går av hvis den taper en avstemning",
+              "Den ber folket om et nytt valg",
+              "Den bytter ut en statsråd"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Regjeringen truer med å gå av. Nytt valg kan den ikke be om i Norge."
+          },
+          {
+            "question": "Hva viste avstemningen i august 1963?",
+            "options": [
+              "At kongen kan kaste regjeringen",
+              "At regjeringen alltid vinner",
+              "At et lite parti kan avgjøre når de andre er nesten like store",
+              "At folket stemmer direkte på statsministeren"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Det ble 76 mot 74. To representanter fra et lite parti avgjorde saken."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}

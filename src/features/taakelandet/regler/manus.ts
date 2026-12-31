@@ -838,8 +838,8 @@ const flokkene = (o: Flokkvalg): Skrift => {
                         };
                     hjemHer(k);
                 }
-            } else if (!o.plasser || m.fase > 1)
-                // De er ute etter deg, og går ikke hjem før det er avgjort.
+            } else if (!o.plasser || m.fase > 1 || (!o.sover && l.length < 3))
+                // De er ute etter deg, og går ikke hjem før det er avgjort. De siste på plassen sin kommer også.
                 for (const k of l) {
                     const { f, d } = q.naermest(k);
                     k.sint = Math.max(k.sint, 2);
@@ -847,6 +847,15 @@ const flokkene = (o: Flokkvalg): Skrift => {
                     // Går du et stykke unna, kommer de etter.
                     k.vei = f && !k.lag && d > 14 && d < 70 ? { x: f.x, z: f.z, fart: 0.75 } : null;
                 }
+            // Våkner den ene av bråket, eller faller den, sover ikke de andre videre.
+            if (o.sover && (l.some((k) => !k.sover) || (m.fase === 1 && l.length < m.n)))
+                for (const k of l)
+                    if (k.sover) {
+                        k.sover = false;
+                        k.t = 'pust';
+                        k.tid = 1.1;
+                        k.sint = 14;
+                    }
             // Den neste flokken kommer når det nesten er tomt.
             if (m.fase < o.kom.length && l.length < 2 && !l.some((k) => k.sover)) {
                 // `l` er de som var her før. Falt de to siste samtidig, er det fortsatt en flokk igjen.
