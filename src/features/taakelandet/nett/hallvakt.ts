@@ -7,6 +7,7 @@ import { BUDPLASSER, sammeBud, type Bunke } from '../regler/bytte';
 import {
     BUDDAGER,
     MAKSBUD,
+    glemEier,
     gyldigHallbud,
     kassaTil,
     leggUt,
@@ -99,6 +100,10 @@ export class Hallvakt {
             this.v.lagre(this.h);
         }
         this.vis(j);
+    }
+    glem(id: number) {
+        glemEier(this.h, id);
+        this.v.lagre(this.h);
     }
     /** Bud som har ligget lenge, går tilbake til eieren. */
     rydd() {

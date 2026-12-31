@@ -34,6 +34,11 @@ export const MAKSBUD = 8,
 export const etterAvgift = (kobber: number) => kobber - Math.floor(kobber * AVGIFT);
 export const tomHall = (): Hall => ({ nr: 1, bud: [], kasser: {} });
 export const tomKasse = (): Kasse => ({ varer: [], penger: 0 });
+/** Eleven begynner på nytt. Budene og kassa hører til den gamle figuren og blir borte sammen med den. */
+export const glemEier = (h: Hall, eier: number) => {
+    h.bud = h.bud.filter((b) => b.eier !== eier);
+    delete h.kasser[eier];
+};
 export const kassaTil = (h: Hall, eier: number) => h.kasser[eier] ?? tomKasse();
 const heltTall = (n: unknown, fra: number, til: number) =>
     Number.isInteger(n) && (n as number) >= fra && (n as number) <= til;
