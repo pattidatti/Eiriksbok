@@ -1,0 +1,38 @@
+{
+  "film": "jugoslavia",
+  "tittel": "Jugoslavia: da naboer ble fiender",
+  "kilde": "/historie/etterkrigstiden/jugoslavias-opplosning",
+  "varighet": 269.01,
+  "laget": "2026-12-31T08:00:38Z",
+  "utgave": "7646c5eeb76d",
+  "kapitler": [
+    {
+      "navn": "Fra OL til krig",
+      "start": 0
+    },
+    {
+      "navn": "Seks deler, ett land",
+      "start": 21.3
+    },
+    {
+      "navn": "Merkelappen",
+      "start": 65.2
+    },
+    {
+      "navn": "Landet rakner",
+      "start": 112.6
+    },
+    {
+      "navn": "Byen som ble stengt inne",
+      "start": 159.6
+    },
+    {
+      "navn": "Srebrenica",
+      "start": 186.9
+    },
+    {
+      "navn": "Sju land",
+      "start": 229.4
+    }
+  ]
+}
