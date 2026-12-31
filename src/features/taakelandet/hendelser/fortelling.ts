@@ -439,7 +439,8 @@ export abstract class Fortelling<O extends string> {
             return;
         }
         if (!this.mat) {
-            if (L(this.midt, s.jeg) > this.rekke - 40) return;
+            // Pila viser alt nå til folkene her, så de må stå på plass før du ser dem.
+            if (L(this.midt, s.jeg) > this.rekke - 40) return this.folkene(dt);
             this.mat = skogstoff();
             s.ute.add(this.rot);
             this.royk = new Myk(this.rot, 90, { kant: 0 });

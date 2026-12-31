@@ -5,7 +5,7 @@ import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
 import { Provebilde } from '../drakt/provebilde';
-import { gjoremaal } from '../maalene';
+import { gjoremaal, skyssVei } from '../maalene';
 import type { Mester } from '../regler/prover';
 import { harFaatt, maksLiv, niva } from '../regler/spiller';
 import type { Spill } from '../spill';
@@ -115,7 +115,11 @@ type Sak = {
     av: number;
 };
 /** Det pila viser vei til. Resten står i oppdragsboka. */
-const saken = (s: Spill): Sak | undefined => gjoremaal(s)[0];
+const saken = (s: Spill): Sak | undefined => {
+    const [m] = gjoremaal(s),
+        vogn = skyssVei(s, m);
+    return vogn ? { ...m, om: vogn.tekst } : m;
+};
 const nokkel = (s: Spill) => {
     const q = saken(s);
     return q ? `${q.id} ${q.har} ${q.om}` : '';

@@ -2427,7 +2427,9 @@ export class Spill {
             paaOya_ = !g.iland,
             hjem = paaOya_
                 ? { ...this.oya.vaaknested, r: Math.PI, y: undefined, hvor: 'ved bålet på øya' }
-                : (this.aasene.vaaknested ?? this.samfunn.vaknested(this.jeg.x, this.jeg.z));
+                : (this.aasene.vaaknested ??
+                  this.elva.vaaknested ??
+                  this.samfunn.vaknested(this.jeg.x, this.jeg.z));
         this.fiender.tom();
         // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
         const d = Math.hypot(v.x, v.z),
