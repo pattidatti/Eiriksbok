@@ -28,6 +28,7 @@ import {
 } from './regler/hule';
 import {
     HANDEL,
+    leirenForDeg,
     nyVerden,
     prisPaa,
     solgtTil,
@@ -606,6 +607,14 @@ describe('verden som lever', () => {
         expect(v[11]).toEqual([2, 11]);
         w.stengt[3] = 1;
         expect(veiene(w)[5]).toBeNull();
+    });
+    it('sender deg til en leir i nærheten, og aldri til en som er mye for sterk', () => {
+        const w = nyVerden(4);
+        w.stengt = w.stengt.map((_, i) => +(i === 2 || i > 3));
+        for (const n of [6, 10, 14]) expect(leirenForDeg(w, n).i).toBe(2);
+        w.stengt[3] = 1;
+        expect(leirenForDeg(w, 14).i).toBe(3);
+        for (let n = 5; n < 90; n++) expect(leirenForDeg(w, n).fra).toBeLessThan(n + 5);
     });
     it('betaler mindre når du selger mye', () => {
         const w = nyVerden(2),

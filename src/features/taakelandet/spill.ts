@@ -72,7 +72,7 @@ import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kry
 import { nivaVed, nivaene } from './regler/nivaer';
 import { TRINN } from './scene/malmsteiner';
 import { EDELSJANSE, HENT, erStein, hentingAv, type Ting } from './regler/natur';
-import { godkjennGamle, laeresAv, trengs } from './regler/prover';
+import { godkjennGamle, laeresAv, mine, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
 import { nykommer } from './regler/rolig';
 import {
@@ -1170,6 +1170,9 @@ export class Spill {
     vindu(v: Vindu) {
         if (v && gruppen(v) === 'sted') this.apnetVed = { x: this.jeg.x, z: this.jeg.z };
         if (!v) return this.visVinduer([]);
+        // Har Sigrun sendt deg hit for å høre om hulene, viser pila etterpå hvor du skal lete.
+        if (v === 'vertshus' && mine(this.sp).some((p) => p.id === 'vaktsjef6'))
+            this.sp.gjort.rykter = 1;
         const andre = this.tavle.s.vinduer.filter((q) => gruppen(q) !== gruppen(v));
         // Disken og banken tar fram sekken, når det er plass til begge.
         if (

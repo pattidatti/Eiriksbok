@@ -4,6 +4,7 @@ import { porten } from './maalene';
 import { BYRADIUS, LEIRTAKET, STED, bakke, leirplass, vannflate } from './regler/kart';
 import { ENGA } from './regler/skog';
 import { gruveMed } from './regler/gruver';
+import { ryktene } from './regler/huler';
 import type { Provested } from './regler/prover';
 import { niva } from './regler/spiller';
 import { leirenForDeg } from './regler/verden';
@@ -45,6 +46,8 @@ const vannet = (x: number, z: number, hav: boolean): Punkt => {
     return vann.p;
 };
 /** Undefined når stedet ikke er et av disse. */
+/** Så nær en hemmelig hule slutter pila å hjelpe deg. */
+const LETE = 55;
 export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
     const { x, z } = s.jeg,
         [slag, hva] = sted.split(':'),
@@ -82,9 +85,12 @@ export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
             return vannet(x, z, false);
         case 'hav':
             return vannet(x, z, true) ?? STED[6];
-        // Marit hører alt som blir hvisket ved peisen.
-        case 'hule':
-            return sone('vertshus');
+        // Marit hører alt som blir hvisket ved peisen. Etterpå viser pila hvor du skal lete, men åpningen finner du selv.
+        case 'hule': {
+            if (!s.sp.gjort.rykter) return sone('vertshus');
+            const h = naermest(ryktene(s.sp), x, z);
+            return h && (Math.hypot(h.x - x, h.z - z) > LETE ? { x: h.x, z: h.z } : null);
+        }
         case 'marked':
             return sone('marked');
         case 'leir': {
