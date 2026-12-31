@@ -56,6 +56,7 @@ import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
 import { niva, nyKamp, nySpiller, type Spiller } from '../regler/spiller';
 import { BYGG, TEIGSIDE, besokTeig, nyTeig, type Bygd, type Teig } from '../regler/teig';
+import { FLYTTEPRIS, flyttTeig } from '../regler/flytting';
 import { hvorforIkkeTa } from '../regler/tomter';
 import { Stoffer } from '../regler/stoffer';
 import { erRyddet, tattIDag } from '../regler/festninger';
@@ -558,6 +559,26 @@ export class Tjener {
                 this.teiger.set(j.id, t);
                 this.nyTeigversjon(t);
                 return;
+            }
+            case 'flytttomt': {
+                const t = this.teiger.get(j.id),
+                    x = Math.round(+p[1]),
+                    z = Math.round(+p[2]);
+                if (!t) return;
+                const nei = hvorforIkkeTa(
+                    x,
+                    z,
+                    [...this.teiger.values()].filter((q) => q !== t)
+                );
+                if (nei) return void j.ko.push(['nei', nei]);
+                if (t.x === x && t.z === z) return;
+                if (s.penger < FLYTTEPRIS)
+                    return void j.ko.push(['nei', 'Du har ikke råd til å flytte.']);
+                this.besok(t);
+                s.penger -= FLYTTEPRIS;
+                const ny = flyttTeig(t, x, z);
+                this.teiger.set(j.id, ny);
+                return this.nyTeigversjon(ny);
             }
             case 'bygg': {
                 const t = this.teiger.get(j.id);

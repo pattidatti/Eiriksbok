@@ -122,11 +122,17 @@ export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
     stua: [-72, 196],
     borgen: [RAVNEBORG.x, RAVNEBORG.z],
 };
-export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
+/** `grend`: her er det en fast tomt i grenda til en base, så plassen rundt basen er ikke i veien. */
+export const hvorforIkke = (
+    x: number,
+    z: number,
+    andre: { x: number; z: number }[] = [],
+    grend = false
+) => {
     if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær byen.';
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 65) return 'Det er for nær Dalgrotta.';
     if (
-        STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < BASELAND) ||
+        STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < (grend ? 78 : BASELAND)) ||
         gardVed(x, z, 56) ||
         gruveVed(x, z, 48)
     )

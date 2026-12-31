@@ -52,6 +52,8 @@ export type Inn =
     /** Før den første turen kan du velge navnet ditt. Tjeneren svarer med det navnet du har. */
     | ['navn', navn: string]
     | ['teig', x: number, z: number, navn: string]
+    /** Flytt til en ledig tomt, med alt som er bygd. */
+    | ['flytttomt', x: number, z: number]
     | ['bygg', l: Bygd[], klosser?: string]
     | ['hvem', h: Hvem, pris: number]
     | ['bruk', eier: number]

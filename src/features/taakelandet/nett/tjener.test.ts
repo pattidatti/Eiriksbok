@@ -559,7 +559,7 @@ describe('tjeneren', () => {
         b.gaa(x + 30, z);
         b.si(['teig', x + 10, z, 'Reveborga']);
         kjor(t, 1.2);
-        expect(b.siste('nei')![1]).toContain('Nybyggerfeltet');
+        expect(b.siste('nei')![1]).toContain('Velg en ledig tomt');
         b.si(['teig', BRUA.x + 28, BRUA.z, 'Reveborga']);
         kjor(t, 1.2);
         expect(t.teiger.has(2)).toBe(false);
@@ -575,6 +575,36 @@ describe('tjeneren', () => {
         expect(t.teiger.get(1)!.kasse).toBeCloseTo(for_ + 3);
         a.si(['bygg', [{ t: 'ovn', x: x + 500, z, r: 0 }]]);
         expect(t.teiger.get(1)!.bygg[0].x).toBe(x);
+    });
+    it('flytter tomta med huset til en grend, men ikke oppå noen andre eller uten penger', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            [p, q, r] = NYBYGGERTOMTER;
+        a.si(['teig', p.x, p.z, 'Solhaugen']);
+        b.si(['teig', q.x, q.z, 'Reveborga']);
+        a.si(['bygg', [{ t: 'ovn', x: p.x + 3, z: p.z, r: 0 }]]);
+        kjor(t, 1.2);
+        a.si(['flytttomt', r.x, r.z]);
+        kjor(t, 1.2);
+        expect(a.siste('nei')![1]).toContain('råd');
+        const l = t.inne.get(1)!.l.s;
+        l.penger = 100;
+        a.si(['flytttomt', q.x, q.z]);
+        kjor(t, 1.2);
+        expect(a.siste('nei')![1]).toContain('Noen andre');
+        expect(l.penger).toBe(100);
+        a.si(['flytttomt', r.x, r.z]);
+        kjor(t, 1.2);
+        expect(l.penger).toBe(40);
+        expect(a.siste('teig')![1]).toMatchObject({ x: r.x, z: r.z, bygg: [{ x: r.x + 3 }] });
+        // Den gamle plassen er ledig, og huset kan bygges videre på.
+        const c = elev(t, 3);
+        c.si(['teig', p.x, p.z, 'Ulvelia']);
+        a.si(['bygg', [{ t: 'ovn', x: r.x, z: r.z, r: 0 }]]);
+        kjor(t, 1.2);
+        expect(t.teiger.get(3)!.navn).toBe('Ulvelia');
+        expect(t.teiger.get(1)!.bygg[0].x).toBe(r.x);
     });
     it('sender huset til de andre, men ikke rot', () => {
         const { t } = ny(),

@@ -75,12 +75,25 @@ const RYDDET: [{ x: number; z: number }, number][] = [
 ];
 const ryddet = (x: number, z: number) =>
     RYDDET.reduce((t, [p, r]) => Math.min(t, jevn(Math.hypot(p.x - x, p.z - z), r, r + 6)), 1);
+/** Midten av grendene ved Åsene, Elva og Skogkanten. Her er det hogd, så husene synes. Se tomter.ts. */
+export const GRENDEMIDT = [
+    { x: 1481, z: -56 },
+    { x: -1490, z: 678 },
+    { x: -2973, z: 243 },
+];
+const iGrend = (x: number, z: number) => {
+    for (const g of GRENDEMIDT) {
+        const d = Math.hypot(g.x - x, g.z - z);
+        if (d < 125) return 0.06 + 0.94 * jevn(d, 80, 125);
+    }
+    return 1;
+};
 /** Hvor mye skog det er lov med her, 0-1: åpent ved byen, under flyveien, på enga og på stupet. */
 export const apent = (x: number, z: number) => {
     const by = Math.hypot(x, z);
-    if (by > 420) return ryddet(x, z);
+    if (by > 420) return Math.min(ryddet(x, z), iGrend(x, z));
     let t = 0.12 + 0.88 * jevn(by, 92, 190);
-    t *= 0.05 + 0.95 * jevn(Math.hypot(x - FELTET.x, z - FELTET.z), 115, 165);
+    t *= 0.05 + 0.95 * jevn(Math.hypot(x - FELTET.x, z - FELTET.z), 85, 135);
     if (z > 90) {
         t *= jevn(linjeavstand(x, z), 21, 36) * jevn(Math.hypot(x - ENGA.x, z - ENGA.z), 36, 54);
         t *= jevn(Math.hypot(x - UTKIKKEN.x, z - UTKIKKEN.z), 27, 40);
