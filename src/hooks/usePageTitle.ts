@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 
-export const usePageTitle = (title: string, exact: boolean = false) => {
-    useEffect(() => {
-        const prevTitle = document.title;
-        document.title = exact ? title : `${title} - LærMeg`;
+export const NAVN = 'LærMeg';
 
+/** Teksten i fanen, og overskriften i Google: «Rikssamlingen - LærMeg». */
+export const usePageTitle = (title: string) => {
+    useEffect(() => {
+        document.title = title.includes(NAVN) ? title : `${title} - ${NAVN}`;
         return () => {
-            document.title = prevTitle;
+            document.title = NAVN;
         };
-    }, [title, exact]);
+    }, [title]);
 };

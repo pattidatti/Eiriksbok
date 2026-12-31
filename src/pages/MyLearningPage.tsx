@@ -37,7 +37,7 @@ import { SyncCard } from '../features/progress/components/SyncCard';
 import { ProfileDialog } from '../features/progress/components/ProfileDialog';
 
 export const MyLearningPage = () => {
-    usePageTitle('Min læring', true);
+    usePageTitle('Min læring');
     const today = todayLocal();
 
     const { manifest, mastery, recommendations } = useRecommendations();
