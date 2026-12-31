@@ -43,6 +43,8 @@ export class Nett {
     readonly hall: Hallen;
     readonly prat: Prat;
     readonly teiger = new Map<number, AndresTeig>();
+    /** Grendene som er helt fulle, også de som er langt unna. */
+    fulle: string[] = [];
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
     /** Hvor mange som er inne, deg selv medregnet. */
@@ -491,6 +493,9 @@ export class Nett {
                 else this.teiger.set(t.eier!, t);
                 return s.samfunn.nyteiger();
             }
+            case 'fulle':
+                this.fulle = u[1];
+                return s.samfunn.nyteiger();
             case 'teigborte':
                 this.teiger.delete(u[1]);
                 return s.samfunn.nyteiger();

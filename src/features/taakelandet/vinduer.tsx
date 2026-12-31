@@ -16,7 +16,7 @@ import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
 import { Degvindu, Plasser } from './sekkvindu';
 import { Hallen, Hallkasse } from './hallvindu';
-import { Kartvindu, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
+import { Kartvindu, Ledigtomt, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
 import { Loggvindu } from './logg';
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
@@ -314,6 +314,8 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
             return <Kartvindu {...f} rom />;
         case 'tomt':
             return <Tomtekontor {...f} />;
+        case 'ledigtomt':
+            return <Ledigtomt {...f} />;
         case 'teig':
             return s.sp.teig && <Teigvindu {...f} />;
         case 'nabo':

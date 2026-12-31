@@ -222,11 +222,13 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 
 ## 7. Tomtene
 
-_Godkjent av eieren 30. desember 2026. Grendene og eiendomsmarkedet er ikke bygd ennå._
+_Godkjent av eieren 30. desember 2026. Nybyggerfeltet og grendene ved Åsene, Elva og Skogkanten er bygd. Resten av grendene, perlene, leia og eiendomsmarkedet er ikke bygd ennå._
 
 **Kort sagt:** Vi sprer tomtene, men samler dem i små grender ved basene. Da er noen steder finere enn andre, og du har likevel naboer.
 
-**Slik er det i dag:** Hver elev har én tomt på 36 ganger 36 meter, nesten hvor som helst i landet. Den koster 60 kobber, eller ingenting etter tre prøver. Den kan ikke flyttes eller selges. Alle tomter koster det samme.
+**Slik er det i dag:** Hver elev har én tomt på 36 ganger 36 meter. Det er 16 på Nybyggerfeltet øst for Byen og 12 i hver av grendene ved Åsene, Elva og Skogkanten. Blir det fullt ved Byen, åpner grendene i reserve, 16 stykker spredt i Dalen med 12 tomter hver, én om gangen. Den første tomta koster 60 kobber, eller ingenting etter tre prøver. Å flytte koster 60 kobber, og huset blir med. De som tok tomt et annet sted før dette kom, bor der fortsatt, så lenge huset ikke står i veien for noe.
+
+**Ingen tomt får stå i veien** (eieren 31. desember): verken oppdrag, fiender, huler, gruver, gårder eller veier. `iVeienFor` i `regler/tomter.ts` bestemmer hva som er i veien. Står et hus der, flytter tjeneren det gratis til den nærmeste ledige plassen når den starter, med alt på, og eleven får vite hvorfor. Det gjelder også hus som står i veien for noe vi bygger senere.
 
 - **Alle på ett sted** blir livlig, men alle tomtene er like, og basene ute i landet blir tomme.
 - **Hvor som helst** gir frihet, men husene står alene, og de kan havne der vi skal bygge noe.
@@ -378,7 +380,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Byen. Den som alt har tatt en prøve, beholder den.
 - **Flere plasser:** `utstyr` er i dag ett tall fra 0 til 5 for hver plass, og det lagres og sendes til tjeneren. Nye plasser må ha en standardverdi, så gamle lagringer og en gammel nettside tåler dem. Skal det finnes flere ting på samme trinn, holder ikke ett tall per plass.
 - **Handel:** Elever kan bytte direkte med hverandre og handle i Handelshallen i Byen (`regler/bytte.ts`, `regler/hallen.ts`). Bare ting som kan ligge i bunke, kan byttes. Utstyr og oppdragsting kan ikke det. Det som gjenstår av tryggheten: Tjeneren setter tak på hvor fort pengene vokser, men sjekker ikke hver ting i sekken (`cloudflare/taakelandet/LESMEG.md`). En elev som kan programmere, kan lage seg gjenstander. Det går for én klasse, men før mange fremmede spiller sammen, må tjeneren eie banken og vite hvor tingene kommer fra. Spiller du alene uten tjener, er hallen stengt.
-- **Tomtene:** `hvorforIkke` i `regler/teig.ts` bestemmer hvor en tomt kan ligge, og tjeneren holder på én per elev. Grendene trenger faste plasser i `regler/baser.ts`, som må sjekkes mot terreng, vei og funn. Klossene følger tomta, men møbler og benker har plass i verden og må flyttes like langt (se `PLAN-byen.md`, del 10). Den samme flyttingen trengs til Lyktestad.
+- **Tomtene:** De faste plassene står i `regler/tomter.ts`, og `hvorforIkkeTa` sier om en av dem er ledig. Tjeneren spør om det samme og holder på én per elev. `kanLigge` sjekker plassene mot terreng, vei, funn og historier, og `tomter.test.ts` blir rød hvis noe nytt legges oppå en tomt. Et nytt fast sted skal også inn i `iVeienFor`, så gamle hus der blir flyttet. En ny grend er én rad i `GRENDER` og et punkt i `GRENDEMIDT` i `regler/skog.ts`. `regler/flytting.ts` flytter huset når noen bytter tomt. Klossene følger tomta, men møbler og benker har plass i verden og må flyttes like langt (se `PLAN-byen.md`, del 10). Den samme flyttingen trengs til Lyktestad.
 - **Tunnelen:** En hule har én inngang i dag. Den må kunne ha to. Underbyen trenger det samme.
 - **Oppskriftene** på smiing stopper på nivå 37, mens ferdigheten går til 99. Det er plass til mye i Tåka.
 - **Tjeneren:** Alt i `regler/` på `main` legges ut på tjeneren av seg selv. Nye nivåer flytter styrken på monstre for alle samtidig, så steg 1 må prøves alene først. Ingen base trenger mer trafikk til tjeneren enn i dag, og vi blir på gratisnivået.
