@@ -487,6 +487,17 @@ export const klokketaarn = () => {
             stang(q, [H, y0 + E - 2.3, H], [x, y0 + E - 0.2, z], 0.12, 0.12, TRE2, 4);
             q.boks(0.16, 1.15, 0.16, TRE2, x, y0 + E + 0.5, z);
         }
+        // Den andre ytterkanten av avsatsen, fram til der neste løp begynner.
+        stang(
+            q,
+            [c + W / 2 - 0.12, y0 + E + 0.98, c + W / 2 - 0.12],
+            [c + W / 2 - 0.12, y0 + E + 0.98, H],
+            0.065,
+            0.065,
+            TRE2,
+            5
+        );
+        fin(() => q.boks(0.1, 1, 0.1, TRE2, c + W / 2 - 0.12, y0 + E + 0.48, c));
         fin(() => {
             for (let i = 0; i <= 3; i++)
                 q.boks(
@@ -604,15 +615,17 @@ export const klokketaarn = () => {
     b.boks(H * 2, 0.22, W, TRE, 0, G - 0.12, c);
     for (const x of [-1.6, 0, 1.6])
         stang(b, [x, G - 1.7, H], [x, G - 0.25, c + W / 2 - 0.2], 0.1, 0.1, TRE2, 4);
+    // Åpent mot trappa ved -x, stengt i den andre enden.
     b.boks(H * 2 + 0.1, 0.13, 0.13, TRE2, 0, G + 0.98, c + W / 2 - 0.12).boks(
         0.13,
         0.13,
         W,
         TRE2,
-        -H,
+        H,
         G + 0.98,
         c
     );
+    for (const z of [H + 0.1, c]) b.boks(0.1, 1, 0.1, TRE2, H, G + 0.48, z);
     for (let i = 0; i <= (K.fin ? 6 : 2); i++)
         b.boks(0.1, 1, 0.1, TRE2, -H + (i / (K.fin ? 6 : 2)) * H * 2, G + 0.48, c + W / 2 - 0.12);
     // Rommet med urverket, og det høye spiret.

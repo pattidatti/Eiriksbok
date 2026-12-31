@@ -80,9 +80,9 @@ export const Tomtekontor = ({ s }: Felles) => {
             ) : (
                 <>
                     <p className="ingress">
-                        Dette papiret gir deg en tomt på Nybyggerfeltet, øst for Byen, eller i en
-                        grend ved basene. Du velger hvilken. Den er 36 meter på hver side, og ingen
-                        kan ta den fra deg.
+                        Dette papiret gir deg en tomt på Nybyggerfeltet, øst for Klokkeheim, eller i
+                        en grend ved basene. Du velger hvilken. Den er 36 meter på hver side, og
+                        ingen kan ta den fra deg.
                     </p>
                     <div className="taake-knapperad">
                         <button
@@ -146,7 +146,7 @@ export const Ledigtomt = ({ s }: Felles) => {
             </p>
             <p className="fot">
                 {!raad && `Du har ${penger} kobber, og det koster ${FLYTTEPRIS} å flytte. `}
-                {`Det er ${Math.round(Math.hypot(t.x, t.z) / 10) * 10} meter til torget i Byen. `}
+                {`Det er ${Math.round(Math.hypot(t.x, t.z) / 10) * 10} meter til torget i Klokkeheim. `}
                 {naboer
                     ? `Her får du ${naboer} ${naboer === 1 ? 'nabo' : 'naboer'}.`
                     : 'Du blir den første som bor akkurat her.'}

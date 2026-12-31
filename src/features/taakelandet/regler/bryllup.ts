@@ -233,7 +233,7 @@ export const SIER = {
     trengerHale: ['En hale! Tau og skinn på arbeidsbenken.', 'Uten hale kaster de deg rett ut.'],
     harHale: [
         'Fin hale! Nå ligner du på en ku.',
-        'Berget er sørvest for byen. Gå når det er mørkt!',
+        'Berget er sørvest for Klokkeheim. Gå når det er mørkt!',
     ],
     paaVei: ['Fant du henne? Skynd deg!', 'Ikke spis noe der inne! Husk det!'],
     hjem: [

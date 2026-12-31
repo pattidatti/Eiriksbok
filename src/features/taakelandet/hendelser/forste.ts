@@ -256,7 +256,7 @@ export const mottaket: Scene = {
                 if (fase === 'snakk') {
                     r.staa(f, dt, j);
                     f.gjor = 'prate';
-                    etter(0.1, 0, 'Velkommen i land! Jeg er Embla, smeden i byen.', 3.2);
+                    etter(0.1, 0, 'Velkommen i land! Jeg er Embla, smeden i Klokkeheim.', 3.2);
                     if (harSverd()) {
                         etter(3.4, 1, 'Fint sverd! Bli med, du trengs her.', 2.8);
                         if (t > 6) {
@@ -394,7 +394,7 @@ export const mottaket: Scene = {
                 // La feiringen være ferdig før hun snakker.
                 if (s.feiring.naa) t = 0;
                 etter(0.7, 0, 'Sigrun trenger noen med sverd!', 3);
-                etter(3.9, 1, 'Hun passer på byen, ved porten der borte.', 2.8);
+                etter(3.9, 1, 'Hun passer på Klokkeheim, ved porten der borte.', 2.8);
                 if (t > 0.7) f.vilR = Math.atan2(sigrun.x - f.x, sigrun.z - f.z);
                 if (t > 6.6) {
                     finn([plass.x, plass.z]);

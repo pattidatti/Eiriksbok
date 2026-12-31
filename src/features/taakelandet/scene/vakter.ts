@@ -98,7 +98,7 @@ export class Vakter {
                     a,
                     VAKTNAVN[n],
                     'Vakt',
-                    'Holder monstrene ute av byen.'
+                    'Holder monstrene ute av Klokkeheim.'
                 ).vakt = true;
             }
         });

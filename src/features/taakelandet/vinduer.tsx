@@ -134,7 +134,7 @@ const Marked = ({ s, ikon }: Felles) => {
             s={s}
             tittel="Markedet"
             hvem="marked"
-            under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til byen.`}
+            under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til Klokkeheim.`}
             bred
             faner={faner}
         >

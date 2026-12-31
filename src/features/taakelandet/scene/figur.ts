@@ -1081,7 +1081,18 @@ export class Folk {
         if (f.fisker >= 0)
             this.legg('stang', B, C, 0, -M.under - 0.06, 0.02, Z.hh, 0, 0, 1, 1, 1, EN);
         else if (f.holder && fri) {
-            if (f.holder === 'hammer' || f.holder === 'kost')
+            if (f.holder === 'kost' && f.gjor === 'feie') {
+                // Skaftet går fra hånda og ned til bakken, så busten treffer uansett hvor høy den som feier er.
+                P.set(0, -M.under - 0.055, 0.025).applyMatrix4(B);
+                const skala = g * 1.12 * M.vaapen,
+                    ned = Math.asin(klem((P.y - f.y) / (1.106 * skala), -1, 1)) - 0.108;
+                C.compose(
+                    P,
+                    Q.setFromEuler(E.set(ned, f.r + Z.vri * 1.6, 0, 'YXZ')),
+                    S.setScalar(skala)
+                );
+                this.sett('kost', C, blink);
+            } else if (f.holder === 'hammer' || f.holder === 'kost')
                 this.legg(
                     f.holder,
                     B,
