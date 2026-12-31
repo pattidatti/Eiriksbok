@@ -1,7 +1,7 @@
 // Svarer tjeneren? To prøveelever går inn i byen og ser om de finner hverandre.
 // node cloudflare/taakelandet/sjekk.mjs wss://eiriksbok-taakelandet.eiriksbok.workers.dev/
 const adresse = process.argv[2],
-    side = process.argv[3] ?? 'https://bok.haaland.de';
+    side = process.argv[3] ?? 'https://xn--lrmeg-sra.no';
 
 const inn = (nokkel, z) =>
     new Promise((ok, nei) => {

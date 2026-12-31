@@ -98,7 +98,7 @@ Følg `storfilm/KONTROLL.md`. Den gjelder alle filmene. Et nytt stemmeopptak kre
 
 Før filmen opp under «Ferdige episoder» (i matte: «Ferdige videoer») med dato og «kontrollert av rutinen». Flett inn `origin/main`, og sjekk med `git diff --stat origin/main` at du bare har endret det som hører til filmen. Push grenen, og lag en pull request:
 
-    gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/oya-<navn>" -f title="film: <Tittel> (Øya)" -f body="Spill av: https://bok.haaland.de/film/kanal/oya/oya-<navn>
+    gh api repos/pattidatti/eiriksbok/pulls -f base=main -f head="claude/oya-<navn>" -f title="film: <Tittel> (Øya)" -f body="Spill av: https://xn--lrmeg-sra.no/film/kanal/oya/oya-<navn>
 
     eiriksbok-daily-film"
 

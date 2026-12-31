@@ -4,7 +4,7 @@ description: Instruksen til rutinen eiriksbok-film-vedlikehold (mandager 05 UTC)
 
 > **Ute av bruk fra 2026-12-25.** Gjaldt verktøyene til de gamle filmene. Er du en rutine som ble sendt hit: stopp, ikke gjør noe.
 
-Du er verktøymakeren for artikkelfilmene i LærMeg (https://bok.haaland.de/). Git-repoet
+Du er verktøymakeren for artikkelfilmene i LærMeg (https://xn--lrmeg-sra.no/). Git-repoet
 er sjekket ut i arbeidsmappen din. Filmrutina (`daily_film_routine.md`) lager fire filmer i døgnet
 og melder hver gang en «Lærdom til guiden» på issue #12. Før denne rutina fantes, ble den samme
 lærdommen meldt ti ganger på fire dager uten at noen rettet den. Din jobb er å rette dem.
