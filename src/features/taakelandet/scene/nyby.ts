@@ -30,15 +30,15 @@ import {
     type Bydel,
     type Byhus,
 } from '../regler/nyby';
-import { jevn } from '../regler/tall';
+import { jevn, lagTilfeldig } from '../regler/tall';
 import type { Spill } from '../spill';
 import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
 import { HUSENE, INFO, K, vindu } from './hus';
-import { pynt, veggfarge } from './nybytorg';
 import { blaastGlass, katedral, kloss4, lyktefarge, lyktepynt } from './lyktehus';
 import { Lyktetorget } from './lyktetorget';
 import { baat } from './baat';
+import { Ildsted } from './ild';
 import { bodvarer } from './bydeler';
 import { tonne } from './krimsdeler';
 import { DISKER, DISKZ, HALLER, HALLHOYDE, TORGHUS, type Hallnavn } from './torgdeler';
@@ -46,17 +46,19 @@ import { Klynge, type Plass } from './klynge';
 import { Landsbyliv } from './landsbyliv';
 import { Tjenester } from './nybytjenester';
 
-const TAK = '#8f8c88',
-    MUR = '#a5a29c',
-    GULV = '#b5aea2',
+const TAK = '#3a3f4e',
+    MUR = '#8d8693',
+    GULV = '#8f8792',
     MORK = '#6f6c69',
     MURHOYDE = 7,
-    TAARNSTEIN = '#e2d6bc',
-    LIST = '#f7ead0',
+    TAARNSTEIN = '#7f788a',
+    LIST = '#635d6e',
     PLANKE = '#a87443',
-    KOBBER = '#4f9a88',
+    /** Alt lys i byen er ild og stearinlys. */
+    ILDSKINN = '#ffa040',
+    KOBBER = '#2f323d',
     TAARN = 34,
-    RUTE = 45,
+    RUTE = 28,
     /** Lyktehusene står tett og har mye på seg. Derfor er bare de aller nærmeste fine. */
     LYKTERUTE = 20;
 
@@ -183,7 +185,7 @@ export class Nyby {
                     h.z + Math.cos(h.r) * (h.b / 2 + 0.6),
                     4.6
                 );
-        lapp('lykta', 'Storlykta', HOYDEN.x, HOYDEN.z + 7, 5);
+        lapp('lykta', 'Varden', HOYDEN.x, HOYDEN.z + 7, 5);
         lapp('arena', 'Arenaen', ARENA.x, ARENA.z, 4);
         lapp('dam', 'Dammen', DAMMEN.x, DAMMEN.z, 3);
         lapp('klokker', 'De tre klokkene', KLOKKENE.x, KLOKKENE.z, 4);
@@ -250,9 +252,7 @@ export class Nyby {
             DOR = 2.5,
             DH = 3,
             t = 0.35,
-            tak = Math.min(4, b * 0.38),
-            topp = gulv + h.h,
-            vf = h.lykt ? lyktefarge(h) : veggfarge(h);
+            vf = lyktefarge(h);
         // Grunnmuren går ned til den laveste bakken.
         this.kloss(d, x, lav - 0.6, z, [l + 0.2, gulv - lav + 0.6, b + 0.2], r, MORK);
         // Litt lavere å støte borti enn den ser ut, ellers stopper kanten deg øverst på trinnet.
@@ -299,35 +299,19 @@ export class Nyby {
             this.flate(px, gulv, pz, 2.8, 2.8, r, -ned);
         }
         // Rutene er små nok til at bare husene nær deg er fine.
-        const m = h.lykt ? LYKTERUTE : RUTE,
-            rute = `${h.lykt ? 'lykt' : ''}${Math.floor(x / m)},${Math.floor(z / m)}`,
+        const m = h.hoved ? LYKTERUTE : RUTE,
+            rute = `${h.hoved ? 'hoved' : ''}${Math.floor(x / m)},${Math.floor(z / m)}`,
             q = this.ruter.get(rute) ?? { naer: ny(), fjern: ny() };
         this.ruter.set(rute, q);
-        if (h.lykt) {
-            if (h.aapen) {
-                d.b.boks(l - 0.4, 0.3, b - 0.4, '#7a5a3c', x, gulv + 4.6, z, 0, r);
-                this.lykt(d, h, gulv + 3.45);
-            }
-            q.naer.del((h.katedral ? katedral : lyktepynt)(h), x, gulv, z, r);
-            K.fin = false;
-            q.fjern.del((h.katedral ? katedral : lyktepynt)(h), x, gulv, z, r);
-            K.fin = true;
-            return;
+        if (h.aapen) {
+            d.b.boks(l - 0.4, 0.3, b - 0.4, '#7a5a3c', x, gulv + 4.6, z, 0, r);
+            this.lykt(d, h, gulv + 3.45);
         }
-        // Saltaket med mønet langs gata. Gavlene er åpne inn mot rommet i de åpne husene.
-        const halv = b / 2 + 0.5;
-        for (const k of [1, -1]) {
-            const [a, e] = ut(0, (k * halv) / 2);
-            this.flate(a, topp + tak + 0.11, e, l + 0.8, halv, k > 0 ? r : r + Math.PI, -tak);
-            const [g, i] = ut(k * (l / 2 - t / 2), 0);
-            d.b.gavl(t, b, tak * (b / 2 / halv), vf, g, topp, i, r);
-        }
-        // Fint på nært hold, og en enkel utgave som står der langt unna.
-        q.naer.del(pynt(h, tak), x, gulv, z, r);
+        const lag = h.katedral ? katedral : lyktepynt;
+        q.naer.del(lag(h), x, gulv, z, r);
         K.fin = false;
-        q.fjern.del(pynt(h, tak), x, gulv, z, r);
+        q.fjern.del(lag(h), x, gulv, z, r);
         K.fin = true;
-        this.lykt(d, h, gulv + 3.45);
     }
     /** To åpne markedshaller side om side, med boder. Du går rett inn under taket. */
     private markedet(h: Byhus) {
@@ -422,7 +406,7 @@ export class Nyby {
         }
         const [fx, fz] = paaTorget(3.45, 18);
         staa('feie', fx, fz, 1);
-        // Folk i Paradegata, inne ved butikkene.
+        // Folk i hovedgata, inne ved butikkene.
         for (const [s, side] of [
             [24, 1],
             [58, -1],
@@ -685,7 +669,10 @@ export class Nyby {
         ])
             this.kloss(d, x + p * 3.6, topp, z + q * 3.6, [0.6, 6, 0.6], 0, LIST);
         d.b.kjegle(6.6, 5, 4, KOBBER, x, topp + 8.5, z, 0, Math.PI / 4);
-        d.lys.push({ x, y: topp + 3.4, z, s: 4.2 });
+        // Varden: et fat så stort som et hus, med ild som aldri slokner.
+        d.b.ror(2.6, 1.3, 1.6, 8, '%#24232b', x, topp + 1.2, z);
+        d.b.kjegle(1.7, 4.2, 6, '*#d07818', x, topp + 4, z);
+        this.tjenester.baal.push(new Ildsted(x + BYMIDT.x, topp + 3, z + BYMIDT.z, 3.4, 0.8));
         this.vegger.push({
             x: x + BYMIDT.x,
             z: z + BYMIDT.z,
@@ -726,6 +713,7 @@ export class Nyby {
         this.verksteder();
         this.nattmarked();
         this.hagebenker();
+        this.gravene();
         // Uteplassen til vertshuset. Stien fra døra er fri.
         const bord = TORGHUS.langbord();
         for (const [i, [x, z]] of [
@@ -754,7 +742,7 @@ export class Nyby {
             DAMMEN.r - 1,
             0.1,
             30,
-            '#6f9fb8',
+            '#2c3a46',
             DAMMEN.x,
             this.y(DAMMEN.x, DAMMEN.z) + 0.75,
             DAMMEN.z
@@ -798,7 +786,7 @@ export class Nyby {
             }
         return null;
     }
-    /** Smia, pottemakeren og snekkeren har hver sin åpne hall i Smiene. */
+    /** Smia, pottemakeren og snekkeren har hver sin åpne hall i Sølvsmiene. */
     private verksteder() {
         const d = this.deler.get('smiene')!,
             brukt: [number, number][] = [];
@@ -883,7 +871,7 @@ export class Nyby {
             y1: y + 1.1,
         });
     }
-    /** Boder i Krokene, med lykter i lilla. */
+    /** Boder i Krokene, som er åpne hele kvelden. */
     private nattmarked() {
         const d = this.deler.get('krokene')!,
             brukt: [number, number][] = [];
@@ -895,12 +883,75 @@ export class Nyby {
             const [x, z] = p,
                 r = Math.atan2(96 - x, 80 - z),
                 y = this.y(x, z) + 3.1;
-            this.bod(d, vare, x, z, r, '#8a5bd0');
+            this.bod(d, vare, x, z, r, '#7a3a48');
             d.lys.push({ x, y, z, s: 0.5 });
             this.lykter.push(new T.Vector3(x + BYMIDT.x, y, z + BYMIDT.z));
         }
     }
     /** Benker rundt dammen. */
+    /** Gravhagen: skjeve steiner i gresset. Noen graver er åpne, og steinen ligger ved siden av. */
+    private gravene() {
+        const d = this.deler.get('hagene')!,
+            r = lagTilfeldig(66),
+            hus = byhusene(elvFraByen);
+        for (let i = 0, n = 0; i < 700 && n < 64; i++) {
+            const x = -185 + r() * 130,
+                z = -120 + r() * 190;
+            if (
+                bydelVed(x, z) !== 'hagene' ||
+                utenfor(x, z) > -5 ||
+                tilGate(x, z) < 2 ||
+                Math.hypot(x - ARENA.x, z - ARENA.z) < ARENA.r + 4 ||
+                Math.hypot(x - DAMMEN.x, z - DAMMEN.z) < DAMMEN.r + 4 ||
+                hus.some((h) => Math.hypot(h.x - x, h.z - z) < Math.max(h.l, h.b) / 2 + 3)
+            )
+                continue;
+            const y = this.y(x, z),
+                a = 1.2 + (r() - 0.5) * 0.4,
+                h = 0.9 + r() * 0.7,
+                f = i % 3 ? '#8d8693' : '#76707f',
+                s = Math.sin(a),
+                c = Math.cos(a);
+            d.b.boks(
+                0.85,
+                h,
+                0.2,
+                f,
+                x,
+                y + h / 2 - 0.1,
+                z,
+                (r() - 0.5) * 0.3,
+                a,
+                (r() - 0.5) * 0.25
+            );
+            if (i % 4) d.b.kjegle(0.55, 0.45, 4, f, x, y + h + 0.05, z, 0, a + Math.PI / 4);
+            else
+                d.b
+                    .boks(0.2, 0.9, 0.18, f, x, y + h + 0.2, z, 0, a)
+                    .boks(0.65, 0.18, 0.18, f, x, y + h + 0.3, z, 0, a);
+            d.b.boks(
+                1,
+                0.12,
+                2,
+                n % 7 ? '#4a4a38' : '#17141a',
+                x + s * 1.3,
+                y + 0.05,
+                z + c * 1.3,
+                0,
+                a
+            );
+            this.vegger.push({
+                x: x + BYMIDT.x,
+                z: z + BYMIDT.z,
+                hl: 0.45,
+                hb: 0.15,
+                r: a,
+                y0: y - 0.5,
+                y1: y + h,
+            });
+            n++;
+        }
+    }
     private hagebenker() {
         const bord = TORGHUS.langbord();
         for (let i = 0; i < 5; i++) {
@@ -996,10 +1047,10 @@ export class Nyby {
             // Kaia ligger der muren slutter, så bodene kan stå et stykke utenfor linja.
             if (!tom(x, z, 2.2) || utenfor(x, z) > 8) continue;
             // Fronten vender inn mot byen.
-            this.bod(d, 'fisk', x, z, Math.PI + 0.42, '#3f7fa8');
+            this.bod(d, 'fisk', x, z, Math.PI + 0.42, '#53656f');
         }
     }
-    /** Lyktestolper langs gatene og rundt torget, i fargen til bydelen. */
+    /** Jernlykter langs gatene. */
     private gatelys() {
         const satt: [number, number][] = [],
             hus = byhusene(elvFraByen),
@@ -1025,8 +1076,10 @@ export class Nyby {
                 satt.push([x, z]);
                 const d = this.deler.get(b)!,
                     y = this.y(x, z);
-                this.kloss(d, x, y - 0.3, z, [0.22, 3.7, 0.22], 0, MORK);
-                d.lys.push({ x, y: y + 3.6, z, s: 0.55 });
+                this.kloss(d, x, y - 0.3, z, [0.18, 3.7, 0.18], 0, '%#24232b');
+                d.b.kjegle(0.55, 0.5, 4, '%#24232b', x, y + 4.2, z, 0, Math.PI / 4);
+                d.b.boks(0.62, 0.12, 0.62, '%#24232b', x, y + 3.2, z);
+                d.lys.push({ x, y: y + 3.6, z, s: 0.46 });
                 this.lykter.push(new T.Vector3(x + BYMIDT.x, y + 3.6, z + BYMIDT.z));
             };
         for (const g of GATER)
@@ -1058,16 +1111,16 @@ export class Nyby {
             return m;
         };
         for (const [navn, { naer, fjern }] of this.ruter) {
-            const lykt = navn.startsWith('lykt');
+            const lykt = navn.startsWith('hoved');
             const fin = modell(naer);
             // Veggene bak lyktehusene kaster skygge alt.
-            fin.castShadow = !lykt;
+            fin.castShadow = false;
             // Ingen av dem vises før steg() har valgt hvilken.
             fin.visible = false;
             yield;
             const enkel = modell(fjern);
             enkel.visible = false;
-            this.avstand.push({ fin, enkel, naer: lykt ? 10 : 30, lykt });
+            this.avstand.push({ fin, enkel, naer: 10, lykt });
             yield;
         }
         this.ruter.clear();
@@ -1076,7 +1129,7 @@ export class Nyby {
         const lys = ny();
         // Lyktene får fargen til bydelen, og gløder om natta.
         for (const q of d.lys) lys.boks(q.s, q.s * 1.3, q.s, '#ffffff', q.x, q.y, q.z);
-        const f = new T.Color(BYDELER[id].lys);
+        const f = new T.Color(ILDSKINN);
         for (const [b, glo] of [
             [d.b, false],
             [lys, true],
@@ -1103,7 +1156,7 @@ export class Nyby {
             if (id === 'hoyden') this.tarn.add(m);
         }
     }
-    /** Et mykt skinn rundt hver lykt om natta, i fargen til bydelen. Alle tegnes samlet. */
+    /** Et mykt skinn rundt hver lykt om natta. Alle tegnes samlet. */
     private glorier() {
         const p: number[] = [],
             c: number[] = [];
@@ -1112,10 +1165,10 @@ export class Nyby {
             p.push(q.x + BYMIDT.x, q.y, q.z + BYMIDT.z);
             c.push(f.r * 0.9, f.g * 0.9, f.b * 0.9);
         }
-        for (const [id, d] of this.deler) {
-            // Fargen i andre, så den holder seg sterk når lysene legges oppå hverandre.
-            const f = new T.Color(BYDELER[id].lys);
-            f.multiply(f);
+        // Fargen i andre, så den holder seg sterk når lysene legges oppå hverandre.
+        const f = new T.Color(ILDSKINN);
+        f.multiply(f);
+        for (const d of this.deler.values()) {
             for (const q of d.lys)
                 if (q.s < 1) {
                     p.push(q.x + BYMIDT.x, q.y, q.z + BYMIDT.z);
@@ -1140,7 +1193,7 @@ export class Nyby {
         this.ting.push(m);
         return m;
     }
-    /** Store, myke skinn rundt Hjertelykta og lykta i porten. */
+    /** Store, myke skinn rundt krona og lykta i porten. */
     private storskinn: T.Mesh[] = [];
     private storeSkinn() {
         for (const { p, s } of this.lyktetorg.store) {
@@ -1151,7 +1204,7 @@ export class Nyby {
             this.storskinn.push(m);
         }
     }
-    /** Skinnet rundt Storlykta. Det synes gjennom tåka, så du ser byen langveisfra. */
+    /** Skinnet rundt Varden. Det synes gjennom tåka, så du ser byen langveisfra. */
     private lyset() {
         const m = new T.Mesh(new T.PlaneGeometry(1, 1), lysstoff(skinnbilde(1, 0.86, 0.6)));
         m.position.copy(this.toppen);

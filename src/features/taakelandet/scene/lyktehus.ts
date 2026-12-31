@@ -199,7 +199,7 @@ export const lyktepynt = (h: Byhus): Bygg => {
         vf = lyktefarge(h),
         takf = LYKTETAK[nr(h, 11) % 3],
         // Noen hus ble ødelagt i kampen, og står fortsatt uten tak.
-        ruin = !h.navn && nr(h, 23) % 5 === 0,
+        ruin = !h.navn && !h.aapen && nr(h, 23) % 5 === 0,
         ov = (e: number) => Math.min(2, e) * 0.28,
         hva = () => {
             const q = r();
