@@ -318,16 +318,16 @@ const pause = (id: string, i: number, j: number) =>
     id[0] === 'S'
         ? STREIFTID
         : id[0] === 'F'
-        ? RINGTID
-        : id[0] === 'B'
-          ? BAKHOLDTID
-          : id[0] === 'P'
-            ? 200
-            : gardI(i, j, REIR)
-              ? 1500
-              : storleirI(i, j)
-                ? LEIRTID
-                : 200;
+          ? RINGTID
+          : id[0] === 'B'
+            ? BAKHOLDTID
+            : id[0] === 'P'
+              ? 200
+              : gardI(i, j, REIR)
+                ? 1500
+                : storleirI(i, j)
+                  ? LEIRTID
+                  : 200;
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();

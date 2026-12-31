@@ -108,7 +108,8 @@ const godt = (x: number, z: number) => {
         hoyde(x, z) >= 2 &&
         elvVed(x, z).d >= 12 &&
         vannflate(x, z) <= bakke(x, z) - 0.15 &&
-        Math.hypot(hoyde(x + 3, z) - hoyde(x - 3, z), hoyde(x, z + 3) - hoyde(x, z - 3)) / 6 <= 0.7 &&
+        Math.hypot(hoyde(x + 3, z) - hoyde(x - 3, z), hoyde(x, z + 3) - hoyde(x, z - 3)) / 6 <=
+            0.7 &&
         !opptatt(x, z) &&
         !funnIVeien(x, z, 6)
     );
