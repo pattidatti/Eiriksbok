@@ -80,7 +80,7 @@ function gata(g, t, p) {
     } gruppe(g, d);
     if (t > gift + 0.3 && t < gift + 3.6) { const r = tilf(5), F = new Deler(); for (let i = 0; i < 46; i++) { const a = gift + 0.3 + r() * 0.8, s = t - a, x = (r() - 0.5) * 260, c = i % 5; if (s > 0) { const yy = 330 + 90 * s * s * (0.5 + r()) + 30 * s; if (yy < 620) F.ny(`jkonf|${c}`, () => satin('M-6,0 H6', ['#f4f0e4', '#cf9a3e', '#c98a86', '#8fb2c8', '#b23a2e'][c], 7), T(x + 20 * Math.sin(s * 5 + i), yy, 1, s * 3 + i)); } } gruppe(g, F); }
     // navnene på folkegruppene, over taket
-    if (t < N(7)) for (const [w, s, l, k] of [['serbere', 'SERBERE', 0.95], ['kroater', 'KROATER', 0.95], ['slovenere', 'SLOVENERE', 0.5], ['bosnjaker', 'BOSNJAKER', 0.95], ['bosnjaker', 'BOSNJAKER', 1.6, 1]]) { const a = O(6, w, k ?? 0) - 0.25; if (t > a && t < a + l + 0.35) navn(g, s, 0, -84, 38, '#fbf3dc', Math.min(u(a, a + 0.3, t), 1 - u(a + l, a + l + 0.3, t)), 16); }
+    if (t < N(7)) for (const [w, s, l, k] of [['serbere', 'SERBERE', 0.52], ['kroater', 'KROATER', 0.68], ['slovenere', 'SLOVENERE', 0.5], ['bosnjaker', 'BOSNJAKER', 0.95], ['bosnjaker', 'BOSNJAKER', 1.6, 1]]) { const a = O(6, w, k ?? 0) - 0.25; if (t > a && t < a + l + 0.35) navn(g, s, 0, -84, 38, '#fbf3dc', Math.min(u(a, a + 0.3, t), 1 - u(a + l, a + l + 0.3, t)), 16); }
 }
 function beleiring(g, t, p, natt) {
     const a = O(20, 'stenger') - 0.4, q = u(a, E(20) - 0.3, t), P = []; for (let i = 0; i <= 48; i++) { const v = -Math.PI / 2 + (i / 48) * TAU; P.push([1095 * Math.cos(v), 250 + 372 * Math.sin(v) + 9 * Math.sin(i * 2.3)]); }
