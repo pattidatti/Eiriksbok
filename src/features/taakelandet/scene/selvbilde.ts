@@ -183,6 +183,8 @@ export const selvbilde = (
         f.stor = G;
         f.r = f.vilR = bak ? 0.42 + Math.PI * 0.86 : svever ? Math.PI * 0.82 : 0.42;
         f.id = 1;
+        // Et stillbilde: ingen småbevegelser, og tohåndsvåpenet senkes fra ansiktet.
+        f.alene = true;
         // Vingen er alt slått ut.
         f.svever = f.m.ut = svever ? 1 : 0;
         // Bakfra bæres våpenet og skjoldet på ryggen. Forfra holder du dem.
