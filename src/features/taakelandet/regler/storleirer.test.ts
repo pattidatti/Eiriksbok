@@ -99,12 +99,15 @@ describe('de store leirene', () => {
                 }
         }
     });
-    it('har 10 til 14 fiender, og høvdingen er fem nivåer over de andre', () => {
+    it('har 8 til 14 fiender, og høvdingen er fem nivåer over de andre', () => {
         for (const l of alle) {
             const k = fyllStor(l),
                 sjef = k.filter(erLeder);
             expect(k.length).toBe(antallI(l));
-            expect(k.length).toBeGreaterThanOrEqual(10);
+            // Orkene er større enn tussene, så det er litt færre av dem.
+            expect(k.length).toBeGreaterThanOrEqual(l.folk === 'ork' ? 8 : 10);
+            if (['fjell', 'ild', 'taake'].includes(l.land))
+                expect(k.some((q) => q.dyr === 'tusse')).toBe(false);
             expect(k.length).toBeLessThanOrEqual(14);
             expect(sjef.length).toBe(1);
             expect(nivaAv(sjef[0])).toBe(l.niva + 5);

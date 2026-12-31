@@ -14,6 +14,7 @@ import {
     kongenRoper,
     VERV,
     alarm,
+    tromme,
     sjefen,
     tilpassSjef,
     tvistenRoper,
@@ -1591,6 +1592,7 @@ export class Tjener {
         for (const [k, liv] of saaret)
             if (k.t === 'ro') k.liv = Math.round(erHulesjef(k) ? liv + (k.maks - liv) / 4 : liv);
         for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
+        for (const q of hendt) if (q.slag === 'tromme') tromme(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);
         if (h && bru) {

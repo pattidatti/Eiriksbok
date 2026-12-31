@@ -30,6 +30,7 @@ import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
 import {
     LEDERNIVA,
+    giSlekt,
     erLeder,
     gjorFlokkleder,
     gjorLeder,
@@ -38,6 +39,7 @@ import {
     type Dyr,
     type Kryp,
 } from './kryp';
+import { slektIFlokk } from './slekter';
 import { nivaVed } from './nivaer';
 import { gruveVed } from './gruver';
 import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './storleirer';
@@ -53,12 +55,12 @@ export { REIR };
 /** Hvor tett det er med reir, og hvem som bor der: slag, fra og til hvor mange, og hvor stor del av reirene. */
 // prettier-ignore
 const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number, number][] }> = {
-    dal:   { tett: 0.32, hvem: [['ulv', 3, 5, 0.6], ['gloso', 2, 3, 0.22], ['tusse', 3, 5, 0.18]] },
-    skog:  { tett: 0.42, hvem: [['edderkopp', 3, 5, 0.6], ['ulv', 4, 6, 0.4]] },
-    kyst:  { tett: 0.24, hvem: [['draug', 4, 6, 0.45], ['tusse', 4, 7, 0.15], ['troll', 1, 2, 0.4]] },
-    fjell: { tett: 0.42, hvem: [['troll', 1, 2, 0.6], ['ulv', 4, 7, 0.4]] },
-    ild:   { tett: 0.42, hvem: [['gloso', 3, 5, 0.35], ['tusse', 5, 7, 0.25], ['troll', 2, 3, 0.4]] },
-    taake: { tett: 0.42, hvem: [['edderkopp', 4, 6, 0.45], ['draug', 4, 6, 0.25], ['troll', 1, 2, 0.3]] },
+    dal:   { tett: 0.32, hvem: [['ulv', 3, 5, 0.42], ['gloso', 2, 3, 0.18], ['ork', 3, 4, 0.14], ['orm', 3, 4, 0.12], ['tusse', 3, 5, 0.14]] },
+    skog:  { tett: 0.42, hvem: [['edderkopp', 3, 5, 0.42], ['ork', 3, 5, 0.24], ['ulv', 4, 6, 0.16], ['gast', 3, 4, 0.1], ['troll', 1, 1, 0.08]] },
+    kyst:  { tett: 0.24, hvem: [['draug', 4, 6, 0.32], ['ork', 4, 6, 0.24], ['tusse', 4, 7, 0.12], ['orm', 3, 4, 0.1], ['troll', 1, 2, 0.22]] },
+    fjell: { tett: 0.42, hvem: [['troll', 1, 2, 0.35], ['ork', 4, 6, 0.25], ['ulv', 4, 7, 0.2], ['stein', 2, 3, 0.2]] },
+    ild:   { tett: 0.42, hvem: [['ork', 4, 6, 0.25], ['gloso', 3, 5, 0.2], ['tusse', 5, 7, 0.15], ['orm', 3, 4, 0.12], ['troll', 2, 3, 0.28]] },
+    taake: { tett: 0.42, hvem: [['edderkopp', 4, 6, 0.28], ['gast', 3, 5, 0.22], ['draug', 4, 6, 0.18], ['ork', 4, 6, 0.12], ['troll', 1, 2, 0.2]] },
 };
 export type Reir = {
     x: number;
@@ -106,7 +108,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         return {
             x: s.x,
             z: s.z,
-            dyr: 'tusse',
+            dyr: s.folk,
             n: antallI(s),
             niva: s.niva,
             id: `${i},${j}`,
@@ -149,6 +151,9 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         }
     // Den som er helt ny, møter noe som er lettere å lese enn en som stormer.
     if (dyr === 'gloso' && niva < 3) dyr = 'tusse';
+    // Orkene kommer først når du kan litt mer.
+    if (dyr === 'ork' && niva < 7) dyr = 'ulv';
+    if (dyr === 'orm' && niva < 2) dyr = 'ulv';
     return {
         x,
         z,
@@ -189,10 +194,11 @@ const fyll = (r: Reir, i: number, j: number): Kryp[] => {
                 r.z + (hi ? Math.cos(a) : Math.sin(a)) * d,
                 styrkeFor(r.niva + (sjef ? 2 : 0))
             );
+        if (!r.gard) giSlekt(k, slektIFlokk(r.dyr, r.land, r.niva, r.x, r.z, n));
         if (sjef) gjorLeder(k);
         else if (!r.gard) ordne(k, n, r.n, r.niva);
         // Draugene ligger i hauger mellom steinene til noen kommer.
-        if (r.dyr === 'draug') Object.assign(k, { sover: true, t: 'nede' });
+        if (r.dyr === 'draug' || r.dyr === 'stein') Object.assign(k, { sover: true, t: 'nede' });
         k.land = r.land;
         k.bo = r.id;
         ut.push(k);
@@ -206,6 +212,9 @@ const fyllStreif = (id: string, s: Streif): Kryp[] =>
         const a = (n / s.n) * 6.283 + s.x,
             d = s.n > 1 ? 2.2 : 0,
             k = nyttKryp(s.dyr, s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, styrkeFor(s.niva));
+        giSlekt(k, slektIFlokk(s.dyr, s.land, s.niva, s.x, s.z, n));
+        // Steinfolket ligger som vanlige steiner til noen løper forbi.
+        if (s.dyr === 'stein') Object.assign(k, { sover: true, t: 'nede' });
         k.land = s.land;
         k.bo = id;
         // De ser litt kortere enn de andre, så du velger selv om du går bort til dem eller forbi.
@@ -241,9 +250,9 @@ const STREIFER: Record<Land, Dyr> = {
     dal: 'ulv',
     skog: 'ulv',
     kyst: 'draug',
-    fjell: 'ulv',
-    ild: 'gloso',
-    taake: 'edderkopp',
+    fjell: 'ork',
+    ild: 'ork',
+    taake: 'gast',
 };
 const punktet = (v: { x: number; z: number }, n: number) => {
     const a = (n / HJORNER) * 6.283;
@@ -402,6 +411,7 @@ export class Reirvakt {
         for (let nr = 0; nr < v.n; nr++) {
             const h = vandret(v, naa, nr),
                 k = nyttKryp(v.dyr, h.x, h.z, styrkeFor(v.niva));
+            giSlekt(k, slektIFlokk(v.dyr, v.land, v.niva, v.x, v.z, nr));
             ordne(k, nr, v.n, v.niva);
             k.land = v.land;
             k.bo = v.id;
@@ -565,11 +575,11 @@ export class Reirvakt {
 // prettier-ignore
 const LEIR: Record<Land, { hvem: Dyr[]; hovding: Dyr; antall: number }> = {
     dal:   { hvem: ['ulv', 'gloso', 'tusse'], hovding: 'ulv', antall: 7 },
-    skog:  { hvem: ['edderkopp'], hovding: 'edderkopp', antall: 7 },
-    kyst:  { hvem: ['draug', 'tusse', 'troll'], hovding: 'troll', antall: 8 },
-    fjell: { hvem: ['troll', 'ulv', 'ulv'], hovding: 'troll', antall: 7 },
-    ild:   { hvem: ['gloso', 'troll', 'tusse'], hovding: 'troll', antall: 8 },
-    taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', antall: 8 },
+    skog:  { hvem: ['edderkopp', 'ork', 'edderkopp'], hovding: 'edderkopp', antall: 7 },
+    kyst:  { hvem: ['draug', 'ork', 'troll'], hovding: 'troll', antall: 8 },
+    fjell: { hvem: ['troll', 'ork', 'ulv'], hovding: 'troll', antall: 7 },
+    ild:   { hvem: ['gloso', 'troll', 'ork'], hovding: 'troll', antall: 8 },
+    taake: { hvem: ['gast', 'edderkopp', 'troll'], hovding: 'troll', antall: 8 },
 };
 /** Er dette for nær basen eller leirplassen ved sted `i`? Der skal det ikke bo noen fra før. */
 const iBaseland = (i: number, x: number, z: number, kant: number) => {
@@ -599,6 +609,7 @@ export const lagLeir = (i: number, andel: number): Kryp[] => {
                 p.z + Math.cos(a) * d,
                 styrkeFor(niva + (k ? 0 : LEDERNIVA))
             );
+        giSlekt(q, slektIFlokk(q.dyr, land, niva, p.x, p.z, k));
         if (!k) gjorLeder(q);
         q.land = land;
         q.bo = `L${i}`;

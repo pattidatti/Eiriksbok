@@ -55,18 +55,23 @@ export type Streif = { x: number; z: number; dyr: Dyr; n: number; niva: number; 
 /** Hvem som streifer i hvert land, og hvor stor del av gruppene de har. */
 // prettier-ignore
 export const HVEM: Record<Land, [Dyr, number][]> = {
-    dal:   [['ulv', 0.65], ['gloso', 0.35]],
-    skog:  [['edderkopp', 0.6], ['ulv', 0.4]],
-    kyst:  [['draug', 0.65], ['ulv', 0.35]],
-    fjell: [['ulv', 0.8], ['troll', 0.2]],
-    ild:   [['gloso', 0.6], ['draug', 0.4]],
-    taake: [['edderkopp', 0.55], ['draug', 0.45]],
+    dal:   [['ulv', 0.3], ['orm', 0.18], ['gloso', 0.17], ['ork', 0.13], ['stein', 0.12], ['gast', 0.1]],
+    skog:  [['edderkopp', 0.3], ['ork', 0.2], ['ulv', 0.15], ['gast', 0.15], ['orm', 0.12], ['stein', 0.08]],
+    kyst:  [['draug', 0.35], ['ork', 0.2], ['orm', 0.2], ['gast', 0.15], ['ulv', 0.1]],
+    fjell: [['ulv', 0.25], ['stein', 0.25], ['ork', 0.2], ['gast', 0.12], ['orm', 0.1], ['troll', 0.08]],
+    ild:   [['gloso', 0.25], ['ork', 0.2], ['orm', 0.17], ['stein', 0.15], ['draug', 0.13], ['gast', 0.1]],
+    taake: [['gast', 0.25], ['edderkopp', 0.2], ['draug', 0.15], ['ulv', 0.12], ['stein', 0.12], ['ork', 0.1], ['orm', 0.06]],
 };
 /** Fra hvilket nivå de finnes, hvor mange det høyst er av dem, og hvem som står der når stedet er for lett. */
 export const ARTVALG: Partial<Record<Dyr, { fra?: number; maks?: number; ellers?: Dyr }>> = {
     // Glosoa stormer, og trollet tåler mye. Den som er ny, får noe lettere.
     gloso: { fra: 3, maks: 2, ellers: 'ulv' },
     troll: { fra: 12, maks: 1, ellers: 'ulv' },
+    // Ormen er den første nye du møter. De andre kommer når du kan litt mer.
+    orm: { fra: 2, maks: 2, ellers: 'ulv' },
+    gast: { fra: 5, maks: 2, ellers: 'orm' },
+    ork: { fra: 7, ellers: 'gloso' },
+    stein: { fra: 7, maks: 2, ellers: 'ulv' },
 };
 
 let historier: ReturnType<typeof HISTORIESTEDER> | undefined;
