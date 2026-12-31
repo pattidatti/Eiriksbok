@@ -1,4 +1,4 @@
-// Torget og Bryggene i Lyktestad, ferdige: husene får farger, bindingsverk, vinduer og tak. Torget får en åpen
+// Torget og Bryggene i Mørkvard, ferdige: husene får farger, bindingsverk, vinduer og tak. Torget får en åpen
 // markedshall. Båtene og bodene på kaia settes ut i nyby.ts.
 // Veggene, dørene og det du kan støte borti, lages i nyby.ts. Her er bare det som er oppå.
 

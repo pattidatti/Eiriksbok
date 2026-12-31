@@ -1,4 +1,4 @@
-// Prøvebyen: Lyktestad i grått, med ?by=ny. Her går vi rundt og kjenner på størrelsene før noe pyntes.
+// Prøvebyen: Mørkvard i grått, med ?by=ny. Her går vi rundt og kjenner på størrelsene før noe pyntes.
 // Hvor alt står, bestemmes i regler/nyby.ts. Lyser lykta over døra, kan du gå inn.
 
 import * as T from 'three';
@@ -36,7 +36,7 @@ import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
 import { HUSENE, INFO, K, vindu } from './hus';
 import { pynt, veggfarge } from './nybytorg';
-import { blaastGlass, lyktefarge, lyktepynt } from './lyktehus';
+import { blaastGlass, katedral, lyktefarge, lyktepynt } from './lyktehus';
 import { Lyktetorget } from './lyktetorget';
 import { baat } from './baat';
 import { bodvarer } from './bydeler';
@@ -150,6 +150,7 @@ export class Nyby {
         );
         s.ute.add(this.lyktetorg.gruppe);
         this.lykter.push(...this.lyktetorg.lykter);
+        this.tjenester.baal.push(...this.lyktetorg.baal);
         yield;
         for (const [id, d] of this.deler) {
             this.legg(id, d);
@@ -307,9 +308,9 @@ export class Nyby {
                 d.b.boks(l - 0.4, 0.3, b - 0.4, '#7a5a3c', x, gulv + 4.6, z, 0, r);
                 this.lykt(d, h, gulv + 3.45);
             }
-            q.naer.del(lyktepynt(h), x, gulv, z, r);
+            q.naer.del((h.katedral ? katedral : lyktepynt)(h), x, gulv, z, r);
             K.fin = false;
-            q.fjern.del(lyktepynt(h), x, gulv, z, r);
+            q.fjern.del((h.katedral ? katedral : lyktepynt)(h), x, gulv, z, r);
             K.fin = true;
             return;
         }
@@ -1127,7 +1128,7 @@ export class Nyby {
     private storskinn: T.Mesh[] = [];
     private storeSkinn() {
         for (const { p, s } of this.lyktetorg.store) {
-            const m = new T.Mesh(new T.PlaneGeometry(s, s), lysstoff(skinnbilde(1, 0.62, 0.22)));
+            const m = new T.Mesh(new T.PlaneGeometry(s, s), lysstoff(skinnbilde(1, 0.55, 0.2)));
             m.position.copy(p);
             m.renderOrder = 3;
             this.s.ute.add(m);
@@ -1186,7 +1187,7 @@ export class Nyby {
         }
         for (const k of this.klynger) k.velg(kam);
         const b = bydelVed(jeg.x - BYMIDT.x, jeg.z - BYMIDT.z);
-        if (b && b !== this.her) tavle.nyttSted(BYDELER[b].navn, BYDELER[b].om);
+        if (b && b !== this.her) tavle.nyttSted(BYDELER[b].navn, 'Mørkvard');
         this.her = b ?? this.her;
     }
     dispose() {

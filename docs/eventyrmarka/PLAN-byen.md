@@ -1,12 +1,12 @@
-# Eventyrmarka: Lyktestad, den nye byen
+# Eventyrmarka: Mørkvard, den nye byen
 
 Status: 31. desember 2026. Byen står i landet med bank, marked og verksteder, uten oppdrag og underby. Koden ligger i `src/features/taakelandet/`.
 
-**Les [`VERDENSPLAN.md`](VERDENSPLAN.md) først.** Den bestemmer hvilken rolle Lyktestad har, og når den bygges: etter Storskogen og Kysten.
+**Les [`VERDENSPLAN.md`](VERDENSPLAN.md) først.** Den bestemmer hvilken rolle Mørkvard har, og når den bygges: etter Storskogen og Kysten.
 
-**Hele ideen:** Vi bygger en ny by nesten ni ganger så stor som dagens, ved elvesvingen to minutters gange unna. Den heter Lyktestad. Du kan gå inn i husene, og under gatene ligger en egen verden. Den gamle byen blir stående som den lille landsbyen der nye elever begynner. Ingen mister noe.
+**Hele ideen:** Vi bygger en ny by nesten ni ganger så stor som dagens, ved elvesvingen to minutters gange unna. Den heter Mørkvard. Du kan gå inn i husene, og under gatene ligger en egen verden. Den gamle byen blir stående som den lille landsbyen der nye elever begynner. Ingen mister noe.
 
-![Skisse av Lyktestad på det ekte terrenget](byen-kart.png)
+![Skisse av Mørkvard på det ekte terrenget](byen-kart.png)
 
 _1 Storlykta. 2 Markedshallen ved det åpne torget. 3 De tre klokkene. 4 De fire flammene. 5 Arenaen. 6 Nattmarkedet. 7 Smuglerkaia. 8 Dammen. Husene er en skisse. Bakken, veien, elva og steinene med klokker og flammer finnes der i dag._
 
@@ -24,7 +24,7 @@ Stedet er midt mellom byen og Elva, rundt (-690, 330). Veien går tvers gjennom 
 
 ## 2. Navnet
 
-**Lyktestad.** Byen lyser i mørket, og lyset holder tåka unna. Midt på høyden står **Storlykta**, et tårn du ser fra store deler av Dalen. Er du borte om natta, går du mot lyset.
+**Mørkvard.** Byen lyser i mørket, og lyset holder tåka unna. Midt på høyden står **Storlykta**, et tårn du ser fra store deler av Dalen. Er du borte om natta, går du mot lyset.
 
 Lysene hjelper deg også å finne fram, for hver bydel har sin farge og sitt tegn. De samme fargene og tegnene står på skilt, kart og kompass.
 
@@ -116,13 +116,13 @@ Nummer 2, 3 og 4 er ideene som ble igjen da du valgte Brutrollet.
 
 ## 8. Slik flytter vi over
 
-**Ingen flytter den dagen byen åpner.** Dagens fjorten blir i den gamle byen. De første timene og tyven i byen er bygd rundt dem. Lyktestad får sine egne folk.
+**Ingen flytter den dagen byen åpner.** Dagens fjorten blir i den gamle byen. De første timene og tyven i byen er bygd rundt dem. Mørkvard får sine egne folk.
 
 | Hva                        | Hva skjer                                                                                                       |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Penger, sekk, nivå, skatter| Ingenting. Banken og prisene er de samme i begge byene                                                          |
 | Ferdige oppdrag og funn    | Ingenting. Klokkene og flammene blir stående, og er nå inne i byen                                              |
-| Nye elever                 | Begynner som før. «Følg lyset til Lyktestad» kommer som mål etter Haugkallen, men alle kan gå dit når de vil   |
+| Nye elever                 | Begynner som før. «Følg lyset til Mørkvard» kommer som mål etter Haugkallen, men alle kan gå dit når de vil   |
 | Elever som er lenger       | Får det nye målet med en gang                                                                                   |
 | Tomter der byen kommer     | Flyttes av tjeneren til nærmeste ledige sted, med hus, møbler og kasse. Eleven får beskjed og en gave            |
 | Den som logget ut der      | Våkner ved porten                                                                                               |
@@ -142,7 +142,7 @@ Hvert steg kan legges ut alene.
 3. **Rydd i koden.** I dag regner 46 filer med at det bare finnes én by, og at den er rund og ligger midt på kartet. Spillet skal se helt likt ut etterpå.
 4. **Byen i grått.** Gater, høyder, murer og enkle hus, bare synlig med `?by=ny` når du spiller alene. Du går rundt og sier hva som er for stort, trangt eller kjedelig. Farten måles.
    **Bygd 31.12.2026** (`regler/nyby.ts` og `scene/nyby.ts`): `?by=ny` viser den, `&natt` begynner om kvelden, og `&hus=ekte` bytter til husene fra Byen, som er like tunge som ferdige hus. Ingenting lagres, og tjeneren er ikke med. 184 hus, 52 åpne.
-   Målt i sky-økt på Vanlig, verste retning: 279 000 trekanter på Torget med ekte hus, mot 391 000 på torget i Byen, og omtrent like mange tegnekall. Lyktestad mangler folk og boder, som kommer oppå. En ekte Chromebook er ikke prøvd ennå.
+   Målt i sky-økt på Vanlig, verste retning: 279 000 trekanter på Torget med ekte hus, mot 391 000 på torget i Byen, og omtrent like mange tegnekall. Mørkvard mangler folk og boder, som kommer oppå. En ekte Chromebook er ikke prøvd ennå.
    **Torget pyntet 31.12.2026** (`scene/nybytorg.ts`): husene på Torget har puss, bindingsverk, vinduer og takstein, markedet har to åpne haller med boder, og vertshuset har bord utenfor. Folk og tjenester (salg, bank, verksteder) er ikke med, for de hører til steg 3.
    **I landet for alle 31.12.2026** (etter ja fra Eirik): byen står der uten `?by=ny`. Alle seks bydelene er pyntet. Den bygges litt av gangen når du nærmer deg, og langveisfra tegnes bare tårnet. Står du eller sekken din i et hus fra en gammel lagring, flyttes dere ut i gata, og gamle tomter der byen står, flyttes. Portene er åpne, og det finnes ingen dører du kan bli stengt inne bak.
    **Tjenester 31.12.2026** (`scene/nybytjenester.ts`): bank og gryte på Torget, to markedshaller, og smie, ovn og arbeidsbenk i Smiene, med folk og skilt. Det gamle vertshuset, kartrommet, tomtekontoret og skyssen har bare Klokkeheim.
@@ -158,7 +158,7 @@ Hvert steg kan legges ut alene.
 - **Terrenget bytter for alle på én gang.** Tjeneren bruker de samme høydene for monstre og tomter. Derfor virker `?by=ny` bare alene. En endring i `regler/` på `main` legger ut tjeneren av seg selv, så byen må ikke slås på der før dere sier ja.
 - **Funnene:** De tre klokkene (`-4,1`) og De fire flammene (`-4,2`) skal beholde id og plass. Røyksignalet (`-5,2`) ligger like ved vestporten. En test må sjekke at alle andre funn, reir, huler og leirer er uendret.
 - **Tomtene:** `klosser` følger tomta, men `bygg` har plass i verden og må flyttes like langt. Høydene regnes ut på nytt. Flyttingen skjer én gang, og en gammel kopi i nettleseren må ikke overstyre den.
-- **Fart:** Byen bygges som én `Klynge` per bydel, laget først når du nærmer deg. Bare den nærmeste får folk og møbler. Kravet er at ingen plass i Lyktestad er tyngre på Enkel enn torget er i dag. Mål dagens torg først, med `?fart` på en ekte Chromebook. `syn.mur` og `Klynge` deler i dag opp rundt (0, 0) og må få et midtpunkt.
+- **Fart:** Byen bygges som én `Klynge` per bydel, laget først når du nærmer deg. Bare den nærmeste får folk og møbler. Kravet er at ingen plass i Mørkvard er tyngre på Enkel enn torget er i dag. Mål dagens torg først, med `?fart` på en ekte Chromebook. `syn.mur` og `Klynge` deler i dag opp rundt (0, 0) og må få et midtpunkt.
 - **Det gamle torget:** Alle stedene står i `TORGET` øverst i `scene/by.ts`, som vinkel og avstand fra midten. Markedshuset, de tre verkstedene og klesbutikken tegnes i `scene/torgdeler.ts`. `torget.test.ts` blir rød hvis noe står for trangt.
 - **Veivisning:** `finnSti` stopper etter 4000 ruter og går gjennom hele lista for hvert steg. I en by på denne størrelsen trengs faste punkter i gatekryssene. `forbiMuren` må forstå en mur som ikke er rund.
 - **Underbyen:** En `Plan` har én inngang i dag. Den må kunne ha flere, og huske hvor du kom fra.

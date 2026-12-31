@@ -1,4 +1,4 @@
-// Prøvebyen: Lyktestad i grått. Bare synlig med ?by=ny i adressen, når du spiller alene. Uten den er `NYBY.paa`
+// Prøvebyen: Mørkvard i grått. Bare synlig med ?by=ny i adressen, når du spiller alene. Uten den er `NYBY.paa`
 // usann, og da er landet akkurat som før, også hos tjeneren. Planen står i docs/eventyrmarka/PLAN-byen.md.
 // Alt her er i meter fra midten av byen: x mot øst og z mot sør.
 
@@ -400,6 +400,8 @@ export type Byhus = {
     navn?: string;
     /** Et lyktehus: smalt og høyt, med så mange etasjer og et lyktrom på taket. */
     lykt?: number;
+    /** Kongens katedral i enden av gata. */
+    katedral?: boolean;
 };
 
 /* ---------- Torget: ringen av lyktehus, og galleriet foran dem ---------- */
@@ -427,7 +429,8 @@ export const GALLERITRAPPER: P2[] = [
     [1.12, 0.84],
 ];
 /** Fire slanke tårn som Hjertelykta henger i. */
-export const LYKTETAARN = [0.62, 1.78, 3.68, 5.3];
+export const LYKTETAARN = [0.62, 1.78, 3.68];
+export const KATEDRAL = { a: 5.24, r: 42, l: 21, b: 20 };
 /** Buene med hus mellom gatene: fra og til vinkel, og bredden på husene i radianer. Navn gir et sted. */
 const RINGEN: [number, number, string?][] = [
     [2.36, 2.7, 'Banken'],
@@ -437,9 +440,6 @@ const RINGEN: [number, number, string?][] = [
     [3.71, 3.9],
     [3.91, 4.08],
     [4.09, 4.27],
-    [5.0, 5.17],
-    [5.18, 5.35],
-    [5.36, 5.48],
     [-0.23, -0.06],
     [-0.05, 0.11],
     [0.45, 0.63],
@@ -505,7 +505,20 @@ const lyktehusene = () => {
             navn
         )
     );
-    [4.38, 4.55, 4.72, 4.89].forEach((a, k) => i(a, 54, 8.6, 9, 6 + ((k * 3) % 4)));
+    // Katedralen står midt imot porten, så den lukker gata.
+    const [kx, kz] = paaTorget(KATEDRAL.a, KATEDRAL.r + KATEDRAL.b / 2);
+    ut.push({
+        x: kx,
+        z: kz,
+        r: KATEDRAL.a + Math.PI,
+        l: KATEDRAL.l,
+        b: KATEDRAL.b,
+        h: 21,
+        aapen: false,
+        lykt: 1,
+        katedral: true,
+    });
+    [4.38, 4.55, 4.72].forEach((a, k) => i(a, 54, 8.6, 9, 6 + ((k * 3) % 4)));
     // Også de andre gatene ut fra torget begynner mellom lyktehus, så torget er lukket mot himmelen.
     rekke(PARADEN[1], PARADEN[2], 11, 9, 6);
     rekke([6, 94], [-46, 100], 14, 8, 0);
@@ -618,6 +631,15 @@ export const byhusene = (elv: (x: number, z: number) => number): Byhus[] => {
     return (husene = ut);
 };
 
+/** Skogen er hogd foran østporten, så du ser steinkongene og gata bak dem når du kommer. */
+const foranPorten = (x: number, z: number) => {
+    const p = PORTER[0],
+        dx = x - p.x,
+        dz = z - p.z,
+        ut = dx * Math.sin(p.r) + dz * Math.cos(p.r),
+        side = Math.abs(dx * Math.cos(p.r) - dz * Math.sin(p.r));
+    return ut > 0 && ut < 48 && side < 26;
+};
 /** Er punktet i verden opptatt av byen, så ingen trær eller steiner kan stå der? I Hagene er det plass til noen. */
 export const nybyOpptatt = (
     wx: number,
@@ -628,6 +650,7 @@ export const nybyOpptatt = (
     const x = wx - BYMIDT.x,
         z = wz - BYMIDT.z,
         ute = utenfor(x, z);
+    if (foranPorten(x, z)) return true;
     if (ute > 6 + kant) return false;
     if (ute > -7 || bydelVed(x, z) !== 'hagene') return true;
     return (

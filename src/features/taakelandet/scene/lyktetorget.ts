@@ -1,5 +1,5 @@
-// Torget og Paradegata i Lyktestad: Hjertelykta som henger i kjettinger over torget, galleriet i andre etasje,
-// steinkjempene ved porten, lyktesnorene, og de små lyktene som stiger mot himmelen.
+// Torget og hovedgata i den gamle vampyrbyen: kongens krone som henger i kjettinger over torget, statuen som er veltet,
+// galleriet i andre etasje, porten med steinkongene, og sporene etter kampen. Folk har tent lys og hengt opp faner.
 // Hvor alt står, bestemmes i regler/nyby.ts.
 
 import * as T from 'three';
@@ -8,6 +8,7 @@ import {
     BYMIDT,
     GALLERI,
     GALLERITRAPPER,
+    KATEDRAL,
     LYKTETAARN,
     PARADEN,
     PORTER,
@@ -19,18 +20,22 @@ import { lagTilfeldig } from '../regler/tall';
 import { felles, ny, undertak, type Bygg } from './bygg';
 import { ball, dreid, stang } from './former';
 import { heng, type V3 } from './hus';
-import { GLASS, blaastGlass, kloss4, papirlykt } from './lyktehus';
+import { Ildsted } from './ild';
+import { GLASS, blaastGlass, fane, gargoyle, kloss4, papirlykt, vinge } from './lyktehus';
 
-const STEIN = '#a8a0b0',
-    LYS = '#b9ad9c',
-    MORK = '#7a7286',
-    TRE = '#3a2a2c',
-    KOBBER = '%#3f8a80',
-    MESSING = '%#c79a4b',
-    JERN = '%#2c2a33',
-    ALLE = [...GLASS.gull, ...GLASS.gull, GLASS.rose[0], GLASS.sjo[0], GLASS.fiol[0]];
-/** Midten av Hjertelykta over torget. */
-const HJERTE = 20;
+const STEIN = '#928b98',
+    LYS = '#958d92',
+    MORK = '#6a6474',
+    TRE = '#33262a',
+    PLANKE = '#c08c55',
+    SKIFER = '#2f323d',
+    JERN = '%#24232b',
+    RUST = '%#5a3a2c',
+    GULL = '%#a8823f',
+    FLAMME = '*#f0a830',
+    ALLE = GLASS.gull;
+/** Midten av krona over torget. */
+const KRONE = 20;
 
 type Glo = { x: number; y: number; z: number; f: string };
 export class Lyktetorget {
@@ -40,9 +45,10 @@ export class Lyktetorget {
     readonly glo: Glo[] = [];
     /** De to største lyktene. De har et stort skinn som synes langveisfra. */
     readonly store: { p: T.Vector3; s: number }[] = [];
-    private ringer: T.Mesh[] = [];
+    /** Ild som brenner, i verden. */
+    readonly baal: Ildsted[] = [];
     private skaar: T.Mesh;
-    private himmellykter: T.Points;
+    private flaggermus: T.InstancedMesh;
     private bakke: (x: number, z: number) => number;
     private vegger: Vegg[];
     private flater: Flate[];
@@ -70,7 +76,7 @@ export class Lyktetorget {
         this.porten();
         this.hjertelykta();
         this.skaar = this.lysskaar();
-        this.himmellykter = this.stigende();
+        this.flaggermus = this.flaggermusene();
     }
     private modell(b: Bygg, skygge = true) {
         const g = blaastGlass(b.geo(0));
@@ -111,7 +117,7 @@ export class Lyktetorget {
     }
 
     /* ---------- bakken ---------- */
-    /** Mønsteret i steinen: en sol med lysende årer rundt midten. */
+    /** Mønsteret i steinen: store heller i mørk stein, med en rød stjerne som er slitt av tusen føtter. */
     private dekke() {
         const b = ny(),
             y = this.y0 + 0.05,
@@ -150,7 +156,7 @@ export class Lyktetorget {
             N = 48,
             v = (Math.PI * 2) / N,
             BAAND = [0.01, 3.2, 6, 9, 12, 13, 16.5, 20, 23.5, 27, 28, 31, 34.5, 39.4],
-            FARGER = ['#a49a92', '#7d7684', '#958c8a', '#6f6877'];
+            FARGER = ['#8a8286', '#6f6a74', '#7d7678', '#645f6b'];
         for (let i = 1; i < BAAND.length; i++) {
             const tynn = BAAND[i] - BAAND[i - 1] < 1.2;
             for (let k = 0; k < N; k++)
@@ -159,31 +165,23 @@ export class Lyktetorget {
                     BAAND[i],
                     k * v,
                     (k + 1) * v,
-                    tynn ? '#4b4656' : FARGER[(k + i * (i % 2 ? 1 : 3)) % 4]
+                    tynn ? '#403c48' : FARGER[(k + i * (i % 2 ? 1 : 3)) % 4]
                 );
         }
-        // Strålene i sola, og to ringer av lys.
         for (let k = 0; k < 16; k++) {
-            const a = (k / 16) * Math.PI * 2,
-                lang = k % 2 ? 11 : 26;
-            sektor(3.4, lang, a - 0.1, a + 0.1, k % 2 ? '#3f7f86' : '#b8863c', 0.012, true);
+            // Noen av strålene mangler. Steinen er brutt opp og båret bort.
+            if (k % 7 === 3) continue;
+            const a = (k / 16) * Math.PI * 2;
             sektor(
-                3.4,
-                lang * 0.93,
-                a - 0.022,
-                a + 0.022,
-                k % 2 ? '*#1c7f86' : '*#a8620e',
-                0.024,
+                4.6,
+                k % 2 ? 11 : 26,
+                a - 0.1,
+                a + 0.1,
+                k % 2 ? '#5a4a50' : '#7a3a3a',
+                0.012,
                 true
             );
         }
-        for (const [r, f] of [
-            [3.2, '*#a8620e'],
-            [12.4, '*#8f5410'],
-            [27.4, '*#8f5410'],
-        ] as const)
-            for (let k = 0; k < N; k++)
-                if (r < 5 || k % 4) sektor(r, r + 0.2, k * v, (k + 1) * v, f, 0.02);
         const m = this.modell(b, false);
         m.receiveShadow = true;
         this.flater.push({
@@ -196,7 +194,7 @@ export class Lyktetorget {
             rund: true,
         });
     }
-    /** Paradegata: store heller, og en renne av lys i midten som leder fra porten og inn til torget. */
+    /** Hovedgata: slitte heller, og en rød løper av stein som leder fra porten og rett mot krona. */
     private gata() {
         const b = ny(),
             [, a, c] = PARADEN,
@@ -220,32 +218,177 @@ export class Lyktetorget {
                 const q = (t - 3) * 1.5;
                 helle(s + (t % 2) * 0.55, q, 1.25, 1.44, FARGER[Math.floor(this.r() * 4)], 0.07);
             }
-            if (s > -3) helle(s, 0, 1.32, 0.26, '*#c8791a', 0.1);
+            // En rød løper av stein, rett mot krona. Mange heller mangler.
+            if (s > -3 && this.r() > 0.22)
+                helle(s, 0, 1.3, 2.1, i % 3 ? '#a04444' : '#8a3a40', 0.1);
             for (const k of [-1, 1]) helle(s, k * 5.5, 1.32, 0.5, MORK, 0.14);
         }
         this.modell(b, false);
-        // Snorer med lykter på kryss og tvers over gata, høyt nok til å se under dem.
+        // Kjettinger over gata med jernlykter, og hvitløk som folk har hengt opp for sikkerhets skyld.
         const sn = ny();
-        for (let s = 14, i = 0; s < lang - 2; s += 8.5, i++) {
-            const h = 8.6 + (i % 3) * 0.9,
+        for (let s = 16, i = 0; s < lang - 4; s += 13, i++) {
+            const h = 8.4 + (i % 3) * 1.1,
                 k = i % 2 ? 1 : -1,
-                [x0, z0] = P(s - 2.5, -6.2 * k),
-                [x1, z1] = P(s + 2.5, 6.2 * k);
-            this.snor(
-                sn,
-                [x0, this.bakke(x0, z0) + h, z0],
-                [x1, this.bakke(x1, z1) + h, z1],
-                1.5,
-                6,
-                0.62
-            );
-            // Et ekte lys under hver snor.
-            const [mx, mz] = P(s, 0);
-            this.lykter.push(new T.Vector3(mx + BYMIDT.x, this.bakke(mx, mz) + 5, mz + BYMIDT.z));
+                [x0, z0] = P(s - 1.5, -6.2 * k),
+                [x1, z1] = P(s + 1.5, 6.2 * k),
+                A: V3 = [x0, this.bakke(x0, z0) + h, z0],
+                C: V3 = [x1, this.bakke(x1, z1) + h, z1];
+            this.snor(sn, A, C, 1.6, i % 2 ? 3 : 1, 0.95);
+            this.hvitlok(sn, [A[0], A[1] - 2.6, A[2]], [C[0], C[1] - 2.2, C[2]]);
         }
         this.modell(sn, false);
+        // Ildfat langs husene. Lyset på bakken viser veien inn.
+        const il = ny();
+        for (let s = 7, i = 0; s < lang - 4; s += 15, i++) {
+            const [x, z] = P(s, (i % 2 ? 1 : -1) * 4.7);
+            this.ildfat(il, x, z, 0.62);
+        }
+        // Sperringer av spisse stokker, dyttet til side etter kampen, og kister ingen vil ha i kjelleren.
+        for (const [s, side, slag] of [
+            [16, 1, 0],
+            [33, -1, 1],
+            [47, 1, 1],
+            [66, 1, 0],
+            [79, -1, 1],
+            [99, -1, 0],
+            [112, 1, 1],
+        ]) {
+            const [x, z] = P(s, side * 4.5);
+            if (slag) this.kiste(il, x, z, r + side * 0.12, s % 2 === 1);
+            else this.sperring(il, x, z, r + side * 0.1);
+        }
+        this.modell(il);
     }
-    /** En snor med lykter i alle farger. */
+    /** Et fat av jern på en fot, med ekte ild. */
+    private ildfat(b: Bygg, x: number, z: number, s: number, y = this.bakke(x, z)) {
+        b.kjegle(s * 0.75, 0.5, 6, MORK, x, y + 0.2, z);
+        b.ror(0.11, 0.15, 1.3, 5, JERN, x, y + 0.7, z);
+        b.ror(s, s * 0.45, 0.42, 8, JERN, x, y + 1.45, z);
+        b.ror(s * 0.86, s * 0.86, 0.08, 8, GLASS.gull[2], x, y + 1.63, z);
+        for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            b.kjegle(0.08, 0.5, 4, JERN, x + Math.sin(a) * s, y + 1.85, z + Math.cos(a) * s);
+        }
+        this.baal.push(new Ildsted(x + BYMIDT.x, y + 2, z + BYMIDT.z, 0.55 + s * 0.5, 0.34));
+        this.glo.push({ x, y: y + 2.1, z, f: GLASS.gull[1] });
+        this.vegg(x, z, s * 1.7, s * 1.7, 0, y - 0.5, y + 1.7, { rund: true });
+    }
+    private hvitlok(b: Bygg, a: V3, c: V3) {
+        let f = a;
+        for (let i = 1; i <= 9; i++) {
+            const p = heng(a, c, 1.2, i / 9);
+            stang(b, f, p, 0.035, 0.035, '#8a7a58', 3);
+            f = p;
+            if (i === 9) break;
+            for (const d of [0, 0.24])
+                ball(
+                    b,
+                    0.17 - d * 0.15,
+                    '#e4dccb',
+                    p[0] + d * 0.4,
+                    p[1] - 0.14 - d,
+                    p[2],
+                    0,
+                    0,
+                    0,
+                    1,
+                    0
+                );
+        }
+    }
+    /** En sekskantet kiste. I de åpne har folk plantet roser. */
+    private kiste(
+        b: Bygg,
+        x: number,
+        z: number,
+        r: number,
+        roser: boolean,
+        y = this.bakke(x, z) + 0.07
+    ) {
+        const c = Math.cos(r),
+            s = Math.sin(r),
+            P = (dx: number, dz: number): [number, number] => [
+                x + dx * c + dz * s,
+                z - dx * s + dz * c,
+            ],
+            HJORNER: [number, number][] = [
+                [-0.36, -1.1],
+                [0.36, -1.1],
+                [0.6, -0.45],
+                [0.33, 1.15],
+                [-0.33, 1.15],
+                [-0.6, -0.45],
+            ];
+        for (let i = 0; i < 6; i++) {
+            const [a, e] = [HJORNER[i], HJORNER[(i + 1) % 6]],
+                [m, n] = P((a[0] + e[0]) / 2, (a[1] + e[1]) / 2);
+            b.boks(
+                0.1,
+                0.62,
+                Math.hypot(e[0] - a[0], e[1] - a[1]) + 0.08,
+                TRE,
+                m,
+                y + 0.31,
+                n,
+                0,
+                r + Math.atan2(e[0] - a[0], e[1] - a[1])
+            );
+        }
+        b.boks(0.72, 0.1, 2.2, roser ? '#33402f' : '#5a2430', x, y + (roser ? 0.5 : 0.12), z, 0, r);
+        if (roser)
+            for (let i = 0; i < 11; i++) {
+                const [m, n] = P((this.r() - 0.5) * 0.7, (i / 10 - 0.5) * 1.9);
+                ball(
+                    b,
+                    0.15,
+                    i % 3 ? '#a8323c' : '#4a6a3e',
+                    m,
+                    y + 0.62 + this.r() * 0.2,
+                    n,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0
+                );
+            }
+        else {
+            // Lokket er vippet av og ligger på skrå.
+            const [m, n] = P(0.95, 0.1);
+            b.boks(0.9, 0.08, 2.25, '#4a3436', m, y + 0.34, n, 0, r + 0.1, -0.62);
+        }
+        this.vegg(x, z, 1.2, 2.4, r, y - 0.4, y + 0.55);
+    }
+    private sperring(b: Bygg, x: number, z: number, r: number) {
+        const y = this.bakke(x, z),
+            c = Math.cos(r),
+            s = Math.sin(r);
+        stang(
+            b,
+            [x - s * 1.7, y + 0.65, z - c * 1.7],
+            [x + s * 1.7, y + 0.65, z + c * 1.7],
+            0.15,
+            0.15,
+            PLANKE,
+            5
+        );
+        for (let i = 0; i < 7; i++) {
+            const t = (i / 6 - 0.5) * 3,
+                k = i % 2 ? 1 : -1,
+                [m, n] = [x + s * t, z + c * t];
+            stang(
+                b,
+                [m - c * k * 0.65, y, n + s * k * 0.65],
+                [m + c * k * 0.55, y + 1.6, n - s * k * 0.55],
+                0.1,
+                0.02,
+                i % 3 ? PLANKE : TRE,
+                4
+            );
+        }
+        this.vegg(x, z, 1, 3.5, r, y - 0.4, y + 1.1);
+    }
+    /** En kjetting med jernlykter. */
     private snor(
         b: Bygg,
         a: V3,
@@ -258,7 +401,7 @@ export class Lyktetorget {
         let f = a;
         for (let i = 1; i <= n + 1; i++) {
             const p = heng(a, c, sig, i / (n + 1));
-            stang(b, f, p, 0.025, 0.025, JERN, 3);
+            stang(b, f, p, 0.05, 0.05, JERN, 3);
             f = p;
             if (i > n) break;
             const farge = farger[Math.floor(this.r() * farger.length)];
@@ -267,56 +410,59 @@ export class Lyktetorget {
         }
     }
 
-    /** Åtte trær med lykter i greinene, i runde kasser med benk rundt. De deler torget i en åpen midte og en gang rundt. */
+    /** Døde trær i kasser av stein. Noen har hengt en lykt eller to i greinene, og plantet roser under. */
     private lyktetraer() {
         const b = ny(),
             r = this.r;
-        for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2 + 0.36,
-                [x, z] = paaTorget(a, 22),
-                y = this.y0,
-                f = [GLASS.gull, GLASS.rose, GLASS.sjo, GLASS.fiol][i % 4];
-            b.ror(1.7, 1.8, 0.55, 12, STEIN, x, y + 0.27, z);
-            b.ror(1.95, 1.95, 0.12, 12, TRE, x, y + 0.55, z);
-            b.ror(1.35, 1.35, 0.14, 12, '#3f5a3c', x, y + 0.62, z);
+        for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2 + 0.62,
+                [x, z] = paaTorget(a, 23),
+                y = this.y0;
+            b.ror(1.7, 1.85, 0.55, 8, STEIN, x, y + 0.27, z);
+            b.ror(1.4, 1.4, 0.14, 8, '#33402f', x, y + 0.56, z);
             for (let k = 0; k < 9; k++) {
                 const q = r() * 6.3;
-                b.boks(
-                    0.16,
-                    0.24,
-                    0.16,
-                    f[k % 3],
-                    x + Math.sin(q) * 1.05,
-                    y + 0.78,
-                    z + Math.cos(q) * 1.05,
+                ball(
+                    b,
+                    0.17,
+                    k % 3 ? '#a8323c' : '#4a6a3e',
+                    x + Math.sin(q) * 1.1,
+                    y + 0.72,
+                    z + Math.cos(q) * 1.1,
                     0,
-                    q
+                    0,
+                    0,
+                    1,
+                    0
                 );
             }
-            // Mørk, vridd stamme og greiner som bøyer seg ut under lyktene.
-            stang(b, [x, y + 0.5, z], [x + 0.15, y + 2.4, z - 0.1], 0.34, 0.22, TRE, 6);
-            stang(b, [x + 0.15, y + 2.4, z - 0.1], [x - 0.1, y + 4.2, z + 0.1], 0.23, 0.15, TRE, 6);
+            const m: V3 = [x + 0.35, y + 2.6, z - 0.25],
+                t: V3 = [x - 0.25, y + 4.6, z + 0.3];
+            stang(b, [x, y + 0.4, z], m, 0.42, 0.26, TRE, 6);
+            stang(b, m, t, 0.27, 0.16, TRE, 6);
             for (let k = 0; k < 8; k++) {
-                const q = (k / 8) * Math.PI * 2 + r() * 0.5,
-                    ut = 1.5 + r() * 0.9,
-                    h = 3.3 + (k % 3) * 0.75,
+                const q = (k / 8) * Math.PI * 2 + r(),
+                    ut = 1.4 + r() * 1.3,
+                    fra: V3 = k % 2 ? m : t,
                     p: V3 = [
-                        x + Math.sin(q) * ut * 0.65,
-                        y + h + 0.95,
-                        z + Math.cos(q) * ut * 0.65,
+                        fra[0] + Math.sin(q) * ut * 0.6,
+                        fra[1] + 0.7 + r() * 0.5,
+                        fra[2] + Math.cos(q) * ut * 0.6,
                     ],
                     e: V3 = [
-                        x + Math.sin(q) * ut * 1.15,
-                        y + h + 0.75,
-                        z + Math.cos(q) * ut * 1.15,
+                        fra[0] + Math.sin(q + 0.3) * ut * 1.2,
+                        p[1] + 0.2 + r() * 1.1,
+                        fra[2] + Math.cos(q + 0.3) * ut * 1.2,
                     ];
-                stang(b, [x, y + h - 0.6, z], p, 0.12, 0.07, TRE, 4);
-                stang(b, p, e, 0.07, 0.03, TRE, 4);
-                papirlykt(b, e[0], e[1], e[2], 0.52, f[k % 3]);
+                stang(b, fra, p, 0.14, 0.08, TRE, 4);
+                stang(b, p, e, 0.08, 0.02, TRE, 4);
+                if (k % 4 === i % 4) {
+                    papirlykt(b, p[0], p[1] - 0.05, p[2], 0.6, GLASS.gull[1]);
+                    this.lys(p[0], p[1] - 0.6, p[2], GLASS.gull[1], k < 4);
+                }
             }
-            this.lys(x, y + 3.6, z, f[0], true);
             this.vegg(x, z, 3.6, 3.6, 0, y - 0.5, y + 0.6, { rund: true });
-            this.vegg(x, z, 0.7, 0.7, 0, y, y + 4, { rund: true });
+            this.vegg(x, z, 0.8, 0.8, 0, y, y + 4, { rund: true });
         }
         this.modell(b);
     }
@@ -348,7 +494,7 @@ export class Lyktetorget {
             const [bx, bz] = paaTorget(a1, inn + 0.1),
                 bi = 2 * inn * Math.tan(v / 2) + 0.06;
             b.boks(bi, 0.6, 0.5, STEIN, bx, y - 0.35, bz, 0, a1);
-            b.boks(bi, 0.12, 0.6, MESSING, bx, y - 0.02, bz, 0, a1);
+            b.boks(bi, 0.12, 0.6, RUST, bx, y - 0.02, bz, 0, a1);
             this.flate(x, z, y, bred, ut - inn, a1);
             const trapp = GALLERITRAPPER.some(([, t], k) => {
                 const ret = Math.sign(t - GALLERITRAPPER[k][0]),
@@ -440,7 +586,7 @@ export class Lyktetorget {
                     z = z0 - ux * s * (bred / 2 + 0.3) - uz * 0.3;
                 b.ror(0.16, 0.22, 1.9, 6, STEIN, x, this.y0 + 0.95, z);
                 b.boks(0.5, 0.7, 0.5, GLASS.gull[1], x, this.y0 + 2.25, z, 0, r);
-                b.kjegle(0.5, 0.45, 4, KOBBER, x, this.y0 + 2.8, z, 0, r + Math.PI / 4);
+                b.kjegle(0.5, 0.45, 4, SKIFER, x, this.y0 + 2.8, z, 0, r + Math.PI / 4);
                 this.vegg(x, z, 0.4, 0.4, r, this.y0, this.y0 + 2.6);
                 this.lys(x, this.y0 + 2.3, z, GLASS.gull[1], true);
             }
@@ -449,188 +595,326 @@ export class Lyktetorget {
 
     /* ---------- det som henger over torget ---------- */
     private topper: V3[] = [];
+    /** Tre tårn holder kjettingene. Det fjerde festet er selve katedralen, og den kjettingen er røket. */
     private taarnene() {
         const b = ny();
         for (const [i, a] of LYKTETAARN.entries()) {
             const [x, z] = paaTorget(a, 51.5),
-                h = 31 + (i % 2) * 4,
-                g = this.bakke(x, z) - 1;
-            kloss4(b, [5.4, 5.4], [3.2, 3.2], h, i % 2 ? '#5d5a78' : '#6b5a6c', x, g, z, a);
-            for (const t of [0.42, 0.62, 0.82]) {
-                const w = 5.4 - 2.2 * t;
-                b.boks(w + 0.5, 0.45, w + 0.5, MESSING, x, g + h * t, z, 0, a);
-                for (let k = 0; k < 4; k++) {
-                    const q = a + (k * Math.PI) / 2;
-                    b.boks(
-                        0.8,
-                        2.6,
-                        0.2,
-                        GLASS.gull[k % 3],
-                        x + Math.sin(q) * (w / 2 - 0.08),
-                        g + h * t + 2.6,
-                        z + Math.cos(q) * (w / 2 - 0.08),
-                        0,
-                        q
-                    );
-                }
-            }
-            const y = g + h;
-            b.boks(4.6, 0.5, 4.6, MESSING, x, y, z, 0, a);
-            b.boks(
-                3,
-                3.6,
-                3,
-                [GLASS.sjo, GLASS.rose, GLASS.fiol, GLASS.gull][i][0],
-                x,
-                y + 2,
-                z,
-                0,
-                a
-            );
+                h = 31 + (i % 2) * 5,
+                g = this.bakke(x, z) - 1,
+                y = g + h;
+            kloss4(b, [5.8, 5.8], [3.6, 3.6], h, i % 2 ? '#5c5866' : '#655a62', x, g, z, a);
             for (const p of [-1, 1])
-                for (const q of [-1, 1])
-                    b.boks(
-                        0.34,
+                for (const q of [-1, 1]) {
+                    const dx = p * Math.cos(a) + q * Math.sin(a),
+                        dz = q * Math.cos(a) - p * Math.sin(a);
+                    stang(
+                        b,
+                        [x + dx * 3, g, z + dz * 3],
+                        [x + dx * 1.9, y, z + dz * 1.9],
+                        0.55,
+                        0.4,
+                        MORK,
+                        4
+                    );
+                    kloss4(
+                        b,
+                        [1, 1],
+                        [0.05, 0.05],
                         3.6,
-                        0.34,
-                        TRE,
-                        x + (p * Math.cos(a) + q * Math.sin(a)) * 1.5,
-                        y + 2,
-                        z + (q * Math.cos(a) - p * Math.sin(a)) * 1.5,
-                        0,
+                        SKIFER,
+                        x + dx * 1.95,
+                        y,
+                        z + dz * 1.95,
                         a
                     );
-            kloss4(b, [5.6, 5.6], [2, 2], 2, KOBBER, x, y + 3.8, z, a);
-            kloss4(b, [2, 2], [0.1, 0.1], 6.5, KOBBER, x, y + 5.8, z, a);
-            // Armen kjettingen henger i.
-            const [ax, az] = paaTorget(a, 48.5);
-            stang(b, [x, y - 1.5, z], [ax, y - 0.3, az], 0.4, 0.28, TRE, 6);
-            this.topper.push([ax, y - 0.4, az]);
-            this.lys(x, y + 2, z, GLASS.gull[1]);
+                }
+            for (const t of [0.4, 0.62, 0.84]) {
+                const w = 5.8 - 2.2 * t;
+                b.boks(w + 0.5, 0.5, w + 0.5, MORK, x, g + h * t, z, 0, a);
+                for (let k = 0; k < 4; k++) {
+                    const q = a + (k * Math.PI) / 2,
+                        px = x + Math.sin(q) * (w / 2 - 0.05),
+                        pz = z + Math.cos(q) * (w / 2 - 0.05),
+                        f = (k + i + Math.round(t * 5)) % 3 === 0 ? GLASS.gull[1] : '#15151c';
+                    b.boks(0.8, 2.2, 0.2, f, px, g + h * t + 2.2, pz, 0, q);
+                    b.boks(0.57, 0.57, 0.2, f, px, g + h * t + 3.3, pz, 0, q, Math.PI / 4);
+                }
+            }
+            b.boks(4.8, 0.6, 4.8, MORK, x, y, z, 0, a);
+            kloss4(b, [4.6, 4.6], [0.1, 0.1], 13, SKIFER, x, y + 0.3, z, a);
+            b.kjegle(0.2, 2.4, 4, JERN, x, y + 14, z);
+            const [ax, az] = paaTorget(a, 48.2);
+            gargoyle(b, ax, y - 1.2, az, a + Math.PI, 2);
+            this.topper.push([ax, y - 0.6, az]);
         }
         this.modell(b);
     }
-    /** Et stort glasshjerte i en ramme av messing. To ringer med lykter går sakte rundt det. */
+    private kjetting(b: Bygg, a: V3, c: V3, sig: number, n: number) {
+        let f = a;
+        for (let i = 1; i <= n; i++) {
+            const q = heng(a, c, sig, i / n);
+            stang(b, f, q, i % 2 ? 0.26 : 0.12, i % 2 ? 0.26 : 0.12, JERN, 4);
+            f = q;
+        }
+    }
+    /** Kongens krone, stor som et hus. Den henger skjevt, for en av kjettingene røk. Nå brenner lysene til folket på den. */
     private hjertelykta() {
         const b = ny(),
             { x, z } = TORG,
-            y = this.y0 + HJERTE,
-            // Radius og høyde i glasset, nedenfra og opp.
-            PROFIL: [number, number][] = [
-                [1.1, -6.2],
-                [3.6, -3.6],
-                [4.9, -0.2],
-                [4.5, 2.8],
-                [2.9, 5],
-            ],
-            N = 10,
-            G = [...GLASS.gull, GLASS.gull[0], GLASS.rose[1], GLASS.rose[0], GLASS.gull[1]];
-        const p = (a: number, r: number, h: number): V3 => [
-            x + Math.sin(a) * r,
-            y + h,
-            z + Math.cos(a) * r,
-        ];
-        for (let i = 1; i < PROFIL.length; i++)
-            for (let k = 0; k < N; k++) {
-                const a0 = (k / N) * Math.PI * 2,
-                    a1 = ((k + 1) / N) * Math.PI * 2,
-                    [r0, h0] = PROFIL[i - 1],
-                    [r1, h1] = PROFIL[i],
-                    q = [p(a0, r0, h0), p(a1, r0, h0), p(a1, r1, h1), p(a0, r1, h1)],
-                    g = new T.BufferGeometry();
-                g.setAttribute(
-                    'position',
-                    new T.Float32BufferAttribute(
-                        [...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]],
-                        3
-                    )
+            y = this.y0 + KRONE,
+            R = 9.5,
+            N = 24,
+            // Alt på krona er litt på skrå, lavest mot katedralen.
+            SKRAA = 0.13,
+            mot = 5.24,
+            p = (a: number, r: number, h: number): V3 => [
+                x + Math.sin(a) * r,
+                y + h - Math.cos(a - mot) * r * SKRAA,
+                z + Math.cos(a) * r,
+            ];
+        for (let k = 0; k < N; k++) {
+            const a0 = (k / N) * Math.PI * 2,
+                a1 = ((k + 1) / N) * Math.PI * 2,
+                m = (a0 + a1) / 2,
+                felt = (r0: number, h0: number, r1: number, h1: number, f: string) => {
+                    const q = [p(a0, r0, h0), p(a1, r0, h0), p(a1, r1, h1), p(a0, r1, h1)],
+                        g = new T.BufferGeometry(),
+                        t = [q[0], q[1], q[2], q[0], q[2], q[3]];
+                    g.setAttribute(
+                        'position',
+                        new T.Float32BufferAttribute([...t.flat(), ...[...t].reverse().flat()], 3)
+                    );
+                    g.computeVertexNormals();
+                    b.legg(g, f);
+                };
+            // Ringen, med kanter av gammelt gull som er slitt av.
+            felt(R - 0.5, -1.7, R, 1.3, '%#4a4038');
+            stang(
+                b,
+                p(a0, R - 0.5, -1.7),
+                p(a1, R - 0.5, -1.7),
+                0.3,
+                0.3,
+                k % 5 === 2 ? RUST : GULL,
+                5
+            );
+            stang(b, p(a0, R, 1.3), p(a1, R, 1.3), 0.26, 0.26, k % 7 === 3 ? RUST : GULL, 5);
+            // Store steiner i ringen. Noen er brutt ut.
+            if (k % 2 === 0) {
+                const [gx, gy, gz] = p(a0, R + 0.02, -0.2);
+                b.boks(1.15, 1.15, 0.5, GULL, gx, gy, gz, 0, a0, Math.PI / 4);
+                b.boks(
+                    0.8,
+                    0.8,
+                    0.7,
+                    k % 6 === 4 ? '#17151c' : '*#8c1a22',
+                    gx,
+                    gy,
+                    gz,
+                    0,
+                    a0,
+                    Math.PI / 4
                 );
-                g.computeVertexNormals();
-                b.legg(g, G[Math.floor(this.r() * G.length)]);
-                stang(b, q[0], q[3], 0.13, 0.13, JERN, 4);
-                stang(b, q[0], q[1], 0.11, 0.11, JERN, 4);
-                if (i === PROFIL.length - 1) stang(b, q[3], q[2], 0.16, 0.16, MESSING, 4);
             }
+            // Taggene: annenhver høy og lav, og tre av dem er knekt.
+            const hoy = k % 4 === 0,
+                knekt = k === 5 || k === 12 || k === 13;
+            if (k % 2 === 0) {
+                const h = knekt || k === 12 ? 1.8 : hoy ? 6.8 : 3.9,
+                    u = (Math.PI * 2) / N,
+                    w = hoy ? 0.85 : 0.6;
+                for (const s of [-1, 1]) {
+                    stang(
+                        b,
+                        p(a0 + s * u * w, R, 1.3),
+                        p(a0, R + (hoy ? 1.1 : 0.7), 1.3 + h),
+                        0.3,
+                        0.14,
+                        GULL,
+                        5
+                    );
+                }
+                stang(
+                    b,
+                    p(a0, R, 1.3),
+                    p(a0, R + (hoy ? 1.1 : 0.7), 1.3 + h),
+                    0.34,
+                    0.12,
+                    '%#4a4038',
+                    4
+                );
+                if (k !== 12) {
+                    const [tx, ty, tz] = p(a0, R + (hoy ? 1.1 : 0.7), 1.6 + h);
+                    ball(b, hoy ? 0.55 : 0.36, GULL, tx, ty, tz, 0, 0, 0, 1, 1);
+                }
+            }
+            // Stearinlys på kanten, i alle lengder, med voks som har rent.
+            for (const [q, r] of [
+                [m, R + 0.75],
+                [a0 + 0.06, R - 1.1],
+            ]) {
+                const h = 0.8 + this.r() * 1.3,
+                    [lx, ly, lz] = p(q, r, -0.2);
+                b.ror(0.5, 0.3, 0.2, 6, JERN, lx, ly, lz);
+                b.ror(0.19, 0.27, h, 6, '#e6dcc4', lx, ly + h / 2, lz);
+                b.kjegle(0.2, 0.75, 5, FLAMME, lx, ly + h + 0.42, lz);
+                if (r > R) this.lys(lx, ly + h + 0.4, lz, GLASS.gull[1]);
+            }
+        }
+        // Et kryss av bjelker inni, med en stor bolle av ild i midten.
+        for (let k = 0; k < 4; k++) {
+            const a = mot + (k * Math.PI) / 2;
+            stang(b, p(a, 0, -1), p(a, R - 0.4, -0.4), 0.34, 0.3, JERN, 5);
+        }
+        const [mx, my, mz] = p(0, 0, 0);
         dreid(
             b,
             [
-                [4.6, 0],
-                [3.1, 1],
-                [2.6, 2.2],
-                [1.1, 3],
-                [0.7, 4.6],
-                [0.25, 7.2],
-                [0, 7.4],
+                [0, -2.8],
+                [0.5, -2.3],
+                [1.4, -1.7],
+                [2.3, -0.6],
+                [2.5, 0],
             ],
             10,
-            KOBBER,
-            x,
-            y + 5,
-            z
+            JERN,
+            mx,
+            my,
+            mz
         );
-        dreid(
-            b,
-            [
-                [0, -2.6],
-                [0.35, -2],
-                [0.5, -1],
-                [1.35, 0],
-                [1.2, 0.3],
-            ],
-            8,
-            MESSING,
-            x,
-            y - 6.2,
-            z
-        );
-        // Kjettingene inn fra tårnene, og snorer med lykter ned til galleriet.
-        const feste: V3 = [x, y + 8.4, z];
-        for (const t of this.topper) {
-            let f = t;
-            for (let i = 1; i <= 14; i++) {
-                const q = heng(t, feste, 3.2, i / 14);
-                stang(b, f, q, i % 2 ? 0.2 : 0.11, i % 2 ? 0.2 : 0.11, JERN, 4);
-                f = q;
-            }
-        }
+        b.ror(2.2, 2.2, 0.1, 10, GLASS.gull[1], mx, my - 0.1, mz);
+        this.baal.push(new Ildsted(mx + BYMIDT.x, my + 0.8, mz + BYMIDT.z, 2.6, 0.7));
+        // Tre kjettinger holder. Den fjerde henger ned fra katedralen.
+        for (const [i, t] of this.topper.entries())
+            this.kjetting(b, t, p(LYKTETAARN[i], R - 0.2, 1.6), 2.4, 13);
+        const [kx, kz] = paaTorget(mot - 0.16, 41);
+        this.kjetting(b, [kx, this.y0 + 30, kz], [kx + 0.3, this.y0 + 9.5, kz + 0.2], 0, 11);
+        const ende = p(mot, R, 0.5);
+        this.kjetting(b, ende, [ende[0] + 0.6, ende[1] - 7, ende[2] + 0.4], 0, 5);
         this.modell(b);
-        const sn = ny(),
-            antall = 12;
-        for (let i = 0; i < antall; i++) {
-            const a = (i / antall) * Math.PI * 2 + 0.13,
-                [gx, gz] = paaTorget(a, 38.6),
-                [hx, hz] = paaTorget(a, 5.2);
-            this.snor(sn, [gx, this.y0 + 11, gz], [hx, y + 3.5, hz], 3, 9, 0.72);
-        }
-        this.modell(sn, false);
-        this.store.push({ p: new T.Vector3(x + BYMIDT.x, y, z + BYMIDT.z), s: 34 });
+        this.store.push({ p: new T.Vector3(x + BYMIDT.x, y + 0.5, z + BYMIDT.z), s: 30 });
         for (const [dx, dz] of [
             [0, 0],
             [9, 5],
             [-9, 5],
             [0, -10],
         ])
-            this.lykter.push(new T.Vector3(x + dx + BYMIDT.x, this.y0 + 6, z + dz + BYMIDT.z));
-        for (const [i, [r, n]] of [
-            [8.2, 10],
-            [11.4, 14],
-        ].entries()) {
-            const c = ny();
-            c.legg(new T.TorusGeometry(r, 0.13, 4, 40), MESSING, 0, 0, 0, Math.PI / 2);
-            for (let k = 0; k < n; k++) {
-                const a = (k / n) * Math.PI * 2,
-                    f = [GLASS.sjo, GLASS.rose, GLASS.fiol, GLASS.gull][(k + i) % 4][k % 3];
-                papirlykt(c, Math.sin(a) * r, 0, Math.cos(a) * r, 1.05, f);
-            }
-            const m = this.modell(c, false);
-            m.position.set(x, y + (i ? -1.4 : 1.2), z);
-            m.rotation.set(i ? 0.16 : -0.2, 0, i ? -0.12 : 0.14, 'YXZ');
-            this.ringer.push(m);
+            this.lykter.push(new T.Vector3(x + dx + BYMIDT.x, this.y0 + 7, z + dz + BYMIDT.z));
+        const [rx, rz] = paaTorget(KATEDRAL.a, KATEDRAL.r - 1);
+        this.store.push({ p: new T.Vector3(rx + BYMIDT.x, this.y0 + 15.5, rz + BYMIDT.z), s: 15 });
+        this.statuen();
+    }
+    /** Under krona sto kongen i stein. Nå er bare støvlene igjen på sokkelen, og hodet ligger på torget. */
+    private statuen() {
+        const b = ny(),
+            { x, z } = TORG,
+            y = this.y0,
+            fram = PARADEN[1],
+            r = Math.atan2(fram[0] - x, fram[1] - z);
+        for (const [w, h, o] of [
+            [6.4, 0.45, 0],
+            [5.2, 0.45, 0.45],
+            [3.8, 2.6, 0.9],
+        ])
+            b.boks(w, h, w, o ? STEIN : MORK, x, y + o + h / 2, z, 0, r);
+        b.boks(4.3, 0.4, 4.3, MORK, x, y + 3.6, z, 0, r);
+        this.flate(x, z, y + 0.45, 6.4, 6.4, r);
+        this.flate(x, z, y + 0.9, 5.2, 5.2, r);
+        this.vegg(x, z, 3.9, 3.9, r, y, y + 3.8);
+        const c = Math.cos(r),
+            s = Math.sin(r);
+        for (const k of [-1, 1]) {
+            const [fx, fz] = [x + k * 0.85 * c, z - k * 0.85 * s];
+            kloss4(b, [1, 1.3], [0.85, 0.9], k < 0 ? 2.5 : 1.6, LYS, fx, y + 3.8, fz, r);
+            b.boks(0.95, 0.6, 1.9, LYS, fx + s * 0.45, y + 4.1, fz + c * 0.45, 0, r);
+            // Bruddet er taggete.
+            for (let i = 0; i < 3; i++)
+                kloss4(
+                    b,
+                    [0.4, 0.5],
+                    [0.05, 0.1],
+                    0.4 + i * 0.25,
+                    LYS,
+                    fx + (i - 1) * 0.28 * c,
+                    y + (k < 0 ? 6.2 : 5.3),
+                    fz - (i - 1) * 0.28 * s,
+                    r
+                );
         }
+        // Fanen til folket er plantet mellom støvlene.
+        stang(b, [x, y + 3.8, z], [x + 0.25, y + 10, z + 0.1], 0.12, 0.08, PLANKE, 5);
+        fane(b, x + 0.25 + s * 0.12, y + 9.7, z + c * 0.12, r, 2, 3.6);
+        // Lys som folk har satt på trinnene.
+        for (let i = 0; i < 22; i++) {
+            const a = (i / 22) * Math.PI * 2 + this.r() * 0.2,
+                q = 2.75 + (i % 2) * 0.35,
+                h = 0.2 + this.r() * 0.35,
+                [lx, lz] = [x + Math.sin(a) * q, z + Math.cos(a) * q];
+            b.ror(0.08, 0.1, h, 5, '#e6dcc4', lx, y + 0.9 + h / 2, lz);
+            b.kjegle(0.07, 0.24, 4, FLAMME, lx, y + 1 + h, lz);
+        }
+        this.lys(x + s * 3, y + 1.6, z + c * 3, GLASS.gull[1], true);
+        // Hodet, større enn en mann: kinnbein, lukkede øyne, spisse ører og en merket ring der krona satt.
+        const h = ny();
+        ball(h, 1.7, LYS, 0, 0, 0, 0, 0, 0, [0.86, 1.18, 1], 2);
+        kloss4(h, [0.95, 0.9], [2.2, 2.1], 1.5, LYS, 0, -2.35, 0.35);
+        kloss4(h, [0.75, 1], [0.34, 0.5], 1.5, LYS, 0, -0.6, 1.72);
+        for (const k of [-1, 1]) {
+            h.boks(0.8, 0.34, 0.3, '#3a3540', k * 0.62, 0.32, 1.6, 0, k * 0.34, k * -0.1);
+            h.boks(0.7, 0.1, 0.34, LYS, k * 0.62, 0.22, 1.66, 0, k * 0.34, k * -0.1);
+            h.boks(0.95, 0.3, 0.55, LYS, k * 0.62, 0.68, 1.62, 0, k * 0.34, k * -0.28);
+            kloss4(h, [0.3, 0.8], [0.05, 0.12], 1.9, LYS, k * 1.5, -0.1, -0.1, k * 0.3);
+            // To spisse tenner.
+            h.kjegle(0.15, 0.62, 4, '#efe8da', k * 0.36, -1.42, 1.72, Math.PI);
+        }
+        h.boks(1.25, 0.2, 0.3, '#221e28', 0, -1.08, 1.6);
+        h.ror(1.62, 1.66, 0.4, 12, RUST, 0, 1.15, 0);
+        const v = r + 0.75,
+            [hx, hz] = [x + Math.sin(v) * 8.4, z + Math.cos(v) * 8.4],
+            m = new T.Matrix4().compose(
+                new T.Vector3(hx, y + 1.6, hz),
+                new T.Quaternion().setFromEuler(new T.Euler(-0.3, r - 0.1, 0.75, 'YXZ')),
+                new T.Vector3(1.4, 1.4, 1.4)
+            );
+        b.ferdig(h, m);
+        this.vegg(hx, hz, 3.9, 3.9, 0, y - 1, y + 2.6, { rund: true, glatt: true });
+        // Hånda ligger et stykke unna, og biter av kappa.
+        const w = r + 2.5,
+            [px, pz] = [x + Math.sin(w) * 9.5, z + Math.cos(w) * 9.5];
+        stang(b, [px - 1.6, y + 0.45, pz], [px + 0.6, y + 0.6, pz + 0.3], 0.62, 0.42, LYS, 7);
+        b.boks(1, 0.45, 1, LYS, px + 1, y + 0.6, pz + 0.35, 0, 0.1);
+        for (let i = 0; i < 4; i++)
+            stang(
+                b,
+                [px + 1.4, y + 0.65, pz - 0.05 + i * 0.25],
+                [px + 2.3, y + 0.35 + (i % 2) * 0.3, pz - 0.25 + i * 0.35],
+                0.13,
+                0.09,
+                LYS,
+                5
+            );
+        this.vegg(px + 0.2, pz + 0.2, 4, 1.3, 0, y - 1, y + 0.9);
+        // Åpne kister og ildfat rundt på torget.
+        for (const [a, q, d, roser] of [
+            [0.35, 19, 0.4, 1],
+            [0.5, 20.6, 0.7, 0],
+            [3.3, 19, 1.9, 1],
+            [4.75, 27, 0.1, 1],
+            [4.9, 28.4, -0.2, 0],
+        ]) {
+            const [kx, kz] = paaTorget(a, q);
+            this.kiste(b, kx, kz, d, !!roser, y + 0.05);
+        }
+        for (let i = 0; i < 6; i++) {
+            const [ix, iz] = paaTorget((i / 6) * Math.PI * 2 + 0.1, 14.5);
+            this.ildfat(b, ix, iz, 0.85, y);
+        }
+        this.modell(b);
     }
 
     /* ---------- porten ---------- */
-    /** To kjemper av stein bærer ei lykt sammen over veien inn. */
+    /** To steinkonger med vinger voktet porten. Den ene er knust, og den andre bærer nå ei lykt for folket. */
     private porten() {
         const b = ny(),
             q = PORTER[0],
@@ -645,129 +929,187 @@ export class Lyktetorget {
                 gz - dx * s + dz * c,
             ];
         for (const k of [-1, 1]) {
-            const [x, , z] = P(k * 8, 0, 0);
+            const [x, , z] = P(k * 8, 0, 0),
+                hel = k < 0;
             dreid(
                 b,
-                [
-                    [3.1, -1.5],
-                    [3, 0.4],
-                    [2.3, 4],
-                    [1.9, 8],
-                    [2.2, 10.2],
-                    [1.7, 11.4],
-                    [0.7, 12.2],
-                ],
+                hel
+                    ? [
+                          [3.1, -1.5],
+                          [3, 0.4],
+                          [2.3, 5],
+                          [1.9, 10],
+                          [2.3, 12.6],
+                          [1.7, 14],
+                          [0.7, 14.9],
+                      ]
+                    : [
+                          [3.1, -1.5],
+                          [3, 0.4],
+                          [2.3, 5],
+                          [1.95, 9.2],
+                          [1.3, 9.6],
+                          [0, 9.3],
+                      ],
                 12,
                 STEIN,
                 x,
                 g,
                 z
             );
-            // Folder i kappa.
             for (let i = 0; i < 9; i++) {
                 const a = (i / 9) * Math.PI * 2;
                 stang(
                     b,
                     [x + Math.sin(a) * 3, g - 0.5, z + Math.cos(a) * 3],
-                    [x + Math.sin(a) * 1.85, g + 8.5, z + Math.cos(a) * 1.85],
+                    [
+                        x + Math.sin(a) * 1.85,
+                        g + (hel ? 10.5 : 8 + (i % 3) * 0.8),
+                        z + Math.cos(a) * 1.85,
+                    ],
                     0.42,
                     0.16,
                     MORK,
                     5
                 );
             }
-            // Hetta er bøyd inn mot lykta. Inni er det mørkt, med to øyne av lys.
-            const [hx, hy, hz] = P(k * 7.4, 13, 0.5);
-            ball(b, 1.75, STEIN, hx, hy, hz, 0.25, q.r, k * -0.12, [1, 1.22, 1.08], 2);
-            const [mx, my, mz] = P(k * 7.1, 12.8, 1.35);
-            ball(b, 1.2, '#17151f', mx, my, mz, 0, q.r, 0, [0.95, 1.15, 0.9], 2);
-            for (const e of [-0.38, 0.38]) {
-                const [ex, ey, ez] = P(k * 7.05 + e, 13, 2.38);
-                b.boks(0.3, 0.13, 0.12, GLASS.gull[1], ex, ey, ez, 0, q.r);
-            }
-            // Armene rekker opp og inn, med vide ermer.
-            for (const dz of [-0.9, 0.9]) {
-                const skulder = P(k * 6.9, 10.6, dz),
-                    albue = P(k * 4.6, 12.2, dz * 1.1 + 0.4),
-                    haand = P(k * 1.9, 14.3, dz * 0.5);
-                stang(b, skulder, albue, 0.85, 0.75, STEIN, 7);
-                stang(b, albue, haand, 0.95, 0.34, STEIN, 7);
-                ball(b, 0.45, LYS, ...haand, 0, 0, 0, 1, 1);
-            }
             this.vegg(x, z, 5.6, 5.6, 0, g - 1, g + 12, { rund: true, glatt: true });
+            const v = ny();
+            if (hel) {
+                vinge(v, 0.6, 0, 0, 1, 7.6, MORK);
+                vinge(v, -0.6, 0, 0, -1, 7.6, MORK);
+            } else {
+                // Av vingene er det bare en stump igjen.
+                vinge(v, 0.6, 0, 0, 1, 6.4, MORK, 1);
+            }
+            b.del(v, ...P(k * 8, hel ? 11.2 : 7.6, -1.5), q.r);
         }
-        const [lx, , lz] = P(0, 0, 0),
-            y = g + 14.2;
-        b.ror(0.16, 0.16, 4, 6, JERN, lx, y, lz, 0, q.r, Math.PI / 2);
-        // Lykta: åttekantet glass med ribber og kobberhatt.
-        b.ror(1.75, 1.25, 3.6, 8, GLASS.gull[1], lx, y - 3.4, lz, 0, q.r);
+        // Hodet med hette og krone. Under hetta er det bare mørke.
+        const [hx, hy, hz] = P(-7.7, 15.9, 0.5);
+        ball(b, 1.75, STEIN, hx, hy, hz, 0.25, q.r, 0.12, [1, 1.22, 1.08], 2);
+        const [mx, my, mz] = P(-7.55, 15.65, 1.25);
+        ball(b, 1.25, '#121017', mx, my, mz, 0, q.r, 0, [0.95, 1.15, 0.9], 2);
+        for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2,
+                [tx, ty, tz] = P(-7.7 + Math.sin(a) * 1.35, 17.1, 0.4 + Math.cos(a) * 1.35);
+            b.kjegle(0.42, 1.7, 4, RUST, tx, ty + 0.5, tz, 0, q.r);
+        }
+        // Den ene armen rekker ut over veien og holder kjettingen med lykta.
+        for (const dz of [-0.7, 0.7]) {
+            const albue = P(-4.7, 13.6, dz + 0.5),
+                haand = P(-1.6, 14.6, dz * 0.4 + 0.3);
+            stang(b, P(-7, 12.8, dz), albue, 0.95, 0.75, STEIN, 7);
+            stang(b, albue, haand, 0.95, 0.34, STEIN, 7);
+        }
+        ball(b, 0.62, LYS, ...P(-1.4, 14.6, 0.3), 0, 0, 0, 1, 1);
+        const [lx, , lz] = P(-1.2, 0, 0.3),
+            y = g + 14.4;
+        this.kjetting(b, [lx, y, lz], [lx, y - 2.6, lz], 0, 4);
+        const L = y - 6;
+        b.ror(1.25, 0.95, 3, 6, GLASS.gull[1], lx, L + 1.5, lz, 0, q.r);
         for (let i = 0; i < 8; i++) {
             const a = q.r + (i / 8) * Math.PI * 2;
             stang(
                 b,
-                [lx + Math.sin(a) * 1.3, y - 5.2, lz + Math.cos(a) * 1.3],
-                [lx + Math.sin(a) * 1.82, y - 1.6, lz + Math.cos(a) * 1.82],
-                0.1,
-                0.1,
+                [lx + Math.sin(a) * 1.05, L, lz + Math.cos(a) * 1.05],
+                [lx + Math.sin(a) * 1.4, L + 3.1, lz + Math.cos(a) * 1.4],
+                0.12,
+                0.12,
                 JERN,
                 4
             );
         }
-        b.kjegle(2.4, 1.6, 8, KOBBER, lx, y - 0.8, lz, 0, q.r);
-        b.kjegle(1.4, 1, 8, KOBBER, lx, y - 5.7, lz, Math.PI, q.r);
-        this.store.push({
-            p: new T.Vector3(lx + BYMIDT.x, y - 3.4, lz + BYMIDT.z),
-            s: 13,
-        });
+        b.kjegle(2, 1.6, 6, JERN, lx, L + 3.8, lz, 0, q.r);
+        b.kjegle(1.1, 0.9, 6, JERN, lx, L - 0.4, lz, Math.PI, q.r);
+        this.store.push({ p: new T.Vector3(lx + BYMIDT.x, L + 1.5, lz + BYMIDT.z), s: 12 });
         this.lykter.push(new T.Vector3(lx + BYMIDT.x, g + 5, lz + BYMIDT.z));
+        // Hodet til den andre ligger ved siden av veien, med krona på.
+        const [fx, , fz] = P(12.5, 0, 6);
+        ball(
+            b,
+            1.9,
+            STEIN,
+            fx,
+            this.bakke(fx, fz) + 1,
+            fz,
+            0.9,
+            q.r + 0.7,
+            0.7,
+            [1, 1.22, 1.08],
+            2
+        );
+        ball(
+            b,
+            1.35,
+            '#121017',
+            fx + s * 0.55,
+            this.bakke(fx, fz) + 1.35,
+            fz + c * 0.55 + 0.3,
+            0,
+            q.r,
+            0,
+            1,
+            2
+        );
+        this.vegg(fx, fz, 3.6, 3.6, 0, g - 2, g + 2.4, { rund: true, glatt: true });
+        // De store dørene ble slått inn. Den ene henger skjevt, den andre ligger på bakken.
+        const dor = (d: Bygg) => {
+            for (let i = 0; i < 5; i++)
+                d.boks(0.92, 8 - (i % 2) * 0.7, 0.3, i % 2 ? TRE : '#403034', (i - 2) * 0.95, 4, 0);
+            for (const h of [1.4, 5.8]) d.boks(4.9, 0.4, 0.4, JERN, 0, h, 0);
+        };
+        const d1 = ny();
+        dor(d1);
+        const [ax, , az] = P(-5.4, 0, -4.4);
+        b.del(d1, ax, g - 0.2, az, q.r + Math.PI / 2 - 0.25);
+        this.vegg(ax, az, 4.9, 0.6, q.r + Math.PI / 2 - 0.25, g - 1, g + 8);
+        // Fanene til dem som tok byen tilbake, på tårnene ved porten.
+        fane(b, ...P(5.6, 8.4, 2.7), q.r, 2.2, 5.2);
+        for (const k of [-1, 1]) {
+            const [ix, , iz] = P(k * 6.2, 0, 8);
+            this.ildfat(b, ix, iz, 0.9);
+        }
         this.modell(b);
+        // Brystvern med tagger på muren nærmest porten.
+        const t = ny();
+        for (const k of [-1, 1])
+            for (let i = 0; i < 9; i++) {
+                const [wx, , wz] = P(k * (12 + i * 2.2), 0, -1.5);
+                if ((i * 5 + (k > 0 ? 1 : 0)) % 7 === 3) continue;
+                kloss4(t, [1.2, 1], [0.5, 0.5], 1.6, MORK, wx, this.bakke(wx, wz) + 6.2, wz, q.r);
+            }
+        this.modell(t, false);
     }
 
-    /* ---------- lys som beveger seg ---------- */
-    /** Fargene i glasset faller som flekker på steinen, og går sakte rundt. */
+    /* ---------- lys og liv ---------- */
+    /** Varmt lys fra krona på steinen under, med skyggene av ringen og taggene. */
     private lysskaar() {
         const c = document.createElement('canvas');
         c.width = c.height = 512;
-        const p = c.getContext('2d')!,
-            r = lagTilfeldig(9),
-            F = [
-                '255,176,64',
-                '255,120,60',
-                '70,200,190',
-                '190,110,255',
-                '255,90,120',
-                '255,200,110',
-            ];
+        const p = c.getContext('2d')!;
         p.translate(256, 256);
-        // Et varmt lys rett under Hjertelykta, og flekkene oppå.
         const varm = p.createRadialGradient(0, 0, 0, 0, 0, 256);
-        varm.addColorStop(0, 'rgba(255,150,60,.85)');
-        varm.addColorStop(0.35, 'rgba(255,130,50,.42)');
-        varm.addColorStop(1, 'rgba(255,110,40,0)');
+        varm.addColorStop(0, 'rgba(255,150,70,.8)');
+        varm.addColorStop(0.3, 'rgba(255,135,60,.55)');
+        varm.addColorStop(0.62, 'rgba(230,100,45,.24)');
+        varm.addColorStop(1, 'rgba(200,70,40,0)');
         p.fillStyle = varm;
         p.fillRect(-256, -256, 512, 512);
-        for (let i = 0; i < 90; i++) {
-            const a = r() * Math.PI * 2,
-                d = 40 + r() * 200,
-                l = 12 + d * 0.15 * (0.6 + r()),
-                g = p.createRadialGradient(0, 0, 0, 0, 0, l),
-                f = F[Math.floor(r() * F.length)],
-                styrke = 1 - d / 290;
-            g.addColorStop(0, `rgba(${f},${styrke})`);
-            g.addColorStop(0.55, `rgba(${f},${styrke * 0.7})`);
-            g.addColorStop(1, `rgba(${f},0)`);
-            p.save();
-            p.rotate(a);
-            p.translate(d, 0);
-            p.scale(1.5, 0.62);
-            p.fillStyle = g;
+        p.globalCompositeOperation = 'destination-out';
+        p.strokeStyle = 'rgba(0,0,0,.5)';
+        p.lineWidth = 14;
+        p.filter = 'blur(5px)';
+        p.beginPath();
+        p.arc(0, 0, 118, 0, Math.PI * 2);
+        p.stroke();
+        for (let i = 0; i < 12; i++) {
+            p.rotate(Math.PI / 6);
             p.beginPath();
-            p.moveTo(-l, 0);
-            p.lineTo(0, -l);
-            p.lineTo(l, 0);
-            p.lineTo(0, l);
+            p.moveTo(-20, 122);
+            p.lineTo(0, i % 2 ? 175 : 225);
+            p.lineTo(20, 122);
+            p.fillStyle = 'rgba(0,0,0,.45)';
             p.fill();
-            p.restore();
         }
         const m = new T.Mesh(
             new T.CircleGeometry(33, 40),
@@ -784,68 +1126,57 @@ export class Lyktetorget {
         this.gruppe.add(m);
         return m;
     }
-    /** Små himmellykter som slippes fra torget og stiger til de forsvinner. */
-    private start: Float32Array = new Float32Array(0);
-    private stigende() {
-        const N = 54,
-            p = new Float32Array(N * 3),
-            c = document.createElement('canvas');
-        c.width = c.height = 64;
-        const q = c.getContext('2d')!,
-            g = q.createRadialGradient(32, 32, 0, 32, 32, 32);
-        g.addColorStop(0, 'rgba(255,190,90,.5)');
-        g.addColorStop(0.4, 'rgba(255,150,50,.16)');
-        g.addColorStop(1, 'rgba(255,140,40,0)');
-        q.fillStyle = g;
-        q.fillRect(0, 0, 64, 64);
-        const k = q.createLinearGradient(0, 18, 0, 46);
-        k.addColorStop(0, '#f08a30');
-        k.addColorStop(1, '#ffe6a0');
-        q.fillStyle = k;
-        q.beginPath();
-        q.roundRect(23, 18, 18, 26, [8, 8, 3, 3]);
-        q.fill();
-        this.start = new Float32Array(N * 4).map(() => this.r());
-        const geo = new T.BufferGeometry();
-        geo.setAttribute('position', new T.BufferAttribute(p, 3));
-        geo.boundingSphere = new T.Sphere(new T.Vector3(TORG.x, this.y0 + 45, TORG.z), 110);
-        const m = new T.Points(
-            geo,
-            new T.PointsMaterial({
-                size: 3.4,
-                map: new T.CanvasTexture(c),
-                transparent: true,
-                depthWrite: false,
-                blending: T.AdditiveBlending,
-                fog: false,
-            })
+    /** Flaggermus rundt det høyeste tårnet på katedralen. De flakser, og kommer aldri ned. */
+    private flaggermusene() {
+        const g = new T.BufferGeometry();
+        // To vinger av tre felt, med kroppen i midten.
+        const v = [
+            0, 0, 0.18, 0.5, 0.16, 0.12, 0, 0, -0.16, 0.5, 0.16, 0.12, 1, 0.02, 0.05, 0.45, 0.1,
+            -0.22, 0, 0, -0.16, 0.5, 0.16, 0.12, 0.45, 0.1, -0.22,
+        ];
+        g.setAttribute(
+            'position',
+            new T.Float32BufferAttribute([...v, ...v.map((q, i) => (i % 3 ? q : -q))], 3)
         );
+        const m = new T.InstancedMesh(
+            g,
+            new T.MeshBasicMaterial({ color: '#0d0b12', side: T.DoubleSide }),
+            34
+        );
+        m.frustumCulled = false;
         this.gruppe.add(m);
         return m;
     }
+    private M = new T.Matrix4();
+    private Q = new T.Quaternion();
+    private E = new T.Euler();
+    private V = new T.Vector3();
+    private S = new T.Vector3();
     steg() {
         const t = felles.tid.value,
             n = felles.natt.value;
-        this.ringer[0].rotation.y = t * 0.09;
-        this.ringer[1].rotation.y = -t * 0.06;
-        this.skaar.rotation.z = t * 0.03;
-        (this.skaar.material as T.MeshBasicMaterial).opacity = 0.9 * n;
-        this.himmellykter.visible = n > 0.05;
-        const p = this.himmellykter.geometry.attributes.position as T.BufferAttribute,
-            s = this.start;
-        for (let i = 0; i < p.count; i++) {
-            const u = (s[i * 4] + t * (0.007 + s[i * 4 + 1] * 0.005)) % 1,
-                a = s[i * 4 + 2] * Math.PI * 2,
-                r = 7 + s[i * 4 + 3] * 26 + u * 30;
-            p.setXYZ(
-                i,
-                TORG.x + Math.sin(a + u) * r - u * 22,
-                this.y0 + 7 + u * 85,
-                TORG.z + Math.cos(a + u) * r + Math.sin(t * 0.4 + i) * 0.8
+        (this.skaar.material as T.MeshBasicMaterial).opacity =
+            (0.72 + 0.05 * Math.sin(t * 5.1) + 0.04 * Math.sin(t * 8.3)) * n;
+        const { M, Q, E, V, S, flaggermus: f } = this,
+            [kx, kz] = paaTorget(KATEDRAL.a - 0.2, 48);
+        for (let i = 0; i < f.count; i++) {
+            const u = i * 2.399,
+                stor = i % 4 === 0,
+                fart = 0.22 + (i % 5) * 0.035,
+                a = u + t * fart,
+                r = stor ? 24 + (i % 7) * 3 : 8 + (i % 6) * 2.4,
+                [mx, mz] = stor ? [TORG.x, TORG.z] : [kx, kz],
+                slag = Math.sin(t * (8 + (i % 3)) + u);
+            V.set(
+                mx + Math.sin(a) * r,
+                this.y0 + (stor ? 26 : 34) + (i % 8) * 1.7 + Math.sin(t * 0.7 + u) * 2,
+                mz + Math.cos(a) * r
             );
+            Q.setFromEuler(E.set(0, a + Math.PI / 2, 0.35));
+            S.set(1.5, slag * 3.4, 1.6);
+            f.setMatrixAt(i, M.compose(V, Q, S));
         }
-        p.needsUpdate = true;
-        (this.himmellykter.material as T.PointsMaterial).opacity = Math.min(1, n * 1.4);
+        f.instanceMatrix.needsUpdate = true;
     }
     dispose() {
         this.gruppe.removeFromParent();

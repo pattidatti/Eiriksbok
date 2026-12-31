@@ -1348,7 +1348,7 @@ export class Natur {
     /** Hagene i byen: der er det gress mellom husene. */
     byGress: ((x: number, z: number) => boolean) | null = null;
     utenGress: ((x: number, z: number) => boolean) | null = null;
-    /** Stein og tråkket jord i Lyktestad. Eget felt, så ingen som bytter `utenGress`, mister det. */
+    /** Stein og tråkket jord i Mørkvard. Eget felt, så ingen som bytter `utenGress`, mister det. */
     brostein: ((x: number, z: number) => boolean) | null = null;
     /** Her skal det ikke stå busker. */
     utenBusk: ((x: number, z: number) => boolean) | null = null;

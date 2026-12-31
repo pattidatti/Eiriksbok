@@ -15,7 +15,7 @@ import {
     nybyOpptatt,
 } from './nyby';
 
-describe('prøvebyen Lyktestad', () => {
+describe('prøvebyen Mørkvard', () => {
     it('ligger i landet, og kan slås av', () => {
         expect(NYBY).toEqual({ paa: true, prove: false, ekte: false, natt: false });
         NYBY.paa = false;

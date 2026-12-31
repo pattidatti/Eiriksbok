@@ -348,7 +348,7 @@ export class Spill {
     private historiene = Object.values(this.historier);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
-    /** Lyktestad i grått. Bare med ?by=ny. */
+    /** Mørkvard i grått. Bare med ?by=ny. */
     nyby: Nyby | null = null;
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
@@ -575,7 +575,7 @@ export class Spill {
         Klynge.skarphet = hoy ? 1 : 0.5;
         // En ny elev ser rett på Tora, så det første skrittet går i riktig retning.
         const { tora } = OYSTED;
-        // Lyktestad er ny. Sto du eller sekken din der det nå er et hus, flyttes dere ut i gata.
+        // Mørkvard er ny. Sto du eller sekken din der det nå er et hus, flyttes dere ut i gata.
         for (const q of [sp, ...this.hauger.filter((h) => !h.hule)]) {
             const ut = utAvByen(q.x, q.z, elvFraByen);
             if (ut) Object.assign(q, ut);

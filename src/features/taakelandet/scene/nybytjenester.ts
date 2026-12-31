@@ -39,7 +39,7 @@ const ut = (p: Plass, dx: number, dz: number): [number, number] => [
     p.z - dx * Math.sin(p.r) + dz * Math.cos(p.r),
 ];
 
-/** Det du kan bruke i Lyktestad: hvor du står, hvem som jobber der, og skiltet over. */
+/** Det du kan bruke i Mørkvard: hvor du står, hvem som jobber der, og skiltet over. */
 export class Tjenester {
     readonly soner: Sone[] = [];
     readonly folk: Landsbyjobb[] = [];

@@ -1,28 +1,25 @@
-// Lyktehusene i Lyktestad: smale og høye, med etasjer som stikker ut over gata, et karnapp av farget glass og et
-// lyktrom på taket. Ingen andre steder i landet er bygd slik. Veggene du støter borti, lages i nyby.ts.
+// De høye husene i den gamle vampyrbyen: mørk stein, spisse vinduer og nålespisse tak. Noen er ruiner etter kampen, og
+// noen er lappet med nye planker av folk som har flyttet inn igjen. Veggene du støter borti, lages i nyby.ts.
 
 import * as T from 'three';
 import { lagTilfeldig } from '../regler/tall';
 import type { Byhus } from '../regler/nyby';
 import { ny, type Bygg } from './bygg';
-import { K, TAKENE, skiltarm, tak } from './hus';
-import { ball, stang } from './former';
+import { K, skiltarm, tak, type Farger, type V3 } from './hus';
+import { stang } from './former';
 
-const TRE = '#3a2a2c',
-    STEINFOT = '#6d6674',
-    LIST = '%#c79a4b',
-    JERN = '%#2c2a33';
-/** Mørke, fulle farger. Klokkeheim er lys puss og bindingsverk. */
-export const LYKTEVEGG = ['#4a94ad', '#b85a6e', '#d99a4e', '#55a083', '#7a68b8', '#c9654a'];
-const LYKTETAK = ['#2d5f63', '#3b3f6e', '#5f3553', '#2d5f63'];
-/** Glasset i karnappene og lyktene. Det lyser hele kvelden. */
-export const GLASS = {
-    gull: ['*#c8791a', '*#dc9626', '*#b0620f'],
-    rose: ['*#c8474a', '*#d0702c', '*#a83358'],
-    sjo: ['*#25a0a8', '*#36b890', '*#2a78bc'],
-    fiol: ['*#8a52d0', '*#b45cbc', '*#5c62d8'],
-} as const;
-const GLASSENE = Object.values(GLASS);
+/** Mørk stein, svidd treverk og jern. Det lyse treverket er nytt, og viser hva folk har reparert. */
+const KANT = '#635d6e',
+    DOR = '#3f2c2a',
+    JERN = '%#24232b',
+    PLANKE = '#c08c55',
+    SVIDD = '#1f1a1c',
+    FANE = '#3f7a62',
+    SKIFER: Farger = ['#3a3f4e', '#333746', '#454a5a'];
+export const LYKTEVEGG = ['#958d9a', '#a08478', '#828a99', '#a4776e', '#918a7a', '#887f96'];
+const LYKTETAK = ['#30343f', '#3a323f', '#2c3a40'];
+/** Stearinlys bak gammelt glass. */
+export const GLASS = { gull: ['*#c8791a', '*#dc9626', '*#b0620f'] } as const;
 
 /** Glasset er blåst for hånd: noen steder lyser det sterkt, andre steder er det mørkere. */
 export const blaastGlass = (g: T.BufferGeometry) => {
@@ -73,7 +70,7 @@ export const papirlykt = (b: Bygg, x: number, y: number, z: number, s: number, f
 const nr = (h: Byhus, n: number) => Math.abs(Math.round(h.x * 7.3 + h.z * 13.1)) % n;
 export const lyktefarge = (h: Byhus) => LYKTEVEGG[nr(h, LYKTEVEGG.length)];
 
-/** Et vindu med bue, listverk i messing og varmt lys bak. Noen er mørke, for ikke alle er hjemme. */
+/** Et spisst vindu. Lys betyr at noen har flyttet inn igjen. De andre er spikret igjen eller knust. */
 const vindu = (
     b: Bygg,
     x: number,
@@ -81,24 +78,116 @@ const vindu = (
     z: number,
     w: number,
     h: number,
-    f: string,
+    slag: 'lys' | 'spikret' | 'tomt',
     r = 0,
     fin = K.fin
 ) => {
     const c = Math.cos(r),
         s = Math.sin(r),
-        q = (dx: number, dy: number, dz: number, a: number, e: number, d: number, g: string) =>
-            b.boks(a, e, d, g, x + dx * c + dz * s, y + dy, z - dx * s + dz * c, 0, r);
-    if (K.fin) q(0, 0, 0, w + 0.24, h + 0.24, 0.08, TRE);
-    q(0, 0, 0.05, w, h, 0.06, f);
+        q = (
+            dx: number,
+            dy: number,
+            dz: number,
+            a: number,
+            e: number,
+            d: number,
+            g: string,
+            rz = 0
+        ) => b.boks(a, e, d, g, x + dx * c + dz * s, y + dy, z - dx * s + dz * c, 0, r, rz),
+        f = slag === 'lys' ? GLASS.gull[Math.round(Math.abs(x * 3 + y * 7)) % 3] : '#15151c',
+        // En firkant på høykant gir den spisse toppen.
+        d = w * 0.7071;
+    if (fin) {
+        q(0, 0, 0, w + 0.3, h, 0.12, KANT);
+        q(0, h / 2, 0, d + 0.22, d + 0.22, 0.12, KANT, Math.PI / 4);
+        q(0, -h / 2 - 0.06, 0.12, w + 0.5, 0.16, 0.34, KANT);
+    }
+    q(0, 0, 0.05, w, h, 0.08, f);
+    if (fin || slag === 'lys') q(0, h / 2, 0.05, d, d, 0.08, f, Math.PI / 4);
     if (!fin) return;
-    q(0, h / 2 + 0.2, 0.1, w + 0.5, 0.14, 0.3, LIST);
-    q(0, -h / 2 - 0.16, 0.12, w + 0.4, 0.12, 0.3, TRE);
-    q(0, 0, 0.09, 0.05, h, 0.05, TRE);
-    q(0, h * 0.16, 0.09, w, 0.05, 0.05, TRE);
+    if (slag === 'spikret')
+        for (const [dy, v] of [
+            [-0.28, 0.12],
+            [0.06, -0.16],
+            [0.36, 0.09],
+        ])
+            q(0, dy * h, 0.14, w + 0.35, 0.24, 0.06, PLANKE, v);
+    else {
+        q(0, 0.1, 0.11, 0.06, h + 0.3, 0.05, JERN);
+        q(0, h * 0.18, 0.11, w, 0.05, 0.05, JERN);
+    }
+};
+/** Tre lange risp i steinen, der noe med klør har klatret. */
+const klor = (b: Bygg, x: number, y: number, z: number) => {
+    for (const k of [-1, 0, 1])
+        b.boks(0.09, 2.3 - Math.abs(k) * 0.5, 0.04, '#b9b2b4', x + k * 0.34, y, z, 0, 0, 0.32);
+};
+/** En steinfigur med vinger som sitter ytterst på en kant og ser ned. */
+export const gargoyle = (b: Bygg, x: number, y: number, z: number, ry: number, s = 1) => {
+    const d = ny();
+    d.boks(0.5, 0.7, 0.6, KANT, 0, 0.35, 0, -0.35)
+        .boks(0.36, 0.34, 0.44, KANT, 0, 0.8, 0.3)
+        .kjegle(0.07, 0.3, 4, KANT, -0.13, 1.06, 0.2)
+        .kjegle(0.07, 0.3, 4, KANT, 0.13, 1.06, 0.2);
+    for (const k of [-1, 1]) vinge(d, k * 0.2, 0.55, -0.2, k, 1.15, KANT);
+    b.del(d, x, y, z, ry, s);
+};
+/** En flaggermusvinge: tre felter spent ut fra skulderen. `k` er siden, `s` lengden. */
+export const vinge = (
+    b: Bygg,
+    x: number,
+    y: number,
+    z: number,
+    k: number,
+    s: number,
+    f: string,
+    felt = 3
+) => {
+    const spiss: V3[] = [
+        [0.55, 1.15, -0.25],
+        [1.15, 0.8, -0.4],
+        [1.2, 0.1, -0.4],
+        [0.75, -0.45, -0.25],
+    ];
+    const pkt = (q: V3): V3 => [x + k * q[0] * s, y + q[1] * s, z + q[2] * s];
+    for (let i = 0; i < felt; i++) {
+        const a = spiss[i],
+            c = spiss[i + 1],
+            // Duken buer inn mellom fingrene.
+            m: V3 = [(a[0] + c[0]) * 0.41, (a[1] + c[1]) * 0.41, (a[2] + c[2]) * 0.5],
+            o: V3 = [0, 0, 0],
+            g = new T.BufferGeometry(),
+            t = [o, a, m, o, m, c].map(pkt);
+        g.setAttribute(
+            'position',
+            new T.Float32BufferAttribute([...t.flat(), ...[...t].reverse().flat()], 3)
+        );
+        g.computeVertexNormals();
+        b.legg(g, f);
+        stang(b, pkt(o), pkt(a), 0.07 * s, 0.03 * s, f, 4);
+    }
+    stang(b, pkt([0, 0, 0]), pkt(spiss[felt]), 0.06 * s, 0.03 * s, f, 4);
+};
+/** Fanen til dem som tok byen tilbake: ei hvit flamme på slitt, grønn duk. */
+export const fane = (b: Bygg, x: number, y: number, z: number, ry: number, l = 1.3, h = 3.4) => {
+    const d = ny();
+    d.boks(l + 0.4, 0.1, 0.1, JERN, 0, 0, 0);
+    for (let i = 0; i < 4; i++)
+        d.boks(
+            l / 4 - 0.01,
+            h - [0.1, 0.5, 0, 0.7][i],
+            0.04,
+            FANE,
+            ((i + 0.5) / 4 - 0.5) * l,
+            -(h - [0.1, 0.5, 0, 0.7][i]) / 2,
+            0
+        );
+    d.boks(l * 0.34, l * 0.34, 0.04, '#e8e0cc', 0, -h * 0.42, 0.03, 0, 0, Math.PI / 4);
+    d.kjegle(l * 0.18, l * 0.55, 4, '#e8e0cc', 0, -h * 0.42 + l * 0.32, 0.03);
+    b.del(d, x, y, z, ry);
 };
 
-/** Alt utenpå lyktehuset, i husets egne mål: fronten er mot +z, gulvet på 0. */
+/** Alt utenpå et av de høye husene, i husets egne mål: fronten er mot +z, gulvet på 0. */
 export const lyktepynt = (h: Byhus): Bygg => {
     const b = ny(),
         r = lagTilfeldig(nr(h, 9973) + 5),
@@ -108,224 +197,215 @@ export const lyktepynt = (h: Byhus): Bygg => {
         etg = (H - 0.5) / n,
         front = br / 2,
         vf = lyktefarge(h),
-        glass = GLASSENE[nr(h, 7) % 4],
-        varm = GLASS.gull,
-        takf = LYKTETAK[nr(h, 11) % 4],
-        trinn = 0.3,
-        ov = (e: number) => Math.min(3, e) * trinn;
+        takf = LYKTETAK[nr(h, 11) % 3],
+        // Noen hus ble ødelagt i kampen, og står fortsatt uten tak.
+        ruin = !h.navn && nr(h, 23) % 5 === 0,
+        ov = (e: number) => Math.min(2, e) * 0.28,
+        hva = () => {
+            const q = r();
+            return q < 0.34 ? 'lys' : q < 0.68 ? 'spikret' : 'tomt';
+        };
 
-    // Grunnetasjen av stein, med butikkvindu på hver side av døra.
+    // Grunnetasjen av grov stein.
     for (const s of [-1, 1]) {
-        b.boks(0.5, etg, 0.5, STEINFOT, s * (l / 2 - 0.25), etg / 2, front + 0.02);
+        kloss4(b, [0.95, 0.9], [0.6, 0.5], etg, KANT, s * (l / 2 - 0.3), 0, front + 0.05);
         if (h.aapen) continue;
-        const w = l / 2 - 1.75;
-        if (w > 0.7) {
-            b.boks(w + 0.2, 0.9, 0.3, STEINFOT, s * (0.95 + w / 2 + 0.1), 0.45, front + 0.08);
-            vindu(b, s * (0.95 + w / 2 + 0.1), 1.85, front + 0.03, w, 1.6, varm[nr(h, 3)]);
-        }
-    }
-    if (h.aapen) for (const s of [-1, 1]) b.boks(0.26, 3.1, 0.2, TRE, s * 1.38, 1.55, front + 0.04);
-    else {
-        b.boks(1.5, 2.5, 0.12, TRE, 0, 1.25, front + 0.04);
-        b.boks(1.15, 2.2, 0.1, LYKTEVEGG[nr(h, 5)], 0, 1.12, front + 0.09);
-        b.boks(0.6, 0.55, 0.06, varm[1], 0, 1.7, front + 0.14);
-        b.boks(1.8, 0.16, 1, STEINFOT, 0, 0.02, front + 0.5);
-    }
-    // Stripet duk over butikken.
-    if (K.fin && !h.aapen) {
-        const farger = [vf, '#e9d9bb'],
-            m = Math.round(l / 0.62);
-        for (let i = 0; i < m; i++)
-            b.boks(
-                l / m,
-                0.07,
-                1.25,
-                farger[i % 2],
-                ((i + 0.5) / m - 0.5) * l,
-                3,
-                front + 0.6,
-                0.38
+        const w = Math.min(1.3, l / 2 - 1.9);
+        if (w > 0.6)
+            vindu(
+                b,
+                s * (1.05 + w / 2 + 0.15),
+                1.55,
+                front + 0.03,
+                w,
+                1.5,
+                ruin ? 'spikret' : 'lys'
             );
     }
+    if (h.aapen) for (const s of [-1, 1]) b.boks(0.3, 3.1, 0.24, KANT, s * 1.4, 1.55, front + 0.04);
+    else {
+        b.boks(1.7, 2.1, 0.14, KANT, 0, 1.05, front + 0.04);
+        b.boks(1.2, 1.2, 0.14, KANT, 0, 2.1, front + 0.04, 0, 0, Math.PI / 4);
+        b.boks(1.3, 2.1, 0.12, DOR, 0, 1.05, front + 0.09);
+        b.boks(0.92, 0.92, 0.12, DOR, 0, 2.1, front + 0.09, 0, 0, Math.PI / 4);
+        for (const y of [0.6, 1.7]) b.boks(1.3, 0.12, 0.04, JERN, 0, y, front + 0.17);
+        b.boks(1.9, 0.18, 1, KANT, 0, 0.02, front + 0.5);
+    }
 
-    // Etasjene stikker ut over gata, hver litt lenger enn den under.
+    // Etasjene over stikker litt ut, og bæres av steinknekter.
     for (let e = 1; e < n; e++) {
         const y = e * etg,
             u = ov(e),
-            z = front + u;
-        b.boks(l, etg, u, vf, 0, y + etg / 2, front + u / 2);
-        b.boks(l + 0.12, 0.3, 0.3, TRE, 0, y + 0.05, z + 0.02);
-        if (K.fin)
+            z = front + u,
+            knust = ruin && e === n - 1;
+        if (!knust) b.boks(l, etg, u, vf, 0, y + etg / 2, front + u / 2);
+        b.boks(l + 0.16, 0.26, 0.36, KANT, 0, y + 0.02, z);
+        if (K.fin && e < 3)
             for (let i = 0; i < 5; i++)
-                b.boks(0.2, 0.3, 0.5, TRE, (i / 4 - 0.5) * (l - 0.3), y - 0.2, z - 0.2);
+                b.boks(0.3, 0.55, 0.45, KANT, (i / 4 - 0.5) * (l - 0.4), y - 0.32, z - 0.25);
+        if (knust) break;
+        const w = l > 7.6 ? 1.05 : 0.9;
+        for (const s of l > 6 ? [-1, 0, 1] : [-1, 1])
+            vindu(b, s * (l > 6 ? l * 0.31 : l * 0.24), y + etg * 0.44, z + 0.04, w, 1.5, hva());
         for (const s of [-1, 1]) {
-            b.boks(0.24, etg, 0.24, TRE, s * (l / 2 - 0.1), y + etg / 2, z + 0.02);
-            const w = Math.min(1.1, (l - 3) / 2 - 0.5);
-            vindu(
-                b,
-                s * (1.45 + (l / 2 - 1.45) / 2),
-                y + etg * 0.52,
-                z + 0.04,
-                w,
-                1.75,
-                r() < 0.22 ? '#2b3350' : varm[Math.floor(r() * 3)]
-            );
-            // På sida og bak ser du dem fra smugene.
+            b.boks(0.42, etg, 0.36, KANT, s * (l / 2 - 0.16), y + etg / 2, z);
             if (e % 2)
                 vindu(
                     b,
                     s * (l / 2 + 0.03),
-                    y + etg * 0.52,
+                    y + etg * 0.44,
                     -br * 0.15,
-                    0.9,
-                    1.5,
-                    varm[1],
+                    0.85,
+                    1.4,
+                    hva(),
                     (s * Math.PI) / 2,
                     false
                 );
         }
         if (e % 2 === 0)
-            vindu(b, 0, y + etg * 0.52, -front - 0.03, 0.9, 1.5, varm[2], Math.PI, false);
+            vindu(b, 0, y + etg * 0.44, -front - 0.03, 0.9, 1.4, hva(), Math.PI, false);
     }
-    // Karnappet: en søyle av farget glass fra andre etasje og opp til taket.
-    {
-        const z = front + ov(1) + 0.15,
-            y0 = etg + 0.35,
-            y1 = H - 0.1,
-            ut = ov(n - 1) - ov(1),
-            rader = K.fin ? Math.round((y1 - y0) / 0.82) : (n - 1) * 2,
-            rh = (y1 - y0) / rader;
-        for (let i = 0; i < rader; i++) {
-            const y = y0 + (i + 0.5) * rh;
-            for (const s of K.fin ? [-1, 0, 1] : [0]) {
-                const f = glass[Math.floor(r() * 3)];
-                b.boks(
-                    K.fin ? 1.02 : 2,
-                    rh * 0.93,
-                    0.12,
-                    f,
-                    s * 0.86,
-                    y,
-                    z + ut + 0.75 - Math.abs(s) * 0.3,
-                    0,
-                    s * 0.68
-                );
-            }
-            if (K.fin) b.boks(2.5, 0.08, 0.9, LIST, 0, y - rh / 2, z + ut + 0.33);
-        }
-        b.boks(1.9, y1 - y0, 0.9, TRE, 0, (y0 + y1) / 2, z + ut + 0.1);
-        if (K.fin)
-            for (const s of [-1.26, -0.44, 0.44, 1.26])
-                b.boks(
-                    0.09,
-                    y1 - y0,
-                    0.09,
-                    LIST,
-                    s,
-                    (y0 + y1) / 2,
-                    z + ut + (Math.abs(s) > 1 ? 0.3 : 0.76)
-                );
-        kloss4(b, [0.3, 0.2], [2.5, 1.4], 0.9, TRE, 0, y0 - 0.95, z + ut + 0.15);
-        kloss4(b, [2.8, 1.7], [0.2, 0.2], 1.7, '%#3f8a80', 0, y1, z + ut + 0.2);
-    }
-
-    // Taket. Tre slag, så rekka av tak blir takkete mot himmelen.
     const u = ov(n - 1),
-        L = l + 0.5,
-        B = br + u + 0.6,
-        zc = u / 2,
-        slag = nr(h, 13) % 3;
-    b.boks(L, 0.35, B, TRE, 0, H + 0.1, zc);
-    if (slag === 1 && l > 5.5) {
-        // Bratt gavl mot gata, trappet, med et rundt vindu av glass.
-        const hh = l * 0.95;
-        tak(b, {
-            l: B,
-            b: L + 0.3,
-            h: hh,
-            y: H + 0.25,
-            z: zc,
-            ry: Math.PI / 2,
-            f: TAKENE[nr(h, 2) ? 'bla' : 'plomme'],
-        });
-        for (const s of [1, -1]) {
-            const z = zc + s * (B / 2 - 0.25),
-                m = 6;
-            for (let i = 0; i < m; i++)
+        L = l + 0.4,
+        B = br + u + 0.5,
+        zc = u / 2;
+    if (K.fin) {
+        if (nr(h, 4) === 1) klor(b, l * 0.14, etg * 1.9, front + ov(1) + 0.06);
+        // Nye, lyse planker der folk har lappet veggen.
+        if (nr(h, 3) === 1)
+            for (let i = 0; i < 5; i++)
                 b.boks(
-                    L * (1 - i / m) + 0.25,
-                    hh / m + 0.14,
-                    0.4,
-                    i % 2 ? vf : vf,
+                    1.9 + r() * 0.7,
+                    0.3,
+                    0.08,
+                    PLANKE,
+                    -l * 0.16,
+                    etg * 2 - 0.9 + i * 0.32,
+                    front + ov(1) + 0.1 + (i % 2) * 0.03,
                     0,
-                    H + 0.25 + ((i + 0.5) * hh) / m,
-                    z
+                    0,
+                    (r() - 0.5) * 0.12
                 );
-            b.ror(0.85, 0.85, 0.5, 8, TRE, 0, H + hh * 0.36, z + s * 0.05, Math.PI / 2);
-            b.ror(0.68, 0.68, 0.62, 8, glass[1], 0, H + hh * 0.36, z + s * 0.05, Math.PI / 2);
-        }
-        papirlykt(b, 0, H + hh + 2.1, zc + B / 2 - 0.25, 1, varm[1]);
-        b.boks(0.1, 1.2, 0.1, JERN, 0, H + hh + 0.8, zc + B / 2 - 0.25);
-    } else {
-        // Spir med svai, og et lyktrom høyt oppe.
-        const s0 = slag ? 0.5 : 0.62,
-            h1 = slag ? 1.5 : 2.6,
-            w1 = L * s0,
-            d1 = B * s0;
-        kloss4(b, [L + 0.5, B + 0.5], [L * 0.82, B * 0.82], 0.8, takf, 0, H + 0.25, zc);
-        kloss4(b, [L * 0.82, B * 0.82], [w1, d1], h1, takf, 0, H + 1.05, zc);
-        const y = H + 1.05 + h1,
-            w = Math.min(w1, d1, 3.4),
-            hr = slag ? 2.6 : 2;
-        b.boks(w1 + 0.4, 0.2, d1 + 0.4, LIST, 0, y, zc);
-        b.boks(w - 0.35, hr, w - 0.35, glass[nr(h, 3)], 0, y + hr / 2, zc);
-        for (const p of [-1, 1])
-            for (const q of [-1, 1])
-                b.boks(
-                    0.24,
-                    hr,
-                    0.24,
-                    TRE,
-                    (p * w) / 2 - p * 0.12,
-                    y + hr / 2,
-                    zc + (q * w) / 2 - q * 0.12
-                );
-        if (K.fin)
-            for (const t of [0.33, 0.67]) b.boks(w - 0.2, 0.08, w - 0.2, TRE, 0, y + hr * t, zc);
-        kloss4(b, [w + 1, w + 1], [w * 0.45, w * 0.45], 1.1, '%#3f8a80', 0, y + hr, zc);
-        kloss4(
-            b,
-            [w * 0.45, w * 0.45],
-            [0.08, 0.08],
-            slag ? 2.2 : 4.2,
-            '%#3f8a80',
-            0,
-            y + hr + 1.1,
-            zc
-        );
-        if (K.fin) ball(b, 0.22, LIST, 0, y + hr + (slag ? 3.3 : 5.3), zc, 0, 0, 0, 1, 0);
-        // Kvister med lys i det nederste taket.
-        if (!slag)
-            for (const s of [1, -1])
-                (kloss4(b, [1.3, 1.2], [1.3, 1.2], 1.2, vf, 0, H + 0.9, zc + s * (B / 2 - 1)),
-                    b.boks(0.8, 0.8, 0.1, varm[1], 0, H + 1.5, zc + s * (B / 2 - 0.36)),
-                    kloss4(b, [1.8, 1.7], [0.1, 1.7], 0.9, takf, 0, H + 2.1, zc + s * (B / 2 - 1)));
     }
-    // En lykt på en arm ut over gata.
-    const arm = r() < 0.5 ? -1 : 1,
-        ay = etg * 2 - 0.5;
-    stang(
-        b,
-        [arm * (l / 2 - 0.5), ay, front + ov(1)],
-        [arm * (l / 2 - 0.5), ay + 0.25, front + 2.3],
-        0.06,
-        0.05,
-        JERN,
-        4
-    );
-    papirlykt(b, arm * (l / 2 - 0.5), ay + 0.2, front + 2.2, 0.8, glass[0]);
+    if (nr(h, 3) === 0 || h.navn) fane(b, l * 0.16, etg * 2.75, front + ov(2) + 0.24, 0);
+
+    if (ruin) {
+        // Øverst står bare taggete biter av veggen igjen, og svidde bjelker.
+        for (let i = 0; i < 7; i++) {
+            const x = ((i + 0.5) / 7 - 0.5) * l,
+                t = 0.4 + r() * 2.4;
+            kloss4(b, [l / 7 + 0.02, 0.5], [l / 9, 0.4], t, vf, x, H, front - 0.25);
+            if (i % 2)
+                kloss4(b, [l / 6, 0.5], [l / 10, 0.4], 0.5 + r() * 2.6, vf, x, H, -front + 0.25);
+        }
+        for (let i = 0; i < 4; i++) {
+            const x = ((i + 0.5) / 4 - 0.5) * (l - 1);
+            stang(
+                b,
+                [x, H, front - 0.6],
+                [x + (r() - 0.5), H + 2 + r() * 2, (r() - 0.7) * 2],
+                0.16,
+                0.1,
+                SVIDD,
+                4
+            );
+        }
+        b.boks(l - 0.4, 0.2, br - 0.4, SVIDD, 0, H + 0.05, 0);
+        // Stillaset der noen er i gang med å bygge opp igjen.
+        if (nr(h, 2)) {
+            for (const s of [-1, 1])
+                b.boks(0.16, 4.4, 0.16, PLANKE, s * (l / 2 - 0.7), H - 0.2, front + u + 0.9);
+            for (const y of [H - 2, H + 0.4])
+                b.boks(l - 0.8, 0.12, 1.1, PLANKE, 0, y, front + u + 0.6);
+        }
+    } else {
+        const slag = nr(h, 13) % 3;
+        b.boks(L, 0.4, B, KANT, 0, H + 0.1, zc);
+        if (slag === 1) {
+            // Høy, spiss gavl mot gata, med et rundt vindu.
+            const hh = l * 1.25;
+            tak(b, { l: B, b: L + 0.3, h: hh, y: H + 0.25, z: zc, ry: Math.PI / 2, f: SKIFER });
+            b.gavl(0.4, L - 0.2, hh - 0.2, vf, 0, H + 0.25, zc + B / 2 - 0.15, Math.PI / 2);
+            b.gavl(0.4, L - 0.2, hh - 0.2, vf, 0, H + 0.25, zc - B / 2 + 0.15, Math.PI / 2);
+            vindu(b, 0, H + hh * 0.3, zc + B / 2 + 0.08, 1, 1.6, hva());
+            b.kjegle(0.16, 1.8, 4, JERN, 0, H + hh + 0.9, zc + B / 2 - 0.2);
+            if (K.fin) b.boks(0.8, 0.1, 0.1, JERN, 0, H + hh + 0.8, zc + B / 2 - 0.2);
+        } else {
+            // Nålespiss spir. På noen er toppen knekt.
+            const knekt = nr(h, 7) === 2,
+                hs = slag ? 8.5 : 6;
+            kloss4(b, [L + 0.5, B + 0.5], [L * 0.62, B * 0.62], 1.8, takf, 0, H + 0.3, zc);
+            kloss4(
+                b,
+                [L * 0.62, B * 0.62],
+                knekt ? [L * 0.26, B * 0.26] : [0.12, 0.12],
+                knekt ? hs * 0.55 : hs,
+                takf,
+                0,
+                H + 2.1,
+                zc
+            );
+            if (knekt) {
+                for (const k of [-1, 1])
+                    stang(
+                        b,
+                        [k * 0.5, H + 2 + hs * 0.5, zc],
+                        [k * 0.9, H + 2.6 + hs * 0.7, zc + k * 0.5],
+                        0.1,
+                        0.06,
+                        SVIDD,
+                        4
+                    );
+            } else b.kjegle(0.12, 1.6, 4, JERN, 0, H + 2.8 + hs, zc);
+            // Fire små spir i hjørnene.
+            for (const p of [-1, 1])
+                for (const q of [-1, 1]) {
+                    if (knekt && p * q < 0) continue;
+                    b.boks(0.7, 1.5, 0.7, KANT, p * (L / 2 - 0.2), H + 0.9, zc + q * (B / 2 - 0.2));
+                    kloss4(
+                        b,
+                        [0.95, 0.95],
+                        [0.05, 0.05],
+                        2.3,
+                        takf,
+                        p * (L / 2 - 0.2),
+                        H + 1.6,
+                        zc + q * (B / 2 - 0.2)
+                    );
+                }
+        }
+        if (nr(h, 3) === 2) gargoyle(b, l / 2 - 0.4, H + 0.2, front + u + 0.45, 0.3, 1.25);
+        // Skjev pipe med røyksvart topp.
+        if (slag !== 1)
+            b.boks(0.9, 3.4, 0.9, vf, -l * 0.28, H + 2.6, zc - B * 0.24, 0, 0, 0.05).boks(
+                1.1,
+                0.3,
+                1.1,
+                SVIDD,
+                -l * 0.28 - 0.08,
+                H + 4.3,
+                zc - B * 0.24,
+                0,
+                0,
+                0.05
+            );
+    }
+    // En jernlykt ved døra.
+    const arm = r() < 0.5 ? -1 : 1;
+    if (!ruin) {
+        stang(
+            b,
+            [arm * (l / 2 - 0.6), 3.5, front],
+            [arm * (l / 2 - 0.6), 3.7, front + 1.3],
+            0.06,
+            0.05,
+            JERN,
+            4
+        );
+        papirlykt(b, arm * (l / 2 - 0.6), 3.7, front + 1.2, 0.6, GLASS.gull[1]);
+    }
     if (h.navn === 'Vertshuset')
-        skiltarm(b, 2.2, 4.1, front, '#f6d98a', (q, x, y, z) => {
+        skiltarm(b, 2.2, 4.1, front, '#c9a96a', (q, x, y, z) => {
             q.boks(0.2, 0.42, 0.36, '#c98a3c', x, y, z).boks(
                 0.2,
                 0.14,
@@ -337,8 +417,138 @@ export const lyktepynt = (h: Byhus): Bygg => {
             );
         });
     if (h.navn === 'Banken')
-        skiltarm(b, 2.2, 4.1, front, '#dfe7f2', (q, x, y, z) => {
+        skiltarm(b, 2.2, 4.1, front, '#aab4c4', (q, x, y, z) => {
             q.ror(0.28, 0.28, 0.2, 14, '#ffcf5a', x, y, z, 0, 0, Math.PI / 2);
         });
+    return b;
+};
+
+/** Kongens katedral i enden av gata: to tårn, det ene knekt, og et rundt vindu der glasset er knust. */
+export const katedral = (h: Byhus): Bygg => {
+    const b = ny(),
+        { l, b: br, h: H } = h,
+        z = br / 2,
+        vf = '#7f788a',
+        t = 7.4;
+    for (const s of [-1, 1]) {
+        const x = s * (l / 2 - t / 2 + 0.9),
+            topp = s < 0 ? 41 : 29;
+        b.boks(t, topp, t, vf, x, topp / 2, z - t / 2 + 1.2);
+        // Støttepilarer som smalner oppover.
+        for (const q of [-1, 1]) {
+            kloss4(b, [1.7, 2.2], [0.9, 0.9], topp - 2, KANT, x + q * (t / 2 - 0.2), 0, z + 1.3);
+            kloss4(
+                b,
+                [1.2, 1.2],
+                [0.05, 0.05],
+                3.4,
+                KANT,
+                x + q * (t / 2 - 0.2),
+                topp - 2,
+                z + 1.3
+            );
+        }
+        for (let e = 0; e < Math.floor(topp / 9); e++) {
+            const y = 9 + e * 8.6;
+            if (y + 4 > topp) break;
+            for (const q of [-1, 1]) vindu(b, x + q * 1.25, y, z + 1.25, 1.3, 4.6, 'tomt');
+            b.boks(t + 0.5, 0.5, t + 0.5, KANT, x, y + 5, z - t / 2 + 1.2);
+        }
+        if (s < 0) {
+            kloss4(b, [t + 1, t + 1], [0.15, 0.15], 17, '#2b2f3a', x, topp, z - t / 2 + 1.2);
+            for (const p of [-1, 1])
+                for (const q of [-1, 1])
+                    kloss4(
+                        b,
+                        [1.5, 1.5],
+                        [0.05, 0.05],
+                        6,
+                        '#2b2f3a',
+                        x + (p * t) / 2,
+                        topp,
+                        z - t / 2 + 1.2 + (q * t) / 2
+                    );
+            b.kjegle(0.3, 3.5, 4, JERN, x, topp + 18.5, z - t / 2 + 1.2);
+        } else {
+            // Dette tårnet falt den natta byen ble tatt tilbake.
+            for (let i = 0; i < 9; i++) {
+                const a = (i / 9) * Math.PI * 2;
+                kloss4(
+                    b,
+                    [2.6, 1.2],
+                    [1.2, 0.8],
+                    1.5 + ((i * 7) % 5) * 1.1,
+                    vf,
+                    x + Math.sin(a) * (t / 2 - 0.6),
+                    topp,
+                    z - t / 2 + 1.2 + Math.cos(a) * (t / 2 - 0.6),
+                    a
+                );
+            }
+            for (let i = 0; i < 4; i++)
+                stang(
+                    b,
+                    [x - 2 + i * 1.3, topp - 1, z - 2],
+                    [x - 3 + i * 1.9, topp + 5 - i, z - 4 + i],
+                    0.25,
+                    0.14,
+                    SVIDD,
+                    4
+                );
+        }
+        gargoyle(b, x, 21, z + 2.1, 0, 2.6);
+    }
+    // Midtskipet med den høye gavlen.
+    const w = l - 2 * t + 3;
+    b.gavl(1.2, w + 1, 9, vf, 0, H, z - 0.4, Math.PI / 2);
+    tak(b, { l: br - 1, b: w + 1.6, h: 9.4, y: H, z: -0.6, ry: Math.PI / 2, f: SKIFER });
+    // Rosevinduet: bare noen av rutene er hele, og bak dem ulmer det rødt.
+    const y = 15.5,
+        R = Math.min(4.3, w * 0.46);
+    b.ror(R + 0.5, R + 0.5, 0.7, 20, KANT, 0, y, z + 0.1, Math.PI / 2);
+    b.ror(R, R, 0.8, 20, '#120f16', 0, y, z + 0.12, Math.PI / 2);
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2,
+            hel = i % 5 !== 1 && i !== 9;
+        if (hel)
+            kloss4(
+                b,
+                [0.5, 0.1],
+                [R * 0.44, 0.1],
+                R * 0.55,
+                ['*#d0282a', '*#e0502a', '*#a81c48'][i % 3],
+                Math.sin(a) * R * 0.36,
+                y + Math.cos(a) * R * 0.36,
+                z + 0.54,
+                0
+            );
+        stang(
+            b,
+            [0, y, z + 0.6],
+            [Math.sin(a + 0.26) * R, y + Math.cos(a + 0.26) * R, z + 0.6],
+            0.12,
+            0.09,
+            KANT,
+            4
+        );
+    }
+    b.ror(R * 0.3, R * 0.3, 0.9, 10, '*#b8401c', 0, y, z + 0.2, Math.PI / 2);
+    // Døra er sprengt og sperret med grove planker utenfra.
+    for (const [k, f] of [
+        [0, KANT],
+        [0.6, '#4a434f'],
+        [1.2, '#120f16'],
+    ] as const) {
+        const e = 5.6 - k * 1.5;
+        b.boks(e, 6, 0.5, f, 0, 3, z + 1 - k * 0.45);
+        b.boks(e * 0.7071, e * 0.7071, 0.5, f, 0, 6, z + 1 - k * 0.45, 0, 0, Math.PI / 4);
+    }
+    for (const [py, v] of [
+        [1.6, 0.1],
+        [3.2, -0.14],
+        [4.7, 0.07],
+        [6, -0.05],
+    ])
+        b.boks(5.4, 0.6, 0.2, PLANKE, 0, py, z + 1.3, 0, 0, v);
     return b;
 };

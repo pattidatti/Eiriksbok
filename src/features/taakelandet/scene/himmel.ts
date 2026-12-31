@@ -65,7 +65,7 @@ export class Himmel {
     readonly dis = new T.FogExp2('#c3d5f2', 0.00023);
     /** Klokka i timer. */
     klokke = 9;
-    /** I Lyktestad er det alltid skumring. 0 er vanlig døgn, 1 er kveld. Klokka i spillet går som før. */
+    /** I storbyen er det alltid skumring. 0 er vanlig døgn, 1 er kveld. Klokka i spillet går som før. */
     kveld = 0;
     /** Hvor fort sola går. Settes av dagen.ts den første dagen. */
     fart = 1;
@@ -315,10 +315,11 @@ export class Himmel {
             this.fyll.groundColor.lerp(A.set('#d8965c'), this.inne * 0.8);
             this.fyll.intensity += this.inne * (0.7 - 0.45 * felles.natt.value);
         }
-        // I Lyktestad kastes lyset fra tusen lykter opp på veggene fra gata.
+        // I storbyen kastes lyset fra bålene opp på veggene fra gata.
         if (this.kveld > 0) {
-            this.fyll.groundColor.lerp(A.set('#c8743a'), this.kveld * 0.75);
-            this.fyll.intensity *= 1 + this.kveld * 0.55;
+            this.fyll.groundColor.lerp(A.set('#a5623c'), this.kveld * 0.55);
+            this.fyll.intensity *= 1 + this.kveld * 1.5;
+            this.fyll.color.lerp(A.set('#8a7f9c'), this.kveld * 0.4);
         }
         this.blaa += (Number(this.iIsen) - this.blaa) * Math.min(1, dt * 2);
         if (this.blaa > 0.01) {
@@ -334,6 +335,10 @@ export class Himmel {
         A.setRGB(luft.r * styrke, luft.g * styrke, luft.b * (1 - n * 0.55));
         this.horisont.lerp(A, luft.mye * 0.8);
         this.topp.lerp(A, luft.mye * 0.45);
+        // Over byen henger en rød kveld som aldri går over.
+        this.varm.lerp(A.set('#b8402c'), this.kveld * 0.65);
+        this.horisont.lerp(A.set('#4a3440'), this.kveld * 0.6);
+        this.topp.lerp(A.set('#171a28'), this.kveld * 0.6);
         // Uvær: lyset og lufta blir kalde og grå, og sola slipper lite gjennom.
         const g = this.sky * (1 - u),
             o = STIL.uvaer;
@@ -358,6 +363,7 @@ export class Himmel {
         lav.set(
             (bland(a.lav, b.lav, t) * (1 + this.morgendis * 0.5) * bland(1, o.lav, g) +
                 luft.lav +
+                this.kveld * 0.005 +
                 this.regn * 0.0012) *
                 (0.4 + 0.6 * this.stemning) *
                 (1 - u),

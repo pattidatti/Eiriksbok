@@ -91,5 +91,5 @@ export const naermesteBase = (x: number, z: number, kjente: readonly number[]) =
     return { base: BASER[best], d };
 };
 
-/** Tomta til Lyktestad, den nye byen. Ingen nye elever skal bygge der. Se PLAN-byen.md. */
+/** Tomta til Mørkvard, den nye byen. Ingen nye elever skal bygge der. Se PLAN-byen.md. */
 export const LYKTESTAD = { x: -690, z: 330, r: 250 };

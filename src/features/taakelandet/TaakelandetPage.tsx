@@ -35,7 +35,7 @@ import { Spill } from './spill';
 import { Vinduer } from './vinduer';
 import './taakelandet.css';
 
-// `?by=ny` setter deg ved østporten til Lyktestad, alene og på en kopi, og ingenting lagres. `&hus=ekte` bytter til
+// `?by=ny` setter deg ved østporten til Mørkvard, alene og på en kopi, og ingenting lagres. `&hus=ekte` bytter til
 // husene fra Klokkeheim, og `&natt` begynner om kvelden.
 {
     const valg = new URLSearchParams(location.search);
