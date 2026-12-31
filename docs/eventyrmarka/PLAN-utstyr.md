@@ -160,7 +160,7 @@ Selve Handelshallen får sin egen plan.
 
 Ingen opplæringstekst. Spillet viser det slik:
 
-1. **Plassene kommer etter hvert.** Du ser bare de plassene du har hatt noe til. Første gang du får støvler, dukker plassen opp ved føttene på figuren.
+1. **Alle plassene vises fra start.** En tom plass står som en skygge, så du ser hva du kan få. Trykker du på den, står det hva som trengs.
 2. **Det synes på kroppen.** Skuldre, støvler, hansker, belte og kappe tegnes på figuren, så du ser på andre hva du kan få.
 3. **Bedre ting har en grønn pil,** og tallet viser forskjellen: «Vern 9 → 15 (+6)». Slik er det alt i dag.
 4. **Er nivået for høyt,** er tingen grå med et rødt tall på.

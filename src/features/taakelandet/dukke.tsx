@@ -6,9 +6,11 @@ import { Meg, Utstyrsbilde } from './drakt/meg';
 import { Skattbilde } from './drakt/skattbilde';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
-import { bedre, hvor, laast, navnPaa, synlige, veien } from './oppskrift';
+import { bedre, hvor, laast, navnPaa, veien } from './oppskrift';
 import {
+    FASTE,
     HOYRE,
+    PLASSER,
     UNDER,
     VENSTRE,
     eide,
@@ -20,7 +22,7 @@ import {
 } from './regler/neste';
 import { harPaa, mine, type PaaSpor } from './regler/skatter';
 import { eid } from './regler/neste';
-import { maksLiv, niva } from './regler/spiller';
+import { maksLiv, niva, paaOya, type Spiller } from './regler/spiller';
 import {
     SEKKSALG,
     SEKKENE,
@@ -138,6 +140,24 @@ const Pynten = ({
 };
 /** Disse sitter på ryggen, så figuren må snu seg. */
 const BAK: Utstyrsplass[] = ['sekk', 'kappe'];
+/** På øya har Runa bare benk til det aller første. */
+const senere = (sp: Spiller, k: Utstyrsplass) => paaOya(sp) && !FASTE.includes(k);
+/** Skyggen til en plass det ikke finnes noe til ennå, så det ikke er noen modell å tegne den av. */
+const Omriss = ({ k }: { k: Utstyrsplass }) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        {k === 'amulett' ? (
+            <>
+                <path d="M5 3 12 13 19 3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <circle cx="12" cy="16.5" r="5" fill="currentColor" />
+            </>
+        ) : (
+            <>
+                <circle cx="12" cy="15" r="6" fill="none" stroke="currentColor" strokeWidth="2.6" />
+                <path d="M12 3.5 15.5 7 12 10.5 8.5 7Z" fill="currentColor" />
+            </>
+        )}
+    </svg>
+);
 /** Figuren med plassene rundt. `kan` er plassene der du har alt som trengs til det neste. */
 const Dukken = ({
     s,
@@ -156,11 +176,9 @@ const Dukken = ({
     settVis: (v?: Vis) => void;
 }) => {
     const u = s.sp.utstyr,
-        ser = synlige(s.sp),
         rad = (l: Utstyrsplass[], hvor: string) => (
             <ul className={hvor}>
                 {l.map((k) => {
-                    if (!ser.includes(k)) return null;
                     const tom = !u[k] && k !== 'klaer' && k !== 'sekk',
                         hva = tom ? `${PLASSNAVN[k]}: tom` : UTSTYRNAVN(k, u[k]);
                     return (
@@ -176,13 +194,17 @@ const Dukken = ({
                                     settVis(BAK.includes(k) && valgt !== k ? 'rygg' : undefined);
                                 }}
                             >
-                                <Utstyrsbilde
-                                    s={s}
-                                    k={k}
-                                    n={tom ? 1 : u[k]}
-                                    utseende={s.sp.utseende}
-                                    ikon={ikon}
-                                />
+                                {toppen(k) ? (
+                                    <Utstyrsbilde
+                                        s={s}
+                                        k={k}
+                                        n={tom ? 1 : u[k]}
+                                        utseende={s.sp.utseende}
+                                        ikon={ikon}
+                                    />
+                                ) : (
+                                    <Omriss k={k} />
+                                )}
                                 {kan.includes(k) && <i className="kan" />}
                             </button>
                         </li>
@@ -217,9 +239,11 @@ const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
     if (!op)
         return (
             <p>
-                {eid(sp, k) < toppen(k)
-                    ? 'Et bedre finnes, men det må du vinne.'
-                    : 'Bedre finnes ikke ennå.'}
+                {!toppen(k)
+                    ? 'Ikke funnet ennå.'
+                    : eid(sp, k) < toppen(k)
+                      ? 'Et bedre finnes, men det må du vinne.'
+                      : 'Bedre finnes ikke ennå.'}
             </p>
         );
     const n = utstyrFra(op)![1],
@@ -232,10 +256,10 @@ const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
                 <strong>{navnPaa(op)}</strong>
                 <span className="gir">{gevinsten(sp.utstyr, k, n, niva(sp, 'slaas'))}</span>
                 <span>
-                    Lages {hvor(sp, op.benk)}
+                    Lages {senere(sp, k) ? 'på fastlandet' : hvor(sp, op.benk)}
                     {pris && s.sp.gjort.iland ? `, eller kjøp den på markedet for ${pris}` : ''}.
                 </span>
-                {stengt ? (
+                {senere(sp, k) ? null : stengt ? (
                     <span className="laast">
                         <Tegn n="laas" /> {veien(sp, op)}
                     </span>
@@ -253,8 +277,8 @@ export const Dukke = ({ s, ikon }: Felles) => {
         { sp } = s,
         u = sp.utstyr,
         kamp = niva(sp, 'slaas'),
-        kan = synlige(sp).filter((k) => {
-            const op = bedre(sp, k);
+        kan = PLASSER.filter((k) => {
+            const op = senere(sp, k) ? null : bedre(sp, k);
             return op && !laast(sp, op) && harTil(sp.sekk, op, s.bankVed);
         }),
         sett = settnavn(u);
