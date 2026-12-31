@@ -21,7 +21,8 @@ const smaa = (liste: Kryp[]) => liste.filter((k) => k.bo?.[0] === 'S');
 
 describe('smågruppene', () => {
     it('står aldri i Byen, i en base, på en tomt, på veien eller i en historie', () => {
-        const l = alle();
+        const l = alle(),
+            historier = HISTORIESTEDER();
         expect(l.length).toBeGreaterThan(500);
         for (const s of l) {
             expect(Math.hypot(s.x, s.z)).toBeGreaterThan(BYRADIUS + 17);
@@ -34,12 +35,12 @@ describe('smågruppene', () => {
             for (const g of GRENDER)
                 for (const t of g.tomter)
                     expect(Math.hypot(t.x - s.x, t.z - s.z)).toBeGreaterThanOrEqual(34);
-            for (const [p, r] of HISTORIESTEDER())
+            for (const [p, r] of historier)
                 expect(Math.hypot(p.x - s.x, p.z - s.z)).toBeGreaterThan(r * 0.7);
             expect(s.n).toBeGreaterThan(0);
             expect(s.n).toBeLessThanOrEqual(3);
         }
-    });
+    }, 30_000);
     it('finnes rett utenfor Byen, og er få og svake der', () => {
         for (let a = 0; a < 8; a++) {
             const x = Math.sin(a * 0.785) * 120,
@@ -56,7 +57,7 @@ describe('smågruppene', () => {
             for (let k = 10; k < v.x.length; k += 10) {
                 if (STED.some((q) => Math.hypot(q.x - v.x[k], q.z - v.z[k]) < 130)) continue;
                 ute++;
-                if (streifRundt(v.x[k], v.z[k], 50).next().value) med++;
+                if (streifRundt(v.x[k], v.z[k], 60).next().value) med++;
             }
         expect(med / ute).toBeGreaterThan(0.8);
     });

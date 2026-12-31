@@ -2,7 +2,7 @@
 // De kommer i tillegg til reirene, og holder seg unna veiene, tomtene, basene og historiene.
 // Samme kode i spillet og på tjeneren.
 
-import { BASER, BASERADIUS, LYKTESTAD } from './baser';
+import { BASERADIUS, LYKTESTAD } from './baser';
 import { festningNaer } from './festninger';
 import { funnIVeien } from './funn';
 import { gardVed } from './gardene';
@@ -61,6 +61,7 @@ const HVEM: Record<Land, [Dyr, number][]> = {
     taake: [['edderkopp', 0.55], ['draug', 0.45]],
 };
 
+let historier: ReturnType<typeof HISTORIESTEDER> | undefined;
 /** Er det noe viktig her som de ikke får stå i? */
 const opptatt = (x: number, z: number) =>
     // Byen selv er fredet, men rett utenfor er det liv.
@@ -87,7 +88,7 @@ const opptatt = (x: number, z: number) =>
     iAasoppdrag(x, z, 18) ||
     iElvoppdrag(x, z, 18) ||
     iHusoppdrag(x, z, 18) ||
-    HISTORIESTEDER().some(([p, r]) => Math.hypot(p.x - x, p.z - z) < r * 0.7 + 8);
+    (historier ??= HISTORIESTEDER()).some(([p, r]) => Math.hypot(p.x - x, p.z - z) < r * 0.7 + 8);
 
 /** Kan de stå her? */
 const godt = (x: number, z: number) => {

@@ -366,7 +366,10 @@ describe('tjeneren', () => {
         a.gaa(l.x + Math.sin(l.vend) * 24, l.z + Math.cos(l.vend) * 24);
         kjor(t, 3);
         for (const e of [a, b]) expect(e.alle('h').some((h) => h[1] === 'horn')).toBe(true);
-        const ro = (a.siste('k')![1] as Krypdata[]).filter((d) => d[7] === 0).length;
+        // Bare de i leiren: smågruppene utenfor hører ikke hornet.
+        const ro = (a.siste('k')![1] as Krypdata[]).filter(
+            (d) => d[7] === 0 && Math.hypot(d[2] / 20 - l.x, d[3] / 20 - l.z) < 36
+        ).length;
         expect(ro).toBeLessThan(4);
     });
     it('fyller festningen så lenge én av dere mangler den i dag, og gjør sjefen seigere for to', () => {
