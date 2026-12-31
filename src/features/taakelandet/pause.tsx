@@ -321,6 +321,23 @@ export const Pause = ({ s }: { s: Spill }) => {
                 <div className="taake-pause">
                     <section>
                         <h3>Lyd og skjerm</h3>
+                        <label className="taake-stemning">
+                            <b>Stemning</b>
+                            <input
+                                type="range"
+                                min={0}
+                                max={200}
+                                step={25}
+                                value={fint.stemning}
+                                aria-valuetext={`${fint.stemning} %`}
+                                onChange={(e) => {
+                                    const stemning = Number(e.target.value);
+                                    settFint({ ...fint, stemning });
+                                    s.settStemning(stemning);
+                                }}
+                            />
+                            <span>{fint.stemning} %</span>
+                        </label>
                         <div className="taake-brytere">
                             <Bryter
                                 navn="Lyd"

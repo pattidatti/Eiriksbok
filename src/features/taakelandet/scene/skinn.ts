@@ -101,9 +101,9 @@ export class Skinn {
         }
     }
     /** Lyktene og bålene ute, nærmeste først. I hulene lyser faklene sterkt nok fra før, der er lista tom. */
-    lys(alle: Lys[]) {
+    lys(alle: Lys[], stemning = 1) {
         // Der lufta og gløden alt lyser rundt lampene, holder det med litt.
-        const styrke = kvalitet.niva > 1 ? 0.45 : 1,
+        const styrke = (kvalitet.niva > 1 ? 0.45 : 1) * stemning,
             h = this.hjelp;
         let g = 0,
             f = 0;
@@ -150,7 +150,7 @@ export class Skinn {
      * Strålene står på faste steder i verden rundt eleven. `skog` er hvor mye skog det er her, 0-1, og `sol` er
      * fargen på sola. Under tak, om natta og i regn er det ingen.
      */
-    sol(x: number, z: number, skog: number, sol: T.Color, under: number) {
+    sol(x: number, z: number, skog: number, sol: T.Color, under: number, stemning = 1) {
         const s = this.straaler;
         if (!s) return;
         const r = felles.solRetning.value,
@@ -161,7 +161,8 @@ export class Skinn {
                 Math.max(lavt, skog) *
                 (1 - felles.natt.value) *
                 (1 - felles.grad.value.y) *
-                (1 - under);
+                (1 - under) *
+                stemning;
         s.visible = styrke > 0.008;
         if (!s.visible) return;
         const h = this.hjelp;

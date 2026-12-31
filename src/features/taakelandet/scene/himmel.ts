@@ -69,6 +69,8 @@ export class Himmel {
     iHus = false;
     /** Er du inne i isen? Da er lyset blått fra alle kanter. */
     iIsen = false;
+    /** Elevens eget valg: hvor mye stemning av lys og tåke. 1 er vanlig. */
+    stemning = 1;
     private blaa = 0;
     private inne = 0;
     /** 1 når du er i ei hule. Da styrer hula lyset. */
@@ -294,7 +296,7 @@ export class Himmel {
         felles.natt.value = bland(a.natt, b.natt, t);
         farge(a.sol, b.sol, t, this.sol.color);
         // Hver landsdel har sitt eget lys. Om natta er det månen som rår.
-        const eget = luft.smye * (1 - felles.natt.value);
+        const eget = luft.smye * this.stemning * (1 - felles.natt.value);
         this.sol.color.lerp(A.setRGB(luft.sr, luft.sg, luft.sb), eget);
         this.sol.intensity = bland(a.styrke, b.styrke, t) * (1 - u);
         farge(a.opp, b.opp, t, this.fyll.color);
@@ -347,13 +349,19 @@ export class Himmel {
             (bland(a.lav, b.lav, t) * (1 + this.morgendis * 0.5) * bland(1, o.lav, g) +
                 luft.lav +
                 this.regn * 0.0012) *
+                (0.4 + 0.6 * this.stemning) *
                 (1 - u),
             Math.max(12, Math.min(mal.y, 12 + luft.lav * 4000)),
             0.05,
             // Morgen, kveld og regn gir mer dybde. Om natta holdes den nede, så det fjerne ikke lyser.
-            luft.dybde *
-                (1 + 0.3 * felles.grad.value.x + 0.2 * this.regn) *
-                (1 - 0.35 * n) *
+            // Aldri så tett at du mister det du går mot.
+            Math.min(
+                0.75,
+                this.stemning *
+                    luft.dybde *
+                    (1 + 0.3 * felles.grad.value.x + 0.2 * this.regn) *
+                    (1 - 0.35 * n)
+            ) *
                 (1 - u)
         );
         B.copy(this.horisont).lerp(A.set('#ffffff'), 0.22 * (1 - n));

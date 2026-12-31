@@ -481,6 +481,7 @@ export class Spill {
         g.toneMappingExposure = STIL.eksponering;
         this.emner = lagEmner(g);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
+        this.himmel.stemning = this.finvalg.stemning / 100;
         this.grafikk = new Grafikk(g, this.scene, this.kamera.c, this.himmel);
         this.scene.add(this.ute, this.lykt);
         this.vaer = new Vaer(this);
@@ -1119,6 +1120,12 @@ export class Spill {
         this.skala = skarphet * Math.min(devicePixelRatio, this.maksSkala);
         this.passe();
         this.kort.nullstill();
+    }
+    /** Lys og tåke skrus opp og ned mens du ser på. */
+    settStemning(stemning: number) {
+        this.finvalg = { ...this.finvalg, stemning };
+        lagreFinvalg(this.finvalg);
+        this.himmel.stemning = stemning / 100;
     }
     /** Skogen, skyggene og lyset i lufta lages når spillet åpner seg, så da må det åpnes på nytt. */
     byttFint(v: Finvalg) {
@@ -3259,7 +3266,8 @@ export class Spill {
             this.jeg.z,
             markI(this.jeg.x, this.jeg.z, this.W)[1],
             this.himmel.sol.color,
-            this.hule || this.himmel.iHus ? 1 : this.himmel.under
+            this.hule || this.himmel.iHus ? 1 : this.himmel.under,
+            this.himmel.stemning
         );
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
@@ -3370,7 +3378,10 @@ export class Spill {
             );
         // Prøvebyen har sine egne skinn rundt lyktene.
         const egne = new Set<object>(this.nyby?.lykter ?? []);
-        this.skinn.lys(this.hule ? [] : egne.size ? naer.filter((o) => !egne.has(o.p)) : naer);
+        this.skinn.lys(
+            this.hule ? [] : egne.size ? naer.filter((o) => !egne.has(o.p)) : naer,
+            this.himmel.stemning
+        );
         this.effekter.faste = this.hule
             ? this.hule.scene.fakler
             : [

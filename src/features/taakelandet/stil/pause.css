@@ -260,3 +260,23 @@
         grid-template-columns: 1fr 1fr;
     }
 }
+
+/* Lys og tåke: dra til det ser bra ut. */
+.taake-stemning {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+.taake-stemning input {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    accent-color: #ffc46b;
+    cursor: pointer;
+}
+.taake-stemning span {
+    min-width: 3.5em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
