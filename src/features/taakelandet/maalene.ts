@@ -146,6 +146,13 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
             );
             return k ? { x: k.x, z: k.z, y: bakke(k.x, k.z) + 2.4 } : DALGROTTA;
         }
+        case 'bue': {
+            // Først ved, så urter til strengen, og til slutt benken.
+            if (antall(s.sp.sekk, 'tre') < 4) return punktet(s, 'tre');
+            if (antall(s.sp.sekk, 'urt') < 2)
+                return provepunkt(s, 'natur:urt') ?? punktet(s, 'port');
+            return provepunkt(s, 'benk:arbeidsbenk') ?? punktet(s, 'mester:smed');
+        }
         case 'grotte':
             return DALGROTTA;
         case 'trollhule':

@@ -1,10 +1,12 @@
 // Hvem som bor hvor ute i verden, og hva som skjer når de slår, faller og dør.
 
+import { taktikk } from './regler/taktikk';
 import { utfor } from './regler/haug';
 import { trygtHer } from './regler/baser';
 import {
     ARTER,
     alarm,
+    tromme,
     lederFalt,
     blaaser,
     langt,
@@ -282,8 +284,10 @@ export class Fiender {
             };
         if (this.manus) mal.push(...manusmaal(this.manus));
         mal.push(...krigsmaal(this.liste));
+        taktikk(this.liste, dt);
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
         for (const h of hendt) if (h.slag === 'horn') alarm(this.liste, h.fra);
+        for (const h of hendt) if (h.slag === 'tromme') tromme(this.liste, h.fra);
         spre(this.liste);
     }
     /** En som er slått ut, flyr bakover, lander med et dunk og blir liggende litt. */
@@ -554,7 +558,7 @@ export class Fiender {
                     if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);
                     break;
                 }
-                s.gaXp('slaas', xpMot(k, niva(s.sp, 'slaas')), k);
+                s.gaKampXp(xpMot(k, niva(s.sp, 'slaas')), k);
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
                 // Det du lærte av krukkemakeren: ild, is, og olje som brenner.

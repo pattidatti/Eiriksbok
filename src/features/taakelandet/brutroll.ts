@@ -876,7 +876,7 @@ export class Brutroll {
             this.om(3.9, () => this.slippKamera());
         }
         if (!k.avAndre) {
-            s.gaXp('slaas', xpMot(k, niva(s.sp, 'slaas')), k);
+            s.gaKampXp(xpMot(k, niva(s.sp, 'slaas')), k);
             gjor(s.sp, 'drept');
             gjor(s.sp, 'bukk');
             s.faPenger(stor ? 60 : k.verv === 'bukk' ? 3 : 1, k.x * 0.9, 1.4, 0);
