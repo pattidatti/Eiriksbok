@@ -66,7 +66,7 @@ export const harRuna = (s: Spiller, f: Formel) => {
 export const trollkraft = (s: Spiller) => {
     const u = s.utstyr;
     return (
-        Math.max(6, skadeAv(u.vaapen), skuddAv(u.bue), tohandAv(u.tohand) * 0.7) *
+        Math.max(6, skadeAv(u.vaapen), skuddAv({ bue: u.bue }), tohandAv(u.tohand) * 0.7) *
         (1 + (niva(s, 'trolldom') - 1) * 0.01)
     );
 };
