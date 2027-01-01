@@ -13,11 +13,12 @@ import {
     folg,
     folger,
     forTidlig,
-    kampensTur,
     framgang,
     fullfor,
     godkjennGamle,
     hortOm,
+    iRunden,
+    senere,
     kanLeveres,
     klart,
     laeresAv,
@@ -426,6 +427,11 @@ class Robot {
 
 const ord = (t: string) => t.split(/\s+/).filter((q) => /[a-zæøå0-9]/i.test(q)).length;
 
+const fullfortUtenKrav = (s: Spiller, id: string) => {
+    s.gjort[`prove:${id}`] = 1;
+    gjor(s, 'prove');
+};
+
 describe('prøvene hos mestrene', () => {
     it('er seks til ti hos hver, med tekster en elev rekker å lese', () => {
         for (const m of MESTRENE) {
@@ -579,30 +585,40 @@ describe('prøvene hos mestrene', () => {
         s.gjort['jobb:snekker6'] = 99;
         expect(folger(s)?.id).toBe('snekker6');
     });
-    it('sender deg til Sigrun rett etter sverdet, og bytter mellom kamp og arbeid', () => {
+    it('tar deg innom alle seks før den viser vei til nummer to hos noen', () => {
         const s = fraOya(),
-            ferdig = (id: string) => (s.gjort[`prove:${id}`] = 1);
-        s.gjort['mott:smed'] = 1;
-        ferdig('smed1');
-        expect(nyMester(s)).toBe('vaktsjef');
-        s.gjort['mott:vaktsjef'] = 1;
-        ferdig('vaktsjef1');
-        expect(nyMester(s)).toBe('snekker');
-        s.gjort['mott:snekker'] = 1;
-        ferdig('snekker1');
-        expect(kampensTur(s)).toBe(true);
+            ferdig = (id: string) => fullfortUtenKrav(s, id),
+            rekkefolge = ['smed', 'vaktsjef', 'snekker', 'kokk', 'krukkemaker', 'marked'] as const;
+        for (const m of rekkefolge) {
+            expect(iRunden(s)).toBe(m);
+            // Først finner du hen, så er det oppdraget hen har som gjelder.
+            expect(nyMester(s)).toBe(m);
+            s.gjort[`mott:${m}`] = 1;
+            expect(folger(s)?.id).toBe(`${m}1`);
+            ferdig(`${m}1`);
+        }
+        expect(iRunden(s)).toBeNull();
+        // Så bytter kamp og arbeid på å komme først, som før.
+        expect(senere(s, proven('smed2')!)).toBe(false);
         expect(folger(s)?.id).toBe('vaktsjef2');
-        ferdig('vaktsjef2');
-        s.gjort.kast = 1;
-        expect(kampensTur(s)).toBe(false);
-        expect(folger(s)?.mester).not.toBe('vaktsjef');
-        ferdig('smed2');
-        s.gjort.sovet = 1;
-        expect(folger(s)?.id).toBe('vaktsjef3');
+    });
+    it('glemmer valget når det første oppdraget er gjort, så runden går videre', () => {
+        const s = fraOya();
+        s.gjort['mott:smed'] = s.gjort['mott:vaktsjef'] = 1;
+        s.gjort['prove:smed1'] = 1;
+        folg(s, 'vaktsjef');
+        s.gjort.tyver = s.gjort['jobb:vaktsjef1'] = 99;
+        expect(fullfor(s, proven('vaktsjef1')!)).not.toBeNull();
+        expect(s.gjort.folger).toBeUndefined();
+        // Velger du nummer to selv, får du det.
+        folg(s, 'vaktsjef');
+        expect(folger(s)?.id).toBe('vaktsjef2');
     });
     it('sender deg ikke til Haugkallen før du er sterk nok, men du kan velge det selv', () => {
         const s = fraOya(),
             p = proven('vaktsjef5')!;
+        // Runden innom alle er gått.
+        for (const m of MESTRENE) s.gjort[`prove:${m}1`] = 1;
         s.gjort['mott:vaktsjef'] = 1;
         for (let i = 1; i < 5; i++) s.gjort[`prove:vaktsjef${i}`] = 1;
         expect(forTidlig(s, p)).toBe(true);

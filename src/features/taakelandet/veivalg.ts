@@ -1,7 +1,7 @@
 // Hvilket oppdrag pila viser vei til, og hvordan du bytter. Brukes av oppdragsboka og målet oppe i hjørnet.
 
 import { lyd } from './lyd';
-import type { Naa } from './maalene';
+import { punktet, type Naa } from './maalene';
 import { BRUA } from './regler/brutroll';
 import { GARDER } from './regler/gardene';
 import { BORGHILD } from './regler/haug';
@@ -75,7 +75,8 @@ export const visVei = (s: Spill, p: Side) => {
             break;
         case 'mester':
             if (g[`mott:${v.hvem}`]) s.mestrene.folg(v.hvem);
-            else flagg(s.by.arbeid.find((q) => q.rolle === v.hvem));
+            // Mange av dem er ute i landet. Pila skal dit hen faktisk er, ikke til en tom benk i byen.
+            else flagg(punktet(s, `mester:${v.hvem}`));
             break;
         case 'stort':
             g['folger:stor'] = STORE.indexOf(v.hvem) + 1;

@@ -665,6 +665,9 @@ const merk = (s: Spiller, p: Prove) => {
     s.gjort[`prove:${p.id}`] = 1;
     gjor(s, 'prove');
     delete s.gjort[`sett:${p.id}`];
+    // Valgte du å få vist vei til det første oppdraget, gjelder ikke valget det neste. Da går runden videre.
+    if (nummeret(p) === 0 && MESTRENE[(s.gjort.folger ?? 0) - 1] === p.mester)
+        delete s.gjort.folger;
     slettStart(s, p);
     for (const i of p.lonn.steder ?? []) s.gjort[`hort:${i}`] = 1;
     if (!provaHos(s, p.mester)) s.gjort[FERDIGMERKE(p.mester)] = 1;
@@ -727,10 +730,32 @@ export const kampensTur = (s: Spiller) => {
         PROVER.filter((p) => (p.mester === 'vaktsjef') === kamp && klart(s, p)).length;
     return n(true) + +!!s.gjort.kast + +!!s.gjort.trollhule <= n(false);
 };
+/** Rekkefølgen du møter dem i. Sigrun kommer rett etter Embla, så du får bruke det nye sverdet. */
+const MOTER: Mester[] = ['smed', 'vaktsjef', 'snekker', 'kokk', 'krukkemaker', 'marked'];
+/**
+ * Første runde: pila tar deg innom alle, én etter én, før den viser vei til nummer to hos noen. Svarer med
+ * mesteren som står for tur, eller null når du har gjort det første oppdraget hos alle.
+ */
+export const iRunden = (s: Spiller): Mester | null =>
+    MOTER.find((m) => {
+        const p = rekka(m)[0];
+        return !klart(s, p) && !venterPaa(s, p);
+    }) ?? null;
+/** Et senere oppdrag mens runden ennå går. Det kan du gjøre om du vil, men spillet sender deg ikke dit. */
+export const senere = (s: Spiller, p: Prove) => nummeret(p) > 0 && !!iRunden(s);
 /** Den du har valgt. Har du ikke valgt, er det en du kan levere, og ellers den det er tur til. */
 export const folger = (s: Spiller): Prove | null => {
     const l = mine(s).filter((p) => !forTidlig(s, p)),
         valgt = MESTRENE[(s.gjort.folger ?? 0) - 1];
+    const runde = iRunden(s);
+    // I runden er det ingen annen enn den neste. Har du ikke møtt hen, finner du hen først (nyMester).
+    if (runde)
+        return (
+            l.find((p) => p.mester === valgt) ??
+            l.find((p) => kanLeveres(s, p)) ??
+            l.find((p) => p.mester === runde) ??
+            null
+        );
     const kamp = l.find((p) => p.mester === 'vaktsjef'),
         arbeid = l.filter((p) => p !== kamp).sort((a, b) => nummeret(a) - nummeret(b))[0];
     return (
@@ -780,8 +805,6 @@ export const forTidlig = (s: Spiller, p: Prove) => {
 export const folg = (s: Spiller, m: Mester) => {
     s.gjort.folger = MESTRENE.indexOf(m) + 1;
 };
-/** Rekkefølgen du møter dem i. Sigrun kommer rett etter Embla, så du får bruke det nye sverdet. */
-const MOTER: Mester[] = ['smed', 'vaktsjef', 'snekker', 'kokk', 'krukkemaker', 'marked'];
 /** Den første mesteren du ikke har møtt, og som har en prøve til deg. */
 export const nyMester = (s: Spiller): Mester | null =>
     MOTER.find((m) => {
