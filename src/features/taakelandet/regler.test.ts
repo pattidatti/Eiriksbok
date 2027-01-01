@@ -217,9 +217,10 @@ describe('nivåene', () => {
             return n / 120;
         };
         expect(timer(99)).toBeGreaterThan(300);
-        expect(timer(10)).toBeLessThan(3);
+        // Eirik ville ha 70 % mer XP per nivå.
+        expect(timer(10)).toBeLessThan(5);
         // Ikke noe enkelt nivå er en hel jobb.
-        expect(slaatteFor(98) / 120).toBeLessThan(8);
+        expect(slaatteFor(98) / 120).toBeLessThan(14);
     });
     it('flytter dem som hadde den forrige stigen, uten at de mister nivået', () => {
         // Nivå 6 på den forrige stigen begynte på 1690.
@@ -228,6 +229,15 @@ describe('nivåene', () => {
         expect(s.xp.slaas).toBe(kampxpFor(6));
         nyKamp(s);
         expect(s.xp.slaas).toBe(kampxpFor(6));
+    });
+    it('lar den som spilte før stigen ble 70 % seigere, stå på samme nivå', () => {
+        // Nivå 2 begynte på 60, og 170 av 200 på vei til nivå 3 var 230.
+        const s = { xp: { ...nullXp(), slaas: 230, naerkamp: 230 }, gjort: { kampxp: 2, seig: 1 } };
+        nyKamp(s);
+        expect(kampnivaFor(s.xp.slaas)).toBe(2);
+        expect(kampnivaFor(s.xp.naerkamp)).toBe(2);
+        const del = (s.xp.slaas - kampxpFor(2)) / (kampxpFor(3) - kampxpFor(2));
+        expect(del).toBeCloseTo(0.85, 1);
     });
     it('lar den som spilte før, beholde nivået sitt', () => {
         for (const xp of [0, 10, 340, 2000, 6776, 5e6]) {

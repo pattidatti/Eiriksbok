@@ -6,7 +6,7 @@ export const NYTT: { tittel: string; tekst: string }[] = [
         tekst: 'Noen roper nord for Elva på nivå 12. Hjelp Haldis, så lærer du formler.',
     },
     {
-        tittel: 'Nye prøver ute i landet',
+        tittel: 'Nye oppdrag ute i landet',
         tekst: 'Mestrene er ute på jobb. Hjelp dem mens monstrene kommer.',
     },
     {

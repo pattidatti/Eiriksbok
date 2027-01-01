@@ -261,13 +261,13 @@ export const TRINN = {
 } as const;
 type Eier = Pick<Spiller, 'gjort'>;
 export const trinnet = (s: Eier) => s.gjort.krims ?? 0;
-/** Med det første sverdet i handa er du klar. Da har du vært hos Embla og vet hvor torget er. */
+/** Har du tatt tilbake pengekassa for Sigrun, er du klar. Da har du et sverd, og du har øvd på å slåss. */
 export const kanBegynne = (s: Eier) => {
     const g = s.gjort;
     return (
         !trinnet(s) &&
         !!g.iland &&
-        !!(g['lagd:sverd1'] || g['prove:smed1'] || g.skjote || g['kjempe:dal'])
+        !!(g['prove:vaktsjef1'] || g.skjote || g['kjempe:dal'] || g['laert:alt'])
     );
 };
 export const iGang = (s: Eier) => trinnet(s) > 0 && trinnet(s) < TRINN.ferdig;

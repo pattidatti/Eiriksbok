@@ -5,7 +5,7 @@ import { OPPSKRIFTER, erKamp, kampxpFor, nivaI, skuddAv, skadeAv, tohandAv, naer
 describe('buen og kampstilene', () => {
     it('gir dem som alt har spilt, Nærkamp lik kampnivået, og Bue på bunnen', () => {
         const xp = { slaas: kampxpFor(12) } as ReturnType<typeof nySpiller>['xp'],
-            gjort = { kampxp: 2, seig: 1 };
+            gjort = { kampxp: 3, seig: 1 };
         nyKamp({ xp, gjort });
         expect(nivaI('naerkamp', xp.naerkamp)).toBe(12);
         expect(nivaI('bue', xp.bue)).toBe(1);

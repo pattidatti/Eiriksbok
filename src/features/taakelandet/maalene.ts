@@ -11,9 +11,11 @@ import { TING, antall, type Tingen } from './regler/ting';
 import {
     EVENTYRET,
     MESTER,
+    MESTRENE,
     VINGEN,
     KAMPMAAL,
     folger,
+    hort,
     forTidlig,
     kanLeveres,
     klart,
@@ -309,6 +311,9 @@ const eventyret = (s: Spill, m: Maal): Naa => {
     };
 };
 const somProve = (s: Spill, p: Prove): Naa => {
+    // Har hen ikke bedt deg om det ennå, er målet å finne hen og høre hva det er.
+    if (!hort(s.sp, p) && !kanLeveres(s.sp, p))
+        return { ...hilsPaa(s, p.mester, 'Snakk med'), id: `prove:${p.id}`, hos: p.mester };
     const jobb = kanLeveres(s.sp, p) ? null : s.jobber.maaletFor(p.id),
         q = skrittet(s.sp, p);
     if (jobb)
@@ -335,12 +340,12 @@ const somProve = (s: Spill, p: Prove): Naa => {
     };
 };
 /** En mester du ikke har snakket med. */
-const hilsPaa = (s: Spill, m: Mester): Naa => {
+const hilsPaa = (s: Spill, m: Mester, ord = 'Hils på'): Naa => {
     const q = BYSTEDER.find((b) => b.rolle === m)!,
         lokk = s.jobber.lokk(m);
     return {
         id: `hils:${m}`,
-        tekst: `${lokk ? 'Finn' : 'Hils på'} ${MESTER[m].navn}`,
+        tekst: `${lokk ? 'Finn' : ord} ${MESTER[m].navn}`,
         om: lokk || q.gjor,
         ikon: `skilt:${q.id}`,
         sted: `mester:${m}`,
@@ -391,8 +396,11 @@ export const gjoremaal = (s: Spill): Naa[] => {
     const l = alleMaal(s),
         id = s.hule || s.nede > 0 ? null : s.jobber.midtI,
         p = id && mine(s.sp).find((q) => q.id === id);
-    // Midt i en prøve ute i landet er det den som gjelder, samme hva annet som skjer.
-    if (!p || (l[0] && NATTA.includes(l[0].id)) || l[0]?.id === `prove:${id}`) return l;
+    // Midt i et oppdrag ute i landet er det den som gjelder, med mindre du har gått over til noe annet.
+    const { folger: mester, 'folger:stor': stort } = s.sp.gjort,
+        byttet =
+            (!!stort && stort !== ANNET) || (!!mester && !!p && MESTRENE[mester - 1] !== p.mester);
+    if (!p || byttet || (l[0] && NATTA.includes(l[0].id)) || l[0]?.id === `prove:${id}`) return l;
     return [somProve(s, p), ...l.filter((q) => q.id !== `prove:${id}`)];
 };
 const alleMaal = (s: Spill): Naa[] => {

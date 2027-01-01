@@ -46,6 +46,7 @@ export const Ramme = ({
     under,
     hvem,
     sier,
+    stille,
     bred,
     faner,
     topp,
@@ -60,6 +61,8 @@ export const Ramme = ({
     hvem?: Rolle;
     /** Det personen sier. Ellers blir det en vanlig hilsen. */
     sier?: string;
+    /** Innholdet viser selv det personen sier, så linja under tittelen står ikke der. */
+    stille?: boolean;
     bred?: boolean;
     /** Bokmerkene øverst. */
     faner?: ReactNode;
@@ -132,7 +135,7 @@ export const Ramme = ({
                         <Tegn n="lukk" />
                     </button>
                 </header>
-                {person ? (
+                {stille ? null : person ? (
                     <p className="taake-sier">{sier ?? person.sier}</p>
                 ) : (
                     under && <p className="taake-sier">{under}</p>

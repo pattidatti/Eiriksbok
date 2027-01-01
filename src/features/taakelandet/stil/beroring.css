@@ -180,18 +180,14 @@
 }
 /* Nede til høyre ligger knappene, så varslene står til venstre, rett over spaken. */
 .beroring .taake-varsler {
-    left: var(--v);
-    right: auto;
-    bottom: calc(var(--b) + 142px);
-    justify-items: start;
-    max-width: min(15em, 40vw);
+    max-width: min(15em, 46vw);
 }
 .beroring .taake-varsler > div:nth-last-child(n + 4) {
     display: none;
 }
 .beroring .taake-varsler > div {
     padding-inline: 0.6em;
-    animation-name: taake-inn;
+    font-size: 1.1em;
 }
 .beroring .taake-folge,
 .beroring .taake-rop {
@@ -321,10 +317,6 @@
     .beroring .taake-tips {
         bottom: calc(var(--b) + 246px);
     }
-    /* Knappen har plassen rett over spaken. Da går beskjeden opp over den. */
-    .taake-hud:has(> .taake-bruk) .taake-varsler {
-        bottom: calc(var(--b) + 246px);
-    }
 }
 /* De smaleste telefonene: hammeren skal ikke ligge oppå tallet på livet ditt. */
 @media (max-width: 420px) {
@@ -414,7 +406,6 @@
         bottom: calc(var(--b) + 56px);
     }
     .beroring .taake-varsler {
-        bottom: calc(var(--b) + 128px);
         max-width: 14em;
     }
     .taake-folge,

@@ -123,6 +123,9 @@ import {
     MAKSSEKK,
     OPPSKRIFTER,
     REDSKAP,
+    TUNG,
+    medRedskap,
+    sankeXp,
     TING,
     UTSTYRNAVN,
     antall,
@@ -163,7 +166,7 @@ import {
     type Formel,
 } from './regler/trolldom';
 import { Smellring } from './scene/smell';
-import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
+import { felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
 import { lagEmner } from './scene/emner';
 import { STIL } from './scene/stil';
 import { Byliv } from './scene/byliv';
@@ -232,7 +235,7 @@ import { Blikk, ruver } from './scene/blikk';
 import { Kamera, ROLIG, UTE, type Kameraverden } from './scene/kamera';
 import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
-import { sekk as sekkmodell } from './scene/benker';
+import { Bakketing } from './scene/bakketing';
 import { Flokk } from './scene/monstre';
 import { Sil, rekkefolge, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
@@ -308,6 +311,12 @@ const FLIS: Partial<Record<Ting['slag'], string[]>> = {
     edelstein: ['#ffa3c0', '#96f0c4', '#7d7380'],
     is: ['#d9f3fc', '#8fd0ee', '#ffffff'],
 };
+/** «plank», eller «3 ting», til knappen som tar opp det som ligger der. */
+const hvaLigger = (innhold: Sekk) => {
+    const slag = [...new Set(innhold.flatMap((p) => (p ? [p.t] : [])))];
+    return slag.length === 1 ? TING[slag[0]].navn.toLowerCase() : `${slag.length} ting`;
+};
+
 export class Spill {
     readonly scene = new T.Scene();
     tegner!: T.WebGLRenderer;
@@ -471,7 +480,7 @@ export class Spill {
     private set hauger(l: Haug[]) {
         this.sp.hauger = l;
     }
-    private haugM!: Mange;
+    private haugM!: Bakketing;
     private bruk: Bruk = null;
     private ildtid = 0;
     siktpunkt = { x: 0, z: 0 };
@@ -575,7 +584,7 @@ export class Spill {
         this.rydd.push(() => this.oye.dispose());
         this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));
-        this.haugM = new Mange(this.scene, sekkmodell(), 40, stoff());
+        this.haugM = new Bakketing(this.scene);
         this.lapper = new Navnelapper(overlegg, this.hoyder);
         this.folk.vist = (f) => this.lapper.figur(f);
         // Navnene på stedene i byen. Når du står ved døra, holder det med den som jobber der.
@@ -1017,6 +1026,8 @@ export class Spill {
         await f.synlig((del) => meldLasting(0.85 + 0.14 * del));
         if (this.slutt) return;
         this.grafikk.venter = false;
+        await this.forsteBilde();
+        if (this.slutt) return;
         this.start();
         meldLasting(1, 'Ferdig', 1);
         this.erKlar();
@@ -1032,6 +1043,24 @@ export class Spill {
             prove(stoff({}, 'mobel')),
             prove(stoff({ transparent: true, depthWrite: false })),
         ]);
+    }
+    /**
+     * Det første bildet legger alle former og teksturer i skjermkortet, og tar mange ganger så lang tid som de
+     * neste. Vi tar det i biter, så siden kan svare på «Spill» imellom. Sløret ligger over lerretet imens.
+     */
+    private async forsteBilde() {
+        const alle: T.Object3D[] = [];
+        this.scene.traverseVisible((o) => {
+            const q = o as Partial<T.Mesh & T.Points & T.Sprite>;
+            if (q.isMesh || q.isPoints || q.isSprite) alle.push(o);
+        });
+        for (const o of alle) o.visible = false;
+        const n = Math.ceil(alle.length / 8) || 1;
+        for (let i = 0; i < alle.length && !this.slutt; i += n) {
+            for (const o of alle.slice(i, i + n)) o.visible = true;
+            this.tegn(0);
+            await pust();
+        }
     }
     private forhaand: Forhaand | null = null;
     readonly forbered = new Forberedelser(this);
@@ -1075,11 +1104,10 @@ export class Spill {
     }
     private startet = 0;
     /**
-     * Startskjermen ligger over hele verden. Da går den sakte, og bare ett bilde tegnes, så maskinen har tid til å
-     * svare på «Spill».
+     * Startskjermen ligger over hele verden. Da går den sakte og tegnes ikke, så maskinen har tid til å svare på
+     * «Spill».
      */
     private dekket = false;
-    private varmet = false;
     dekk(ja: boolean) {
         this.dekket = ja;
     }
@@ -1099,13 +1127,11 @@ export class Spill {
             if (this.maaler) return void (this.sist = na);
             // Vil eleven spare batteri, hopper vi over bilder skjermen kunne vist.
             if (this.finvalg.fart === 30 && na - this.sist < SPARETID) return;
-            // Ett helt bilde gjør skjermkortet varmt. Flere ville bare stått i veien for trykket.
+            // Ingen bilder bak startskjermen. Et helt bilde kan ta flere sekunder, og da virker «Spill» død.
             if (this.dekket) {
                 if (na - this.sist < 1000) return;
                 this.sist = na;
                 this.steg(0.05);
-                if (!this.varmet) this.tegn(0.05);
-                this.varmet = true;
                 return;
             }
             const ms = na - this.sist,
@@ -1595,6 +1621,10 @@ export class Spill {
         }
         this.tavle.endret();
     }
+    /** XP for noe du har felt eller hakket løs. */
+    gaSankeXp(f: Ferdighet, n: number) {
+        this.gaXp(f, sankeXp(f, n, niva(this.sp, f)));
+    }
     /** Kamp-XP for noe annet enn et slag: verdt like mye som `n` fiender på nivået til stedet du er. */
     gaKamp(n: number) {
         this.gaXp('slaas', n * KAMPXP * nivaVed(this.jeg.x, this.jeg.z));
@@ -1745,7 +1775,7 @@ export class Spill {
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (
             j.rull > 0 ||
-            (j.slag >= 0 && j.slag < 0.68) ||
+            (j.slag >= 0 && j.slag < (this.tungtHugg() ? TUNG.igjen : 0.68)) ||
             this.motvern.oppe ||
             this.aktive.stormer
         )
@@ -1901,6 +1931,10 @@ export class Spill {
             ut = t;
         }
         return ut;
+    }
+    /** Svinger du øksa eller hakka mot noe? */
+    tungtHugg() {
+        return this.slagpaa === 'ting' && medRedskap(this.jeg.holder);
     }
     treff() {
         const j = this.jeg;
@@ -2260,6 +2294,7 @@ export class Spill {
                 h.redskap === 'hand'
                     ? 1
                     : REDSKAP[h.redskap === 'oks' ? u.oks : u.hakke].kraft *
+                      TUNG.kraft *
                       virkning(this.sp, h.redskap) *
                       (1 + niv * 0.012) *
                       (j.kombo === 3
@@ -2327,11 +2362,19 @@ export class Spill {
                 this.stov(t.x, t.y, t.z, liv <= 0 ? 14 : 6);
             }
         }
-        this.kamera.stot(ryker ? 0.11 : 0.05);
+        if (h.redskap === 'hand') this.kamera.stot(0.05);
+        else {
+            // Hugget sitter: alt stopper et øyeblikk, kroppen tar imot, og det dunker i bakken.
+            this.frys = 0.04;
+            j.kvetsj = 0.1;
+            this.kamera.stot(ryker ? 0.22 : 0.12);
+            lyd('dunk', 0.3);
+        }
         if (erTre(t.slag)) this.samspill.mittHugg(t);
         if (liv > 0) {
             this.tingliv.set(t.id, liv);
-            this.gaXpStille(h.ferdighet, 1);
+            // Hogst og graving gir bare XP når noe går i stykker.
+            if (h.ferdighet !== 'hogge' && h.ferdighet !== 'grave') this.gaXpStille(h.ferdighet, 1);
             return;
         }
         this.tingliv.delete(t.id);
@@ -2371,7 +2414,7 @@ export class Spill {
             lyd('fall', 0.5);
             this.oya.hentet(t);
         }
-        this.gaXp(h.ferdighet, h.xp);
+        this.gaSankeXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
     }
     /** Av og til ligger det noe helt annet inni steinen. */
@@ -2485,7 +2528,7 @@ export class Spill {
                 this.natur.fell(o, vei + (this.rgn() - 0.5) * 0.5, this.naa + 240);
                 lyd('knak', v);
                 felte(this.sp);
-                this.gaXp('hogge', hentingAv(o).xp * 0.6);
+                this.gaSankeXp('hogge', hentingAv(o).xp * 0.6);
             }
         /* et tre som faller, slår også monstre */
         const hendt: Treff[] = [];
@@ -2502,7 +2545,7 @@ export class Spill {
     private hakkSkatt(s: Skatt) {
         const liv =
                 (this.skattliv.get(s.id) ?? (s.slag === 'malm' ? 5 : 3)) -
-                REDSKAP[this.sp.utstyr.hakke].kraft,
+                REDSKAP[this.sp.utstyr.hakke].kraft * TUNG.kraft,
             y = this.gulv(s.x, s.z);
         lyd('stein');
         if (s.slag === 'krystall') lyd('frys', 0.4);
@@ -2543,7 +2586,7 @@ export class Spill {
             // To troll vokter kista i niende rom. Hjertesteinen deres er verdt slagene.
             else if (s.id === `k${TROLLROM}` && !h.h.sted) this.hjertestein('trollrom');
             // Sidekamrene i Dalgrotta må du lete etter.
-        } else this.gaXp('grave', 18);
+        } else this.gaSankeXp('grave', 18);
     }
     /** Det du har tatt i en hule, er borte til i morgen, også om siden lastes på nytt. */
     private huskSkatt(h: Hule, s: Skatt) {
@@ -2735,7 +2778,9 @@ export class Spill {
         if (dytt && !this.funn.dyr.ri.evne('seig')) this.funn.dyr.ri.av();
         this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
         this.brutroll.truffet(dytt, (j.x - fx) / d, (j.z - fz) / d);
-        j.blink = 0.18;
+        // Lenge nok til to røde blink, så du rekker å se det.
+        j.blink = 0.5;
+        this.visTraff(fx - j.x, fz - j.z);
         this.frys = 0.06;
         this.kamera.stot(0.2);
         this.kamera.dytt(
@@ -2745,7 +2790,7 @@ export class Spill {
             klem(0.06 + Math.abs(dytt) * 0.016, 0.06, 0.26)
         );
         lyd('au');
-        this.tall.vis(String(s), j.x, j.y + 1.9, j.z, 'vondt', 1.2);
+        this.tall.vis(`−${s}`, j.x, j.y + 2.1, j.z, 'vondt', 1.5, 1.9);
         this.effekter.sprut(j.x, j.y + 1, j.z, 10, ['#ff5d73', '#ffffff'], {
             fart: 5,
             opp: 4,
@@ -2755,6 +2800,18 @@ export class Spill {
         this.tavle.endret();
     }
     skadetid = 9;
+    private traffNr = 0;
+    /** Skjermkanten gløder på den siden slaget kom fra. Uten en side (kulde, ild) gløder den rundt det hele. */
+    private visTraff(dx: number, dz: number) {
+        const f = this.kamera.c.getWorldDirection(new T.Vector3()),
+            vinkel = Math.atan2(dz * f.x - dx * f.z, dx * f.x + dz * f.z);
+        this.tavle.sett({
+            traff: {
+                id: ++this.traffNr,
+                side: Math.hypot(dx, dz) > 0.2 ? vinkel : null,
+            },
+        });
+    }
     /** Våpenet du slår med på nært hold. */
     private get vaapenet() {
         return this.sp.utstyr.tohand ? ('tohand' as const) : ('vaapen' as const);
@@ -4014,12 +4071,12 @@ export class Spill {
         else if (kiste && !h?.mistet) b = kiste;
         else if (h && !(this.krims.foranHaugen && !h.mistet))
             b = {
-                tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',
+                tekst: `Ta opp ${hvaLigger(h.innhold)}`,
                 gjor: () => this.taHaug(h),
             };
         else if (andres)
             b = {
-                tekst: 'Ta sekken',
+                tekst: andres.innhold ? `Ta ${hvaLigger(andres.innhold)}` : 'Ta sekken',
                 gjor: () => this.nett!.si(['ta', andres.id], true),
             };
         else if (this.hule) {
@@ -4563,6 +4620,7 @@ export class Spill {
         for (const h of this.hauger)
             if (h.hule === (this.hule?.h.fro ?? 0))
                 this.haugM.legg(
+                    h.innhold,
                     h.x,
                     this.gulv(h.x, h.z) + Math.abs(Math.sin(this.naa * 2.4)) * 0.12,
                     h.z,
@@ -4571,7 +4629,14 @@ export class Spill {
                 );
         if (!this.hule && this.nett)
             for (const h of this.nett.hauger.values())
-                this.haugM.legg(h.x, this.gulv(h.x, h.z) + 0.1, h.z, this.naa * 0.8, 1.35);
+                this.haugM.legg(
+                    h.innhold,
+                    h.x,
+                    this.gulv(h.x, h.z) + 0.1,
+                    h.z,
+                    this.naa * 0.8,
+                    1.35
+                );
         this.haugM.ferdig();
         this.effekter.oppdater(
             dt,

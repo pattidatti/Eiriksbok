@@ -1,12 +1,15 @@
 // Oppe til venstre: livet, pengene, klokka og det du holder på med.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
 import { Utstyrsbilde } from '../drakt/meg';
 import { Provebilde } from '../drakt/provebilde';
+import { fulgt, visVei } from '../veivalg';
+import { lyd } from '../lyd';
 import { gjoremaal, skyssVei } from '../maalene';
+import { loggen } from '../regler/logg';
 import type { Mester } from '../regler/prover';
 import { harFaatt, maksLiv } from '../regler/spiller';
 import { SLITEDELER, SLITT, helhet, utslitt, type Slitedel } from '../regler/slitasje';
@@ -79,6 +82,28 @@ const Slitt = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
         </button>
     );
 };
+/** Et slag: kanten gløder rødt på siden det kom fra, og livstreken rister. */
+export const Kanten = ({ s }: { s: Spill }) => {
+    const traff = useVelg(s, (q) => q.tavle.s.traff),
+        liv = useVelg(s, livet),
+        lavt = useVelg(s, (q) => harFaatt(q.sp, 'liv') && liv > 0 && liv / maksLiv(q.sp) < 0.3);
+    return (
+        <>
+            <div className={`taake-rand ${lavt ? 'lavt' : ''}`} />
+            {traff && <Glo key={traff.id} {...traff} />}
+        </>
+    );
+};
+const Glo = ({ side }: { side: number | null }) => {
+    const stil =
+        side === null
+            ? undefined
+            : ({
+                  '--x': `${50 + Math.sin(side) * 50}%`,
+                  '--y': `${50 - Math.cos(side) * 50}%`,
+              } as CSSProperties);
+    return <div className={`taake-traff ${side === null ? 'rundt' : ''}`} style={stil} />;
+};
 /** Livet er borte når du er hel og trygg. Det kommer fram når du blir slått eller noe farlig er nær. */
 export const Liv = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const liv = useVelg(s, livet),
@@ -86,12 +111,22 @@ export const Liv = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => 
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
         lavt = liv > 0 && liv / maks < 0.3,
         faatt = useVelg(s, (q) => harFaatt(q.sp, 'liv')),
-        ny = useNy(s, (q) => harFaatt(q.sp, 'liv'));
+        ny = useNy(s, (q) => harFaatt(q.sp, 'liv')),
+        boks = useRef<HTMLElement>(null),
+        traff = useVelg(s, (q) => q.tavle.s.traff);
+    // Livstreken rister når du blir slått.
+    useEffect(() => {
+        if (!traff) return;
+        boks.current?.animate(
+            [0, -9, 8, -6, 5, -3, 0].map((x) => ({ translate: `${x}px 0` })),
+            { duration: 420 }
+        );
+    }, [traff]);
     if (!faatt) return null;
     return (
         <>
-            <div className={`taake-rand ${lavt ? 'lavt' : ''}`} />
             <section
+                ref={boks}
                 className={`taake-fold taake-liv ${framme ? 'framme' : ''} ${lavt ? 'lavt' : ''} ${ny}`}
             >
                 <div role="meter" aria-label="Liv" aria-valuenow={liv} aria-valuemax={maks}>
@@ -173,19 +208,68 @@ const nokkel = (s: Spill) => {
     const q = saken(s);
     return q ? `${q.id} ${q.har} ${q.om}` : '';
 };
+/** Oppdragene du holder på med, så du kan bytte hvilket pila viser vei til. */
+const pagaende = (s: Spill) => loggen(s.sp).filter((p) => p.status === 'paagaar' && p.vei);
+const Bytte = ({ s, ikon, lukk }: { s: Spill; ikon: Record<string, string>; lukk: () => void }) => {
+    const sider = pagaende(s),
+        naa = fulgt(s, sider, gjoremaal(s));
+    return (
+        <ul className="taake-bytt" onClick={(e) => e.stopPropagation()}>
+            {sider.map((p) => (
+                <li key={p.id}>
+                    <button
+                        type="button"
+                        className={p.id === naa ? 'paa' : ''}
+                        aria-pressed={p.id === naa}
+                        onClick={(e) => {
+                            visVei(s, p);
+                            e.currentTarget.blur();
+                            lukk();
+                        }}
+                    >
+                        <Provebilde ikon={ikon} navn={p.ikon} />
+                        <span>{p.tittel}</span>
+                        {p.id === naa && <Tegn n="naal" />}
+                    </button>
+                </li>
+            ))}
+        </ul>
+    );
+};
 /**
- * Målet og hintet står framme hele tida, så ingen må trykke for å lese dem. Alt annet du holder på
- * med, står i oppdragsboka.
+ * Målet og hintet står framme hele tida, så ingen må trykke for å lese dem. Holder du på med flere
+ * ting, kan du trykke her og bytte.
  */
 export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     // Teksten tegnes på nytt når målet endrer seg.
     useVelg(s, nokkel);
     // Står det noe stort midt på skjermen, venter målet til du har lest det.
     const stort = useVelg(s, (t) => !!t.tavle.s.sted || !!t.tavle.s.niva),
-        q = saken(s);
+        q = saken(s),
+        vindu = useVelg(s, (t) => !!t.tavle.s.vindu),
+        flere = useVelg(s, (t) => pagaende(t).length > 1),
+        [aapen, settAapen] = useState(false),
+        boks = useRef<HTMLElement>(null);
+    // Et trykk et annet sted, eller et vindu, legger lista bort.
+    useEffect(() => {
+        if (!aapen) return;
+        const utenfor = (e: PointerEvent) =>
+            !boks.current?.contains(e.target as Node) && settAapen(false);
+        addEventListener('pointerdown', utenfor, true);
+        return () => removeEventListener('pointerdown', utenfor, true);
+    }, [aapen]);
     if (!q) return null;
+    const trykk = () => {
+        if (!flere) return;
+        lyd('klikk');
+        settAapen((a) => !a);
+    };
     return (
-        <section className={`taake-maal ${stort ? '' : 'ute'}`} key={q.id}>
+        <section
+            ref={boks}
+            className={`taake-maal ${stort ? '' : 'ute'} ${flere ? 'flere-valg' : ''}`}
+            onClick={trykk}
+        >
             <div className="rundel">
                 <Provebilde ikon={ikon} navn={q.ikon} />
                 {q.av > 1 && (
@@ -197,7 +281,13 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
             <div className="tekst" aria-hidden={stort}>
                 <strong>{q.tekst}</strong>
                 {q.om && <p>{q.om}</p>}
+                {flere && (
+                    <button type="button" className="bytt" aria-expanded={aapen}>
+                        <Tegn n="tilbake" /> Bytt oppdrag
+                    </button>
+                )}
             </div>
+            {aapen && !vindu && <Bytte s={s} ikon={ikon} lukk={() => settAapen(false)} />}
         </section>
     );
 };

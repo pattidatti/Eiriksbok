@@ -339,6 +339,8 @@ export const drei = (f: { r: number; vilR: number }, dt: number, fart = 14) => {
 
 const HAARET = new Set<string>(FRISYRENE.flatMap((k) => [k, `${k}H`])),
     HVIT = new T.Color(3.2, 3.2, 3.2),
+    /** Du selv blinker rødt når du tar skade. Rødt over 2 får alt du har på til å blinke med. */
+    ROD = new T.Color(3.2, 0.25, 0.2),
     EN = new T.Color(1, 1, 1),
     rot = new T.Matrix4(),
     bryst = new T.Matrix4(),
@@ -801,7 +803,10 @@ export class Folk {
             rundt = 1 - (1 - rull) ** 1.5,
             dypp = rull ? 0.26 * Math.sin(Math.PI * Math.min(1, rull * 1.12)) : 0,
             fall = f.ned > 0 ? f.ned + Math.sin(Math.min(1, f.ned) * Math.PI) * 0.12 : 0,
-            c = (q: T.Color) => (f.blink > 0 ? HVIT : q),
+            // Ditt eget blink er to korte, med en pause midt i.
+            vondt = f === this.selv,
+            slaatt = vondt ? f.blink > 0.32 || (f.blink > 0 && f.blink < 0.18) : f.blink > 0,
+            c = (q: T.Color) => (slaatt ? (vondt ? ROD : HVIT) : q),
             vakl = f.vakler ?? 0,
             hell = f.svever * -m.hell * 0.6 + vakl * Math.sin(t * 17) * 0.13 + (f.lener ?? 0);
         rot.compose(

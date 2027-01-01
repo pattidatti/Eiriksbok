@@ -303,33 +303,30 @@
     gap: 6px 10px;
 }
 
-/* Prøvene hos mesteren, tettere. */
+/* Oppdraget hos mesteren. Det mesteren sier, står under tittelen. */
+.taake-vindu .taake-prove .taake-sier {
+    padding: 8px 2px;
+    border-block: 1px solid #7a4a2040;
+    background: none;
+}
 .taake-vindu .taake-prove {
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 4px 10px;
-    padding: 0;
+    gap: 9px;
+    padding: 2px 0 8px;
 }
 .taake-vindu .taake-prove figure {
-    width: 56px;
-    height: 56px;
-    align-self: start;
+    width: 60px;
+    height: 60px;
 }
 .taake-vindu .taake-prove h3 {
-    margin: 0 0 2px;
-    font-size: 19px;
+    margin: 0;
+    font-size: 22px;
 }
 .taake-vindu .taake-prove .krav li {
     min-height: 28px;
-    font-size: 13.5px;
+    font-size: 14.5px;
 }
 .taake-vindu .taake-prove .neste {
-    margin-top: 4px;
-    font-size: 13.5px;
-}
-.taake-vindu .taake-prove .faar {
-    grid-column: 1 / -1;
-    gap: 3px;
-    margin-top: 2px;
+    font-size: 18px;
 }
 .taake-vindu .taake-prove h4 {
     font-size: 15px;

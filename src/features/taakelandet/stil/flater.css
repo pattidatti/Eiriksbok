@@ -369,17 +369,17 @@
     text-align: center;
 }
 
-/* ---------- lønna for en prøve ---------- */
-.taake-vindu .taake-prove .faar {
-    padding: 8px 10px 11px;
-    border: 1px solid var(--kortkant);
-    border-radius: 8px;
-    background: var(--kort);
+/* ---------- det du skal gjøre hos en mester ---------- */
+.taake-vindu .taake-prove .gjor.paa {
+    padding: 12px;
+    border: 1.5px solid #b98a35;
+    border-radius: 10px;
+    background: linear-gradient(#fffaea, #f6e3b4);
     box-shadow: var(--kortskygge);
 }
-.taake-vindu .taake-prove .faar button {
-    min-height: 36px;
-    font-size: 15.5px;
+.taake-vindu .taake-prove .gjor button {
+    min-height: 46px;
+    font-size: 17px;
 }
 
 /* ---------- oppdragsboka ---------- */
@@ -410,21 +410,15 @@
 .taake-vindu .taake-logg .hode h3 {
     font-size: 22px;
 }
-.taake-logg :is(.hode p, .lonn, .laast, .liten, small, .akkurat strong, details p) {
+.taake-logg :is(.hode p, .lonn, .laast, .liten, details p) {
     font-size: 14px;
 }
-.taake-vindu .taake-logg .steg {
-    padding: 4px 11px;
-    border: 1px solid var(--kortkant);
-    border-radius: 8px;
-    background: var(--kort);
+.taake-vindu .taake-logg .fokus {
+    padding: 12px;
+    border: 1.5px solid #b98a35;
+    border-radius: 10px;
+    background: linear-gradient(#fffaea, #f6e3b4);
     box-shadow: var(--kortskygge);
-}
-.taake-vindu .taake-logg .steg li:last-child {
-    border-bottom: 0;
-}
-.taake-vindu .taake-logg .akkurat {
-    background: var(--kort);
 }
 
 /* ---------- skiftet: to eller tre valg i samme skinnstykke ---------- */
