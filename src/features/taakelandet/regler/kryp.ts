@@ -1282,7 +1282,13 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                 if (l > 0.35) {
                     if (skutt) sikksakk(q.x, q.z);
                     // Bakover går det sakte, så du når igjen den du går etter.
-                    else mot(q.x, q.z, a.fart * (naer < p.d - 0.6 ? 0.35 : klem(l / 2.5, 0.3, 1)));
+                    else
+                        mot(
+                            q.x,
+                            q.z,
+                            a.fart *
+                                (naer < p.d - 0.6 ? (p.unna ? 0.95 : 0.35) : klem(l / 2.5, 0.3, 1))
+                        );
                 }
                 if (naer < p.d + 4 && !skutt) serPaa = Math.atan2(mal.x - k.x, mal.z - k.z);
                 break;

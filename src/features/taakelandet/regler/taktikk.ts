@@ -2,7 +2,7 @@
 // slår mens resten venter på tur, kasterne står bak, og den som er såret, trekker seg unna.
 // Kjøres én gang i hvert steg, før `stegKryp`. Ingenting herfra går over nettet: den som styrer flokken, regner det ut.
 
-import { breddeAv, erLeder, tungAv, type Dyr, type Kryp } from './kryp';
+import { breddeAv, erLeder, sjefen, tungAv, type Dyr, type Kryp } from './kryp';
 import { KASTERE, slekten } from './slekter';
 import { klem, vinkel } from './tall';
 
@@ -42,7 +42,7 @@ const BAK = 8,
     TUR = 5,
     HVIL = 1.3;
 /** Så mange slår på likt. To kommer fra hver sin side, og i en stor flokk er det alltid noen på vei inn. */
-export const paaLikt = (n: number) => (n < 5 ? 2 : n < 8 ? 3 : 4);
+export const paaLikt = (n: number) => (n < 5 ? 2 : n < 8 ? 3 : 5);
 
 const OPPTATT = new Set(['varsel', 'slag']),
     KAMP = new Set(['jag', 'varsel', 'slag', 'pust']);
@@ -51,12 +51,13 @@ const kaster = (k: Kryp) => {
     return k.verv === 'kaster' || (!!s && (s.knep === 'tromme' || KASTERE.has(s.knep as never)));
 };
 
-const flokken = (l: Kryp[], dt: number) => {
+const flokken = (l: Kryp[], dt: number, sjef: boolean) => {
     const m = l.find((k) => k.t === 'jag') ?? l[0],
         fra = (k: Kryp) => Math.atan2(k.x - m.mx, k.z - m.mz),
         unna = (k: Kryp) => Math.hypot(k.x - m.mx, k.z - m.mz) - breddeAv(k),
         n = l.length,
-        maks = paaLikt(n);
+        // En sjef slår selv når han vil. Da er det færre av de andre som går inn samtidig.
+        maks = paaLikt(n) - (sjef ? 1 : 0);
     // Hver får sin del av ringen, i samme rekkefølge som de alt står i. Da slipper noen å gå rundt hele deg.
     const rekke = l.map((k) => [fra(k), k] as const).sort((a, b) => a[0] - b[0]),
         // To av dem stiller seg på hver sin side. Tre eller flere stenger ringen.
@@ -121,10 +122,22 @@ const flokken = (l: Kryp[], dt: number) => {
 /** Deler dem som slåss i flokker, én for hver elev de er etter. */
 export const taktikk = (alle: Kryp[], dt: number) => {
     const flokker = new Map<number, Kryp[]>();
-    // Kong Krimskrams og Øretvisten har sine egne kamper. Der bestemmer de selv hva de andre gjør.
-    const egen = alle.some((k) => (k.konge || k.tvist) && k.t !== 'dod');
+    // Kong Krimskrams, Øretvisten og lederne i historiene har sine egne kamper. Der er alt satt opp fra før.
+    const egen = alle.some(
+        (k) => (k.konge || k.tvist || (k.rolle && (erLeder(k) || sjefen(k)))) && k.t !== 'dod'
+    );
+    const sjef = alle.some((k) => sjefen(k) && KAMP.has(k.t));
     for (const k of alle) {
-        if (egen || !KAMP.has(k.t) || k.lag || !VENT[k.dyr] || k.sover || k.redd || tungAv(k) > 8) {
+        if (
+            egen ||
+            sjefen(k) ||
+            !KAMP.has(k.t) ||
+            k.lag ||
+            !VENT[k.dyr] ||
+            k.sover ||
+            k.redd ||
+            tungAv(k) > 8
+        ) {
             if (k.plass && !KAMP.has(k.t)) k.plass = undefined;
             continue;
         }
@@ -133,6 +146,6 @@ export const taktikk = (alle: Kryp[], dt: number) => {
         else flokker.set(k.mal, [k]);
     }
     for (const f of flokker.values())
-        if (f.length > 1) flokken(f, dt);
+        if (f.length > 1) flokken(f, dt, sjef);
         else f[0].plass = undefined;
 };

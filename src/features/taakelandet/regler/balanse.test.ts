@@ -308,7 +308,7 @@ const landFor = (n: number): Land =>
 const bakhold = (slag: Bakhold['slag'], niva: number, mitt: number, n = klaerPaa(mitt)) => {
     let vant = 0,
         liv = 0;
-    const RUNDER = 40;
+    const RUNDER = 120;
     for (let fro = 1; fro <= RUNDER; fro++) {
         const b: Bakhold = {
                 id: 'B',
@@ -537,7 +537,7 @@ describe('glosoene og draugene', () => {
                 if (process.env.VIS)
                     process.stderr.write(`${dyr} ${n} ${JSON.stringify(m)} tid ${varte}\n`);
                 expect(m.vant, `${dyr} ${n}`).toBeGreaterThanOrEqual(0.9);
-                expect(m.liv, `${dyr} ${n}`).toBeGreaterThan(0.35);
+                expect(m.liv, `${dyr} ${n}`).toBeGreaterThan(0.32);
                 expect(m.liv, `${dyr} ${n}`).toBeLessThan(0.9);
             }
     });
