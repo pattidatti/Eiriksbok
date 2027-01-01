@@ -23,10 +23,11 @@ import {
     mine,
     moett,
     kampensTur,
+    iRunden,
+    senere,
     nyMester,
     vilMoete,
     proven,
-    rekka,
     type Mester,
     type Prove,
     type Provested,
@@ -110,8 +111,9 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
     if (slag === 'oy') return s.oya.pila(navn);
     if (slag === 'mester') {
-        const ute = s.jobber.punktFor(navn as Mester);
-        if (ute) return ute;
+        const tyra = navn === 'snekker' ? s.tomtebesok.tyra : null,
+            ute = tyra ?? s.jobber.punktFor(navn as Mester) ?? s.jobber.ute(navn);
+        if (ute) return { x: ute.x, z: ute.z };
         // `y` i lista er hvor høyt over gulvet hen står, ikke hvor i verden.
         // Er Embla ute og viser deg vei, er det henne du skal til, ikke den tomme ambolten.
         const m = (navn === 'smed' && s.dagen.embla) || s.by.arbeid.find((q) => q.rolle === navn);
@@ -356,13 +358,15 @@ const hilsPaa = (s: Spill, m: Mester, ord = 'Hils på'): Naa => {
 /** De tre første prøvene er hos tre ulike mestre, så du har vært innom hele byen før du får et sted å bo. */
 const deTreForste = (s: Spill): Naa[] => {
     const { sp } = s,
-        l = mine(sp),
-        p =
-            (sp.gjort.folger ? folger(sp) : null) ??
-            l.find((q) => kanLeveres(sp, q)) ??
-            l.find((q) => !rekka(q.mester).some((r) => klart(sp, r))),
+        p = folger(sp),
         ny = nyMester(sp);
-    return p ? [somProve(s, p)] : ny ? [hilsPaa(s, ny)] : l.slice(0, 1).map((q) => somProve(s, q));
+    return p
+        ? [somProve(s, p)]
+        : ny
+          ? [hilsPaa(s, ny)]
+          : mine(sp)
+                .slice(0, 1)
+                .map((q) => somProve(s, q));
 };
 /** Hvor du finner det Falk mangler. */
 const HENTES: Partial<Record<Tingen, Provested>> = {
@@ -524,16 +528,22 @@ const andreMaal = (s: Spill): Naa[] => {
     if (m?.id === 'prover') return deTreForste(s);
     if (paaOya(sp) || (m && FASTE.includes(m.id))) return m ? [eventyret(s, m)] : [];
     const valgt = folger(sp),
+        runde = iRunden(sp),
         prover = mine(sp)
-            .filter((p) => !forTidlig(sp, p))
+            .filter((p) => !forTidlig(sp, p) && (p === valgt || hort(sp, p) || !senere(sp, p)))
             .sort((a, b) => +(b === valgt) - +(a === valgt))
             .slice(0, 3)
             .map((p) => somProve(s, p)),
         // Kjenner du noen fra før, møter du en ny mester når det er arbeid som står for tur.
-        ny =
-            !prover.length || (valgt && !sp.gjort.folger && !kanLeveres(sp, valgt) && vilMoete(sp))
-                ? nyMester(sp)
-                : null,
+        // I runden er det den neste du ikke har møtt. Etterpå en ny mester når det er arbeid som står for tur.
+        ny = runde
+            ? !valgt && !moett(sp, runde)
+                ? runde
+                : null
+            : !prover.length ||
+                (valgt && !sp.gjort.folger && !kanLeveres(sp, valgt) && vilMoete(sp))
+              ? nyMester(sp)
+              : null,
         // Er vingen alt som er igjen av historien, står den bare én gang.
         hist =
             m &&
@@ -547,6 +557,7 @@ const andreMaal = (s: Spill): Naa[] => {
     if (
         !sp.gjort.folger &&
         hist.length &&
+        !runde &&
         KAMPMAAL.includes(m!.id) &&
         kampensTur(sp) &&
         !(valgt && kanLeveres(sp, valgt))

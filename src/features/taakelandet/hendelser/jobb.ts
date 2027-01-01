@@ -25,6 +25,8 @@ import { ANNET } from '../regler/logg';
 import {
     MESTRENE,
     forTidlig,
+    hort,
+    senere,
     klart,
     moett,
     provaHos,
@@ -1189,7 +1191,12 @@ export class Jobber {
                     vil =
                         naa?.hos === m ||
                         naa?.id === `hils:${m}` ||
-                        (!q.j.fraByen && L(q.j.sted, j) < 90 && !forTidlig(sp, p));
+                        // Valgte du hen i oppdragsboka, drar hen også ut.
+                        s.samfunn.merke?.id === `logg:mester:${m}` ||
+                        (!q.j.fraByen &&
+                            L(q.j.sted, j) < 90 &&
+                            !forTidlig(sp, p) &&
+                            (hort(sp, p) || !senere(sp, p)));
                 if (!vil || (!q.j.fraByen && hjemme && L(hjemme, j) < 24)) continue;
                 sp.gjort[ute] = 1;
             }
