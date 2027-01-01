@@ -28,7 +28,15 @@ export const Lasting = () => {
     );
 };
 
-export const Start = ({ ferdig, children }: { ferdig: boolean; children?: ReactNode }) => {
+export const Start = ({
+    ferdig,
+    velkommen,
+    children,
+}: {
+    ferdig: boolean;
+    velkommen?: boolean;
+    children?: ReactNode;
+}) => {
     const [borte, settBorte] = useState(false),
         [plass] = useState(() => {
             const { lx, bakke, lille } = trollplass(innerWidth, innerHeight);
@@ -38,7 +46,7 @@ export const Start = ({ ferdig, children }: { ferdig: boolean; children?: ReactN
     if (borte) return null;
     return (
         <div
-            className={`taake-start ${ferdig ? 'ut' : ''}`}
+            className={`taake-start ${ferdig ? 'ut' : ''} ${velkommen ? 'velkommen' : ''}`}
             onTransitionEnd={(e) =>
                 // Skyggen på sida har sin egen overgang. Den er ferdig først.
                 ferdig && e.target === e.currentTarget && !e.pseudoElement && settBorte(true)

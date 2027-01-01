@@ -218,7 +218,7 @@
     animation-duration: 41s;
     animation-direction: alternate-reverse;
 }
-.taake-start p {
+.taake-start > p {
     position: absolute;
     z-index: 2;
     left: 50%;

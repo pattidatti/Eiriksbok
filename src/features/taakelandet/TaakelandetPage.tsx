@@ -2,7 +2,7 @@
 // Konseptet: docs/Design documents/mmo-konsept.md
 
 import { meldLasting, nullstillLasting } from './lasting';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLayout } from '../../context/LayoutContext';
 import { Hud } from './hud';
@@ -28,6 +28,8 @@ import { pust } from './scene/forhaand';
 import { ikoner } from './scene/ikoner';
 import { Forord } from './skjerm/forord';
 import { Start } from './skjerm/start';
+import { Velkommen } from './skjerm/velkommen';
+import { paaOya } from './regler/spiller';
 import { tegnet } from './skjerm/tegnet';
 import { kle, skyndStoff } from './drakt/stoff';
 import { BYMIDT, NYBY, PORTER } from './regler/nyby';
@@ -148,7 +150,20 @@ export function TaakelandetPage() {
         /** Sida med trollet er bladd om, og verden er klar til å synes. */
         [bla, settBla] = useState(false),
         [klar, settKlar] = useState(false),
-        [feil, settFeil] = useState(false);
+        [feil, settFeil] = useState(false),
+        /** Den som har spilt før, får startskjermen mens verden bygges. Nye får boka. */
+        [gammel, settGammel] = useState(() => {
+            if (new URLSearchParams(location.search).has('prove')) return null;
+            const sp = hentSpiller('felles') ?? hentSpiller('alene');
+            return sp && !paaOya(sp) ? sp : null;
+        });
+    const spillNaa = useCallback(() => {
+        const s = spill?.s;
+        if (!s) return;
+        s.styring.sperret = false;
+        s.flyInn();
+        settBla(true);
+    }, [spill?.s]);
     useEffect(() => {
         setHideHeader(true);
         return () => setHideHeader(false);
@@ -194,7 +209,13 @@ export function TaakelandetPage() {
                     lagreSpiller(sp, hvor);
                     lagreVerden(w, hvor);
                 };
-            if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
+            // Med startskjermen venter turen inn til eleven trykker «Spill».
+            const venter = !!gammel && !s.erNy;
+            if (venter) s.styring.sperret = true;
+            else {
+                settGammel(null);
+                if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
+            }
             // Boka først. Landet bygges ferdig bak den, mens eleven velger navn og hår.
             settSpill({ s, ikon: {} });
             if (s.tavle.s.flyr === 'bok') settBla(true);
@@ -205,7 +226,7 @@ export function TaakelandetPage() {
             // Prøvene i nettleseren venter på denne. Da går alt av seg selv.
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settKlar(true);
-            settBla(true);
+            if (!venter) settBla(true);
             const den = s;
             if (!f.nett && f.url) void finnSeinere(s, { ...f, url: f.url }, () => borte);
             await ikoner((ikon) => !borte && settSpill({ s: den, ikon }));
@@ -233,7 +254,10 @@ export function TaakelandetPage() {
                     <Navnelapp />
                 </>
             )}
-            <Start ferdig={bla}>
+            <Start ferdig={bla} velkommen={!!gammel && !feil}>
+                {gammel && !feil && (
+                    <Velkommen s={spill?.s ?? null} sp={spill?.s.sp ?? gammel} spill={spillNaa} />
+                )}
                 {feil && (
                     <p>
                         Nettleseren din klarer ikke å vise 3D akkurat nå. Prøv å lukke andre faner,
