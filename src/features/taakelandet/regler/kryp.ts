@@ -1268,7 +1268,8 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                     mot(
                         k.x + dx * Math.cos(v) + dz * Math.sin(v),
                         k.z + dz * Math.cos(v) - dx * Math.sin(v),
-                        a.fart * SKUTT.fart
+                        // Pilen i kroppen gjør den alt rask. De to skal ikke legges oppå hverandre.
+                        (a.fart * SKUTT.fart) / (k.ivrig ? IVRIG.fart : 1)
                     );
                 };
             if (venter) {
