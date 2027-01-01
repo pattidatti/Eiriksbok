@@ -1,0 +1,47 @@
+/* Årene eleven drar i lab «Gården». Stor nok for en finger. */
+.saken-drag {
+    appearance: none;
+    width: 100%;
+    height: 3.25rem;
+    background: transparent;
+    cursor: grab;
+}
+.saken-drag::-webkit-slider-runnable-track {
+    height: 1rem;
+    border-radius: 1rem;
+    background: linear-gradient(
+        to right,
+        var(--color-gul) var(--fylt),
+        rgb(255 255 255 / 0.25) var(--fylt)
+    );
+}
+.saken-drag::-moz-range-track {
+    height: 1rem;
+    border-radius: 1rem;
+    background: linear-gradient(
+        to right,
+        var(--color-gul) var(--fylt),
+        rgb(255 255 255 / 0.25) var(--fylt)
+    );
+}
+.saken-drag::-webkit-slider-thumb {
+    appearance: none;
+    width: 3rem;
+    height: 3rem;
+    margin-top: -1rem;
+    border: 5px solid #fff;
+    border-radius: 50%;
+    background: #c8452f;
+}
+.saken-drag::-moz-range-thumb {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 5px solid #fff;
+    border-radius: 50%;
+    background: #c8452f;
+}
+.saken-drag:focus-visible {
+    outline: 3px solid var(--color-gul);
+    outline-offset: 2px;
+    border-radius: 1rem;
+}
