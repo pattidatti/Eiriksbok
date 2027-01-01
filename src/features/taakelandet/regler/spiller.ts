@@ -5,6 +5,7 @@ import { ELVBOKA } from './elvfolk';
 import type { Laas } from './bytte';
 import { HUSBOKA, HUSNIVA } from './husfolk';
 import type { Teig } from './teig';
+import { KLAERNE, utslitt } from './slitasje';
 import { BRYGGA, START } from './oya';
 import {
     TOMT,
@@ -48,6 +49,8 @@ export type Spiller = {
     piler?: number;
     /** Det du eier og ikke har på deg, for hver plass. Mangler hos dem som aldri har byttet noe. */
     garderobe?: Partial<Record<keyof Utstyr, Trinn[]>>;
+    /** Hvor mye hver ting er brukt siden smeden så den sist. Se slitasje.ts. */
+    slit?: Record<string, number>;
     /** Hvor mange ganger du har gjort noe. Målene og prøvene leser dette. */
     gjort: Record<string, number>;
     /** Rutene på kartet du har sett, én bit per rute. */
@@ -303,8 +306,13 @@ export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
 /** Har du noe å slåss med på nært hold? */
 export const naerVaapen = (u: Utstyr) => u.tohand || u.vaapen;
 /** Utstyret som teller for vern akkurat nå: med bue eller to hender henger skjoldet på ryggen. */
-export const medVern = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
-    medBue(s) || s.utstyr.tohand ? { ...s.utstyr, skjold: 0 as const } : s.utstyr;
+export const medVern = (s: Pick<Spiller, 'utstyr' | 'gjort' | 'slit'>) => {
+    const u = { ...s.utstyr };
+    if (medBue(s) || u.tohand) u.skjold = 0;
+    // Utslitte klær henger på deg, men stopper ingenting.
+    for (const k of KLAERNE) if (utslitt(s, k)) u[k] = 0;
+    return u;
+};
 /** Slåss du med buen nå? Har du bare det ene, er det det du bruker. */
 export const medBue = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
     s.utstyr.bue > 0 && (!naerVaapen(s.utstyr) || !!s.gjort.buestil);

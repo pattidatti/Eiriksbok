@@ -5,6 +5,7 @@
 // `kanLigge`. Flytter du noe i landet og testen blir rød, må lista rettes. Ta bort eller legg til tomter fritt:
 // den som alt bor et sted, beholder tomta si uansett hva som står her.
 
+import { KLATREVEIER } from './klatreveier';
 import { iAasoppdrag, nedtraakketAas } from './aasfolk';
 import { BASERADIUS, LYKTESTAD } from './baser';
 import { FESTNINGER, rekkevidde } from './festninger';
@@ -146,6 +147,7 @@ export const iVeienFor = (x: number, z: number) => {
         ['en leirplass', STED.filter((s) => s.i).map((s) => [leirplass(s.i), LEIRRADIUS] as const)],
         ['en hule', [...HULER.map((q) => [q, 12] as const), [DALGROTTA, 30]]],
         ['en gård', GARDER.map((g) => [g, GARDSRAD] as const)],
+        ['en klatrevei', KLATREVEIER.map((k) => [k, 10] as const)],
         ['en gruve', GRUVER.map((g) => [g, GRUVERAD] as const)],
         ['en festning', FESTNINGER.map((f) => [f, rekkevidde(f) + 7] as const)],
         ['noen som jobber ved veien', veiposter().map((v) => [v, 8] as const)],

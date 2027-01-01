@@ -7,6 +7,7 @@ import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { useMesterfaner } from './mesterfaner';
 import { VED_BENKEN } from './mestrene';
+import { Reparer } from './reparer';
 import { Mestervindu } from './mestervindu';
 import { eies, laast, navnPaa, veien } from './oppskrift';
 import { synligOppskrift } from './regler/oppdragsting';
@@ -251,6 +252,7 @@ export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
                 </>
             }
         >
+            {benk === 'smie' && <Reparer s={s} ikon={ikon} />}
             <Laerer s={s} benk={benk} />
             <ul className="taake-liste">{naa.map(rad)}</ul>
             {snart.length > 0 && (
