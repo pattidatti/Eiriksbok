@@ -16,7 +16,6 @@
 .taake-bruk::before,
 .taake-vink::before,
 .taake-tips::before,
-.taake-folge > button::before,
 .taake-navn q::before,
 .taake-rop button::before {
     content: '';
@@ -1019,7 +1018,6 @@
 
 /* Midt i slaget holder det med livet og det du kaster. Må spillet si noe, er det ei stille linje. */
 .kamp .taake-skilt,
-.kamp .taake-folge > button,
 .kamp .taake-varsler > div:not(:last-child),
 .kamp .taake-varsler > div::before {
     display: none;
@@ -1037,43 +1035,6 @@
     justify-items: end;
     gap: 0.15em;
     max-width: 17em;
-}
-.taake-folge > * {
-    max-width: 100%;
-    font-weight: 800;
-}
-.taake-folge > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.taake-folge > .navn {
-    color: #dcecc0;
-    opacity: 0.85;
-}
-.taake-folge > .navn::before {
-    content: '';
-    display: inline-block;
-    width: 0.45em;
-    height: 0.45em;
-    margin-right: 0.45em;
-    border-radius: 50%;
-    background: var(--god);
-    box-shadow: 0 0 4px 1px #100b1199;
-}
-.taake-folge > button {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.4em;
-    min-height: 2.75em;
-    padding: 0.3em 1em 0.3em 0.7em;
-    isolation: isolate;
-    font-size: 1.08em;
-    text-align: left;
-}
-.taake-folge .flere {
-    display: none;
 }
 /* Navnet over hodet på folk, og over stedene i byen. Settes på plass av scene/navnelapper.ts. */
 .taake-navn {

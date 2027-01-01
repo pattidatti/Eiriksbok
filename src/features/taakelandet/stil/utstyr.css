@@ -69,11 +69,11 @@
 }
 /* Seksten plasser og det du har valgt, skal synes uten å rulle når det er høyt nok. */
 .taake-vindu.deg.bred {
-    height: min(570px, 100% - 164px);
+    height: min(590px, 100% - 164px);
 }
 @media (pointer: coarse) and (min-height: 561px) {
     .taake .taake-bak .taake-vindu.deg.bred {
-        height: min(570px, 100% - 250px);
+        height: min(590px, 100% - 250px);
         max-height: none;
     }
 }

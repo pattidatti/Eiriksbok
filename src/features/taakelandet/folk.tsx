@@ -82,7 +82,7 @@ export const Folkevindu = ({ s }: { s: Spill }) => {
                 </button>
             )}
             {oppe ? (
-                <ul className="taake-varer en folk">
+                <ul className="taake-varer en rader folk">
                     {l.map(([id, navn, utseende, sted]) => {
                         const venn = n!.iFolge(id),
                             nei = venn ? s.samfunn.hvorforIkkeDra(id) : '',
@@ -109,20 +109,25 @@ export const Folkevindu = ({ s }: { s: Spill }) => {
                                         Dra dit
                                     </button>
                                 ) : n!.spor?.id === id ? (
-                                    <button
-                                        type="button"
-                                        className="hoved"
-                                        onClick={() => n!.folgeKnapp()}
-                                    >
-                                        Si ja
-                                    </button>
+                                    <span className="rad">
+                                        <button
+                                            type="button"
+                                            className="hoved"
+                                            onClick={() => n!.folgeKnapp()}
+                                        >
+                                            Ja, bli med
+                                        </button>
+                                        <button type="button" onClick={() => n!.neiTakk()}>
+                                            Nei takk
+                                        </button>
+                                    </span>
                                 ) : (
                                     <button
                                         type="button"
                                         disabled={spurt}
                                         onClick={() => n!.sporOm(id, navn)}
                                     >
-                                        {spurt ? 'Spurt' : 'Slå følge'}
+                                        {spurt ? 'Venter …' : 'Slå følge'}
                                     </button>
                                 )}
                             </li>
