@@ -2,6 +2,10 @@
 // Legg til en linje når noe legges ut, skrevet så en 14-åring skjønner den.
 export const NYTT: { tittel: string; tekst: string }[] = [
     {
+        tittel: 'Hvem tok tårnklokka?',
+        tekst: 'Finn den i Krimskramshula, og heng den opp så hele byen hører den.',
+    },
+    {
         tittel: 'Tre troll å klatre på',
         tekst: 'Klatretårnene er blitt troll av stein. Hopp deg til toppen.',
     },
