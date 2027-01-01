@@ -13,11 +13,12 @@ import { Bruk, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
 import { Lagestrek } from './skjerm/lagestrek';
 import { Temmer } from './skjerm/temmer';
-import { Liv, Maal, Skilt } from './skjerm/topp';
+import { Kanten, Liv, Maal, Skilt } from './skjerm/topp';
 import { harFaatt } from './regler/spiller';
 import type { Spill } from './spill';
 import { gevinst } from './stand';
 import { Viser } from './viser';
+import { Bakkelapper } from './skjerm/bakkelapper';
 
 export const Hud = ({
     s,
@@ -68,6 +69,7 @@ export const Hud = ({
                         <span>{beroring ? 'Trykk for å hoppe over' : 'Hopp over med en tast'}</span>
                     </div>
                 )}
+                <Kanten s={s} />
                 <div className="taake-topp">
                     <Liv s={s} ikon={ikon} />
                     <Skilt s={s} />
@@ -84,6 +86,7 @@ export const Hud = ({
                 {skatt && <Skattelapp q={skatt} />}
                 <Nivaopp s={s} />
                 <Nivaafeiring s={s} />
+                {!vindu && !nede && <Bakkelapper s={s} ikon={ikon} />}
                 <Varsler s={s} ikon={ikon} />
                 {!vindu && <Temmer s={s} beroring={beroring} />}
                 {roper && !vindu && <Rop s={s} beroring={beroring} />}

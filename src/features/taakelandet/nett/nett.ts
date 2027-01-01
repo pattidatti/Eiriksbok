@@ -45,7 +45,7 @@ export class Nett {
     readonly teiger = new Map<number, AndresTeig>();
     /** Grendene som er helt fulle, også de som er langt unna. */
     fulle: string[] = [];
-    readonly hauger = new Map<number, { id: number; x: number; z: number }>();
+    readonly hauger = new Map<number, { id: number; x: number; z: number; innhold?: Sekk }>();
     folge: [number, string][] = [];
     /** Liv og sted for dem du går med, fra tjeneren. */
     flokk = new Map<number, { utseende: number; sted: string; liv: number }>();
@@ -568,7 +568,7 @@ export class Nett {
                 this.inne = u[1];
                 return s.tavle.endret();
             case 'haug':
-                this.hauger.set(u[1], { id: u[1], x: u[2], z: u[3] });
+                this.hauger.set(u[1], { id: u[1], x: u[2], z: u[3], innhold: u[4] });
                 return;
             case 'haugborte':
                 this.hauger.delete(u[1]);

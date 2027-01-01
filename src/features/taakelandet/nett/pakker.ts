@@ -244,7 +244,7 @@ export type Ut =
     | ['flokk', l: Vennedata[]]
     /** Den du spurte, sa nei takk. */
     | ['neitakk', id: number, navn: string]
-    | ['haug', id: number, x: number, z: number]
+    | ['haug', id: number, x: number, z: number, innhold?: Sekk]
     | ['haugborte', id: number]
     | ['gi', innhold: Sekk]
     | ['beholdt', innhold: Sekk]

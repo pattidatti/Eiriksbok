@@ -153,6 +153,8 @@ export type Stand = {
     /** Kameraet flyr inn over landet. Da er knappene borte. `bok` er før turen, mens du velger klær. */
     /** `tur` og `land` er båtturen, før og etter at landet kommer til syne. */
     flyr: '' | 'bok' | 'ny' | 'hjem' | 'tur' | 'land';
+    /** Det siste slaget du fikk. `side` er retningen på skjermen: 0 er framover, positivt er mot høyre. */
+    traff: { id: number; side: number | null } | null;
 };
 /** Så lenge etter et trykk i et vindu regnes en beskjed som svaret på det, i millisekunder. */
 const SVARTID = 900;
@@ -186,6 +188,7 @@ export class Tavle {
         rop: false,
         kode: '',
         flyr: '',
+        traff: null,
     };
     versjon = 0;
     private lyttere = new Set<() => void>();
@@ -274,7 +277,7 @@ export class Tavle {
             ];
         }
         this.endret();
-        setTimeout(() => this.fjern(id), ms || 2800);
+        setTimeout(() => this.fjern(id), ms || 6000);
     }
     private fjern(id: number) {
         const f = this.s.meldinger.filter((m) => m.id !== id);
