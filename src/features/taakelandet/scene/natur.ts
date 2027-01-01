@@ -2,6 +2,7 @@
 // og flate bilder av de samme trærne i det fjerne. Hver rute regnes ut én gang.
 
 import * as T from 'three';
+import { naarKlare, prove } from './forhaand';
 import { BASERADIUS, tilBasen } from '../regler/baser';
 import { BYRADIUS, UTKIKKEN, bakke, elvVed, hoyde, veiVed, markI } from '../regler/kart';
 import {
@@ -438,6 +439,21 @@ class Fotograf {
         this.scene.fog = new T.FogExp2('#fff', 0);
         this.scene.add(new T.AmbientLight('#fff', Math.PI));
         this.kamera.position.set(0, 0, 100);
+    }
+    /** Lager programmet til bildene på forhånd. Det første bildet ville ellers stoppet siden til det var klart. */
+    varm() {
+        const { tegner, scene, kamera } = this,
+            m = prove(this.mat),
+            for_ = tegner.getRenderTarget(),
+            skygge = tegner.shadowMap.enabled;
+        scene.add(m);
+        tegner.shadowMap.enabled = false;
+        tegner.setRenderTarget(this.maal);
+        tegner.compile(scene, kamera);
+        tegner.setRenderTarget(for_);
+        tegner.shadowMap.enabled = skygge;
+        scene.remove(m);
+        return naarKlare(tegner);
     }
     /** `deler` er formene i bildet og hvor langt til siden hver av dem står. */
     ta(i: number, deler: { g: T.BufferGeometry; x: number; s: number }[], host: boolean) {
@@ -1343,6 +1359,10 @@ export class Natur {
             h.push(this.foto.hoyder[ANTALLBILDE + n]);
         });
         return h;
+    }
+    /** Se `Fotograf.varm`. */
+    varm() {
+        return this.foto.varm();
     }
     /** Steder uten gress, for eksempel under gulvene elevene bygger. */
     /** Hagene i byen: der er det gress mellom husene. */
