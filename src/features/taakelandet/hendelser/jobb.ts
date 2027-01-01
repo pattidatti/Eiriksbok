@@ -17,6 +17,7 @@ import {
     type Jobbting,
     type Kilde,
     type Steg,
+    type Vare,
 } from '../regler/jobber';
 import { jobbkort } from '../regler/jobbkamper';
 import { ANNET } from '../regler/logg';
@@ -30,13 +31,13 @@ import {
     venterPaa,
     type Mester,
 } from '../regler/prover';
-import { paaOya, teller } from '../regler/spiller';
+import { gjor, paaOya, teller } from '../regler/spiller';
 import { TING, antall, type Tingen } from '../regler/ting';
 import { utstyret, varene, type Skritt as Neste } from '../regler/veien';
 import type { Sone } from '../scene/by';
 import { hvemEr } from '../regler/byfolk';
 import { drei, nyFigur, nyRolle, type Figur } from '../scene/figur';
-import { JOBBMODELLER } from '../scene/jobbdeler';
+import { jobbmodell } from '../scene/jobbdeler';
 import { navngi } from '../scene/navnelapper';
 import type { Spill } from '../spill';
 import { Fortelling, L, type Baal, type Handling, type Person, type Skritt } from './fortelling';
@@ -49,6 +50,9 @@ const REKKE = 210,
 type Sted = P & { y?: number };
 type Av<S extends Steg['slag']> = Extract<Steg, { slag: S }>;
 
+/** Bare hvor på kartet. Høyden i en `Sted` er over bakken, og ikke i verden. */
+const flat = (p: P | null | undefined) => p && { x: p.x, z: p.z };
+
 export class Jobben extends Fortelling<string> {
     readonly j: Jobb;
     protected readonly orden = [] as const;
@@ -59,8 +63,9 @@ export class Jobben extends Fortelling<string> {
     private forrige = -1;
     private gjort = new Set<number>();
     private tatt = new Map<string, number>();
-    private modeller: { t: Jobbting; m: T.Mesh; paa: boolean | null }[] = [];
+    private modeller: { t: Jobbting; m: T.Mesh | null; paa: boolean | null }[] = [];
     private planter: { k: Kilde; n: string; p: Sted; m: T.Mesh | null }[] = [];
+    private varer: { v: Vare; m: T.Mesh }[] = [];
     private ropt = 0;
     private krevd = 0;
     private gaatt = 0;
@@ -75,7 +80,7 @@ export class Jobben extends Fortelling<string> {
             },
         });
         this.j = j;
-        this.rekke = REKKE;
+        this.rekke = j.fraByen ? 300 : REKKE;
     }
     get trinnNaa() {
         return trinnet(this.s.sp, this.j);
@@ -127,6 +132,13 @@ export class Jobben extends Fortelling<string> {
             l = this.j.folk[id].sted;
         let p: Sted | null | 'deg' = null;
         for (const [fra, q] of l) if (fra <= t) p = q;
+        // Løper hen ut av byen sammen med deg, begynner hen der du snakket med hen.
+        const hjem =
+            this.j.fraByen && !!this.personer[id] && !this.startet.has(id) && this.hjemme(id);
+        if (hjem && L(hjem, this.s.jeg) < 25) {
+            this.startet.add(id);
+            return hjem;
+        }
         if (p !== 'deg') return this.gaar2.get(id) ?? p;
         // Hen holder følge med deg, et par skritt bak og til siden.
         const j = this.s.jeg,
@@ -135,6 +147,10 @@ export class Jobben extends Fortelling<string> {
             x: j.x - Math.sin(j.r) * 1.6 + Math.cos(j.r) * 1.9 * k,
             z: j.z - Math.cos(j.r) * 1.6 - Math.sin(j.r) * 1.9 * k,
         };
+    }
+    private startet = new Set<string>();
+    private hjemme(id: string) {
+        return this.s.by.arbeid.find((a) => a.rolle === id) ?? null;
     }
     /** De som går en vei sammen med deg, er her nå. */
     private gaar2 = new Map<string, P>();
@@ -253,6 +269,12 @@ export class Jobben extends Fortelling<string> {
         }
         return true;
     }
+    /** Noe du lager i byen på vei ut, teller også når du er langt unna. */
+    laget() {
+        const q = this.steget;
+        if (!this.her && q?.slag === 'lag' && !this.s.lager.naa && harLaget(this.s.sp, q.hva, q.n))
+            this.neste2();
+    }
     private neste2() {
         this.til(this.j.id, this.trinnNaa + 1);
     }
@@ -260,6 +282,9 @@ export class Jobben extends Fortelling<string> {
         const q = this.j.steg[t];
         this.forrige = t;
         this.gjort.clear();
+        this.solgt.clear();
+        this.feil.clear();
+        this.baerer = null;
         this.gaatt = 0;
         this.ropt = 7;
         this.trenger.clear();
@@ -269,7 +294,7 @@ export class Jobben extends Fortelling<string> {
             for (const [x] of [...(q.bruk ?? []), ...(q.faa ?? [])]) this.trenger.add(x);
         if (q.slag === 'lag') {
             const op = this.oppskrift(q);
-            for (const [x] of op?.inn ?? []) this.trenger.add(x);
+            if (op) this.trengs(op.inn);
             if (!Array.isArray(q.hva)) this.trenger.add(q.hva as Tingen);
         }
         if (q.slag === 'kamp' && q.krever) this.krevd = teller(this.s.sp, q.krever.teller);
@@ -282,6 +307,14 @@ export class Jobben extends Fortelling<string> {
     private oppskrift(q: Av<'lag'>) {
         return oppskriften(q.hva);
     }
+    /** Alt du må hente og lage underveis får plass i sekken, også malmen til barren. */
+    private trengs(inn: readonly (readonly [Tingen, number])[], dybde = 0) {
+        for (const [x] of inn) {
+            this.trenger.add(x);
+            const op = dybde < 3 && oppskriften(x);
+            if (op) this.trengs(op.inn, dybde + 1);
+        }
+    }
     /** Har du alt det neste skrittet skal lage, slipper du å hente det det lages av. */
     private unna(t: number) {
         const q = this.j.steg[t + 1];
@@ -293,6 +326,7 @@ export class Jobben extends Fortelling<string> {
             t = this.trinnNaa,
             q = this.steget;
         this.tingene(dt);
+        this.varene();
         if (this.tilstede) this.figurene();
         if (!this.gjelder || !q) return;
         if (t !== this.forrige) this.inn(t);
@@ -341,11 +375,15 @@ export class Jobben extends Fortelling<string> {
                 if (k && teller(s.sp, k.teller) - this.krevd < k.n) {
                     // Du slo dem uten å øve på det du skulle. Mesteren gir deg det du trenger, og så kommer flere.
                     const f = this.figuren(this.j.mester) ?? s.jeg;
-                    this.trenger.add(k.gir);
-                    s.slippTing(k.gir, 2, f.x, f.y + 1.3, f.z);
+                    for (const x of k.gir ?? []) {
+                        this.trenger.add(x);
+                        s.slippTing(x, 2, f.x, f.y + 1.3, f.z);
+                    }
                     this.si(this.j.mester, k.tips, 'peke');
                     return;
                 }
+                for (const [x, n] of q.faa ?? [])
+                    s.slippTing(x, n, s.jeg.x + 1, s.jeg.y + 1.2, s.jeg.z);
                 this.neste2();
             },
             () => q.tapt && this.si(this.j.mester, q.tapt, 'prate')
@@ -381,20 +419,30 @@ export class Jobben extends Fortelling<string> {
                     if (this.gjort.has(i) || Math.abs(j.y - this.hoyt(p)) > 2) return;
                     l.push({ p, r: q.r ?? 2.8, tekst: q.knapp, gjor: () => this.arbeid(q, i) });
                 });
-            if (q.slag === 'selg')
+            if (q.slag === 'selg') {
                 q.kunder.forEach((k, i) => {
                     const f = this.figuren(k.hvem);
                     if (this.gjort.has(i) || !f) return;
-                    const har = this.har(k.vil);
+                    const { baerer: b } = this;
                     l.push({
                         p: f,
-                        r: 3,
-                        tekst: har
-                            ? `Selg ${TING[k.vil].navn.toLowerCase()}`
-                            : 'Hør hva hen vil ha',
+                        r: 2.9,
+                        tekst: b ? `Gi bort ${TING[b].navn.toLowerCase()}` : 'Hør hva hen trenger',
                         gjor: () => this.selg(q, i),
                     });
                 });
+                for (const v of q.varer)
+                    if (v.ting !== this.baerer && !this.solgt.has(v.ting))
+                        l.push({
+                            p: v.p,
+                            r: 2.1,
+                            tekst: `Ta ${TING[v.ting].navn.toLowerCase()}`,
+                            gjor: () => {
+                                this.baerer = v.ting;
+                                lyd('plukk', 0.6);
+                            },
+                        });
+            }
             for (const p of this.planter)
                 if (
                     this.klar(p) &&
@@ -456,8 +504,11 @@ export class Jobben extends Fortelling<string> {
             ferdig: () => {
                 for (const [x, n] of q.bruk ?? []) for (let k = 0; k < n; k++) this.bruktOpp(x);
                 this.gjort.add(i);
-                this.glitter(q.p[i], 10);
-                lyd('klikk', 0.7);
+                if (q.smell) this.smell(q.p[i]);
+                else {
+                    this.glitter(q.p[i], 10);
+                    lyd('klikk', 0.7);
+                }
                 if (q.ov) s.gaXp(q.ov[0], q.ov[1]);
                 if (this.gjort.size < q.p.length) return s.tavle.endret();
                 const { x, z } = q.p[i];
@@ -467,19 +518,58 @@ export class Jobben extends Fortelling<string> {
             },
         });
     }
+    /** Varen du har i armene, og de som er solgt. */
+    private baerer: Tingen | null = null;
+    private solgt = new Set<Tingen>();
+    private feil = new Set<number>();
     private selg(q: Av<'selg'>, i: number) {
-        const { s } = this,
+        const { s, baerer: b } = this,
             k = q.kunder[i],
             f = this.figuren(k.hvem);
         this.ties();
-        if (!this.har(k.vil)) return this.si(k.hvem, k.sier, 'prate');
-        this.bruktOpp(k.vil);
+        if (b !== k.vil) {
+            if (b) this.feil.add(i);
+            lyd(b ? 'nei' : 'klikk', 0.6);
+            return this.si(k.hvem, k.sier, 'prate');
+        }
+        this.baerer = null;
+        this.solgt.add(b);
         this.gjort.add(i);
-        s.sp.gjort[`solgt:${k.vil}`] = (s.sp.gjort[`solgt:${k.vil}`] ?? 0) + 1;
-        // Den som får det hen trenger, betaler dobbelt.
-        s.faPenger(TING[k.vil].pris * 2, f.x, f.y + 1.3, f.z);
+        gjor(s.sp, `solgt:${b}`);
+        // Den som får det rette med en gang, betaler dobbelt.
+        s.faPenger(TING[b].pris * (this.feil.has(i) ? 1 : 2), f.x, f.y + 1.3, f.z);
+        s.gaXp('sy', 6);
+        this.glitter(f, 10);
         this.si(k.hvem, k.takk, 'juble');
         if (this.gjort.size === q.kunder.length) this.neste2();
+    }
+    /** Varene ligger på vogna til noen tar dem, og følger deg mens du bærer dem. */
+    private varene() {
+        const q = this.steget,
+            j = this.s.jeg;
+        for (const { v, m } of this.varer) {
+            const min = this.baerer === v.ting;
+            m.visible = this.gjelder && q?.slag === 'selg' && !this.solgt.has(v.ting);
+            if (min)
+                m.position.set(j.x + Math.sin(j.r) * 0.5, j.y + 0.95, j.z + Math.cos(j.r) * 0.5);
+            else m.position.set(v.p.x, this.s.gulv(v.p.x, v.p.z) + (v.p.y ?? 0), v.p.z);
+            m.rotation.y = min ? j.r : 0.4;
+        }
+    }
+    private smell(p: Sted) {
+        const { s } = this,
+            y = this.hoyt(p);
+        lyd('hardt', 1);
+        lyd('fall', 0.8);
+        gjor(s.sp, 'sprengt');
+        s.stov(p.x, y + 0.5, p.z, 16);
+        s.effekter.sprut(p.x, y + 1, p.z, 26, ['#ffb04a', '#ff7a24', '#8f8a96', '#ffe27a'], {
+            fart: 7,
+            opp: 8,
+            s: 0.24,
+            liv: 1.1,
+            glo: true,
+        });
     }
     private klar(p: { k: Kilde; n: string }) {
         return (p.k.fra ?? 0) <= this.trinnNaa && this.s.naa >= (this.tatt.get(p.n) ?? -1);
@@ -510,14 +600,17 @@ export class Jobben extends Fortelling<string> {
     protected bygg() {
         const { s, j } = this,
             geo: Record<string, T.BufferGeometry> = {},
-            form = (m: string) => (geo[m] ??= JOBBMODELLER[m]());
+            form = (m: string) => (geo[m] ??= jobbmodell(m));
         for (const [p, r] of j.rydd) s.natur.rydd(p.x, p.z, r);
         for (const t of j.ting) {
-            const m = this.mesh(form(t.m), t.p, t.r ?? 0, t.y ?? 0);
-            if (j.fot && t.hoyde) m.position.y = bakke(j.fot.x, j.fot.z);
-            m.scale.setScalar(t.s ?? 1);
+            const m = t.m ? this.mesh(form(t.m), t.p, t.r ?? 0, t.y ?? 0) : null;
+            if (m && j.fot && t.hoyde) m.position.y = bakke(j.fot.x, j.fot.z);
+            m?.scale.setScalar(t.s ?? 1);
             this.modeller.push({ t, m, paa: null });
         }
+        for (const q of j.steg)
+            if (q.slag === 'selg')
+                for (const v of q.varer) this.varer.push({ v, m: this.mesh(form(v.m), v.p) });
         for (const [a, k] of (j.kilder ?? []).entries())
             k.p.forEach((p, i) => {
                 const m = k.m ? this.mesh(form(k.m), p, i * 1.9) : null;
@@ -535,7 +628,8 @@ export class Jobben extends Fortelling<string> {
         for (const q of this.modeller) {
             const paa = this.vises(q.t);
             if (paa === q.paa) continue;
-            q.paa = q.m.visible = paa;
+            q.paa = paa;
+            if (q.m) q.m.visible = paa;
             if (q.t.hoyde) this.klatres(q.t, paa);
         }
         for (const p of this.planter) {
@@ -555,6 +649,19 @@ export class Jobben extends Fortelling<string> {
             `jobb:${this.j.id}:${this.j.ting.indexOf(t)}`,
             paa
                 ? {
+                      flater: stige
+                          ? []
+                          : [
+                                {
+                                    x: t.p.x,
+                                    z: t.p.z,
+                                    r: 0,
+                                    hl: t.hinder!,
+                                    hb: t.hinder!,
+                                    y: y + t.hoyde!,
+                                    rund: true,
+                                },
+                            ],
                       vegger: [
                           {
                               x: t.p.x,
@@ -598,7 +705,8 @@ export class Jobben extends Fortelling<string> {
                     z: b.p.z + (inn ? ((this.midt.z - b.p.z) / d) * 1.1 : 1.1),
                     r: b.r,
                     mot: { x: b.p.x, z: b.p.z, naer: 1.3 },
-                };
+                    ...(b.p.y ? { y: this.hoyt(b.p) } : {}),
+                } as Sone;
             });
     }
     protected forlatt() {
@@ -656,7 +764,7 @@ export class Jobben extends Fortelling<string> {
                     : this.kilden(v.ikon);
                 const siste = v.ikon === ikon;
                 return m(
-                    ved ?? (v.sted ? punktet(s, v.sted) : null),
+                    ved ?? flat(v.sted ? punktet(s, v.sted) : null),
                     siste ? q.skal : v.av > 1 ? `${v.tekst} (${v.har} av ${v.av})` : v.tekst,
                     v.ikon
                 );
@@ -669,11 +777,15 @@ export class Jobben extends Fortelling<string> {
                     q.p.length > 1 ? `${q.skal} (${this.gjort.size} av ${q.p.length})` : q.skal
                 );
             case 'folg':
-                return m(this.figuren(q.hvem));
+                return m(flat(this.figuren(q.hvem)));
             case 'selg': {
-                const k = q.kunder.filter((_, i) => !this.gjort.has(i)),
-                    n = k.find((c) => this.har(c.vil)) ?? k[0];
-                return m(n && this.figuren(n.hvem));
+                // Pila går til den nærmeste kunden. Hvem som skal ha hva, finner du ut selv.
+                const f = q.kunder
+                    .filter((_, i) => !this.gjort.has(i))
+                    .map((c) => this.figuren(c.hvem))
+                    .filter(Boolean)
+                    .sort((a, b) => L(a, s.jeg) - L(b, s.jeg))[0];
+                return m(flat(f), `${q.skal} (${this.gjort.size} av ${q.kunder.length})`);
             }
         }
     }
@@ -701,6 +813,8 @@ export class Jobber {
         const p = provaHos(sp, m);
         if (!p || venterPaa(sp, p)) return null;
         const q = this.liste.find(({ j }) => j.id === p.id || j.ogsaa === p.id);
+        // Er du fortsatt hos hen etter den forrige, kommer den neste når du har gått.
+        if (this.liste.some((k) => k !== q && k.j.mester === m && k.etterpaa)) return null;
         return q && !ferdig(sp, q.j) ? q : null;
     }
     steg(dt: number) {
@@ -728,6 +842,7 @@ export class Jobber {
                 sp.gjort[ute] = 1;
             }
             q.gjelder = true;
+            q.laget();
         }
     }
     /** Er mesteren ute i landet nå? Da står det ingen ved benken i byen. */

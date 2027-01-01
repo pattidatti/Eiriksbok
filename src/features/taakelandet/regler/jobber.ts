@@ -24,7 +24,7 @@ type Felles = {
     rop?: readonly Replikk[];
 };
 /** Noe du må få til i kampen, og det mesteren gir deg hvis du har gått tom. */
-export type Krevet = { teller: string; n: number; gir: Tingen; tips: string };
+export type Krevet = { teller: string; n: number; gir?: readonly Tingen[]; tips: string };
 export type Steg = Felles &
     (
         | { slag: 'moet'; hvem: string; r?: number }
@@ -37,6 +37,8 @@ export type Steg = Felles &
               /** De som slåss sammen med deg. */
               med?: readonly string[];
               krever?: Krevet;
+              /** Det de mister når de er slått. */
+              faa?: readonly [Tingen, number][];
               /** Du skal passe på noe. Dette ropes når det faller. */
               tapt?: string;
           }
@@ -55,14 +57,18 @@ export type Steg = Felles &
               ov?: [Ferdighet, number];
               /** Redskapet du må ha. Et bedre redskap gjør det fortere. */
               med?: ['oks' | 'hakke', number];
+              /** Det smeller, og steinen blir borte. */
+              smell?: true;
           }
         | { slag: 'opp'; p: P; y: number; r: number }
         /** Noen går en vei, og du går sammen med dem. */
         | { slag: 'folg'; hvem: string; vei: readonly P[]; fart?: number }
-        /** Kundene står ved vogna, og sier hva de vil ha. */
-        | { slag: 'selg'; kunder: readonly Kunde[] }
+        /** Kundene sier hva de trenger, og du finner fram det rette av varene på vogna. */
+        | { slag: 'selg'; kunder: readonly Kunde[]; varer: readonly Vare[] }
     );
+/** `sier` er en gåte: hen sier hva som er galt, og aldri hva tingen heter. */
 export type Kunde = { hvem: string; vil: Tingen; sier: string; takk: string };
+export type Vare = { ting: Tingen; m: string; p: P & { y?: number } };
 /** Noen som er der. `sted` er hvor de er fra hvert skritt: [fra skritt, sted]. */
 export type Jobbfolk = {
     /** Rollen i byen, eller navnet på en som bare finnes her. */
@@ -134,7 +140,13 @@ export type Jobb = {
     folk: Record<string, Jobbfolk>;
     ting: readonly Jobbting[];
     kilder?: readonly Kilde[];
-    benker?: readonly { benk: Benk; p: P; r: number; fra?: number; til?: number }[];
+    benker?: readonly {
+        benk: Benk;
+        p: P & { y?: number };
+        r: number;
+        fra?: number;
+        til?: number;
+    }[];
     baal?: readonly (P & {
         h: number;
         s: number;

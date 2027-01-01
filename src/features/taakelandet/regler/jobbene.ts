@@ -2,6 +2,7 @@
 
 import type { Jobb } from './jobber';
 import type { P } from './fortelling';
+import { embla2, sigrun1, solveig1, solveig2, tyra2 } from './jobbrundt';
 
 const ved = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z });
 
@@ -196,7 +197,12 @@ const leif1: Jobb = {
             r: 22,
             skal: 'Kast ild på tussene',
             ikon: 'ild',
-            krever: { teller: 'brent', n: 2, gir: 'ild', tips: 'Her! Kast ilden midt i flokken!' },
+            krever: {
+                teller: 'brent',
+                n: 2,
+                gir: ['ild'],
+                tips: 'Her! Kast ilden midt i flokken!',
+            },
             si: [['krukkemaker', 'Vent til de står tett. Så kaster du!', 'prate']],
             rop: [
                 ['krukkemaker', 'Kast nå!'],
@@ -351,4 +357,13 @@ const oda1: Jobb = {
     baal: [{ ...ODA, h: 0.1, s: 0.6 }],
 };
 
-export const JOBBER: readonly Jobb[] = [tyra1, leif1, oda1];
+export const JOBBER: readonly Jobb[] = [
+    tyra1,
+    leif1,
+    oda1,
+    sigrun1,
+    embla2,
+    solveig1,
+    solveig2,
+    tyra2,
+];

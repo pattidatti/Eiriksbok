@@ -158,6 +158,7 @@ const paa = (navn: string, del: keyof Utstyr, trinn: number, sted?: Provested): 
     paa: [del, trinn],
     sted,
 });
+const eldre = (k: Krav, gammel: (s: Spiller) => boolean): Krav => ({ ...k, gammel });
 /** Mesteren er ute og trenger deg. Alt du gjør der, står i jobbene.ts. */
 const jobb = (id: string, navn: string, ikon: string): Krav => ({
     navn,
@@ -167,6 +168,11 @@ const jobb = (id: string, navn: string, ikon: string): Krav => ({
     sted: `jobb:${id}`,
     raad: (s) => raadet(s, id),
 });
+/** Jobben, og det du lager mens du holder på. Den som alt har det, slipper å lage det på nytt. */
+const medJobb = (id: string, navn: string, ikon: string, ...l: Krav[]): Krav[] => [
+    eldre(jobb(id, navn, ikon), (s) => l.every((k) => k.naa(s) >= k.n)),
+    ...l,
+];
 /** Noe huset ditt må ha. Klossene må henge sammen, så en løs dør på gresset teller ikke. */
 const paaHuset = (
     navn: string,
@@ -192,7 +198,6 @@ const prov = (s: Spiller, t: Teig) => {
         .map((k) => BYGG[k].navn.toLowerCase());
     return `Sett inn ${l.join(', ').replace(/, ([^,]*)$/, ' eller $1')}`;
 };
-const eldre = (k: Krav, gammel: (s: Spiller) => boolean): Krav => ({ ...k, gammel });
 
 /**
  * Et ordentlig oppdrag eller en gård: alt der du hjelper noen. Har du ikke gjort noe av det, er det Rolf på
@@ -247,10 +252,10 @@ const RADER: Record<Mester, Rad[]> = {
             'Det er et ordentlig sverd. Det kommer til å vare.',
             [paa('Sverd av kobber', 'vaapen', 2, 'smie')],
             { mynter: 15, xp: [['smi', 20], ['grave', 20]] }],
-        ['Smi ei hakke av kobber', 'hakke2',
-            ['Steinhakka di knekker snart.', 'Kobber tåler jern. Det gjør ikke stein.'],
-            'Med den kommer du gjennom mye.',
-            [paa('Kobberhakke', 'hakke', 2, 'natur:kobber')],
+        ['Hakk Embla fri med ei kobberhakke', 'hakke2',
+            ['Jeg skal hente malm i Kobbergruva.', 'Møt meg der. Ta med hakka di!'],
+            'Du hakket meg fri! Det glemmer jeg aldri.',
+            medJobb('smed2', 'Embla er fri', 'hakke2', paa('Kobberhakke', 'hakke', 2, 'natur:kobber')),
             { mynter: 25, xp: [['smi', 60], ['grave', 40]], ting: [['barre', 2]] },
             { niva: ['smi', 3] }],
         ['Skaff ild og malm til smia', 'ild',
@@ -308,11 +313,11 @@ const RADER: Record<Mester, Rad[]> = {
             'Godt tau! Det kan du klatre i når du vil.',
             [jobb('snekker1', 'Tau fra toppen', 'tau')],
             { mynter: 25, xp: [['snekre', 40], ['hogge', 20]], ting: [['skinn', 1]] }],
-        ['Smi ei kobberøks og fell fem trær', 'oks2',
-            ['Med steinøks blir du aldri ferdig.', 'Be Embla om å få bruke smia.'],
+        ['Rydd veien nordover med kobberøks', 'oks2',
+            ['Noen har sperret nordveien med stokker!', 'Smi ei kobberøks hos Embla. Så møtes vi der.'],
             'Hør så fint det synger i øksa!',
-            [paa('Kobberøks', 'oks', 2, 'natur:kobber'), eldre(har('Trær', 'tre', 'hogd:kobber', 5, 'tre'), (s) => teller(s, 'hogd') >= 5)],
-            { mynter: 35, xp: [['hogge', 100]], ting: [['tre', 10]] },
+            medJobb('snekker2', 'Stokker på veien', 'tre', paa('Kobberøks', 'oks', 2, 'natur:kobber')),
+            { mynter: 35, xp: [['hogge', 100]] },
             { forst: ['prove:smed1'], niva: ['smi', 2] }],
         ['Bygg et hus med dør og tak', 'kloss:tak',
             ['Et telt er ikke et hjem.', 'Lag et ordentlig hus på tomta di.'],
@@ -469,15 +474,15 @@ const RADER: Record<Mester, Rad[]> = {
             { forst: ['prove:smed8'], niva: ['grave', 32] }],
     ],
     marked: [
-        ['Selg fem ulike ting', 'tegn:mynt',
-            ['Alt kan selges, om noen vil ha det.', 'Kom med litt av hvert!'],
+        ['Redd varene til Solveig, og selg dem', 'tegn:mynt',
+            ['Jeg drar ut med vogna på sørveien.', 'Møt meg der, så skal du lære å selge!'],
             'Du har teft for dette.',
-            [eldre({ navn: 'Slags varer', ikon: 'tegn:mynt', n: 5, naa: (s) => teller(s, 'solgt:*'), sted: 'marked' }, (s) => teller(s, 'solgt:*') > 4)],
+            [eldre(jobb('marked1', 'Fornøyde kunder', 'tegn:mynt'), (s) => teller(s, 'solgt:*') > 4)],
             { mynter: 20, xp: [['sy', 40]], ting: [['skinn', 1]] }],
-        ['Sy deg ei skinnhette', 'hjelm1',
-            ['Du fryser jo på ørene!', 'Ulveskinn er varmt. Ulven er mindre glad.'],
-            'Den kler deg!',
-            [paa('Skinnhette', 'hjelm', 1, 'monster')],
+        ['Sy ei hette, og følg Solveig hjem', 'hjelm1',
+            ['Det uler langs sørveien om kvelden.', 'Møt meg ved vogna. Jeg vil ikke gå alene!'],
+            'Hjemme! Og hetta di kler deg.',
+            medJobb('marked2', 'Solveig er trygt hjemme', 'hjelm1', paa('Skinnhette', 'hjelm', 1, 'monster')),
             { mynter: 30, xp: [['sy', 80]], ting: [['skinn', 3]] },
             { niva: ['sy', 2] }],
         ['Hjelp noen som trenger deg', 'bygg:banner',
@@ -517,9 +522,9 @@ const RADER: Record<Mester, Rad[]> = {
     ],
     vaktsjef: [
         ['Ta tilbake pengekassa på enga', 'bygg:kiste',
-            ['Tusser stjal pengekassa vår i natt!', 'De løp ut på enga med den.'],
+            ['Tusser stjal pengekassa vår i natt!', 'De løp ut på enga. Jeg blir med deg!'],
             'Alt er her! Klokkeheim takker deg.',
-            [eldre(har('Pengekassa', 'bygg:kiste', 'kassa', 1, 'enga'), (s) => !!s.gjort.tyver)],
+            [eldre(jobb('vaktsjef1', 'Pengekassa', 'bygg:kiste'), (s) => !!s.gjort.tyver)],
             { mynter: 35, xp: [['slaas', 100]], ting: [['stek', 2]] }],
         ['Tøm en leir', 'bygg:kiste',
             ['Noe har slått leir ute i landet.', 'Slå alle som holder til der.'],

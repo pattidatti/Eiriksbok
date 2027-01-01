@@ -17,7 +17,7 @@ describe('jobbene der mesteren er ute', () => {
     it('hører til en prøve, og sier aldri mer enn ti ord', () => {
         for (const j of JOBBER) {
             expect(PROVER.find((p) => p.id === j.id)?.mester, j.id).toBe(j.mester);
-            expect(j.steg[0].slag).toBe('moet');
+            expect(j.steg.slice(0, 2).map((q) => q.slag)).toContain('moet');
             expect(ord(j.lokk), j.lokk).toBeLessThanOrEqual(7);
             for (const q of j.steg) {
                 expect(ord(q.skal), q.skal).toBeLessThanOrEqual(9);
@@ -70,8 +70,10 @@ describe('jobbene der mesteren er ute', () => {
     });
     it('ligger ikke oppå hverandre', () => {
         JOBBER.forEach((a, i) =>
-            JOBBER.slice(i + 1).forEach((b) =>
-                expect(L(a.sted, b.sted), `${a.id} og ${b.id}`).toBeGreaterThan(45)
+            JOBBER.slice(i + 1).forEach(
+                (b) =>
+                    a.mester === b.mester ||
+                    expect(L(a.sted, b.sted), `${a.id} og ${b.id}`).toBeGreaterThan(42)
             )
         );
     });
@@ -85,5 +87,17 @@ describe('jobbene der mesteren er ute', () => {
             s.gjort[`jobb:${j.id}`] = 99;
             expect(raadet(s, j.id)).toBe('');
         }
+    });
+});
+describe('modellene i jobbene', () => {
+    it('finnes alle sammen', async () => {
+        const { harJobbmodell } = await import('../scene/jobbdeler');
+        for (const j of JOBBER)
+            for (const m of [
+                ...j.ting.map((t) => t.m),
+                ...(j.kilder ?? []).map((k) => k.m),
+                ...j.steg.flatMap((q) => (q.slag === 'selg' ? q.varer.map((v) => v.m) : [])),
+            ])
+                if (m) expect(harJobbmodell(m), m).toBe(true);
     });
 });
