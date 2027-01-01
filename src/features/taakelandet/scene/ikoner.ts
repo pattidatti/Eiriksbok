@@ -1,5 +1,6 @@
 // Bildene i sekken er de samme modellene som i verden, tegnet én gang til små bilder.
 
+import { VAAPENDELER } from './vaapen';
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
 import { TING, toppen, type Tingen, type Trinn } from '../regler/ting';
@@ -153,6 +154,7 @@ const tegnAlle = async () => {
     for (const t of Object.keys(TING) as Tingen[])
         // Barrene vris mer, så endene viser at det er tre støpte stykker.
         await ta(t, tingmodell(t), '#ffffff', 0, t === 'barre' || t === 'jernbarre' ? -0.75 : -0.5);
+    await ta('pil', VAAPENDELER.pil0().geo(), '#ffffff', 0, Math.PI / 2, 0, -0.72);
     const d = figurdeler();
     await ta('klaer0', STILER.hogd.del('kropp'), '#d2553d');
     await ta('tegn:stang', d.stang, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
@@ -185,7 +187,12 @@ const tegnAlle = async () => {
     await g.compileAsync(s, k);
     for (const slag of PLASSER)
         for (let n = 1; n <= toppen(slag); n++) {
-            const lange = slag === 'vaapen' || slag === 'oks' || slag === 'hakke',
+            const lange =
+                    slag === 'vaapen' ||
+                    slag === 'tohand' ||
+                    slag === 'bue' ||
+                    slag === 'oks' ||
+                    slag === 'hakke',
                 deler = utstyrsdeler(slag, n),
                 boks = new T.Box3();
             for (const [q, m] of deler) {
@@ -197,7 +204,7 @@ const tegnAlle = async () => {
                 vri = lange
                     ? // Skaftet opp, eggen til siden, og alt på skrå fra hjørne til hjørne.
                       new T.Matrix4()
-                          .makeRotationY(slag === 'vaapen' ? -1.15 : -1.25)
+                          .makeRotationY(slag === 'vaapen' || slag === 'tohand' ? -1.15 : -1.25)
                           .multiply(new T.Matrix4().makeRotationX(-Math.PI / 2))
                     : new T.Matrix4().makeRotationY(VRIDD[slag] ?? -0.42),
                 M = vendt(kule, lange ? -0.72 : 0, vri);

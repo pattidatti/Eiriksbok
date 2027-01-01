@@ -187,6 +187,27 @@ export class Utrustning {
             .multiply(B.makeRotationZ(PI / 2));
         this.stas.legg(`vaapen${n}` as Stasdel, A, u, blink, u < 3);
     }
+    /** Tohåndsvåpenet på ryggen, på skrå motsatt vei av sverdet. */
+    tohand(f: Figur, bryst: T.Matrix4, bak: number, u: Utgave, blink: T.Color) {
+        A.makeTranslation(0.3, 0.8, -bak - 0.06)
+            .premultiply(bryst)
+            .multiply(B.makeRotationZ(-0.5))
+            .multiply(B.makeRotationX(PI / 2))
+            .multiply(B.makeRotationZ(PI / 2));
+        this.stas.legg(`tohand${f.utstyr!.tohand}` as Stasdel, A, u, blink, u < 3);
+    }
+    /** Koggeret, og buen når du ikke har den i hånda. */
+    koggeret(f: Figur, bryst: T.Matrix4, bak: number, u: Utgave, blink: T.Color) {
+        sted(A, bryst, 0.13, 0.2, -bak - 0.11, -0.12, 0, -0.55);
+        this.stas.legg('kogger', A, u, blink, u < 3);
+        if (f.holder === 'bue') return;
+        A.makeTranslation(0.02, 0.24, -bak - 0.07)
+            .premultiply(bryst)
+            .multiply(B.makeRotationZ(-0.62))
+            .multiply(B.makeRotationX(PI / 2))
+            .multiply(B.makeRotationZ(PI / 2));
+        this.stas.legg(`bue${f.utstyr!.bue}` as Stasdel, A, u, blink, u < 3);
+    }
     /** Skjoldet: på ryggen når du går, og på armen når du slåss. `arm` er underarmen. */
     skjold(f: Figur, bryst: T.Matrix4, arm: T.Matrix4, bak: number, u: Utgave, egen: T.Color) {
         const n = f.utstyr!.skjold,

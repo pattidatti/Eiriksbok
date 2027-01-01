@@ -12,7 +12,7 @@ import { eies, laast, navnPaa, veien } from './oppskrift';
 import { synligOppskrift } from './regler/oppdragsting';
 import { Ramme } from './ramme';
 import { LITT, belonninger } from './regler/evner';
-import { gevinsten, utstyrFra } from './regler/neste';
+import { gevinsten, utstyrFra, stilFor } from './regler/neste';
 import { nykommer } from './regler/rolig';
 import { niva } from './regler/spiller';
 import {
@@ -65,6 +65,7 @@ const Rad = ({
                 <span>
                     {navnPaa(op)}
                     {'ting' in op.ut && op.ut.n > 1 && ` × ${op.ut.n}`}
+                    {'piler' in op.ut && ` × ${op.ut.piler}`}
                 </span>
                 {eier ? (
                     <Tegn n="hake" />
@@ -94,7 +95,7 @@ const Valgt = ({ s, ikon, op }: Felles & { op: Oppskrift }) => {
                     <strong>{navnPaa(op)}</strong>
                     {paa && !eier && (
                         <span className="gir">
-                            {gevinsten(sp.utstyr, ...paa, niva(sp, 'slaas'))}
+                            {gevinsten(sp.utstyr, ...paa, niva(sp, stilFor(paa[0])))}
                         </span>
                     )}
                     {stengt && <span>{veien(sp, op)}</span>}

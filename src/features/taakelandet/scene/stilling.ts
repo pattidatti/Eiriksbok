@@ -1,5 +1,6 @@
 // Hvordan kroppen står akkurat nå: hvor mye hvert ledd er bøyd når folk går, slår, hopper, sitter og prater.
 
+import { SLIPP } from '../regler/ting';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import type { Figur } from './figur';
 import { gang, regnGang } from './gang';
@@ -315,6 +316,23 @@ const hugget = (f: Figur): Partial<Stilling>[] => {
     if (f.holder === 'oks') return f.kombo === 2 ? HUGG.hoggVenstre : HUGG.hoggHoyre;
     return f.kombo === 2 ? HUGG.fraVenstre : HUGG.fraHoyre;
 };
+/** Begge hender om grepet: venstre arm følger den høyre, og hele overkroppen er med. */
+const toHender = (f: Figur) => {
+    if (f.slag < 0) {
+        // Klar, med våpenet på skrå opp foran brystet.
+        Z.hs = Z.hs * 0.25 - 0.55;
+        Z.ha = -1.15;
+        // Rett opp foran brystet. På bildet i boka senker vi den, så ansiktet synes.
+        Z.hh = f.alene ? 1.1 : -0.15;
+    }
+    Z.hr = Z.hr * 0.4 + 0.42;
+    Z.hu *= 0.3;
+    Z.vs = Z.hs + 0.08;
+    Z.va = Z.ha - 0.15;
+    Z.vr = -0.62;
+    Z.vu = 0.08;
+    Z.vri *= 1.3;
+};
 /** Så mye før eller etter resten av kroppen hvert ledd kommer i et hugg. Hofta leder an, og hånda kommer sist. */
 const FORAN: Partial<Record<keyof Stilling, number>> = {
     vri: 0.035,
@@ -401,7 +419,7 @@ const SYSLER = [
         'fyre',
         'rore',
     ],
-    HOLDER = [null, 'oks', 'hakke', 'sverd', 'klubbe', 'hammer', 'kost'],
+    HOLDER = [null, 'oks', 'hakke', 'sverd', 'klubbe', 'hammer', 'kost', 'bue', 'tohand'],
     naa = new Float32Array(NOKLER);
 const LEST = new Float32Array(LEDD.length);
 /** Skrevet rett ut, for dette går for alle figurer i hvert bilde. */
@@ -598,7 +616,30 @@ export const stilling = (f: Figur, t: number, M: Maal, dt: number) => {
             Math.min(1, s * 9, (1 - s) * 5)
         );
     }
-    if (f.slag >= 0) {
+    if (f.holder === 'bue' && f.slag >= 0) {
+        // Venstre arm rett fram med buen, høyre hånd drar strengen til haka, og slipper.
+        const dra = jevn(f.slag, 0.05, SLIPP - 0.04),
+            slipp = jevn(f.slag, SLIPP, SLIPP + 0.14),
+            s = jevn(f.slag, 0, 0.14) * (1 - jevn(f.slag, 0.76, 1));
+        mot(
+            p({
+                vs: -1.55,
+                vr: 0.45,
+                vu: 0.12,
+                va: -0.05,
+                hs: bland(-1.45, -1.25, dra) + slipp * 0.25,
+                hr: bland(0.55, 0.3, dra),
+                hu: bland(0.1, 0.75, dra) + slipp * 0.25,
+                ha: bland(-0.9, -2.35, dra) + slipp * 0.7,
+                hh: 0.1,
+                vri: -0.55,
+                nikk: 0.04,
+                se: 0.55,
+            }),
+            s
+        );
+        mot(p({ vl: -0.35, vk: 0.3, hl: 0.3, hk: 0.2, hf: 0.45 }), s * ro);
+    } else if (f.slag >= 0) {
         const s = f.slag,
             [a, b, e] = hugget(f);
         for (const l in a) {
@@ -627,6 +668,7 @@ export const stilling = (f: Figur, t: number, M: Maal, dt: number) => {
         Z.nikk -= Z.boy * 0.5 * (steg + 0.2);
         Z.se = -Z.vri * 0.85;
     }
+    if (f.holder === 'tohand') toHender(f);
     // Skjoldet holdes foran kroppen, også midt i et slag.
     if (m.skjold > 0 && f.utstyr?.skjold)
         mot(p({ vs: -0.62, vr: -0.2, vu: 0.34, va: -1.3 }), m.skjold * (f.slag < 0 ? 0.9 : 0.75));

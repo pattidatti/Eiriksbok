@@ -511,3 +511,21 @@
     height: 36px;
     filter: drop-shadow(0 0 2px #100b11b3);
 }
+
+/* Bytt mellom sverd og bue. Ligger over hoppeknappen. */
+.taake-trykk.e {
+    right: 16px;
+    bottom: 178px;
+    width: 58px;
+    height: 58px;
+}
+.taake-trykk.vaapenvalg img {
+    width: 36px;
+    height: 36px;
+    filter: drop-shadow(0 0 2px #100b11b3);
+}
+/* Buen er tynn og mørk, så den lyses opp på knappene. */
+.taake-trykk.vaapenvalg img,
+.taake-trykk.bue img {
+    filter: brightness(1.8) drop-shadow(0 0 2px #100b11) drop-shadow(0 0 1px #fff6);
+}
