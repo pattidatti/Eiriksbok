@@ -1,12 +1,12 @@
 // Vitnet: et utdrag av artikkelen. Eleven velger selv å lese, høre eller se film, og trykker
 // på setningen som er beviset. Alle tre veiene fører til samme sted.
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { BookOpen, Film, Square, Volume2 } from 'lucide-react';
 import { useStepSounds } from '../../hooks/useStepSounds';
-import { lagNettleserStemme, ventPaStemmer } from '../auditoriet/stemme';
 import { bildeUrl, lenke } from './adresser';
 import { Svar, Videre } from './deler';
 import type { Skjerm } from './typer';
+import { useOpplesing } from './useOpplesing';
 
 const vei =
     'pressable focus-ring inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-bold no-underline';
@@ -20,28 +20,10 @@ export function Vitne({
 }) {
     const lyd = useStepSounds();
     const [valgt, setValgt] = useState<number | null>(null);
-    const [leser, setLeser] = useState<number | null>(null);
-    const [utenStemme, setUtenStemme] = useState(false);
-    const stans = useRef<() => void>(() => {});
-    useEffect(() => () => stans.current(), []);
+    const { leser, utenStemme, start, stopp } = useOpplesing(skjerm.setninger.map((x) => x.tekst));
 
     const bevis = valgt !== null && !!skjerm.setninger[valgt].bevis;
 
-    const stopp = () => {
-        stans.current();
-        setLeser(null);
-    };
-    const hoer = async () => {
-        await ventPaStemmer();
-        const stemme = lagNettleserStemme();
-        if (!stemme) return setUtenStemme(true);
-        const si = (i: number) => {
-            if (i >= skjerm.setninger.length) return setLeser(null);
-            setLeser(i);
-            stans.current = stemme.si(skjerm.setninger[i].tekst, { onSlutt: () => si(i + 1) });
-        };
-        si(0);
-    };
     const velg = (i: number) => {
         if (bevis) return;
         stopp();
@@ -64,7 +46,7 @@ export function Vitne({
                     <div className="flex flex-wrap gap-2">
                         <button
                             type="button"
-                            onClick={leser === null ? () => void hoer() : stopp}
+                            onClick={leser === null ? () => void start() : stopp}
                             className={`${vei} bg-white text-blekk`}
                         >
                             {leser === null ? (

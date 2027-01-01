@@ -204,15 +204,36 @@ export const REPUBLIKKEN: Sak = {
                 },
                 { type: 'lab', navn: 'haer' },
                 {
+                    type: 'vitne',
+                    bilde: R + 'legionary-portrait',
+                    oppdrag: 'Hva drømte fattige soldater om? Finn den største premien.',
+                    artikkel: LEGION,
+                    setninger: [
+                        {
+                            tekst: 'I keisertida, litt senere, vervet en soldat seg for 25 år og fikk fast lønn.',
+                            svar: 'Lønn er bra. Men det finnes noe enda bedre til slutt.',
+                        },
+                        {
+                            tekst: 'Åtte mann delte telt og lagde mat sammen.',
+                            svar: 'Koselig, kanskje. Men det er ingen stor premie.',
+                        },
+                        {
+                            tekst: 'Rømte en avdeling fra kampen, kunne hver tiende mann bli drept.',
+                            svar: 'Det er straffen. Let etter premien.',
+                        },
+                        {
+                            tekst: 'De som overlevde alle årene, fikk penger og et stykke jord.',
+                            svar: 'Der er det! Jord var akkurat det bøndene hadde mistet.',
+                            bevis: true,
+                        },
+                    ],
+                },
+                {
                     type: 'laert',
                     bilde: R + 'caesar-02',
                     tekst: 'Soldatene fulgte den som betalte dem. Da kunne en general bruke hæren mot sin egen by.',
                     ekte: 'Generalen Sulla gjorde akkurat dette i 88 fvt. Han var den første, og alle så at det virket.',
                     spor: 'haer',
-                    mer: {
-                        tekst: 'Hvordan var det å være soldat? Les om legionen, og bygg en skilpadde av skjold',
-                        url: LEGION.url,
-                    },
                 },
             ],
         },
@@ -227,6 +248,40 @@ export const REPUBLIKKEN: Sak = {
                     bilde: R + 'caesar-hero',
                     tid: 'Nord i Italia, januar 49 fvt.',
                     tekst: 'Du er Julius Cæsar. Du er rik, og soldatene elsker deg. Senatet er redd deg og vil ha deg hjem, uten hæren.',
+                },
+                {
+                    type: 'avhoer',
+                    oppdrag: 'Senatet har samlet alt de vet om deg.',
+                    artikkel: CAESAR,
+                    avsnitt: [
+                        'Cæsar kom fra en gammel familie, men de var ikke spesielt rike. Faren døde da Cæsar var 16 år. Han var smart og flink til å snakke for folk. Og han ville helt til topps.',
+                        'Det kostet penger å bli populær i Roma. Cæsar lånte enorme summer til fester og bestikkelser, altså penger han ga til folk for at de skulle hjelpe ham. Da han ble konsul i 59 fvt., hadde han så mye gjeld at fiendene håpet han ville gå konkurs.',
+                        'Løsningen hans var krig. Fra 58 til 50 fvt. førte han hæren gjennom Gallia, der Frankrike og Belgia ligger i dag. Han brente landsbyer og sultet ut byer. Svært mange gallere ble drept eller ført bort som slaver. Slik ble Cæsar rik.',
+                        'Cæsar skrev selv en bok om krigen. Der er det alltid han som er smartest og modigst.',
+                        'Soldatene elsket ham. Han delte det de tok i krigen, og han kjempet sammen med dem. Nå hadde én mann både penger, popularitet og en stor hær. Senatet ble livredd.',
+                    ],
+                    spoersmaal: [
+                        {
+                            tekst: 'Hvorfor trengte Cæsar så mye penger?',
+                            avsnitt: 1,
+                            svar: 'Han hadde lånt seg til makt. Nå måtte han betale tilbake.',
+                        },
+                        {
+                            tekst: 'Hvem betalte prisen for at Cæsar ble rik?',
+                            avsnitt: 2,
+                            svar: 'Gallerne. De mistet livet, friheten og byene sine.',
+                        },
+                        {
+                            tekst: 'Hvorfor kan vi ikke stole på alt vi vet om krigen?',
+                            avsnitt: 3,
+                            svar: 'Mye kommer fra Cæsar selv, og han ville se bra ut.',
+                        },
+                        {
+                            tekst: 'Hvorfor var senatet så redd for ham?',
+                            avsnitt: 4,
+                            svar: 'Han hadde alt som skulle til for å ta makten. Og nå står han ved grensen.',
+                        },
+                    ],
                 },
                 {
                     type: 'valg',

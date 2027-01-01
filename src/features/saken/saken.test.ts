@@ -1,6 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ettAar, fall, GAVER, lojale, NOK, SOLDATER } from './regler';
+import { EMNER } from './emner';
 import { REPUBLIKKEN as SAK } from './romerriket';
 
 describe('makten', () => {
@@ -49,6 +50,24 @@ describe('innholdet', () => {
         for (const m of SAK.dommen.mistenkte) {
             expect(Object.keys(m.svar)).toEqual(SAK.spor.map((s) => s.id));
             expect(Object.values(m.svar).some((x) => x.treff)).toBe(true);
+        }
+    });
+    it('har et svar på hvert spørsmål i avhøret', () => {
+        for (const s of skjermer)
+            if (s.type === 'avhoer')
+                for (const q of s.spoersmaal) expect(s.avsnitt[q.avsnitt]).toBeTruthy();
+    });
+    it('har plass til hver artikkel i emnet, én gang', () => {
+        for (const e of EMNER) {
+            const planer = [...e.saker, e.storsak];
+            const brukt = [...planer.flatMap((p) => p.artikler), ...e.sidespor].sort();
+            const finnes = readdirSync(`public/content/historie/${e.mappe}`)
+                .filter((f) => f.endsWith('.json') && !f.endsWith('-sti.json'))
+                .map((f) => f.replace('.json', ''))
+                .sort();
+            expect(brukt).toEqual(finnes);
+            for (const b of [e.bilde, ...planer.map((p) => p.bilde)])
+                expect(existsSync(`public/images/${b}.webp`), b).toBe(true);
         }
     });
     it('har alle bildene og artiklene', () => {

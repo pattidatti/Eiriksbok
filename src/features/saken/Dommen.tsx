@@ -2,14 +2,23 @@
 // og si eller skriv dommen med egne ord.
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Check, Copy, Hand, Mic, PenLine } from 'lucide-react';
+import { Check, Copy, Hand, Mic, PenLine } from 'lucide-react';
 import { useStepSounds } from '../../hooks/useStepSounds';
-import { bildeUrl, lenke } from './adresser';
+import { bildeUrl } from './adresser';
 import { Labramme, Scene, Sporkort, Stor, Svar, Videre } from './deler';
 import { fall } from './regler';
 import type { Brikke, Mistenkt, Sak, Spor } from './typer';
 
-export function Dommen({ sak, onFerdig }: { sak: Sak; onFerdig: () => void }) {
+export function Dommen({
+    sak,
+    neste,
+    onFerdig,
+}: {
+    sak: Sak;
+    /** Tittelen på neste sak i emnet. */
+    neste?: string;
+    onFerdig: () => void;
+}) {
     const [trinn, setTrinn] = useState<'domino' | 'hvem' | 'motstand' | 'lever'>('domino');
     const [skyldig, setSkyldig] = useState<Mistenkt | null>(null);
     const [bevis, setBevis] = useState<Spor | null>(null);
@@ -61,7 +70,7 @@ export function Dommen({ sak, onFerdig }: { sak: Sak; onFerdig: () => void }) {
                 }}
             />
         );
-    return <Lever sak={sak} skyldig={skyldig} bevis={bevis} onFerdig={onFerdig} />;
+    return <Lever sak={sak} neste={neste} skyldig={skyldig} bevis={bevis} onFerdig={onFerdig} />;
 }
 
 /** En fast, blandet rekkefølge, så ingen får den riktige servert. */
@@ -258,11 +267,13 @@ function Motstand({
 
 function Lever({
     sak,
+    neste,
     skyldig,
     bevis,
     onFerdig,
 }: {
     sak: Sak;
+    neste?: string;
     skyldig: Mistenkt;
     bevis: Spor;
     onFerdig: () => void;
@@ -287,23 +298,16 @@ function Lever({
                         Saken er løst
                     </h2>
                     <Stor>
-                        Du har forklart hvorfor en hel republikk falt. Nå vet du nok til å lese
-                        artiklene som en ekspert.
+                        Du har forklart hvorfor en hel republikk falt. Underveis brukte du tre
+                        artikler som bevis.
                     </Stor>
-                    <div className="grid gap-2 sm:grid-cols-3">
-                        {sak.artikler.map((a) => (
-                            <a
-                                key={a.url}
-                                href={lenke(a.url)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="focus-ring flex min-h-14 items-center gap-3 rounded-bilde bg-white/15 px-4 py-3 text-lg leading-tight font-bold text-white no-underline hover:bg-white/25"
-                            >
-                                <BookOpen className="h-5 w-5 shrink-0" /> {a.tittel}
-                            </a>
-                        ))}
-                    </div>
-                    <Videre onClick={onFerdig}>Tilbake til kartet</Videre>
+                    {neste && (
+                        <div className="max-w-2xl rounded-flate bg-white/15 p-5">
+                            <p className="font-bold text-gul">Neste sak</p>
+                            <p className="text-2xl leading-tight font-extrabold">{neste}</p>
+                        </div>
+                    )}
+                    <Videre onClick={onFerdig}>Til Romerriket</Videre>
                 </div>
             </Scene>
         );

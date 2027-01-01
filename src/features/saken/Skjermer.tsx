@@ -2,12 +2,12 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useStepSounds } from '../../hooks/useStepSounds';
-import { lenke } from './adresser';
 import { Scene, Sporkort, Stor, Svar, Tid, Videre } from './deler';
 import { Gaard } from './labber/Gaard';
 import { Haer } from './labber/Haer';
 import { Makt } from './labber/Makt';
 import type { Skjerm, Spor } from './typer';
+import { Avhoer } from './Avhoer';
 import { Vitne } from './Vitne';
 
 const LABBER = { makt: Makt, gaard: Gaard, haer: Haer };
@@ -40,6 +40,8 @@ export function SkjermVis({ skjerm, spor, onFerdig }: Props<Skjerm['type']>) {
             return <LaertSkjerm skjerm={skjerm} spor={spor} onFerdig={onFerdig} />;
         case 'vitne':
             return <Vitne skjerm={skjerm} onFerdig={onFerdig} />;
+        case 'avhoer':
+            return <Avhoer skjerm={skjerm} onFerdig={onFerdig} />;
     }
 }
 
@@ -120,16 +122,6 @@ function LaertSkjerm({ skjerm, spor, onFerdig }: Props<'laert'>) {
                     <p className="max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">
                         {skjerm.ekte}
                     </p>
-                    {skjerm.mer && (
-                        <a
-                            href={lenke(skjerm.mer.url)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="focus-ring max-w-2xl self-start rounded py-2 font-bold text-himmel underline underline-offset-4 hover:text-white"
-                        >
-                            {skjerm.mer.tekst}
-                        </a>
-                    )}
                 </div>
                 <motion.div
                     initial={{ opacity: 0, y: 60, rotate: -7 }}

@@ -44,8 +44,6 @@ export type Skjerm =
           tekst: string;
           ekte: string;
           spor: string;
-          /** For dem som vil mer. Aldri nødvendig for å komme videre. */
-          mer?: { tekst: string; url: string };
       } & MedBilde)
     /** Et utdrag av artikkelen. Eleven leser, hører eller ser film, og finner beviset. */
     | ({
@@ -53,7 +51,15 @@ export type Skjerm =
           oppdrag: string;
           setninger: { tekst: string; svar: string; bevis?: boolean }[];
           artikkel: Artikkel;
-      } & MedBilde);
+      } & MedBilde)
+    /** Den ene lengre teksten i saken. Ett spørsmål om gangen, svaret er et avsnitt. */
+    | {
+          type: 'avhoer';
+          oppdrag: string;
+          avsnitt: string[];
+          spoersmaal: { tekst: string; avsnitt: number; svar: string }[];
+          artikkel: Artikkel;
+      };
 
 export interface Stopp {
     id: string;

@@ -68,7 +68,10 @@ export function Videre({
     children = 'Videre',
     onClick,
     disabled,
+    utenFokus,
 }: {
+    /** På lange sider ville fokus rullet siden ned til knappen. */
+    utenFokus?: boolean;
     children?: ReactNode;
     onClick: () => void;
     disabled?: boolean;
@@ -76,7 +79,7 @@ export function Videre({
     return (
         <button
             type="button"
-            autoFocus
+            autoFocus={!utenFokus}
             disabled={disabled}
             onClick={onClick}
             className="pressable focus-ring inline-flex min-h-14 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-gul px-8 text-lg font-extrabold text-blekk transition hover:brightness-95 disabled:opacity-40"
