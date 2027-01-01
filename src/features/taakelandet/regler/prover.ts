@@ -6,6 +6,7 @@ import { nykommer } from './rolig';
 import * as brua from './brutroll';
 import * as krims from './krims';
 import * as skog from './skogfolk';
+import { ferdig as jobbFerdig, jobben, raadet } from './jobber';
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
 import { HUSBOKA } from './husfolk';
@@ -75,7 +76,9 @@ export type Provested =
     /** Tråden nede i Rothulen. */
     | 'rot'
     /** Jon i Dalgrotta. */
-    | 'jon';
+    | 'jon'
+    /** En prøve der mesteren er ute og trenger deg. */
+    | `jobb:${string}`;
 export type Krav = {
     /** Det som telles, med få ord. */
     navn: string;
@@ -154,6 +157,15 @@ const paa = (navn: string, del: keyof Utstyr, trinn: number, sted?: Provested): 
     naa: (s) => (s.utstyr[del] >= trinn ? 1 : 0),
     paa: [del, trinn],
     sted,
+});
+/** Mesteren er ute og trenger deg. Alt du gjør der, står i jobbene.ts. */
+const jobb = (id: string, navn: string, ikon: string): Krav => ({
+    navn,
+    ikon,
+    n: 1,
+    naa: (s) => +jobbFerdig(s, jobben(id)!),
+    sted: `jobb:${id}`,
+    raad: (s) => raadet(s, id),
 });
 /** Noe huset ditt må ha. Klossene må henge sammen, så en løs dør på gresset teller ikke. */
 const paaHuset = (
@@ -291,10 +303,10 @@ const RADER: Record<Mester, Rad[]> = {
             { niva: ['smi', 33] }],
     ],
     snekker: [
-        ['Tvinn to tau til taket mitt', 'tau',
-            ['Det blåser opp, og taket mitt er løst!', 'Tau lager du av urter, på benken min.'],
-            'Det holder. Du har gode hender.',
-            [lever('tau', 2, 'natur:urt')],
+        ['Hjelp Tyra ned fra tårnet', 'tau',
+            ['Jeg skal opp i klatretårnet utenfor byen.', 'Møt meg der, så lærer du å lage tau!'],
+            'Godt tau! Det kan du klatre i når du vil.',
+            [jobb('snekker1', 'Tau fra toppen', 'tau')],
             { mynter: 25, xp: [['snekre', 40], ['hogge', 20]], ting: [['skinn', 1]] }],
         ['Smi ei kobberøks og fell fem trær', 'oks2',
             ['Med steinøks blir du aldri ferdig.', 'Be Embla om å få bruke smia.'],
@@ -356,10 +368,10 @@ const RADER: Record<Mester, Rad[]> = {
             { forst: ['teig'], niva: ['snekre', 10] }],
     ],
     kokk: [
-        ['Stek to fisker i gryta mi', 'stekfisk',
-            ['Vaktene er sultne, og gryta er tom!', 'Fang et par fisker, og stek dem her.'],
-            'Mm! Du har gjort dette før.',
-            [lever('stekfisk', 2, 'vann')],
+        ['Lag mat til to slitne vakter', 'stekfisk',
+            ['To vakter sitter utslitt nede ved elva.', 'Møt meg der. Ta med fiskestanga!'],
+            'Mat er like viktig som sverd. Husk det!',
+            [jobb('kokk1', 'Mette vakter', 'stekfisk')],
             { mynter: 20, xp: [['koke', 45], ['fiske', 20]] }],
         ['Kok tre fiskesupper til vaktene', 'fiskesuppe',
             ['Suppe varmer mer enn stekt fisk.', 'To fisker og en urt i hver.'],
@@ -410,14 +422,14 @@ const RADER: Record<Mester, Rad[]> = {
     ],
     krukkemaker: [
         ['Grav leire og brenn krukker', 'krukke',
-            ['Leira er best ved elva i vest.', 'Bland den med ved, og inn i ovnen!'],
-            'Behold dem. Tomme krukker er en god start.',
-            [{ ...naa('Krukker', 'krukke', 'lagd:krukke', 1, 'benk:ovn'), lag: 'krukke' }],
+            ['Jeg har gravd en ovn ved leirtaket.', 'Møt meg der i vest, så brenner vi krukker!'],
+            'Så du? De løp som gale!',
+            [jobb('krukkemaker1', 'Brente krukker', 'krukke')],
             { mynter: 20, xp: [['brygge', 40], ['grave', 20]], ting: [['urt', 2]] }],
         ['Tenn på to monstre', 'ild',
             ['Fyll krukka med ved. Så blir det ild.', 'Kast den, men ikke på gresset ditt.'],
             'Så du? De løp rett i vannet!',
-            [eldre({ ...naa('Brant opp', 'ild', 'brent', 2, 'monster'), bruk: ['ild'] }, (s) => (s.gjort['kast:ild'] ?? 0) > 4)],
+            [eldre(jobb('krukkemaker1', 'Tusser som brant', 'ild'), (s) => (s.gjort['kast:ild'] ?? 0) > 4)],
             { mynter: 40, xp: [['brygge', 90]], ting: [['krukke', 3]] },
             { forst: ['prove:krukkemaker1'] }],
         ['Lok to monstre med åte', 'aate',

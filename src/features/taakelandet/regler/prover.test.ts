@@ -38,6 +38,7 @@ import { RANGER, rangen } from './rang';
 import { felte, gjor, niva, nySpiller, tren, type Spiller } from './spiller';
 import { BYGG, nyTeig, type Byggting } from './teig';
 import { SKATTER } from './skatter';
+import { jobben } from './jobber';
 import { skrittet } from './veien';
 import {
     OPPSKRIFTER,
@@ -252,10 +253,30 @@ class Robot {
         gjor(this.s, `solgt:${t}`);
         this.s.penger += TING[t].pris;
     }
+    /** Mesteren er ute: gjør hvert skritt i jobben, og lager det som skal lages. */
+    private jobb(id: string) {
+        const { s } = this,
+            j = jobben(id)!;
+        for (const q of j.steg) {
+            this.n++;
+            if (q.slag === 'kamp') for (let i = 0; i < 5; i++) this.slaa('tusse');
+            if (q.slag === 'hent') this.skaff(q.ting, q.n);
+            if (q.slag === 'lag')
+                if (Array.isArray(q.hva)) this.utstyr(q.hva[0], q.hva[1]);
+                else this.skaff(q.hva as Tingen, q.n ?? 1);
+            if (q.slag === 'gjor') {
+                for (const [t, n] of q.bruk ?? []) this.bruk(t, n);
+                for (const [t, n] of q.faa ?? []) this.faa(t, n);
+            }
+            if (q.slag === 'selg') for (const k of q.kunder) this.solgt(k.vil);
+        }
+        s.gjort[`jobb:${id}`] = j.steg.length;
+    }
     /** Ett skritt mot det kravet som gjenstår. */
     skritt(p: Prove) {
         const s = this.s,
             k = mangler(s, p)!;
+        if (k.sted?.startsWith('jobb:')) return this.jobb(k.sted.slice(5));
         if (k.lever) return this.skaff(k.lever, k.n);
         const del = /^(vaapen|oks|hakke|klaer|hjelm|skjold|sekk)(\d)$/.exec(k.ikon);
         if (del && k.n === 1 && !/^Truffet$/.test(k.navn))
@@ -528,15 +549,15 @@ describe('prøvene hos mestrene', () => {
     });
     it('tar det du leverer, fra sekken først og så fra banken', () => {
         const s = fraOya(),
-            p = proven('snekker1')!;
-        gjor(s, 'mott:snekker');
-        legg(s.sekk, 'tau', 1);
-        legg(s.bank, 'tau', 3);
+            p = proven('kokk2')!;
+        gjor(s, 'mott:kokk');
+        s.gjort['prove:kokk1'] = 1;
+        legg(s.sekk, 'fiskesuppe', 1);
+        legg(s.bank, 'fiskesuppe', 3);
         expect(fullfor(s, p)).not.toBeNull();
-        expect(antall(s.sekk, 'tau')).toBe(0);
-        expect(antall(s.bank, 'tau')).toBe(2);
+        expect(antall(s.sekk, 'fiskesuppe')).toBe(0);
+        expect(antall(s.bank, 'fiskesuppe')).toBe(1);
         expect(fullfor(s, p)).toBeNull();
-        expect(s.gjort.prove).toBe(1);
     });
     it('følger den prøven du velger, og ellers den du kan levere', () => {
         const s = fraOya();
@@ -546,7 +567,7 @@ describe('prøvene hos mestrene', () => {
         gjor(s, 'mott:kokk');
         expect(mine(s).map((p) => p.id)).toEqual(['smed1', 'kokk1']);
         expect(folger(s)!.id).toBe('smed1');
-        legg(s.sekk, 'stekfisk', 2);
+        s.gjort['jobb:kokk1'] = 99;
         expect(folger(s)!.id).toBe('kokk1');
         folg(s, 'smed');
         expect(folger(s)!.id).toBe('smed1');

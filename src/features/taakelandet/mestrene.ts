@@ -47,9 +47,9 @@ export class Mestrene {
     constructor(s: Spill) {
         this.s = s;
     }
-    /** Der mesteren står i byen. */
+    /** Der mesteren står, ute i landet eller i byen. */
     hvor(m: Mester) {
-        return this.s.by.arbeid.find((q) => q.rolle === m) ?? null;
+        return this.s.jobber.ute(m) ?? this.s.by.arbeid.find((q) => q.rolle === m) ?? null;
     }
     /** Mesteren har gått hjem for natta. Prøvene ligger på benken, så du kan hente og levere likevel. */
     sover(m: Mester) {
@@ -66,7 +66,7 @@ export class Mestrene {
     tilbud(m: Mester) {
         const q = this.merket(m),
             { navn } = MESTER[m];
-        if (!q) return '';
+        if (!q || this.s.jobber.borte(m)) return '';
         return this.sover(m)
             ? `${q === 'klar' ? 'Legg igjen til' : 'Les lappen fra'} ${navn}`
             : `${q === 'klar' ? 'Lever til' : 'Snakk med'} ${navn}`;

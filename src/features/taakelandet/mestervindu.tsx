@@ -235,7 +235,8 @@ export const Mestervindu = ({
         vises = valg ?? naa ?? l[l.length - 1],
         venter = naa ? venterPaa(sp, naa) : '',
         hjelper = naa && hjelperen(sp, naa),
-        [sover] = useState(() => s.mestrene.sover(m));
+        [sover] = useState(() => s.mestrene.sover(m)),
+        [ute] = useState(() => s.jobber.borte(m));
     useEffect(() => s.mestrene.moet(m), [s, m]);
     const sier = !naa
         ? 'Nå kan du alt jeg kan. Du er mesteren her.'
@@ -252,9 +253,9 @@ export const Mestervindu = ({
         <Ramme
             s={s}
             tittel={MESTER[m].navn}
-            hvem={sover ? undefined : m}
+            hvem={sover || ute ? undefined : m}
             sier={sier}
-            under={`${MESTER[m].navn} har gått hjem. Det ligger en lapp her: «${sier}»`}
+            under={`${MESTER[m].navn} ${ute ? 'er ute' : 'har gått hjem'}. Det ligger en lapp her: «${sier}»`}
             bred
             faner={faner}
         >

@@ -22,6 +22,7 @@ import {
     type Sjef,
     type Treff,
 } from './kryp';
+import { JOBBKAMPER, type Flokkvalg, type Kjempende } from './jobbkamper';
 import { klem, lagTilfeldig, vinkel, type Tilfeldig } from './tall';
 
 export type Manus = {
@@ -755,23 +756,6 @@ const vevvakt: Skrift = {
 };
 
 /* ---------- kampene i historiene: flokker som kommer etter hverandre ---------- */
-type Kjempende = Dyr | 'skjold' | 'kaster' | 'vakt' | `${Dyr}leder`;
-type Flokkvalg = {
-    /** Hvem som kommer, én liste for hver gang. Høyst tolv til sammen. */
-    kom: Kjempende[][];
-    /** Så langt fra midten kommer de. */
-    ut?: number;
-    /** De første står her, i meter fra midten, og venter til noen kommer. */
-    plasser?: [number, number][];
-    /** De første går i ring rundt midten til noen er så nær. */
-    ring?: number;
-    /** De går etter det som står i midten. Så mye tåler det. */
-    maal?: number;
-    /** Så svake er de, ganger resten. */
-    ganger?: number;
-    /** Den første sover til noen løper, bråker eller slår. Først da kommer resten. */
-    sover?: true;
-};
 /** Er dere flere, kommer det flere av disse. Et troll får med seg tusser. */
 const KOMMERFLERE: Dyr[] = ['ulv', 'edderkopp', 'draug', 'gloso'];
 /** Ødelagt: det du skulle passe på, falt. Kampen er tapt, og du kan prøve igjen. */
@@ -941,6 +925,7 @@ const sjefskamp = (
 });
 
 const SKRIFT: Record<string, Skrift> = {
+    ...Object.fromEntries(Object.entries(JOBBKAMPER).map(([id, q]) => [id, flokkene(q)])),
     aasvogn: flokkene({
         kom: [
             ['tusse', 'tusse', 'tusse'],

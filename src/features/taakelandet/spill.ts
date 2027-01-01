@@ -198,6 +198,7 @@ import { Aasene } from './hendelser/aasene';
 import { Elva } from './hendelser/elva';
 import { Jon } from './hendelser/jon';
 import { Huset } from './hendelser/huset';
+import { Jobber } from './hendelser/jobb';
 import { Rothula } from './hendelser/rothula';
 import type { Fortelling } from './hendelser/fortelling';
 import { Skogen } from './hendelser/skogen';
@@ -369,7 +370,9 @@ export class Spill {
         elv: this.elva as unknown as Fortelling<string>,
         hus: this.huset as unknown as Fortelling<string>,
     };
-    private historiene = Object.values(this.historier);
+    /** Prøvene der mesteren er ute i landet og trenger deg. */
+    readonly jobber = new Jobber(this);
+    private historiene = [...Object.values(this.historier), ...this.jobber.liste];
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Mørkvard i grått. Bare med ?by=ny. */
@@ -3567,7 +3570,7 @@ export class Spill {
         this.nett?.steg(dt0);
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
-            this.byliv.steg(dt, this.jeg, this.himmel.klokke, this.dagen.emblaUte);
+            this.byliv.steg(dt, this.jeg, this.himmel.klokke, this.erUte);
             this.nyby?.stegFolk(dt, this.jeg, this.himmel.klokke);
             this.vakter.steg(dt, this.jeg, this.naa);
             this.grensevakt.steg(dt, this.jeg, this.naa, niva(this.sp, 'slaas'));
@@ -3577,6 +3580,7 @@ export class Spill {
         this.perpost.steg(dt);
         this.brutrollet.steg(dt);
         this.skogen.steg(dt);
+        this.jobber.steg(dt);
         for (const h of this.historiene) h.steg(dt);
         this.miljo(dt);
         this.vaer.steg(dt);
@@ -4017,6 +4021,9 @@ export class Spill {
     }
     /** Står du ved noe du kan bruke? Da holder dyret ditt seg unna. */
     opptatt = false;
+    /** Er hen ute i landet nå, og ikke på plassen sin i byen? */
+    readonly erUte = (rolle: string) =>
+        (rolle === 'smed' && this.dagen.emblaUte) || this.jobber.borte(rolle);
     /** Stedet du står ved. Er det flere, er det det du er nærmest. */
     private sonen() {
         const j = this.jeg;
@@ -4025,6 +4032,7 @@ export class Spill {
         for (const q of [
             ...this.by.soner,
             ...this.samfunn.soner,
+            ...this.jobber.soner,
             ...(this.nyby?.tjenester.soner ?? []),
         ]) {
             // Gryta i første etasje nås ikke fra loftet.
@@ -4071,12 +4079,7 @@ export class Spill {
         if (s.slag === 'benk') {
             const m = 'mester' in s ? (s.mester as Mester) : null;
             // Står mesteren der, er det hen du snakker med. Embla kan være ute og vise en ny vei.
-            if (
-                m &&
-                this.mestrene.iByen &&
-                !this.mestrene.sover(m) &&
-                !(m === 'smed' && this.dagen.emblaUte)
-            )
+            if (m && this.mestrene.iByen && !this.mestrene.sover(m) && !this.erUte(m))
                 return {
                     tekst: this.mestrene.tilbud(m) || `Snakk med ${MESTER[m].navn}`,
                     gjor: () => {
@@ -4127,7 +4130,12 @@ export class Spill {
             veiviser: ['Finn noen i Klokkeheim', 'kart'],
             kiste: ['Åpne kista di', 'bank'],
             vertshus: ['Gå inn på vertshuset', 'vertshus'],
-            vakt: [this.mestrene.tilbud('vaktsjef') || 'Snakk med Sigrun', 'mester'],
+            vakt: [
+                this.erUte('vaktsjef')
+                    ? 'Les lappen fra Sigrun'
+                    : this.mestrene.tilbud('vaktsjef') || 'Snakk med Sigrun',
+                'mester',
+            ],
         };
         const [tekst, v] = T_[s.slag];
         return {

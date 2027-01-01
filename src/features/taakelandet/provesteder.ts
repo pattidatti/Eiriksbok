@@ -115,6 +115,8 @@ export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
             const b = leirenForDeg(s.samfunn.w, niva(s.sp, 'slaas'));
             return b ? leirplass(b.i) : null;
         }
+        case 'jobb':
+            return s.jobber.punkt(hva);
         case 'enga':
             return { ...ENGA, y: bakke(ENGA.x, ENGA.z) + 4 };
     }
