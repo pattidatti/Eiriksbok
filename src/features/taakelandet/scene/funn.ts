@@ -1016,7 +1016,7 @@ export class Funnene {
         this.stupte = s.kropp.stuper;
         this.smaa.steg(dt);
         this.topper.steg(dt);
-        this.veier.steg();
+        this.veier.steg(dt);
         this.stunder.steg(dt, this.svevoya());
         this.dyr.steg(dt, this.aktive, this.topper.ukjente);
         if ((this.sjekk -= dt) <= 0) {
