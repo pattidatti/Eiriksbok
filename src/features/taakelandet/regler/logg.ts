@@ -37,7 +37,7 @@ export const GRUPPENAVN: Record<Gruppe, string> = {
     aas: 'I Åsene',
     elv: 'Ved Elva',
     skog: 'På Skogkanten',
-    mestre: 'Prøver hos mestrene',
+    mestre: 'Oppdrag fra mestrene',
     gaarder: 'Gårdene',
     vinge: 'Vingen',
 };
@@ -51,6 +51,8 @@ export type Steg = {
     om?: string;
     har?: number;
     av?: number;
+    /** Sier ikke mer enn navnet over, så siden viser det ikke. */
+    kort?: boolean;
 };
 /** Det vinduet skal gjøre når eleven vil ha pila dit. */
 export type Vei =
@@ -377,7 +379,7 @@ const mestrene = (s: Spiller): Side[] => {
             felles = {
                 id: `mester:${m}`,
                 gruppe: 'mestre' as const,
-                tittel: `Prøvene hos ${MESTER[m].navn}`,
+                tittel: `Oppdrag fra ${MESTER[m].navn}`,
                 ikon: `skilt:${sted.id}`,
                 start: `${MESTER[m].navn}, ${sted.navn.toLowerCase()} i Klokkeheim`,
             };
@@ -404,6 +406,7 @@ const mestrene = (s: Spiller): Side[] => {
                       naa: f[i] < k.n || undefined,
                       har: k.n > 1 ? f[i] : undefined,
                       av: k.n > 1 ? k.n : undefined,
+                      kort: p.krav.length === 1 && k.n === 1,
                   }));
         if (!venter && krav.every((k) => k.gjort))
             krav.push({ tekst: `Gå til ${MESTER[m].navn}`, gjort: false, naa: true });

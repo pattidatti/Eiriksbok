@@ -64,7 +64,7 @@ export const Tomtekontor = ({ s }: Felles) => {
             hvem="tomt"
             sier={
                 !pris && !sp.skjote && !sp.teig
-                    ? 'Du har klart tre prøver. Da får du et stykke land!'
+                    ? 'Du har klart tre oppdrag. Da får du et stykke land!'
                     : undefined
             }
             under="Her får du din egen bit av landet."
@@ -94,7 +94,7 @@ export const Tomtekontor = ({ s }: Felles) => {
                             {pris ? `Kjøp papiret for ${pris} kobber` : 'Ta imot papiret'}
                         </button>
                         {pris > 0 && (
-                            <span>Klar tre prøver hos mestrene, så får du det gratis.</span>
+                            <span>Klar tre oppdrag hos mestrene, så får du det gratis.</span>
                         )}
                     </div>
                 </>

@@ -140,8 +140,8 @@ export class Mestrene {
             ny > rang
                 ? `Nå er du ${RANGER[ny].navn.toLowerCase()}`
                 : alle.length > 1
-                  ? `${alle.length} prøver er bestått`
-                  : 'Prøven er bestått',
+                  ? `${alle.length} oppdrag er gjort`
+                  : 'Oppdraget er gjort',
             sier,
             siste.ikon
         );
