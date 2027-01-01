@@ -525,11 +525,12 @@ const spennende = (kort: Kort) => {
     }
 };
 const KAMPER = EGNE_KORT.filter((k) => k.niva);
+/** Kampene om Svartboka står sist, så numrene på monstrene i prøvene før er de samme. */
+const SVARTBOK = (k: { id: string }) => k.id.startsWith('bok');
 describe('kampene i historiene', () => {
-    it.each(KAMPER.filter((k) => !JOBBKORT.includes(k)).map((k) => [k.id, k] as const))(
-        '%s er spennende, men går an',
-        (_, kort) => spennende(kort)
-    );
+    it.each(
+        KAMPER.filter((k) => !JOBBKORT.includes(k) && !SVARTBOK(k)).map((k) => [k.id, k] as const)
+    )('%s er spennende, men går an', (_, kort) => spennende(kort));
 });
 
 // Står etter historiene, så numrene på monstrene i prøvene over er de samme som før.
@@ -613,5 +614,12 @@ describe('monsterfamiliene', () => {
 describe('kampene i prøvene', () => {
     it.each(JOBBKORT.map((k) => [k.id, k] as const))('%s er spennende, men går an', (_, kort) =>
         spennende(kort)
+    );
+});
+
+describe('kampene om Svartboka', () => {
+    it.each(KAMPER.filter(SVARTBOK).map((k) => [k.id, k] as const))(
+        '%s er spennende, men går an',
+        (_, kort) => spennende(kort)
     );
 });

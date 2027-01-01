@@ -368,3 +368,9 @@
         margin: 0.3em auto 0;
     }
 }
+/* Liggende telefon: alle valgene skal få plass uten å rulle. */
+@media (max-height: 480px) {
+    .beroring .taake-belte .taake-rutemeny button {
+        height: 38px;
+    }
+}
