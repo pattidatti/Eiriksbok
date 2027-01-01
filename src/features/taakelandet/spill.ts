@@ -163,7 +163,7 @@ import {
     type Formel,
 } from './regler/trolldom';
 import { Smellring } from './scene/smell';
-import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
+import { felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
 import { lagEmner } from './scene/emner';
 import { STIL } from './scene/stil';
 import { Byliv } from './scene/byliv';
@@ -232,7 +232,7 @@ import { Blikk, ruver } from './scene/blikk';
 import { Kamera, ROLIG, UTE, type Kameraverden } from './scene/kamera';
 import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
-import { sekk as sekkmodell } from './scene/benker';
+import { Bakketing } from './scene/bakketing';
 import { Flokk } from './scene/monstre';
 import { Sil, rekkefolge, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
@@ -477,7 +477,7 @@ export class Spill {
     private set hauger(l: Haug[]) {
         this.sp.hauger = l;
     }
-    private haugM: Mange;
+    private haugM: Bakketing;
     private bruk: Bruk = null;
     private ildtid = 0;
     siktpunkt = { x: 0, z: 0 };
@@ -560,7 +560,7 @@ export class Spill {
         this.rydd.push(() => this.oye.dispose());
         this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));
-        this.haugM = new Mange(this.scene, sekkmodell(), 40, stoff());
+        this.haugM = new Bakketing(this.scene);
         this.lapper = new Navnelapper(overlegg, this.hoyder);
         this.folk.vist = (f) => this.lapper.figur(f);
         // Navnene på stedene i byen. Når du står ved døra, holder det med den som jobber der.
@@ -3980,7 +3980,7 @@ export class Spill {
         else if (kiste && !h?.mistet) b = kiste;
         else if (h && !(this.krims.foranHaugen && !h.mistet))
             b = {
-                tekst: h.mistet ? 'Ta opp sekken' : `Ta opp ${hvaLigger(h.innhold)}`,
+                tekst: `Ta opp ${hvaLigger(h.innhold)}`,
                 gjor: () => this.taHaug(h),
             };
         else if (andres)
@@ -4529,6 +4529,7 @@ export class Spill {
         for (const h of this.hauger)
             if (h.hule === (this.hule?.h.fro ?? 0))
                 this.haugM.legg(
+                    h.innhold,
                     h.x,
                     this.gulv(h.x, h.z) + Math.abs(Math.sin(this.naa * 2.4)) * 0.12,
                     h.z,
@@ -4537,7 +4538,14 @@ export class Spill {
                 );
         if (!this.hule && this.nett)
             for (const h of this.nett.hauger.values())
-                this.haugM.legg(h.x, this.gulv(h.x, h.z) + 0.1, h.z, this.naa * 0.8, 1.35);
+                this.haugM.legg(
+                    h.innhold,
+                    h.x,
+                    this.gulv(h.x, h.z) + 0.1,
+                    h.z,
+                    this.naa * 0.8,
+                    1.35
+                );
         this.haugM.ferdig();
         this.effekter.oppdater(
             dt,
