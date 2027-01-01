@@ -571,16 +571,13 @@ export class Jobben extends Fortelling<string> {
                 s: 0.2,
                 liv: 0.8,
             });
-            for (const k of this.fiender)
-                if (L(k, r.til) < 3.4)
-                    s.fiender.slaa(
-                        k,
-                        k.maks * (k.dyr === 'troll' || k.dyr === 'kjempe' ? 0.16 : 0.5),
-                        x,
-                        z,
-                        7,
-                        []
-                    );
+            for (const k of this.fiender) {
+                if (L(k, r.til) >= 3.4) continue;
+                let skade = k.maks * (STORE.includes(k.dyr) ? 0.16 : 0.5);
+                // Tjeneren tar imot høyst 180 i slengen, så de tunge slagene sendes i biter.
+                for (let dytt = 7; skade > 0; skade -= 170, dytt = 0)
+                    s.fiender.slaa(k, Math.min(170, skade), x, z, dytt, []);
+            }
         }
         this.ruller2 = this.ruller2.filter((r) => r.t < 1);
         for (const v of this.velt) {

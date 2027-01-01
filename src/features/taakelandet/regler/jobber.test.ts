@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { bakke, elvVed, vannflate } from './kart';
-import { JOBBER, oppskriften, raadet, type Steg } from './jobber';
+import { HJELPES, JOBBER, oppskriften, raadet, type Steg } from './jobber';
 import { JOBBKAMPER, jobbkort } from './jobbkamper';
 import { harManus } from './manus';
 import { PROVER } from './prover';
 import { EGNE_KORT } from './scener';
 import { nySpiller } from './spiller';
+import { OPPSKRIFTER } from './ting';
+import { laast } from '../oppskrift';
+import { laeresAv } from './prover';
 
 const ord = (t: string) => t.split(/\s+/).filter((q) => /[a-zæøå0-9]/i.test(q)).length,
     L = (a: { x: number; z: number }, b: { x: number; z: number }) =>
@@ -41,6 +44,29 @@ describe('jobbene der mesteren er ute', () => {
             }
         for (const [id, k] of Object.entries(JOBBKAMPER))
             expect(k.kom.flat().length, id).toBeLessThanOrEqual(12);
+    });
+    it('viser en strek for det du passer på og for de store, og bare da', () => {
+        for (const j of JOBBER)
+            for (const q of j.steg) {
+                if (q.slag !== 'kamp') continue;
+                const k = JOBBKAMPER[q.kort];
+                expect(!!q.vern, q.kort).toBe(!!k.maal);
+                if (q.sjef)
+                    expect(
+                        k.kom
+                            .flat()
+                            .some((d) => d.endsWith('leder') || ['troll', 'kjempe'].includes(d)),
+                        q.kort
+                    ).toBe(true);
+            }
+    });
+    it('lar deg lage det mesteren ber om, også før du har lært det ellers', () => {
+        const s = nySpiller('Kari', 1),
+            op = OPPSKRIFTER.find((o) => o.niva > 5 && !laeresAv(s, o))!;
+        expect(laast(s, op)).toBe(true);
+        HJELPES.add(op.id);
+        expect(laast(s, op)).toBe(false);
+        HJELPES.clear();
     });
     it('har mye slåssing, og ender aldri med å gå og levere', () => {
         for (const j of JOBBER)

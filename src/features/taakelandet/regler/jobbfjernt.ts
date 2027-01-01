@@ -862,6 +862,7 @@ export const leif8: Jobb = {
         {
             slag: 'kamp',
             kort: 'jtaake3',
+            sjef: 'Den som følger lyset',
             p: UTE,
             r: 24,
             med: ['krukkemaker'],

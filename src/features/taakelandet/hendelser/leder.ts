@@ -424,8 +424,8 @@ export class Leder {
     /** Tjeneren forteller om en hendelse her: en ny, eller hvor langt den er kommet. */
     fikk(m: Manus) {
         const { s } = this,
-            n = this.naa,
             k = KORTENE.find((q) => q.id === m.id);
+        let n = this.naa;
         if (n?.rom.m.nr === m.nr) {
             const q = n.rom.m,
                 // Vi teller selv mellom beskjedene, og retter bare når det er langt unna.
@@ -434,8 +434,15 @@ export class Leder {
             n.rom.felles = true;
             return void Object.assign(q, m, lik ? { t: q.t, ft: q.ft } : {});
         }
-        if (!k || n || s.hule || m.over || this.ferdige.has(m.nr)) return;
-        if (Math.hypot(m.x - s.jeg.x, m.z - s.jeg.z) > 130) return;
+        if (!k || s.hule || m.over || this.ferdige.has(m.nr)) return;
+        const l = Math.hypot(m.x - s.jeg.x, m.z - s.jeg.z);
+        if (l > 130) return;
+        // Et rolig bål eller en som spiller, må vike når en venn begynner en kamp i historien rett ved deg.
+        if (n && !n.k.monstre && k.monstre && k.historie && l < 40) {
+            this.avslutt(true);
+            n = null;
+        }
+        if (n) return;
         if (!this.start(k, SCENER[k.id], m, true)) this.ferdige.add(m.nr);
         else if (k.monstre) this.morke = 0;
     }
