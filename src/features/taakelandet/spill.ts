@@ -227,6 +227,7 @@ import { eid, taPaa, verdien, type Utstyrsplass, stilFor } from './regler/neste'
 import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
 import { Motvern } from './motvern';
+import { Aktive } from './aktiv';
 import { BAKLENGS, Front } from './front';
 import { Styring, forGammelt, type Trykk } from './styring';
 import { Tallene } from './tallene';
@@ -1393,6 +1394,7 @@ export class Spill {
         else if (t === 'vri' && this.bygging.valgt) this.bygging.vri();
         // R er vern når du ikke bygger.
         else if (t === 'vri' || t === 'vern') this.motvern.start();
+        else if (t === 'evne') this.aktive.start();
         else if (t === 'hoyreklikk') {
             if (this.bruk) this.bruk.gjor();
             else if (this.harMaal()) this.sla();
@@ -1582,7 +1584,13 @@ export class Spill {
         )
             return this.kropp.stup();
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
-        if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68) || this.motvern.oppe) return;
+        if (
+            j.rull > 0 ||
+            (j.slag >= 0 && j.slag < 0.68) ||
+            this.motvern.oppe ||
+            this.aktive.stormer
+        )
+            return;
         // I berget er slagknappen også et dansetrinn.
         if (this.bryllup.slag(holdt)) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
@@ -1794,7 +1802,7 @@ export class Spill {
                     (0.88 + this.rgn() * 0.24) *
                     (vaaken && k.t !== 'nede' && k.t !== 'spis' ? 1.5 : 1),
                 sov = k.sover;
-            this.merkTreff(k, 'naerkamp');
+            this.merk(k, 'naerkamp');
             const gitt = this.fiender.slaa(
                     k,
                     s,
@@ -1878,7 +1886,7 @@ export class Spill {
     }
     /** Husker hvordan du slo hver av dem, så trening og piler havner riktig når den faller. */
     private truffet = new Map<number, { stil: 'naerkamp' | 'bue'; piler: number }>();
-    private merkTreff(k: Kryp, stil: 'naerkamp' | 'bue') {
+    merk(k: Kryp, stil: 'naerkamp' | 'bue') {
         const t = this.truffet.get(k.id) ?? { stil, piler: 0 };
         t.stil = stil;
         if (stil === 'bue') t.piler++;
@@ -1976,7 +1984,7 @@ export class Spill {
             sov = k.sover,
             b = breddeAv(k),
             y = this.gulv(k.x, k.z) + b + 0.5;
-        this.merkTreff(k, 'bue');
+        this.merk(k, 'bue');
         const gitt = this.fiender.slaa(k, skade, j.x, j.z, PILDYTT, hendt);
         if (sov) gjor(this.sp, 'overrumplet');
         this.tall.vis(String(gitt), k.x, y + b, k.z, tung ? 'stort' : 'skade', tung ? 1.3 : 1);
@@ -2038,6 +2046,7 @@ export class Spill {
         return n;
     }
     readonly motvern = new Motvern(this);
+    readonly aktive = new Aktive(this);
     private tingliv = new Map<string, number>();
     /** Bruk-knappen plukker opp det som ligger ved føttene dine. */
     plukk(t: Ting) {
@@ -3435,6 +3444,7 @@ export class Spill {
             if (this.erNy && this.kamera.flyr) j.ned = 0.96;
             else j.ned = Math.max(0, j.ned - dt * 0.8);
             this.kropp.steg(dt);
+            this.aktive.steg();
             this.gaaMotAapning();
         }
         this.stoffer.steg(dt);

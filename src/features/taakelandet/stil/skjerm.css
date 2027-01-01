@@ -1631,3 +1631,20 @@
 .taake-belte button.vaapenvalg::before {
     opacity: 0.9;
 }
+
+/* ---------- aktiv evne ---------- */
+.taake-rute.evne {
+    --farge: #3d6a9a;
+}
+.taake-belte .evne {
+    margin-right: 0.5em;
+}
+.taake-belte .evne .tegn {
+    width: 68%;
+    height: 68%;
+    color: #fff;
+}
+/* Banker til du har prøvd den første gang. */
+.taake-belte .evne.puls {
+    animation: taake-vern 0.7s ease-in-out infinite alternate;
+}

@@ -573,10 +573,13 @@ const STILFARGE = () => {
 const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => {
     const o = STIL.slitt,
         hoy = kvalitet.hoy,
+        // Ultra og Ultra+: dypere knudrer og mer glans.
+        ultra = kvalitet.niva > 2,
         plante = slag === 'plante' || slag === 'lov' || slag === 'smaa';
     if (!emneT.value) return;
     s.uniforms.emneT = emneT;
     s.uniforms.vaatU = felles.vaat;
+    s.uniforms.nattF = felles.natt;
     // 1 på det som går omkring, og 2 på kjempene.
     s.uniforms.lokalU = { value: egen ? 2 : mye < 1 ? 1 : 0 };
     s.vertexShader =
@@ -594,7 +597,7 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
  }`
         );
     s.fragmentShader =
-        `precision highp sampler2DArray; uniform sampler2DArray emneT; uniform float vaatU; varying float vStilT;
+        `precision highp sampler2DArray; uniform sampler2DArray emneT; uniform float vaatU;${ultra ? ' uniform float nattF;' : ''} varying float vStilT;
  ${plante ? '' : 'varying vec2 vEm; flat varying float vEmN; varying vec3 vLok, vLokN; uniform float lokalU, folkU, renU;'} vec4 emS = vec4(.6, .5, .5, .5); float emGl = 0., isM = 0.;\n` +
         s.fragmentShader.replace(
             '#include <color_fragment>',
@@ -658,7 +661,7 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
   vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(vEm), s1 = dFdy(vEm);
   vec3 p1 = cross(q1, normal), p0 = cross(normal, q0), tT = p1 * s0.x + p0 * s1.x, bT = p1 * s0.y + p0 * s1.y;
   float dT = max(dot(tT, tT), dot(bT, bT)), kT = dT == 0. ? 0. : inversesqrt(dT); vec2 nT = (emS.ba * 2. - 1.) * smoothstep(60., 12., length(vSyn));
-  normal = normalize(normal + (tT * nT.x + bT * nT.y) * kT * ${tall(1.05 * o.korn * (0.5 + 0.5 * mye))});
+  normal = normalize(normal + (tT * nT.x + bT * nT.y) * kT * ${tall((ultra ? 1.75 : 1.05) * o.korn * (0.5 + 0.5 * mye))});
  }`
         )
         .replace(
@@ -667,6 +670,16 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
   vec3 hv = normalize(normalize((viewMatrix * vec4(solRetning, 0.)).xyz) + normalize(vViewPosition));
   float gl = pow(max(dot(normal, hv), 0.), 26.) * emGl * ${tall(o.glans)};
   outgoingLight += disSol * disSol * gl * min(1.4, reflectedLight.directDiffuse.g / max(diffuseColor.g, .02) * .55);
+  ${
+      ultra
+          ? `float iSol = min(1., reflectedLight.directDiffuse.g / max(diffuseColor.g, .02) * .8);
+  // Et lite, skarpt glimt på toppen av knudrene, og himmelen speilet i det som ses på skrå: stein, is og vått.
+  float skarp = pow(max(dot(normal, hv), 0.), 90.) * emGl * (1. + isM * 2.) * 1.6;
+  float skraa = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 4.);
+  outgoingLight += disSol * disSol * skarp * iSol;
+  outgoingLight += vec3(.5, .62, .8) * skraa * emGl * (.12 + .2 * vaatU + .25 * isM) * (.35 + .65 * iSol) * (1. - nattF * .75);`
+          : ''
+  }
  }
  #include <envmap_fragment>`
         );

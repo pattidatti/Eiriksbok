@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { urolig, useFramme, useNy, useSpill, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
 import { Vent } from './skjerm/vent';
+import { EVNER } from './regler/evner';
 import { harFaatt, medBue, vaapenvalget } from './regler/spiller';
 import type { Spill } from './spill';
 
@@ -59,6 +60,8 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
         start = useRef({ x: 0, y: 0, tid: 0, langt: 0 }),
         [midt, settMidt] = useState<{ x: number; y: number } | null>(null),
         u = s.sp.utstyr,
+        evne = useVelg(s, (q) => q.aktive.evne),
+        evneNy = useVelg(s, (q) => q.aktive.ny),
         framme = useFramme(
             s,
             (q) => q.tavle.s.slaar,
@@ -185,6 +188,17 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                             >
                                 <img src={ikon[`skjold${u.skjold}`]} alt="" />
                                 <Vent s={s} />
+                            </Trykknapp>
+                        )}
+                        {evne && kanSlaa && (
+                            <Trykknapp
+                                navn={EVNER[evne].navn}
+                                className="f evne"
+                                ned={() => s.trykk('evne')}
+                                puls={evneNy ? EVNER[evne].navn : undefined}
+                            >
+                                <Tegn n={evne} />
+                                <Vent s={s} hva="evne" />
                             </Trykknapp>
                         )}
                         {u.bue > 0 && kanSlaa && (
