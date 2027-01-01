@@ -83,6 +83,8 @@ export const FERDIKON: Record<Ferdighet, string> = {
     koke: 'stek',
     brygge: 'krukke',
     sy: 'skinn',
-    slaas: 'vaapen2',
+    slaas: 'skjold2',
+    naerkamp: 'vaapen2',
+    bue: 'bue1',
     klatre: 'vinge',
 };

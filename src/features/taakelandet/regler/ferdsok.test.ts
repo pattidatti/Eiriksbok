@@ -42,7 +42,8 @@ describe('søket i ferdighetene', () => {
     });
     it('finner ferdigheten når du skriver navnet på den', () => {
         expect(sok('smi').ferdigheter).toContain('smi');
-        expect(sok('slåss').ferdigheter).toEqual(['slaas']);
+        expect(sok('kampnivå').ferdigheter).toEqual(['slaas']);
+        expect(sok('nærkamp').ferdigheter).toEqual(['naerkamp']);
     });
     it('tåler en skrivefeil, og sier fra når ingenting passer', () => {
         const feil = sok('jernhjlem');

@@ -2,7 +2,9 @@
 
 import * as bru from './brutroll';
 import { smaahule, type Smaahule } from './huler';
-import { gjorSjef, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
+import { giSlekt, gjorSjef, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
+import { landsdel } from './kart';
+import { slektIFlokk } from './slekter';
 import { AVSTIGNING, FILT, KISTA, PORT, PYNT, flata, tilKanten } from './haug';
 import { bland, jevn, klem, lagTilfeldig, stoy, vinkel } from './tall';
 import type { Tingen } from './ting';
@@ -894,6 +896,12 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
             : h.sted
               ? h.sted.dyp + (q.i - 2) * (h.sted.dyp > 12 ? 2 : 1)
               : Math.round(1 + q.i * 0.9);
+        // I de vanlige hulene bor de samme variantene som i landet utenfor. Dalgrotta og hulene med en egen
+        // historie er som før.
+        const land =
+            h.sted && !h.sted.plan && !h.sted.sover && h.sted.sjef?.slag !== 'tvist'
+                ? landsdel(h.sted.x, h.sted.z)
+                : null;
         for (const [dyr, n] of h.sted ? h.sted.hvem[q.i - 1] : HVEM[q.i])
             for (let k = 0; k < n; k++) {
                 const v = r() * 6.283,
@@ -925,6 +933,8 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                     ny.z = ny.hz = q.z;
                     ny.sover = true;
                 }
+                if (land && land !== 'hav')
+                    giSlekt(ny, slektIFlokk(dyr, land, niva, h.sted!.x + q.i * 7, h.sted!.z, k));
                 ut.push(ny);
             }
     }

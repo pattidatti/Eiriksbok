@@ -22,7 +22,9 @@ export const navnPaa = ({ ut }: Oppskrift) =>
         ? TING[ut.ting].navn
         : 'sekk' in ut
           ? SEKKENE[ut.sekk].navn
-          : UTSTYRNAVN(ut.utstyr, ut.trinn);
+          : 'piler' in ut
+            ? 'Piler'
+            : UTSTYRNAVN(ut.utstyr, ut.trinn);
 const VED: Record<Benk, string> = {
         arbeidsbenk: 'ved arbeidsbenken',
         ovn: 'i ovnen',
@@ -63,7 +65,13 @@ export const veien = (sp: Spiller, op: Oppskrift) => {
     const f = op.ferdighet,
         igjen = xpTil(f, op.niva) - sp.xp[f],
         kan = OPPSKRIFTER.filter(
-            (o) => o.ferdighet === f && !tilOppdrag(o.id) && !laast(sp, o) && !eies(sp, o)
+            (o) =>
+                o.ferdighet === f &&
+                !tilOppdrag(o.id) &&
+                !laast(sp, o) &&
+                !eies(sp, o) &&
+                // Ingen skal lokkes til å bytte måten å slåss på for treningens skyld.
+                !('piler' in o.ut || ('utstyr' in o.ut && o.ut.utstyr === 'tohand'))
         ),
         // Barrene du smelter til en hjelm, er trening de også.
         verdt = (o: Oppskrift) =>

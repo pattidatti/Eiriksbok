@@ -14,6 +14,7 @@ import {
     settnavn,
     verdien,
     type Utstyrsplass,
+    stilFor,
 } from './regler/neste';
 import { lesPaa, PAA, skattNr } from './regler/skatter';
 import { niva } from './regler/spiller';
@@ -27,7 +28,6 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
     if (!v) return null;
     const { elev, utstyr: u } = v,
         n = s.nett,
-        slaas = niva(s.sp, 'slaas'),
         paa = lesPaa(elev?.paa),
         stas = PAA.flatMap((k) => (paa[k] ? [skattNr(k, paa[k])?.navn ?? ''] : [])).filter(Boolean),
         har = PLASSER.filter((k) => u[k] > 0 || k === 'klaer'),
@@ -92,12 +92,19 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                                         <span>
                                             <strong>{UTSTYRNAVN(k, u[k])}</strong>
                                             {valgt !== k ? (
-                                                <small>{verdien(u, k, slaas)}</small>
+                                                <small>
+                                                    {verdien(u, k, niva(s.sp, stilFor(k)))}
+                                                </small>
                                             ) : (
                                                 <>
                                                     <small className={bedre ? 'gir' : ''}>
                                                         {bedre
-                                                            ? gevinsten(s.sp.utstyr, k, u[k], slaas)
+                                                            ? gevinsten(
+                                                                  s.sp.utstyr,
+                                                                  k,
+                                                                  u[k],
+                                                                  niva(s.sp, stilFor(k))
+                                                              )
                                                             : 'Du har like bra eller bedre'}
                                                     </small>
                                                     {bedre && op && (

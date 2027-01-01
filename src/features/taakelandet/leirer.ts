@@ -14,6 +14,7 @@ import {
     type Storleir,
 } from './regler/storleirer';
 import { erLeder, nivaAv } from './regler/kryp';
+import { slekten } from './regler/slekter';
 import { gjor } from './regler/spiller';
 import type { Vegg } from './regler/flater';
 import { klem, lagTilfeldig } from './regler/tall';
@@ -237,7 +238,7 @@ export class Leirer {
                 if (l.stor)
                     for (const q of vaktbaal(l.stor))
                         this.baal.push(new Ildsted(q.x, q.y + 0.4, q.z, 0.7, 0.4));
-                if (l.dyr === 'tusse' || l.dyr === 'troll')
+                if (l.stor || l.dyr === 'tusse' || l.dyr === 'troll')
                     this.baal.push(
                         new Ildsted(l.r.x, l.y + 0.7, l.r.z, l.dyr === 'troll' ? 1.5 : 1.15, 0.5)
                     );
@@ -255,7 +256,7 @@ export class Leirer {
             return this.s.fiender.liste.filter(
                 (k) =>
                     k.t !== 'dod' &&
-                    k.dyr === 'tusse' &&
+                    k.dyr === l.stor!.folk &&
                     erLeder(k) &&
                     Math.hypot(k.hx - l.r.x, k.hz - l.r.z) < 65
             );
@@ -423,14 +424,17 @@ export class Leirer {
             id = `storleir:${l.i},${l.j}`;
         if (sp.gjort[id]) return;
         gjor(sp, id);
-        tavle.nyttSted('Tusseleir', `Nivå ${l.niva}. Slå høvdingen og ta kista`);
+        tavle.nyttSted(
+            l.folk === 'ork' ? 'Orkeleir' : 'Tusseleir',
+            `Nivå ${l.niva}. Slå høvdingen og ta kista`
+        );
     }
     /** Livet til høvdingen øverst på skjermen mens dere slåss. */
     private visSjef() {
         const { s } = this,
             k = s.fiender.liste.find(
                 (q) =>
-                    q.dyr === 'tusse' &&
+                    (q.dyr === 'tusse' || q.dyr === 'ork') &&
                     erLeder(q) &&
                     ['jag', 'varsel', 'slag', 'pust', 'nede'].includes(q.t) &&
                     Math.hypot(q.x - s.jeg.x, q.z - s.jeg.z) < 25
@@ -438,7 +442,7 @@ export class Leirer {
         if (k && nivaAv(k) > 8)
             s.tavle.sett({
                 sjef: {
-                    navn: `Tussehøvding, nivå ${nivaAv(k)}`,
+                    navn: `${slekten(k)?.leder ?? (k.dyr === 'ork' ? 'Orkehøvding' : 'Tussehøvding')}, nivå ${nivaAv(k)}`,
                     liv: Math.ceil(k.liv),
                     maks: k.maks,
                 },
@@ -506,7 +510,7 @@ export class Leirer {
             const d = Math.hypot(l.r.x - c.x, l.r.z - c.z);
             if (d > 250) continue;
             const m = this.modell[l.dyr] ?? this.lagModell(l.dyr),
-                brenner = l.dyr === 'tusse' || l.dyr === 'troll';
+                brenner = !!l.stor || l.dyr === 'tusse' || l.dyr === 'troll';
             if (l.stor) this.tegnStor(l.stor);
             else m.legg(l.r.x, l.y - 0.04, l.r.z, l.vend);
             if (brenner) {

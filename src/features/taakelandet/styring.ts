@@ -10,6 +10,7 @@ export type Trykk =
     | 'rull'
     | 'bruk'
     | 'spis'
+    | 'bytt'
     | 'sekk'
     | 'deg'
     | 'kart'
@@ -45,6 +46,7 @@ const TAST: Record<string, Trykk> = {
     KeyE: 'bruk',
     KeyF: 'bruk',
     KeyQ: 'spis',
+    KeyV: 'bytt',
     KeyI: 'sekk',
     KeyP: 'deg',
     KeyB: 'bygg',

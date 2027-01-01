@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { bukken } from '../regler/bukk';
 import { ARTER, erLeder, nivaAv, sjefen, type Kryp } from '../regler/kryp';
+import { slekten } from '../regler/slekter';
 import { hoydenTil } from './monstre';
 
 /** Så mange lapper er det plass til, og så langt unna leser du dem. */
@@ -20,16 +21,22 @@ const LEDERNAVN = {
     kjempe: '',
     gloso: 'Gammelsugga',
     draug: 'Draugherre',
+    ork: 'Orkehøvding',
+    gast: 'Storgast',
+    orm: 'Storm',
+    stein: 'Storstein',
 } as const;
 const VERVNAVN = { vakt: 'Tussevakt', kaster: 'Steinkaster', skjold: 'Skjoldtusse' } as const;
-export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
+export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv' | 'slekt'>) =>
     sjefen(k)?.navn ??
     bukken(k)?.navn ??
     (erLeder(k)
-        ? LEDERNAVN[k.dyr]
-        : k.verv
-          ? VERVNAVN[k.verv as keyof typeof VERVNAVN]
-          : ARTER[k.dyr].navn);
+        ? (slekten(k)?.leder ?? LEDERNAVN[k.dyr])
+        : k.slekt
+          ? slekten(k)!.navn
+          : k.verv
+            ? VERVNAVN[k.verv as keyof typeof VERVNAVN]
+            : ARTER[k.dyr].navn);
 export const farlig = (k: Pick<Kryp, 'styrke'>, mitt: number) => nivaAv(k) - mitt >= FARLIG;
 
 const V = new T.Vector3();
@@ -54,7 +61,13 @@ export class Fiendelapper {
     ) {
         const navn = (k: Kryp) => (this.lus && k.dyr === 'edderkopp' ? 'Trollus' : fiendenavn(k)),
             naere = kryp
-                .filter((k) => k.t !== 'dod' && k.dyr !== 'kjempe' && k.verv !== 'bruse')
+                .filter(
+                    (k) =>
+                        k.t !== 'dod' &&
+                        !(k.sover && k.dyr === 'stein') &&
+                        k.dyr !== 'kjempe' &&
+                        k.verv !== 'bruse'
+                )
                 .map((k) => ({ k, d: Math.hypot(k.x - meg.x, k.z - meg.z) }))
                 .filter(
                     ({ k, d }) =>

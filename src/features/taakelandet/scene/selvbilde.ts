@@ -140,14 +140,20 @@ const ferdige = new Map<string, HTMLCanvasElement>(),
 /** Det eleven ser på akkurat nå. `rygg` er bare for å se seg selv bakfra. */
 export type Vis = PaaSpor | 'rygg';
 /** `utseende` er tallet til en elev, eller fargene til en som bor i byen. */
-export type Selv = { utseende: number | Utseende; utstyr: Utstyr; paa?: number };
+export type Selv = {
+    utseende: number | Utseende;
+    utstyr: Utstyr;
+    paa?: number;
+    /** Holder figuren buen i stedet for sverdet? */
+    bue?: boolean;
+};
 /**
  * Eleven i piksler. Samme klær og utstyr gir det samme bildet uten å tegne på nytt. `vis` er det eleven
  * ser på akkurat nå, så figuren snur seg og viser det fram.
  */
 export const selvbilde = (
     tegner: T.WebGLRenderer,
-    { utseende, utstyr, paa }: Selv,
+    { utseende, utstyr, paa, bue }: Selv,
     b: number,
     h: number,
     vis?: Vis
@@ -160,6 +166,7 @@ export const selvbilde = (
             ...Object.values(utstyr),
             paa ?? 0,
             svever,
+            bue,
             bak,
             b,
             h,
@@ -176,11 +183,22 @@ export const selvbilde = (
         f.stor = G;
         f.r = f.vilR = bak ? 0.42 + Math.PI * 0.86 : svever ? Math.PI * 0.82 : 0.42;
         f.id = 1;
+        // Et stillbilde: ingen småbevegelser, og tohåndsvåpenet senkes fra ansiktet.
+        f.alene = true;
         // Vingen er alt slått ut.
         f.svever = f.m.ut = svever ? 1 : 0;
         // Bakfra bæres våpenet og skjoldet på ryggen. Forfra holder du dem.
-        f.holder = bak || !utstyr.vaapen ? null : utstyr.vaapen > 1 ? 'sverd' : 'klubbe';
-        f.m.skjold = f.holder ? 1 : 0;
+        f.holder =
+            bak || (!utstyr.vaapen && !utstyr.tohand && !bue)
+                ? null
+                : bue
+                  ? 'bue'
+                  : utstyr.tohand
+                    ? 'tohand'
+                    : utstyr.vaapen > 1
+                      ? 'sverd'
+                      : 'klubbe';
+        f.m.skjold = f.holder && !bue && !utstyr.tohand ? 1 : 0;
         // Følget holder avstand etter hvor stor verden er. Her er det bare med på bildet.
         const folge = svever ? null : skattNr('folge', p.folge);
         f.stas = { ...f.stas, folge: undefined };

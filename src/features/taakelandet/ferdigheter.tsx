@@ -9,7 +9,7 @@ import { lyd } from './lyd';
 import { eies, hvor, laast, veien } from './oppskrift';
 import { LITT, belonninger, type Belonning } from './regler/evner';
 import { sok, trengsTil } from './regler/ferdsok';
-import { gevinsten, utstyrFra } from './regler/neste';
+import { gevinsten, utstyrFra, stilFor } from './regler/neste';
 import { laeresAv } from './regler/prover';
 import { niva } from './regler/spiller';
 import {
@@ -60,7 +60,7 @@ const Oppskriften = ({ s, ikon, f, b }: Felles & { f: Ferdighet; b: Belonning })
     return (
         <div className="taake-oppskrift">
             {paa && !eier && (
-                <p className="gir">{gevinsten(sp.utstyr, ...paa, niva(sp, 'slaas'))}</p>
+                <p className="gir">{gevinsten(sp.utstyr, ...paa, niva(sp, stilFor(paa[0])))}</p>
             )}
             {op && 'ting' in op.ut && op.ut.n > 1 && (
                 <p className="gir">Du får {op.ut.n} hver gang.</p>

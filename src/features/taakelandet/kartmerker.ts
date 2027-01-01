@@ -46,7 +46,7 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
             ut.push({
                 x: l.x,
                 z: l.z,
-                navn: `Tusseleir, nivå ${l.niva}`,
+                navn: `${l.folk === 'ork' ? 'Orkeleir' : 'Tusseleir'}, nivå ${l.niva}`,
                 slag: 'leir',
                 tegn: 'leir',
             });

@@ -6,6 +6,7 @@ import type { Land } from './kart';
 import {
     LEDERNIVA,
     SJEFER,
+    giSlekt,
     gjorLeder,
     gjorSjef,
     nyttKryp,
@@ -15,6 +16,7 @@ import {
     type Sjef,
     type Verv,
 } from './kryp';
+import { slektIFlokk } from './slekter';
 import type { Tingen } from './ting';
 
 /** Noen som står sammen: hvor (retning og meter fra midten), og hvem. */
@@ -240,6 +242,7 @@ export const fyllRing = (f: Festning, ring: number): Kryp[] => {
             k.land = f.land;
             k.bo = ringbo(f, ring);
             if (verv) k.verv = verv;
+            if (verv !== 'vakt') giSlekt(k, slektIFlokk(dyr, f.land, niva, p.x, p.z, ut.length));
             if (verv !== 'vakt') k.vaken = 0.55;
             ut.push(k);
             return k;

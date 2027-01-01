@@ -1577,6 +1577,35 @@
 .taake-belte .vern {
     margin-right: 0.5em;
 }
+/* Våpenet du bruker, det andre i hjørnet, og pilene igjen. */
+.taake-rute.vaapenvalg {
+    --farge: #7a5a3a;
+}
+.taake-belte .vaapenvalg {
+    margin-right: 0.5em;
+}
+.taake-rute.vaapenvalg img.andre,
+.taake-trykk.vaapenvalg img.andre {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 45%;
+    height: 45%;
+    opacity: 0.8;
+}
+.taake-rute.vaapenvalg em.piler,
+.taake-trykk.vaapenvalg em.piler {
+    position: absolute;
+    right: -6px;
+    top: -8px;
+    padding: 0 0.4em;
+    border-radius: 1em;
+    background: #100b11d9;
+    color: #fff;
+    font-size: 0.85em;
+    font-style: normal;
+    font-weight: 900;
+}
 .taake-vent {
     position: absolute;
     inset: 12%;
@@ -1597,4 +1626,8 @@
     to {
         --gaatt: 360deg;
     }
+}
+/* Våpenvalget har alltid fargen under seg, ellers forsvinner den tynne buen i graset. */
+.taake-belte button.vaapenvalg::before {
+    opacity: 0.9;
 }

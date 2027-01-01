@@ -2,6 +2,7 @@
 // Farger med «!» får fargen til landet monsteret bor i, og «*» lyser i mørket.
 
 import { sjefsdeler } from './sjefsdeler';
+import { slektdeler } from './slektmodeller';
 import * as T from 'three';
 import { gryta, kappa, klokke } from './krimsdeler';
 import { krimskrone } from './stashatter';
@@ -1801,6 +1802,7 @@ export const monsterdeler = (grov = false) => {
         troll,
         kjempe,
         krimskrams,
+        ...slektdeler,
     ])
         lag(d);
     GROV.paa = false;

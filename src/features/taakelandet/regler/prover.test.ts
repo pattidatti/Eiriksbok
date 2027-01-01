@@ -367,7 +367,7 @@ class Robot {
                         ? o.ut.ting === q.ikon
                         : 'sekk' in o.ut
                           ? `sekk${o.ut.sekk}` === q.ikon
-                          : `${o.ut.utstyr}${o.ut.trinn}` === q.ikon
+                          : 'utstyr' in o.ut && `${o.ut.utstyr}${o.ut.trinn}` === q.ikon
                 ).find((o) => !laeresAv(s, o) && harTil(s.sekk, o, s.bank));
                 expect(op, `${p.id}: ${q.tekst} ${q.ikon}`).toBeTruthy();
                 expect(op!.benk).toBe(hva);
