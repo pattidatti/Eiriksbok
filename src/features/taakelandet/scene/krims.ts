@@ -6,6 +6,7 @@ import * as T from 'three';
 import { gulvI, type Hule } from '../regler/hule';
 import {
     KLOKKER,
+    SUPPA,
     KRIMSPLAN,
     KURVEN,
     ROM,
@@ -55,7 +56,9 @@ const OPPSKRIFT: Record<string, () => T.BufferGeometry> = {
     trone: () => del.trone().geo(0.35),
     gryte: () => del.gryta().geo(),
     kappe: () => del.kappa().geo(),
-    lita: () => del.klokke(undefined, 0.42).geo(),
+    lita: () => del.kolv(0.5).geo(),
+    suppeklokke: () => del.klokke(undefined, 2, undefined, false).geo(0.2),
+    suppebaal: () => del.suppebaal().geo(0.2),
 };
 portslag.forEach((slag, i) => {
     OPPSKRIFT[`port-${slag}`] = () =>
@@ -127,6 +130,7 @@ export class Krimsscene {
         this.lyshallen();
         this.lunta();
         this.skrotet();
+        this.suppe();
         const g = form('stein');
         for (let i = 0; i < 2; i++) {
             const m = this.mesh(g, this.rot);
@@ -245,6 +249,40 @@ export class Krimsscene {
         this.borte.push({ o: this.tonner, x: TONNER.x, z: TONNER.z });
         this.rot.add(this.sett(this.mesh(form('kurv'), this.rot), KURVEN.x, KURVEN.z, 0.4, 1.25));
         this.hindre.push([KURVEN.x, KURVEN.z, 0.8]);
+    }
+    private suppa = new T.Group();
+    private suppen!: T.Mesh;
+    /** Tårnklokka ligger opp ned over et bål, full av grønn suppe. */
+    private suppe() {
+        const g = this.suppa;
+        this.rot.add(g);
+        this.sett(g, SUPPA.x, SUPPA.z, 0, 1);
+        this.mesh(form('suppebaal'), g);
+        const k = this.mesh(form('suppeklokke'), g);
+        k.rotation.x = Math.PI;
+        k.position.y = 0.62;
+        this.suppen = new T.Mesh(
+            new T.CircleGeometry(0.97, 20).rotateX(-Math.PI / 2),
+            new T.MeshBasicMaterial({ color: '#8fc23a' })
+        );
+        g.add(this.suppen);
+        this.suppen.position.y = 2.44;
+        const flamme = new T.ConeGeometry(0.24, 0.8, 5).translate(0, 0.4, 0);
+        ['#ff7a2c', '#ffb32c', '#ff5a1e', '#ffc94a', '#ff7a2c', '#ffa02c', '#ff5a1e'].forEach(
+            (farge, i) => {
+                const m = new T.Mesh(flamme, new T.MeshBasicMaterial({ color: farge })),
+                    v = (i / 7) * Math.PI * 2;
+                g.add(m);
+                m.position.set(Math.sin(v) * 0.78, 0.1, Math.cos(v) * 0.78);
+                m.scale.setScalar(i % 2 ? 1 : 0.75);
+            }
+        );
+        this.hindre.push([SUPPA.x, SUPPA.z, 1.5]);
+    }
+    /** Står klokka der ennå? Når du har tatt den, er det bare bålet igjen. */
+    kokes(ja: boolean) {
+        if (this.suppa.children.length < 3) return;
+        this.suppa.children[1].visible = this.suppen.visible = ja;
     }
     private skrotet() {
         for (const q of this.h.hauger)

@@ -456,7 +456,12 @@ export class Kropp {
         // Noen dyr lander mykt, samme hvor høyt dere falt.
         const myk = this.ritt?.evne === 'myk' || this.ritt?.evne === 'svever';
         // Ved en klatrevei fanger tauet deg.
-        if (fall > taaler && fart > 17 && !myk && !(!s.hule && vedKlatrevei(j.x, j.z))) {
+        if (
+            fall > taaler &&
+            fart > 17 &&
+            !myk &&
+            !(!s.hule && (vedKlatrevei(j.x, j.z) || s.by.vedTaarnet(j.x, j.z)))
+        ) {
             // Et fall alene slår deg aldri ut. Fra en topp er det alltid en vei ned, også uten vinge.
             const u = s.usaarbar,
                 n = Math.min(maksLiv(s.sp) * 0.75, 6 + (fall - taaler) * 3.4, s.sp.liv - 1);

@@ -21,6 +21,7 @@ import {
     SPEIL,
     TONNER,
     TRINN,
+    trinnet,
     aapnePorter,
     huskPort,
     lysveien,
@@ -70,6 +71,7 @@ export class Krims {
         this.h = h;
         this.scene = new Krimsscene(h);
         s.hule!.scene.rot.add(this.scene.rot);
+        this.scene.kokes(trinnet(s.sp) < TRINN.lever);
         for (const p of h.porter) p.aapen = false;
         for (const id of aapnePorter(s.sp, h.fro)) {
             h.porter.find((p) => p.id === id)!.aapen = true;
@@ -651,7 +653,8 @@ export class Krims {
     private faaTingene(om: number) {
         const { s } = this;
         if (!videre(s.sp, TRINN.lever)) return;
-        this.om(om, () => s.tavle.si('Du tok med klokka, gryta og kappa.', 'god'));
+        this.scene?.kokes(false);
+        this.om(om, () => s.tavle.si('Du tok med tårnklokka, gryta og kappa.', 'god'));
         s.nett?.lagre();
         s.tavle.endret();
     }

@@ -224,11 +224,7 @@ export class Tyven {
             t = this.trinn;
         if (paaOya(sp)) return null;
         if (id === 'utroper')
-            return kanBegynne(sp) || (t === TRINN.spor && this.begge)
-                ? 'ny'
-                : t === TRINN.lever
-                  ? 'klar'
-                  : null;
+            return kanBegynne(sp) || (t === TRINN.spor && this.begge) ? 'ny' : null;
         return t === TRINN.spor &&
             (VITNER as readonly string[]).includes(id) &&
             !sett(sp, id as Vitne)
@@ -247,9 +243,10 @@ export class Tyven {
                 const a = s.byliv.hvem(id);
                 return a && { x: a.x, z: a.z };
             };
+        // Klokka skal opp dit den hang.
+        if (t === TRINN.lever) return s.by.klokkerom;
         // Før du har begynt, og hver gang du har noe til ham, er det Rolf du skal til.
-        if (!t || t === TRINN.lever || (t === TRINN.spor && this.begge))
-            return hos('utroper') ?? { x: 0, z: 0 };
+        if (!t || (t === TRINN.spor && this.begge)) return hos('utroper') ?? { x: 0, z: 0 };
         if (t === TRINN.spor) {
             const l = VITNER.filter((v) => !sett(s.sp, v))
                 .map((v) => this.spor?.[v].p ?? hos(v))
@@ -308,7 +305,7 @@ export class Tyven {
                     this.fremmede.length && this.fremmede.every((q) => q.spurt)
                         ? 'Gå til den du tror er tyven'
                         : 'Finn tyven på torget',
-                    'Se på føttene. Hør etter klokka.',
+                    'Se på føttene. Hør godt etter.',
                     'skilt:speil'
                 );
             case TRINN.jakt:
@@ -316,7 +313,7 @@ export class Tyven {
             case TRINN.hule:
                 return m('hule', 'Følg tyven ned i hula', '', 'tegn:hule');
             default:
-                return m('lever', 'Gå til Rolf med tingene', '', 'tegn:folk');
+                return m('lever', 'Heng klokka opp i tårnet', '', 'tegn:folk');
         }
     }
 
@@ -326,6 +323,15 @@ export class Tyven {
             { sp, jeg: j } = s,
             t = this.trinn;
         if (!this.naer || paaOya(sp) || this.prater) return null;
+        const rom = s.by.klokkerom;
+        if (t === TRINN.lever && Math.abs(j.y - rom.y) < 1.5 && L(rom, j) < 2.6)
+            return {
+                tekst: 'Heng opp klokka',
+                gjor: () => {
+                    s.vendMot(rom);
+                    this.heng();
+                },
+            };
         const ved = (id: string, d = 3) => {
                 const f = s.byliv.hvem(id)?.f;
                 return !!f && L(f, j) < d;
@@ -353,7 +359,10 @@ export class Tyven {
                 return hos('utroper', 'Snakk med Rolf', () =>
                     this.si(['utroper', this.neste(SIER.lett)])
                 );
-            if (t === TRINN.lever) return hos('utroper', 'Lever tingene', () => this.lever());
+            if (t === TRINN.lever)
+                return hos('utroper', 'Snakk med Rolf', () =>
+                    this.si(['utroper', SIER.heng[0], 'peke'])
+                );
         }
         if (t === TRINN.spor)
             for (const v of VITNER) {
@@ -613,40 +622,41 @@ export class Tyven {
         this.til(TRINN.hule);
     }
 
-    /* ---------- når du kommer tilbake med alt ---------- */
+    /* ---------- når klokka er tilbake i tårnet ---------- */
     private lonn = 0;
     private lopere: Loper[] = [];
     private gaver: Gave[] = [];
-    private lever() {
+    private heng() {
         const { s } = this,
             rolf = this.figuren('utroper')!,
-            v = Math.atan2(s.jeg.x - rolf.x, s.jeg.z - rolf.z);
+            rom = s.by.klokkerom,
+            v = Math.atan2(rolf.x - rom.x, rolf.z - rom.z);
         this.til(TRINN.ferdig);
+        this.slaa = 5;
+        s.by.ringer = 9;
+        this.ko.length = 0;
+        this.slutt();
         this.fest = 26;
         this.festet = false;
         this.lonn = 4;
         s.gaXp('slaas', 90);
-        this.si(...SIER.leverRolf);
+        this.si(...SIER.hengt);
         const gave = (id: string, g: T.BufferGeometry): Gave => ({
             id,
             o: this.mesh(g),
             t: 0,
             fra: null,
         });
-        this.gaver = [
-            gave('utroper', del.klokke(undefined, 0.3).geo()),
-            gave('kokk', del.gryta().geo()),
-            gave('klesbod', del.kappa().geo()),
-        ];
-        // Oda og Signe hører at Rolf roper, og kommer løpende.
+        this.gaver = [gave('kokk', del.gryta().geo()), gave('klesbod', del.kappa().geo())];
+        // Oda og Signe hører klokka, og kommer løpende til foten av tårnet.
         this.lopere = VITNER.map((id, i) => {
             const f = this.figuren(id)!,
                 // På hver sin side av Rolf, så du ser alle tre.
                 u = (i ? -1 : 1) * 2,
                 plass = this.ledig(
                     {
-                        x: rolf.x + Math.cos(v) * u + Math.sin(v) * 0.7,
-                        z: rolf.z - Math.sin(v) * u + Math.cos(v) * 0.7,
+                        x: rom.x + Math.sin(v) * 9 + Math.cos(v) * u,
+                        z: rom.z + Math.cos(v) * 9 - Math.sin(v) * u,
                     },
                     0.45
                 );
@@ -712,23 +722,17 @@ export class Tyven {
             const u = klem(g.t / 0.75, 0, 1),
                 kappe = g.id === 'klesbod',
                 fram = kappe ? 0 : 0.42,
-                y = f.y + (kappe ? 0.74 : g.id === 'kokk' ? 0.72 : 1.05),
+                y = f.y + (kappe ? 0.74 : 0.72),
                 ut = klem(L(f, s.jeg) / 6 - 6, 0, 1);
             g.o.position.set(
                 g.fra.x + (f.x + Math.sin(f.r) * fram - g.fra.x) * u,
                 g.fra.y + (y - g.fra.y) * u + Math.sin(u * Math.PI) * 1.6,
                 g.fra.z + (f.z + Math.cos(f.r) * fram - g.fra.z) * u
             );
-            g.o.rotation.set(
-                (1 - u) * 6,
-                f.r + (1 - u) * 5,
-                g.id === 'utroper' && u === 1 ? Math.sin(g.t * 9) * 0.35 * klem(4 - g.t, 0, 1) : 0
-            );
-            g.o.scale.setScalar(
-                (0.35 + 0.65 * u) * (kappe ? 1.12 : g.id === 'kokk' ? 0.8 : 1) * (1 - ut)
-            );
+            g.o.rotation.set((1 - u) * 6, f.r + (1 - u) * 5, 0);
+            g.o.scale.setScalar((0.35 + 0.65 * u) * (kappe ? 1.12 : 0.8) * (1 - ut));
             if (for_ < 0.75 && u === 1) {
-                lyd('ring', 0.8, { utroper: 1, kokk: 3, klesbod: 5 }[g.id] ?? 1);
+                lyd('ring', 0.8, g.id === 'kokk' ? 3 : 5);
                 s.effekter.sprut(g.o.position.x, y + 0.4, g.o.position.z, 16, GNIST, {
                     fart: 3,
                     opp: 3,
@@ -744,6 +748,51 @@ export class Tyven {
         });
     }
     private festet = true;
+    /** Slagene som er igjen når klokka er hengt opp. */
+    private slaa = 0;
+    private nesteSlag = 0;
+    private klokkeslag(dt: number) {
+        if (this.slaa < 1 || (this.nesteSlag -= dt) > 0) return;
+        this.nesteSlag = 1.5;
+        this.slaa--;
+        const { s } = this,
+            r = s.by.klokkerom;
+        villyd(s, 'bjelle', r.x, r.z, 1, 120);
+        lyd('ring', 0.9, 0);
+        s.effekter.sprut(r.x, r.y + 3, r.z, 14, GNIST, {
+            fart: 5,
+            opp: 2,
+            s: 0.16,
+            liv: 0.9,
+            glo: true,
+        });
+    }
+    /** Klokka du bærer på ryggen fra hula og opp i tårnet. */
+    private paaRyggen: T.Mesh | null = null;
+    /** Tårnet og ryggen din følger oppdraget, hvor du enn er. */
+    private taarnet() {
+        const { s } = this,
+            { sp, jeg: j } = s,
+            t = this.trinn,
+            borte = !paaOya(sp) && (kanBegynne(sp) || iGang(sp));
+        if (borte !== this.borte) {
+            this.borte = s.by.klokkaBorte = borte;
+            s.hoyder.sett('tarntrapp', s.by.trappa);
+        }
+        const baerer = t === TRINN.lever && !s.hule;
+        if (baerer && !this.paaRyggen) {
+            this.paaRyggen = new T.Mesh(del.klokke(undefined, 0.75).geo(), this.mat);
+            this.paaRyggen.castShadow = true;
+            s.ute.add(this.paaRyggen);
+        }
+        const m = this.paaRyggen;
+        if (!m) return;
+        m.visible = baerer;
+        if (!baerer) return;
+        m.position.set(j.x - Math.sin(j.r) * 0.55, j.y + 1.5, j.z - Math.cos(j.r) * 0.55);
+        m.rotation.set(0.25, j.r, 0, 'YXZ');
+    }
+    private borte: boolean | null = null;
     private fest = 0;
     private lonntid = 0;
     private rop = 4;
@@ -760,11 +809,7 @@ export class Tyven {
         if (!this.festet && !this.prater) {
             this.festet = true;
             this.fest = 9;
-            s.feiring.start(
-                'Klokkeheim har fått tingene sine igjen',
-                'Takket være deg',
-                'tegn:folk'
-            );
+            s.feiring.start('Klokka i Klokkeheim slår igjen', 'Takket være deg', 'tegn:folk');
         }
         for (const id of ['utroper', ...VITNER]) {
             const f = this.figuren(id);
@@ -800,6 +845,8 @@ export class Tyven {
         const { s } = this,
             { sp, jeg: j } = s,
             t = this.trinn;
+        this.taarnet();
+        this.klokkeslag(dt);
         if (!this.naer || paaOya(sp)) {
             this.rot.visible = false;
             if (this.prater) {
@@ -950,6 +997,8 @@ export class Tyven {
     dispose() {
         this.rot.traverse((o) => (o as T.Mesh).geometry?.dispose());
         this.rot.removeFromParent();
+        this.paaRyggen?.geometry.dispose();
+        this.paaRyggen?.removeFromParent();
         this.mat.dispose();
         this.sot.dispose();
     }

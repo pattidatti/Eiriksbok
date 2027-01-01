@@ -5,7 +5,7 @@ import * as T from 'three';
 import { bysted, type Bystedid } from '../regler/byfolk';
 import { AAPNINGER } from '../regler/huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
-import type { Former, Vegg } from '../regler/flater';
+import type { Flate, Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
 import { felles, kvalitet, stoff } from './bygg';
 import * as ben from './benker';
@@ -179,6 +179,12 @@ export class By {
     readonly piper: P3[] = [];
     private dott: Myk;
     private klokke: T.Mesh;
+    /** Der klokka henger, og der du står for å henge den opp. */
+    klokkerom = { x: 0, y: 0, z: 0 };
+    /** Det øverste løpet i trappa, helt og knust. */
+    private trapper: { mesh: T.Mesh; former: Former }[] = [];
+    /** Tussene har tatt klokka og knust trappa. */
+    klokkaBorte = false;
     /** Sekunder igjen av klokkeslagene. */
     ringer = 0;
     fontene: P3 = [0, 0, 0];
@@ -635,19 +641,24 @@ export class By {
             vegger.push({ x, z, hl: halv, hb: halv, r: ry, y1: H + gulv - 0.05, glatt: true });
             this.vegger.push({ x, z, hl: halv, hb: halv, r: ry, y1: H + gulv - 0.05 });
             flate(x, z, halv * 2, halv * 2, ry, gulv);
+            const helt = { flater: [] as Flate[], vegger: [] as Vegg[] },
+                knust = { flater: [] as Flate[], vegger: [] as Vegg[] };
             for (let k = 0; k < 4; k++) {
                 const q = ry + (k * Math.PI) / 2,
-                    [fx, fz] = ut(x, z, q, 0, c),
                     y0 = k * etasje;
-                flater.push({
-                    x: fx,
-                    z: fz,
-                    hl: trapp / 2,
-                    hb: halv,
-                    r: q + Math.PI / 2,
-                    y: H + y0,
-                    stig: etasje,
-                });
+                const loep = (del: number): Flate => {
+                    const [lx, lz] = ut(x, z, q, -halv + halv * del, c);
+                    return {
+                        x: lx,
+                        z: lz,
+                        hl: trapp / 2,
+                        hb: halv * del,
+                        r: q + Math.PI / 2,
+                        y: H + y0,
+                        stig: etasje * del,
+                    };
+                };
+                if (k < 3) flater.push(loep(1));
                 const [hx, hz] = ut(x, z, q, c, c);
                 flate(hx, hz, trapp, trapp, q, y0 + etasje);
                 // Rekkverket, i tre trinn så det følger trappa.
@@ -659,7 +670,7 @@ export class By {
                         -halv + ((t + 0.5) / 3) * halv * 2,
                         c + trapp / 2 - 0.08
                     );
-                    vegger.push({
+                    const v: Vegg = {
                         x: rx,
                         z: rz,
                         hl: halv / 3,
@@ -668,7 +679,12 @@ export class By {
                         y0: H + y0 + (t / 3) * etasje - 0.3,
                         y1: H + y0 + ((t + 0.6) / 3) * etasje + 0.9,
                         glatt: true,
-                    });
+                    };
+                    if (k < 3) vegger.push(v);
+                    else {
+                        helt.vegger.push(v);
+                        if (t === 0) knust.vegger.push(v);
+                    }
                 }
                 for (const [dx, dz, hl, hb] of [
                     [c, c + trapp / 2 - 0.08, trapp / 2, 0.07],
@@ -697,9 +713,24 @@ export class By {
                     y1: H + gulv + 4.2,
                     glatt: true,
                 });
+                if (k === 3) {
+                    helt.flater.push(loep(1));
+                    knust.flater.push(loep(del.BRUDD));
+                    // Steinene du klatrer i, fra den knuste trappa og opp.
+                    const [tx, tz] = ut(x, z, q, 0, halv + 0.06);
+                    knust.vegger.push({
+                        x: tx,
+                        z: tz,
+                        hl: halv,
+                        hb: 0.1,
+                        r: q,
+                        y0: H + y0 + 0.4,
+                        y1: H + gulv,
+                    });
+                }
                 if (k) {
                     const [rx, rz] = ut(x, z, q, 0, halv - 0.2);
-                    vegger.push({
+                    (k < 3 ? vegger : helt.vegger).push({
                         x: rx,
                         z: rz,
                         hl: halv - 0.7,
@@ -754,6 +785,16 @@ export class By {
             this.klokke.castShadow = true;
             til.add(this.klokke);
             this.ting.push(this.klokke);
+            this.klokkerom = { x, y: H + gulv, z };
+            this.trapper = [helt, knust].map((former, i) => {
+                const mesh = new T.Mesh(del.tarntrapp(i === 1), this.mat);
+                mesh.position.set(x, H, z);
+                mesh.rotation.y = ry;
+                mesh.castShadow = mesh.receiveShadow = true;
+                mesh.visible = !i;
+                til.add(mesh);
+                return { mesh, former };
+            });
         }
         const [kx2, kz2] = paa(0.12, 24);
         this.arbeid.push({ slag: 'feie', x: kx2, z: kz2, r: 1, hvem: 'feier' });
@@ -1067,6 +1108,14 @@ export class By {
         this.lykter.push(new T.Vector3(x, bakke(x, z) + 2.9, z));
     }
     private borte = false;
+    /** Formene til det øverste løpet i trappa, slik det er nå. Legges inn i `Hoyder` av den som spør. */
+    get trappa() {
+        return this.trapper[this.klokkaBorte ? 1 : 0].former;
+    }
+    /** Står du så nær tårnet at et fall kommer av klatringen i det? */
+    vedTaarnet(x: number, z: number) {
+        return Math.hypot(x - this.klokkerom.x, z - this.klokkerom.z) < 7;
+    }
     /** Hvert bilde: velger de fine modellene, og flytter røyk, vann og klokka. */
     steg(dt: number, kam: T.Camera) {
         const { x, z } = kam.position,
@@ -1077,6 +1126,7 @@ export class By {
         if (borte !== this.borte) {
             this.borte = borte;
             for (const m of [...this.klynge.grov, ...this.ting]) m.visible = !borte;
+            for (const q of this.trapper) q.mesh.visible = false;
         }
         if (borte) return;
         // Fra Utkikken er vimplene mindre enn en piksel.
@@ -1084,7 +1134,9 @@ export class By {
         // Et veiskilt flere kilometer unna er mindre enn en piksel.
         for (const [m, { center: c, radius }] of this.faste)
             m.visible = synes(c.x, c.y, c.z, radius, 14);
-        this.dott.m.visible = this.klokke.visible = this.skiltene.visible = naer;
+        this.dott.m.visible = this.skiltene.visible = naer;
+        this.klokke.visible = naer && !this.klokkaBorte;
+        this.trapper.forEach((q, i) => (q.mesh.visible = (i === 1) === this.klokkaBorte));
         this.klynge.velg(kam);
         if (!naer) return;
         this.ringer = Math.max(0, this.ringer - dt);
@@ -1185,6 +1237,7 @@ export class By {
         this.klynge.dispose();
         this.kroner.forEach(fjernKroner);
         for (const m of this.ting) if (m instanceof T.Mesh) m.geometry.dispose();
+        for (const q of this.trapper) q.mesh.geometry.dispose();
         this.dott.dispose();
         this.toystoff.dispose();
         this.mat.dispose();

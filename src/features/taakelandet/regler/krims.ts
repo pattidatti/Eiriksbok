@@ -182,6 +182,9 @@ export const LUNTA: [number, number, number][] = LUNTE.filter(
 /** Kurven med krukker. */
 export const KURVEN = paa(LUNTEROM, kongen + 1.9, 7.2);
 
+/** Tårnklokka, snudd opp ned over et bål. Tussene koker suppe i den. */
+export const SUPPA = paa(KONGEROM, kongen + 2.45, 11.6);
+
 /** Trona står innerst, rett mot porten. */
 const TRONA = paa(KONGEROM, kongen, 12.9);
 
@@ -227,6 +230,7 @@ export const KRIMSPLAN: Plan = {
         ...SPEIL.map((k): [number, number, number] => [k.x, k.z, 1.8]),
         [KURVEN.x, KURVEN.z, 1.6],
         [TONNER.x, TONNER.z, 2.4],
+        [SUPPA.x, SUPPA.z, 2.4],
         ...LUNTE.map((p): [number, number, number] => [p.x, p.z, 1.2]),
     ],
     hauger: [
@@ -249,7 +253,7 @@ export const TRINN = {
     jakt: 3,
     /** Han hoppet ned i hula. */
     hule: 4,
-    /** Kongen er slått, og du har tingene. */
+    /** Kongen er slått, og du har tingene. Klokka skal henges opp i tårnet. */
     lever: 5,
     ferdig: 6,
 } as const;
@@ -280,10 +284,10 @@ export type Gest = 'vinke' | 'peke' | 'prate' | 'juble' | null;
 export type Replikk = [hvem: string, tekst: string, gest?: Gest];
 /** Høyst ti ord i hver, og én ting om gangen. */
 export const SIER = {
-    roper: 'Tyv! Tyv! Klokka mi er borte!',
+    roper: 'Tyv! Tyv! Klokka i tårnet er borte!',
     start: [
-        ['utroper', 'Klokka mi er stjålet! I natt!', 'prate'],
-        ['utroper', 'Nå må jeg rope alt selv.', 'prate'],
+        ['utroper', 'Noen har stjålet klokka i tårnet!', 'peke'],
+        ['utroper', 'Nå må jeg rope ut timene selv.', 'prate'],
         ['utroper', 'Oda og Signe mistet også noe. Spør dem!', 'peke'],
     ],
     kokk: [
@@ -303,14 +307,15 @@ export const SIER = {
         ['klesbod', 'Han tok en stor frakk også.', 'prate'],
     ],
     finn: [
-        ['utroper', 'Tyven er her ennå. Jeg hører klokka mi!', 'prate'],
+        ['utroper', 'Tyven er her ennå. Jeg så små fotspor!', 'prate'],
         ['utroper', 'Snakk med de fremmede på torget.', 'peke'],
     ],
     venter: ['Har du spurt både Oda og Signe?', 'Jeg er helt hes. Finn klokka!'],
-    lett: ['Hør etter klokka. Og se på føttene.'],
-    leverRolf: [
-        ['utroper', 'Klokka mi! Du klarte det!', 'juble'],
-        ['kokk', 'Og gryta! Hvorfor er den full av bulker?', 'juble'],
+    lett: ['Se på føttene. Og hør godt etter.'],
+    heng: ['Heng den opp i tårnet! Tussene knuste trappa.'],
+    hengt: [
+        ['utroper', 'Klokka! Hør så fint den slår!', 'juble'],
+        ['kokk', 'Og gryta mi! Full av bulker!', 'juble'],
         ['klesbod', 'Kappa lukter tusse. Men den er hel!', 'juble'],
         ['utroper', 'Behold krona. Den stjal han sikkert også.', 'prate'],
         ['utroper', 'Han har en søster. Hun samler på hus.', 'prate'],
@@ -356,7 +361,7 @@ export const ERTER = [
 ];
 /** Det du hører nede i hula. */
 export const KONGEN = {
-    inne: ['Hvem ringer på?', 'MINE ting! Alt er MITT!'],
+    inne: ['Hvem lukter på suppa mi?', 'MINE ting! Alt er MITT!'],
     gryte: 'Ikke hatten min!',
     kappe: 'Nå fryser jeg!',
     svimmel: 'Hvem flyttet veggen?',

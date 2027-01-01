@@ -167,7 +167,7 @@ export const klokkestativ = (n: number) => {
     return b;
 };
 /** Klokka henger ned fra null. */
-export const klokke = (f = GULL, s = 1, rand = GULL2) => {
+export const klokke = (f = GULL, s = 1, rand = GULL2, medKolv = true) => {
     const b = ny();
     ring(b, 0.09 * s, 0.03 * s, JERN, TAU, 9, 0, -0.06 * s, 0);
     dreid(
@@ -193,8 +193,44 @@ export const klokke = (f = GULL, s = 1, rand = GULL2) => {
         14,
         '#4a3326'
     );
-    stang(b, [0, -0.3 * s, 0], [0, -0.98 * s, 0], 0.03 * s, 0.03 * s, JERN, 5);
-    ball(b, 0.11 * s, JERN2, 0, -1.03 * s, 0, 0, 0, 0, 1, 1);
+    if (medKolv) {
+        stang(b, [0, -0.3 * s, 0], [0, -0.98 * s, 0], 0.03 * s, 0.03 * s, JERN, 5);
+        ball(b, 0.11 * s, JERN2, 0, -1.03 * s, 0, 0, 0, 0, 1, 1);
+    }
+    return b;
+};
+/** Kolven: jernpinnen inni klokka, den som slår. Kongen har den om halsen. */
+export const kolv = (s = 1) => {
+    const b = ny();
+    ring(b, 0.1 * s, 0.035 * s, JERN, TAU, 9, 0, -0.08 * s, 0);
+    stang(b, [0, -0.15 * s, 0], [0, -0.9 * s, 0], 0.07 * s, 0.09 * s, JERN, 6);
+    ball(b, 0.24 * s, JERN2, 0, -1.05 * s, 0, 0, 0, 0, 1, 1);
+    return b;
+};
+/** Bålet under suppa: en ring av stein og kryssede stokker. */
+export const suppebaal = () => {
+    const b = ny();
+    for (let i = 0; i < 9; i++) {
+        const v = (i / 9) * TAU;
+        ball(b, 0.3, '#6f6878', Math.sin(v) * 1.25, 0.14, Math.cos(v) * 1.25, 0, v, 0, 1, 1);
+    }
+    for (let i = 0; i < 4; i++) {
+        const v = (i / 4) * TAU + 0.4;
+        stang(b, [Math.sin(v), 0.12, Math.cos(v)], [0, 0.5, 0], 0.13, 0.1, '#5a3a24', 5);
+        ball(
+            b,
+            0.22,
+            i % 2 ? '#ffb32c' : '#ff6a2c',
+            Math.sin(v + 0.7) * 0.45,
+            0.28,
+            Math.cos(v + 0.7) * 0.45,
+            0,
+            0,
+            0,
+            1,
+            1
+        );
+    }
     return b;
 };
 /** Lampa på porten. Den tennes når du har klart en runde. */

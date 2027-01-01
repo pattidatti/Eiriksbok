@@ -450,6 +450,92 @@ export const murtrapp = () => {
 /* ---------- klokketårnet ---------- */
 /** Kjernen er firkantet, trappa går én gang rundt utenpå, og klokkerommet er øverst. */
 export const KLOKKE = { halv: 2.7, trapp: 1.7, etasje: 4.25, gulv: 17 };
+/** Så stor del av det øverste løpet som står igjen når trappa er knust. */
+export const BRUDD = 0.35;
+/** Ett løp i trappa, langs siden mot +z, eller bare begynnelsen av det. */
+const loep = (q: ReturnType<typeof ny>, k: number, del: number) => {
+    const { halv: H, trapp: W, etasje: E } = KLOKKE,
+        c = H + W / 2,
+        y0 = k * E,
+        n = K.fin ? 13 : 4,
+        x1 = -H + H * 2 * del,
+        y1 = y0 + E * del;
+    // Løpet: fra hjørnet ved -x mot hjørnet ved +x på denne siden.
+    for (let i = 0; i < Math.round(n * del); i++) {
+        const x = -H + ((i + 0.5) / n) * H * 2,
+            y = y0 + ((i + 1) / n) * E;
+        q.boks((H * 2) / n + 0.05, 0.22, W, i % 2 ? TRE : '#9a6a3d', x, y - 0.12, c);
+    }
+    const ytre = c + W / 2 - 0.12;
+    stang(q, [-H, y0 - 0.2, ytre], [x1, y1 - 0.2, ytre], 0.13, 0.13, TRE2, 4);
+    stang(q, [-H, y0 + 0.98, ytre], [x1, y1 + 0.98, ytre], 0.065, 0.065, TRE2, 5);
+    fin(() => {
+        for (let i = 0; i <= 3 * del; i++)
+            q.boks(0.1, 1, 0.1, TRE2, -H + (i / 3) * H * 2, y0 + (i / 3) * E + 0.48, ytre);
+        for (const x of [-1.6, 0, 1.6])
+            if (x < x1)
+                stang(
+                    q,
+                    [x, y0 + ((x + H) / (H * 2)) * E - 1.7, H],
+                    [x, y0 + ((x + H) / (H * 2)) * E - 0.25, c + W / 2 - 0.2],
+                    0.09,
+                    0.09,
+                    TRE3,
+                    4
+                );
+    });
+};
+/** Rekkverket mellom søylene i klokkerommet. */
+const rekkverk = (q: ReturnType<typeof ny>) => {
+    const { halv: H, gulv: G } = KLOKKE;
+    q.boks(H * 2 - 1.4, 0.14, 0.2, TRE2, 0, G + 0.92, H - 0.2);
+    fin(() => {
+        for (let i = 0; i < 7; i++)
+            q.boks(0.09, 0.9, 0.09, TRE2, -1.8 + i * 0.6, G + 0.46, H - 0.2);
+    });
+};
+/**
+ * Det øverste løpet. Knust står bare begynnelsen igjen, planker henger og dingler, tussene har glemt
+ * tauet sitt, og det stikker ut steiner du kan klatre i.
+ */
+export const tarntrapp = (brutt: boolean) => {
+    fro(88);
+    const { halv: H, etasje: E, gulv: G } = KLOKKE,
+        b = ny(),
+        q = ny();
+    loep(q, 3, brutt ? BRUDD : 1);
+    if (!brutt) rekkverk(q);
+    else {
+        const x1 = -H + H * 2 * BRUDD,
+            y1 = 3 * E + E * BRUDD;
+        for (const [dx, dy, v] of [
+            [0.35, -0.9, 1.15],
+            [1.7, -1.7, -0.8],
+            [3.0, 0.2, 1.4],
+        ])
+            q.boks(1.1, 0.18, 0.4, '#9a6a3d', x1 + dx, y1 + dy, H + 0.35, 0.3, 0.2, v);
+        // Knekte bjelkestumper der trinnene satt.
+        for (let i = 1; i <= 4; i++) {
+            const u = BRUDD + (i / 5) * (1 - BRUDD);
+            q.boks(0.16, 0.16, 0.45, TRE2, -H + H * 2 * u, 3 * E + E * u - 0.3, H + 0.2);
+        }
+        // Takene: lyse steiner, så det synes at akkurat her går det an å klatre.
+        for (let y = 3 * E + 0.9, r = 0; y < G - 0.1; y += 0.42, r++)
+            for (let x = -H + 0.5 + (r % 2) * 0.35; x < x1 + 0.5; x += 0.72)
+                q.boks(0.34, 0.16, 0.2, r % 3 ? '#e6dfd0' : '#c6c0d0', x, y, H + 0.09);
+        stang(
+            q,
+            [x1 + 0.4, G + 0.2, H + 0.16],
+            [x1 + 0.55, 3 * E - 1.5, H + 0.2],
+            0.05,
+            0.05,
+            '#c9a86a',
+            5
+        );
+    }
+    b.del(q, 0, 0, 0, (3 * Math.PI) / 2);
+    return b.geo(0.2);
+};
 export const klokketaarn = () => {
     fro(87);
     const b = ny(),
@@ -464,23 +550,9 @@ export const klokketaarn = () => {
         // Høye buevinduer der trappa ikke går, og en rose øverst.
         const yv = ((k * E + 9.2) % 17) + (k === 3 ? 0 : 0);
         if (yv > 3 && yv < G - 2.5) vindu(q, 0, yv, H + 0.01, 0, 0.8, 1.9, { skodder: false });
-        // Løpet: fra hjørnet ved -x til hjørnet ved +x på denne siden.
-        const y0 = k * E,
-            n = K.fin ? 13 : 4;
-        for (let i = 0; i < n; i++) {
-            const x = -H + ((i + 0.5) / n) * H * 2,
-                y = y0 + ((i + 1) / n) * E;
-            q.boks((H * 2) / n + 0.05, 0.22, W, i % 2 ? TRE : '#9a6a3d', x, y - 0.12, c);
-        }
-        stang(
-            q,
-            [-H, y0 - 0.2, c + W / 2 - 0.12],
-            [H, y0 + E - 0.2, c + W / 2 - 0.12],
-            0.13,
-            0.13,
-            TRE2,
-            4
-        );
+        const y0 = k * E;
+        // Det øverste løpet er for seg (`tarntrapp`), for tussene knuser det når de stjeler klokka.
+        if (k < 3) loep(q, k, 1);
         // Hjørnet øverst i løpet.
         q.boks(W, 0.22, W, TRE, c, y0 + E - 0.12, c);
         for (const [x, z] of [[c + W / 2 - 0.12, c + W / 2 - 0.12]] as [number, number][]) {
@@ -498,37 +570,6 @@ export const klokketaarn = () => {
             5
         );
         fin(() => q.boks(0.1, 1, 0.1, TRE2, c + W / 2 - 0.12, y0 + E + 0.48, c));
-        fin(() => {
-            for (let i = 0; i <= 3; i++)
-                q.boks(
-                    0.1,
-                    1,
-                    0.1,
-                    TRE2,
-                    -H + (i / 3) * H * 2,
-                    y0 + (i / 3) * E + 0.48,
-                    c + W / 2 - 0.12
-                );
-            for (const x of [-1.6, 0, 1.6])
-                stang(
-                    q,
-                    [x, y0 + ((x + H) / (H * 2)) * E - 1.7, H],
-                    [x, y0 + ((x + H) / (H * 2)) * E - 0.25, c + W / 2 - 0.2],
-                    0.09,
-                    0.09,
-                    TRE3,
-                    4
-                );
-        });
-        stang(
-            q,
-            [-H, y0 + 0.98, c + W / 2 - 0.12],
-            [H, y0 + E + 0.98, c + W / 2 - 0.12],
-            0.065,
-            0.065,
-            TRE2,
-            5
-        );
         stang(
             q,
             [H, y0 + E + 0.98, c + W / 2 - 0.12],
@@ -540,13 +581,7 @@ export const klokketaarn = () => {
         );
         // Klokkerommet: et rekkverk mellom søylene.
         q.boks(0.75, 4.2, 0.75, STEIN, H - 0.38, G + 2.1, H - 0.38);
-        if (k) {
-            q.boks(H * 2 - 1.4, 0.14, 0.2, TRE2, 0, G + 0.92, H - 0.2);
-            fin(() => {
-                for (let i = 0; i < 7; i++)
-                    q.boks(0.09, 0.9, 0.09, TRE2, -1.8 + i * 0.6, G + 0.46, H - 0.2);
-            });
-        }
+        if (k === 1 || k === 2) rekkverk(q);
         // Bue mellom søylene.
         const M2 = K.fin ? 7 : 3;
         for (let i = 0; i < M2; i++) {
