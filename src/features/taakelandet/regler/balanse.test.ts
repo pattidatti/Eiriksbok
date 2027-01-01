@@ -2,6 +2,8 @@
 // trinn: gjennom hele Dalgrotta, og mot flokker på nivået sitt. Og her er stigen fra kobber til stjerne:
 // det du lager underveis, skal være nok trening til det neste, så ingen må smelte barrer bare for nivået.
 
+import { JOBBKORT } from './jobbkamper';
+import type { Kort } from './regissor';
 import { describe, expect, it, vi } from 'vitest';
 import { beboere, kolliderI, lagHule, romVed, type Hule } from './hule';
 import {
@@ -455,77 +457,82 @@ describe('stigen fra kobber til stjerne', () => {
     });
 });
 
-describe('kampene i historiene', () => {
-    // Hvilke trinn eleven har på seg, og hvilket nivå, når historien når dem.
-    const KAMPER = EGNE_KORT.filter((k) => k.niva);
-    it.each(KAMPER.map((k) => [k.id, k] as const))('%s er spennende, men går an', (id, kort) => {
-        const prov = (n: Trinn, niva: number) => {
-            let sum = 0,
-                fall = 0,
-                tid = 0;
-            for (let fro = 1; fro <= 24; fro++) {
-                const alle: Kryp[] = [],
-                    m: Manus = {
-                        id,
-                        nr: 7,
-                        x: 0,
-                        z: 0,
-                        r: 0,
-                        fro,
-                        t: 0,
-                        fase: 0,
-                        ft: 0,
-                        styrke: styrkeFor(kampniva(kort, niva)),
-                        mer: 0,
-                        flagg: 0,
-                        n: -1,
-                        d: [],
-                    };
-                const igjen = slaass(
-                    alle,
-                    n,
-                    { x: 0, z: 9 },
-                    lagTilfeldig(fro),
-                    2,
-                    null,
-                    niva,
-                    (dt, J) => {
-                        stegManus(m, dt, {
-                            liste: alle,
-                            folk: [{ ...J, id: 0, fart: 5, borte: false, lys: false }],
-                            kolliderer: () => {},
-                            // Numrene styrer hvem som går hvor. Samme numre hver gang gir samme svar,
-                            // uansett hvilke prøver som er kjørt før.
-                            ny: (k) => void alle.push(Object.assign(k, { id: alle.length + 1 })),
-                            fjern: (k) => void alle.splice(alle.indexOf(k), 1),
-                        });
-                        return !!m.over;
-                    }
-                );
-                sum += igjen;
-                fall += +(igjen <= 0);
-                tid += igjen > 0 ? varte : 0;
-            }
-            return { igjen: sum / 24, fall: fall / 24, tid: tid / Math.max(1, 24 - fall) };
-        };
-        // Med første utstyr, med kobber, og for den som kommer sent og er sterkere. Sjefen har ingen speil her.
-        // Fra nivå 16 har alle kobber.
-        const enkel = prov(kort.niva! < 16 ? 1 : 2, kort.niva!),
-            lav = prov(2, kort.niva!),
-            hoy = prov(2, kort.niva! + 4);
-        if (process.env.VIS) console.log(id, JSON.stringify([enkel, lav, hoy]));
-        const sjef = !!kort.sjef;
-        expect(enkel.fall).toBeLessThan(sjef ? 0.75 : 0.3);
-        for (const q of [lav, hoy]) {
-            expect(q.fall).toBeLessThan(sjef ? 0.5 : 0.15);
-            expect(q.igjen).toBeLessThan(0.85);
-            expect(q.tid).toBeGreaterThan(10);
-            expect(q.tid).toBeLessThan(60);
+// Hvilke trinn eleven har på seg, og hvilket nivå, når historien når dem.
+const spennende = (kort: Kort) => {
+    const { id } = kort;
+    const prov = (n: Trinn, niva: number) => {
+        let sum = 0,
+            fall = 0,
+            tid = 0;
+        for (let fro = 1; fro <= 24; fro++) {
+            const alle: Kryp[] = [],
+                m: Manus = {
+                    id,
+                    nr: 7,
+                    x: 0,
+                    z: 0,
+                    r: 0,
+                    fro,
+                    t: 0,
+                    fase: 0,
+                    ft: 0,
+                    styrke: styrkeFor(kampniva(kort, niva)),
+                    mer: 0,
+                    flagg: 0,
+                    n: -1,
+                    d: [],
+                };
+            const igjen = slaass(
+                alle,
+                n,
+                { x: 0, z: 9 },
+                lagTilfeldig(fro),
+                2,
+                null,
+                niva,
+                (dt, J) => {
+                    stegManus(m, dt, {
+                        liste: alle,
+                        folk: [{ ...J, id: 0, fart: 5, borte: false, lys: false }],
+                        kolliderer: () => {},
+                        // Numrene styrer hvem som går hvor. Samme numre hver gang gir samme svar,
+                        // uansett hvilke prøver som er kjørt før.
+                        ny: (k) => void alle.push(Object.assign(k, { id: alle.length + 1 })),
+                        fjern: (k) => void alle.splice(alle.indexOf(k), 1),
+                    });
+                    return !!m.over;
+                }
+            );
+            sum += igjen;
+            fall += +(igjen <= 0);
+            tid += igjen > 0 ? varte : 0;
         }
-    });
+        return { igjen: sum / 24, fall: fall / 24, tid: tid / Math.max(1, 24 - fall) };
+    };
+    // Med første utstyr, med kobber, og for den som kommer sent og er sterkere. Sjefen har ingen speil her.
+    // Fra nivå 16 har alle kobber.
+    const enkel = prov(kort.niva! < 16 ? 1 : 2, kort.niva!),
+        lav = prov(2, kort.niva!),
+        hoy = prov(2, kort.niva! + 4);
+    if (process.env.VIS) console.log(id, JSON.stringify([enkel, lav, hoy]));
+    const sjef = !!kort.sjef;
+    expect(enkel.fall).toBeLessThan(sjef ? 0.75 : 0.3);
+    for (const q of [lav, hoy]) {
+        expect(q.fall).toBeLessThan(sjef ? 0.5 : 0.15);
+        expect(q.igjen).toBeLessThan(0.85);
+        expect(q.tid).toBeGreaterThan(10);
+        expect(q.tid).toBeLessThan(60);
+    }
+};
+const KAMPER = EGNE_KORT.filter((k) => k.niva);
+describe('kampene i historiene', () => {
+    it.each(KAMPER.filter((k) => !JOBBKORT.includes(k)).map((k) => [k.id, k] as const))(
+        '%s er spennende, men går an',
+        (_, kort) => spennende(kort)
+    );
 });
 
-// Står sist, så numrene på monstrene i prøvene over er de samme som før.
+// Står etter historiene, så numrene på monstrene i prøvene over er de samme som før.
 describe('glosoene og draugene', () => {
     it('gjør glosoene og draugene omtrent like vanskelige som ulver og tusser', () => {
         for (const n of STEG)
@@ -601,4 +608,10 @@ describe('monsterfamiliene', () => {
             if (dyr !== 'troll') expect(to.vant, `to ${n} ${l}`).toBeGreaterThanOrEqual(0.9);
         }
     });
+});
+
+describe('kampene i prøvene', () => {
+    it.each(JOBBKORT.map((k) => [k.id, k] as const))('%s er spennende, men går an', (_, kort) =>
+        spennende(kort)
+    );
 });

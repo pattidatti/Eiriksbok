@@ -19,7 +19,7 @@ import {
     type Steg,
     type Vare,
 } from '../regler/jobber';
-import { jobbkort } from '../regler/jobbkamper';
+import { JOBBKORT, jobbkort } from '../regler/jobbkamper';
 import { ANNET } from '../regler/logg';
 import {
     MESTRENE,
@@ -856,6 +856,11 @@ export class Jobber {
     private s: Spill;
     readonly liste: Jobben[];
     private om = 0;
+    /** Prøvene har mange kamper, og lønna kommer til slutt. Ellers steg du mye raskere enn veien er lagt opp til. */
+    get kampxp() {
+        const k = this.s.villmark.leder.naa?.k;
+        return k && JOBBKORT.includes(k) ? 0.35 : 1;
+    }
     constructor(s: Spill) {
         this.s = s;
         this.liste = JOBBER.map((j) => new Jobben(s, j));

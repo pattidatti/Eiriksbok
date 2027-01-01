@@ -30,7 +30,6 @@ import {
     rekka,
     taLonn,
     venterPaa,
-    verdt,
     type Prove,
 } from './prover';
 import { RANGER, rangen } from './rang';

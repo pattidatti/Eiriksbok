@@ -215,7 +215,8 @@ export class Vakthjelp extends Besok {
         if (this.fase === 'kamp') {
             if ((this.ropt -= dt) < 0 && !this.prater) {
                 this.ropt = 6;
-                this.si((this.tur = !this.tur) ? 'v1' : 'v2', this.neste(SIER.slaass), null);
+                this.tur = !this.tur;
+                this.si(this.tur ? 'v1' : 'v2', this.neste(SIER.slaass), null);
             }
             // Stedet er tatt først når prøven også sier det.
             const p = provaHos(this.s.sp, 'vaktsjef');
