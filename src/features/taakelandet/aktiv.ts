@@ -315,7 +315,7 @@ export class Aktive {
             j = s.jeg,
             u = s.sp.utstyr,
             bue = e === 'bindepil',
-            grunn = bue ? skuddAv(u.bue, niva(s.sp, 'bue')) : naerAv(u, niva(s.sp, 'naerkamp')),
+            grunn = bue ? skuddAv(u, niva(s.sp, 'bue')) : naerAv(u, niva(s.sp, 'naerkamp')),
             y = s.gulv(k.x, k.z) + breddeAv(k) + 0.5;
         s.merk(k, bue ? 'bue' : 'naerkamp');
         const gitt = s.fiender.slaa(k, grunn * kraft, j.x, j.z, EVNESLAG[e].dytt, hendt, e);

@@ -3,7 +3,7 @@
 
 import { lyd } from './lyd';
 import { klem } from './regler/tall';
-import { METALL, type Utstyr } from './regler/ting';
+import { grad, METALL, type Utstyr } from './regler/ting';
 import type { Spill } from './spill';
 
 /** Så lenge varer det, og så lenge ser du deg selv som før. Kameraet må rekke fram først. */
@@ -59,7 +59,7 @@ export class Feiring {
             return this.gnister(24);
         }
         const u = (j.utstyr = s.sp.utstyr),
-            f = METALL[u[nytt]];
+            f = METALL[grad(u[nytt])];
         j.kvetsj = -0.3;
         j.blink = 0.13;
         this.gnister(30, [f, '#fff6d8', f, '#ffd873']);

@@ -248,6 +248,11 @@ export const PLAGGDELER = {
     bukse3: bukse('#5d6577', '#3f4656'),
     bukse4: bukse('#2b252e', '#1d1922'),
     bukse5: bukse('#26346f', '#f2c04e'),
+    // De sydde, i samme farger som vestene i rustning.ts.
+    bukse6: bukse('#86553a', '#3d2418'),
+    bukse7: bukse('#4f8a57', '#21402a'),
+    bukse8: bukse('#a23c30', '#33191a'),
+    bukse9: bukse('#3a4f9e', '#171f45'),
 };
 export const PLAGGFLEST: Partial<Record<string, number>> = {
     skulder1: 36,
@@ -257,4 +262,4 @@ export const PLAGGFLEST: Partial<Record<string, number>> = {
     belte2: 36,
 };
 /** Hvor mye videre beltet må være for å ligge utenpå brynja, for hvert trinn av den. */
-export const BELTEVIDDE = [1, 1.12, 1.1, 1.12, 1.2, 1.2];
+export const BELTEVIDDE = [1, 1.12, 1.1, 1.12, 1.2, 1.2, 1.12, 1.12, 1.12, 1.12];

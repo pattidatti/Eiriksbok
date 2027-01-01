@@ -268,199 +268,301 @@ const skaal = (
         s
     );
 
-/* ---------- 1: skinn ---------- */
-const brynje1 = () => {
-    const b = underkjole(ny());
-    dreid(
-        b,
-        [
-            [0.262, -0.035],
-            [0.305, -0.048],
-            [0.302, -0.02],
-            [0.286, 0.06],
-            [0.247, 0.15],
-            [0.218, 0.235],
-            [0.224, 0.33],
-            [0.244, 0.45],
-            [0.24, 0.54],
-            [0.2, 0.62],
-            [0.11, 0.66],
-        ],
-        14,
-        (_, y) => (y < -0.012 ? SKINN3 : SKINN),
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        OVAL
-    );
-    belte(b, SKINN3, GULL);
-    // Kragen, i to lag med frynsete kant. Skuldrene og ermene er bare.
-    const slag = (r: P2[], f: string, kant: string, n: number) =>
-        lapp(
-            b,
-            22,
-            4,
-            (u, v) => {
-                const a = u * TAU,
-                    k = v * (r.length - 1),
-                    i = Math.min(r.length - 2, Math.floor(k)),
-                    q = bland(r[i][0], r[i + 1][0], k - i),
-                    y =
-                        bland(r[i][1], r[i + 1][1], k - i) -
-                        (v > 0.95 ? 0.022 * sin(u * n * TAU) : 0);
-                return [sin(a) * q, y, cos(a) * q * 0.7];
-            },
-            (_, v) => (v > 0.75 ? kant : f)
-        );
-    slag(
-        [
-            [0.12, 0.69],
-            [0.205, 0.655],
-            [0.252, 0.6],
-            [0.268, 0.53],
-            [0.27, 0.48],
-        ],
-        SKINN2,
-        SKINN3,
-        9
-    );
-    slag(
-        [
-            [0.1, 0.705],
-            [0.17, 0.685],
-            [0.222, 0.64],
-            [0.243, 0.585],
-            [0.246, 0.56],
-        ],
-        SKINN,
-        '#a9744a',
-        7
-    );
-    if (!GROV.paa) {
-        for (const a of [0.55, -0.55, PI - 0.62, PI + 0.62])
-            for (let i = 0; i < 4; i++) {
-                const [x, y, z] = paa(a, -0.01 + i * 0.055, 0.026);
-                b.boks(0.012, 0.03, 0.01, SOM, x, y, z, 0, a);
-            }
-        // Knapper av bein foran.
-        for (let i = 0; i < 2; i++) {
-            const y = 0.03 + i * 0.1,
-                [, , z] = paa(0, y, 0.03);
-            stang(b, [-0.045, y, z], [0.045, y + 0.012, z], 0.012, 0.012, PELS[2], 5);
-        }
-    }
-    // Pelskragen.
-    const n = antall(12, 0.7);
-    for (let i = 0; i < n; i++) {
-        const a = (i / n) * TAU + 0.26;
-        ball(
-            b,
-            0.076,
-            PELS[i % 3],
-            sin(a) * 0.165,
-            0.665 - cos(a) * 0.022,
-            cos(a) * 0.125,
-            a,
-            a * 2,
-            0,
-            [1.05, 0.8, 1],
-            1
-        );
-    }
-    return b;
+/* ---------- 1: skinn, og de sydde (6-9) ---------- */
+/** Fargene i et sydd plagg. Formen er den samme som skinnvesten, så du ser på lang avstand at den er sydd. */
+type Skinn = {
+    hoved: string;
+    skygge: string;
+    mork: string;
+    lys: string;
+    hette: string;
+    som: string;
+    pels: string[];
+    spenne: string;
+    /** Det som er satt fast på den: nagler i raden, og et merke på brystet fra trinn 8. */
+    nagle?: string;
+    merke?: string;
 };
-const hjelm1 = () => {
-    const b = ny();
-    // Hetta er sydd av fire stykker, med en opphøyd søm fra panna til nakken.
-    dreid(
-        b,
-        [
-            [0.3, 0.02],
-            [0.31, 0.05],
-            [0.305, 0.13],
-            [0.26, 0.21],
-            [0.16, 0.282],
-            [0, 0.31],
-        ],
-        18,
-        (x) => (Math.abs(x) < 0.12 ? SKINN : '#a56f46'),
-        0,
-        0.29,
-        -0.014,
-        -0.2
-    );
-    slange(
-        b,
-        [
-            [0, 0.42, 0.31],
-            [0, 0.56, 0.17],
-            [0, 0.612, -0.04],
-            [0, 0.54, -0.23],
-            [0, 0.33, -0.33],
-        ],
-        0.017,
-        0.017,
-        SKINN3,
-        12,
-        5
-    );
-    // Nakken og ørene er dekket av klaffer med pels i kanten.
-    lapp(
-        b,
-        10,
-        4,
-        (u, v) => {
-            const a = PI + (u - 0.5) * 3.5,
-                r = 0.306 + 0.022 * v,
-                side = Math.abs(u - 0.5) * 2;
-            return [
-                sin(a) * r,
-                0.37 + cos(a) * 0.06 - v * (0.17 + 0.09 * side ** 6),
-                cos(a) * r - 0.012,
-            ];
-        },
-        (_, v) => (v > 0.7 ? SKINN2 : SKINN)
-    );
-    const n = antall(13, 0.7);
-    for (let i = 0; i < n; i++) {
-        const a = (i / n) * TAU,
-            z = cos(a);
-        ball(
+const VANLIG: Skinn = {
+    hoved: SKINN,
+    skygge: SKINN2,
+    mork: SKINN3,
+    lys: '#a9744a',
+    hette: '#a56f46',
+    som: SOM,
+    pels: PELS,
+    spenne: GULL,
+};
+const SYDDE: Skinn[] = [
+    {
+        hoved: '#86553a',
+        skygge: '#6c432e',
+        mork: '#3d2418',
+        lys: '#a06b4a',
+        hette: '#946043',
+        som: SOM,
+        pels: ['#8d8478', '#766d62', '#9d948a'],
+        spenne: JERN,
+        nagle: JERN,
+    },
+    {
+        hoved: '#4f8a57',
+        skygge: '#3f7048',
+        mork: '#21402a',
+        lys: '#69ab70',
+        hette: '#5b9a63',
+        som: '#d9e6a8',
+        pels: ['#d8d2c0', '#c3bca8', '#e6e0d0'],
+        spenne: GULL,
+        nagle: '%#c9d2e0',
+    },
+    {
+        hoved: '#a23c30',
+        skygge: '#7f2f28',
+        mork: '#33191a',
+        lys: '#c25342',
+        hette: '#b04536',
+        som: GLO2,
+        pels: ['#3a2a28', '#2c1f1e', '#483532'],
+        spenne: GLO2,
+        nagle: '%#39363c',
+        merke: GLO,
+    },
+    {
+        hoved: '#3a4f9e',
+        skygge: '#2f407f',
+        mork: '#171f45',
+        lys: '#5069c4',
+        hette: '#435ab2',
+        som: STJ2,
+        pels: ['#e8f1ff', '#cfdcf5', '#f6faff'],
+        spenne: STJ,
+        nagle: STJ,
+        merke: LYS,
+    },
+];
+const brynje1 =
+    (k: Skinn = VANLIG) =>
+    () => {
+        const b = underkjole(ny());
+        dreid(
             b,
-            0.052,
-            PELS[i % 3],
-            sin(a) * 0.302,
-            0.365 + z * 0.062,
-            z * 0.302 - 0.01,
+            [
+                [0.262, -0.035],
+                [0.305, -0.048],
+                [0.302, -0.02],
+                [0.286, 0.06],
+                [0.247, 0.15],
+                [0.218, 0.235],
+                [0.224, 0.33],
+                [0.244, 0.45],
+                [0.24, 0.54],
+                [0.2, 0.62],
+                [0.11, 0.66],
+            ],
+            14,
+            (_, y) => (y < -0.012 ? k.mork : k.hoved),
             0,
-            a,
             0,
-            [1.35, 0.92, 0.8],
-            1
+            0,
+            0,
+            0,
+            0,
+            OVAL
         );
-    }
-    for (const s of [-1, 1]) {
-        // Snora som holder klaffen, med ei tann i enden.
+        belte(b, k.mork, k.spenne);
+        // Kragen, i to lag med frynsete kant. Skuldrene og ermene er bare.
+        const slag = (r: P2[], f: string, kant: string, n: number) =>
+            lapp(
+                b,
+                22,
+                4,
+                (u, v) => {
+                    const a = u * TAU,
+                        k = v * (r.length - 1),
+                        i = Math.min(r.length - 2, Math.floor(k)),
+                        q = bland(r[i][0], r[i + 1][0], k - i),
+                        y =
+                            bland(r[i][1], r[i + 1][1], k - i) -
+                            (v > 0.95 ? 0.022 * sin(u * n * TAU) : 0);
+                    return [sin(a) * q, y, cos(a) * q * 0.7];
+                },
+                (_, v) => (v > 0.75 ? kant : f)
+            );
+        slag(
+            [
+                [0.12, 0.69],
+                [0.205, 0.655],
+                [0.252, 0.6],
+                [0.268, 0.53],
+                [0.27, 0.48],
+            ],
+            k.skygge,
+            k.mork,
+            9
+        );
+        slag(
+            [
+                [0.1, 0.705],
+                [0.17, 0.685],
+                [0.222, 0.64],
+                [0.243, 0.585],
+                [0.246, 0.56],
+            ],
+            k.hoved,
+            k.lys,
+            7
+        );
+        if (!GROV.paa) {
+            for (const a of [0.55, -0.55, PI - 0.62, PI + 0.62])
+                for (let i = 0; i < 4; i++) {
+                    const [x, y, z] = paa(a, -0.01 + i * 0.055, 0.026);
+                    b.boks(0.012, 0.03, 0.01, k.som, x, y, z, 0, a);
+                }
+            // Knapper av bein foran.
+            for (let i = 0; i < 2; i++) {
+                const y = 0.03 + i * 0.1,
+                    [, , z] = paa(0, y, 0.03);
+                stang(b, [-0.045, y, z], [0.045, y + 0.012, z], 0.012, 0.012, k.pels[2], 5);
+            }
+        }
+        if (k.nagle) {
+            nagler(b, 12, 0.06, 0.012, k.nagle, 0.016);
+            nagler(b, 12, 0.13, 0.014, k.nagle, 0.016, 0.26);
+            nagler(b, 10, 0.4, 0.03, k.nagle, 0.018, 0.31);
+        }
+        if (k.merke) {
+            const [, y, z] = paa(0, 0.38, 0.045);
+            slepet(b, stjernen(4, 0.07, 0.025), 0.02, 0.012, k.merke, k.spenne, M(0, y, z));
+        }
+        // Pelskragen.
+        const n = antall(12, 0.7);
+        for (let i = 0; i < n; i++) {
+            const a = (i / n) * TAU + 0.26;
+            ball(
+                b,
+                0.076,
+                k.pels[i % 3],
+                sin(a) * 0.165,
+                0.665 - cos(a) * 0.022,
+                cos(a) * 0.125,
+                a,
+                a * 2,
+                0,
+                [1.05, 0.8, 1],
+                1
+            );
+        }
+        return b;
+    };
+const hjelm1 =
+    (k: Skinn = VANLIG) =>
+    () => {
+        const b = ny();
+        // Hetta er sydd av fire stykker, med en opphøyd søm fra panna til nakken.
+        dreid(
+            b,
+            [
+                [0.3, 0.02],
+                [0.31, 0.05],
+                [0.305, 0.13],
+                [0.26, 0.21],
+                [0.16, 0.282],
+                [0, 0.31],
+            ],
+            18,
+            (x) => (Math.abs(x) < 0.12 ? k.hoved : k.hette),
+            0,
+            0.29,
+            -0.014,
+            -0.2
+        );
         slange(
             b,
             [
-                [s * 0.285, 0.13, 0.06],
-                [s * 0.27, 0.05, 0.1],
-                [s * 0.25, -0.02, 0.12],
+                [0, 0.42, 0.31],
+                [0, 0.56, 0.17],
+                [0, 0.612, -0.04],
+                [0, 0.54, -0.23],
+                [0, 0.33, -0.33],
             ],
-            0.012,
-            0.01,
-            SKINN3,
-            4,
-            4
+            0.017,
+            0.017,
+            k.mork,
+            12,
+            5
         );
-        lokk(b, 0.02, 0.07, PELS[2], s * 0.248, -0.03, 0.122, PI);
-    }
+        // Nakken og ørene er dekket av klaffer med pels i kanten.
+        lapp(
+            b,
+            10,
+            4,
+            (u, v) => {
+                const a = PI + (u - 0.5) * 3.5,
+                    r = 0.306 + 0.022 * v,
+                    side = Math.abs(u - 0.5) * 2;
+                return [
+                    sin(a) * r,
+                    0.37 + cos(a) * 0.06 - v * (0.17 + 0.09 * side ** 6),
+                    cos(a) * r - 0.012,
+                ];
+            },
+            (_, v) => (v > 0.7 ? k.skygge : k.hoved)
+        );
+        const n = antall(13, 0.7);
+        for (let i = 0; i < n; i++) {
+            const a = (i / n) * TAU,
+                z = cos(a);
+            ball(
+                b,
+                0.052,
+                k.pels[i % 3],
+                sin(a) * 0.302,
+                0.365 + z * 0.062,
+                z * 0.302 - 0.01,
+                0,
+                a,
+                0,
+                [1.35, 0.92, 0.8],
+                1
+            );
+        }
+        for (const s of [-1, 1]) {
+            // Snora som holder klaffen, med ei tann i enden.
+            slange(
+                b,
+                [
+                    [s * 0.285, 0.13, 0.06],
+                    [s * 0.27, 0.05, 0.1],
+                    [s * 0.25, -0.02, 0.12],
+                ],
+                0.012,
+                0.01,
+                k.mork,
+                4,
+                4
+            );
+            lokk(b, 0.02, 0.07, k.pels[2], s * 0.248, -0.03, 0.122, PI);
+        }
+        // De sydde hettene har en spiss som henger bak, og nagler over panna.
+        if (k.nagle) {
+            lokk(b, 0.11, 0.3, k.skygge, 0, 0.5, -0.24, -2.2);
+            for (let i = -2; !GROV.paa && i <= 2; i++)
+                ball(b, 0.018, k.nagle, i * 0.07, 0.47 - Math.abs(i) * 0.012, 0.25 - i * i * 0.012);
+        }
+        return b;
+    };
+/** Skulderlapper i to lag, med søm. */
+const skulderSydd = (k: Skinn) => () => {
+    const b = ny();
+    skaal(b, 0.15, 1.45, k.mork, 0.04, -0.025, 0, -0.6, [1.0, 0.8, 1.08]);
+    skaal(b, 0.152, 1.25, k.hoved, 0.018, 0.012, 0, -0.42, [1.02, 0.84, 1.1]);
+    if (k.nagle && !GROV.paa)
+        for (let i = -1; i <= 1; i++) ball(b, 0.017, k.nagle, 0.1, 0.1, i * 0.07, 0, 0, 0, 1, 0);
     return b;
 };
+const armSydd = (k: Skinn) => () => armror(ny(), k.hoved, k.mork, 0.07);
+const leggSydd = (k: Skinn) => () => leggplate(ny(), k.hoved, k.mork, k.lys);
 
 /* ---------- 2: kobber ---------- */
 const brynje2 = () => {
@@ -1560,7 +1662,7 @@ const glimt = () => slepet(ny(), stjernen(4, 0.042, 0.009), 0.012, 0.012, '*#fff
 export const RUSTDELER = {
     gnist,
     glimt,
-    brynje1,
+    brynje1: brynje1(),
     brynje2,
     brynje3,
     brynje4,
@@ -1577,11 +1679,23 @@ export const RUSTDELER = {
     leggskinne3,
     leggskinne4,
     leggskinne5,
-    hjelm1,
+    hjelm1: hjelm1(),
     hjelm2,
     hjelm3,
     hjelm4,
     hjelm5,
+    ...Object.fromEntries(
+        SYDDE.flatMap((k, i) => {
+            const n = i + 6;
+            return [
+                [`brynje${n}`, brynje1(k)],
+                [`hjelm${n}`, hjelm1(k)],
+                [`skulder${n}`, skulderSydd(k)],
+                [`armskinne${n}`, armSydd(k)],
+                [`leggskinne${n}`, leggSydd(k)],
+            ];
+        })
+    ),
 };
 /** Så mange trekanter får delen når den er langt unna. Alt en figur har på, skal holde seg under 700. */
 export const RUSTFLEST: Partial<Record<string, number>> = Object.fromEntries(

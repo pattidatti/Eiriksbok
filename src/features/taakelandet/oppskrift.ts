@@ -3,15 +3,17 @@
 import { HJELPES } from './regler/jobber';
 import { tilOppdrag } from './regler/oppdragsting';
 import { bysted } from './regler/byfolk';
-import { eid, neste, utstyrFra, type Utstyrsplass } from './regler/neste';
+import { harSaaGod, neste, nesteI, utstyrFra, type Utstyrsplass } from './regler/neste';
 import { MESTER, laeresAv } from './regler/prover';
-import { niva, paaOya, type Spiller } from './regler/spiller';
+import { medBue, niva, paaOya, type Spiller } from './regler/spiller';
 import {
     FERDIGHET,
     OPPSKRIFTER,
     SEKKENE,
     TING,
     UTSTYRNAVN,
+    erRustplass,
+    erSydd,
     xpTil,
     type Benk,
     type Oppskrift,
@@ -52,15 +54,21 @@ export const eies = (sp: Spiller, op: Oppskrift) => {
     const q = utstyrFra(op);
     return (
         !!q &&
-        (eid(sp, q[0]) >= q[1] || (q[0] === 'sekk' && sp.sekk.length >= SEKKENE[q[1]].plasser))
+        (harSaaGod(sp, q[0], q[1]) || (q[0] === 'sekk' && sp.sekk.length >= SEKKENE[q[1]].plasser))
     );
 };
 /** Kan eleven ikke lage dette ennå, samme hvor mye hen har i sekken? */
 export const laast = (sp: Spiller, op: Oppskrift) =>
     (niva(sp, op.ferdighet) < op.niva && !HJELPES.has(op.id)) || !!laeresAv(sp, op);
+/** Går du i sydd? Da er det den stigen du får se først. Den som slåss med bue, også. */
+const gaarSydd = (sp: Spiller, k: Utstyrsplass) =>
+    erRustplass(k) && (erSydd(sp.utstyr[k]) || medBue(sp));
 /** Oppskriften på noe bedre enn det beste du eier på en plass. */
 export const bedre = (sp: Spiller, k: Utstyrsplass) =>
-    neste({ ...sp.utstyr, [k]: k === 'sekk' ? sp.utstyr.sekk : eid(sp, k) }, k);
+    k === 'sekk' ? neste(sp.utstyr, k) : nesteI(sp, k, gaarSydd(sp, k));
+/** Den andre stigen til en rustningsdel: sydd for den som går i smidd, og omvendt. Bare for dem med bue. */
+export const andreVeien = (sp: Spiller, k: Utstyrsplass) =>
+    erRustplass(k) && sp.utstyr.bue > 0 ? nesteI(sp, k, !gaarSydd(sp, k)) : null;
 /** Hva eleven kan gjøre for å lære en oppskrift. «Krever Smi 16» sier ingenting om hvordan. */
 export const veien = (sp: Spiller, op: Oppskrift) => {
     const l = laeresAv(sp, op);
