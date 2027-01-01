@@ -15,6 +15,7 @@ import {
     hjelperen,
     kanLeveres,
     klart,
+    maaLeveres,
     nivakravet,
     provaHos,
     rekka,
@@ -90,7 +91,7 @@ const Prova = ({
         erNaa = p === naa,
         ferdig = klart(sp, p),
         f = framgang(sp, p),
-        klar = erNaa && kanLeveres(sp, p),
+        klar = erNaa && maaLeveres(p) && kanLeveres(sp, p),
         neste = erNaa && faar && !klar ? skrittet(sp, p) : null,
         bor = erNaa ? nivakravet(sp, p) : '',
         folges = folger(sp) === p;
@@ -242,7 +243,7 @@ export const Mestervindu = ({
           ? `Snakk med ${MESTER[hjelper].navn} først. Så kommer du til meg.`
           : venter
             ? `${venter}. Så har jeg noe til deg.`
-            : kanLeveres(sp, naa)
+            : maaLeveres(naa) && kanLeveres(sp, naa)
               ? sover
                   ? 'Legg det på benken, så er lønna di.'
                   : 'Har du det med deg? La meg få se!'

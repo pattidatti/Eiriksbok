@@ -21,6 +21,7 @@ import {
     kanLeveres,
     klart,
     laeresAv,
+    maaLeveres,
     mangler,
     merketHos,
     mine,
@@ -337,7 +338,7 @@ class Robot {
             this.dybde = 0;
             this.skritt(p);
         }
-        expect(merketHos(s, p.mester)).toBe('klar');
+        expect(merketHos(s, p.mester)).toBe(maaLeveres(p) ? 'klar' : null);
         fullfor(s, p);
         taLonn(s, p);
         this.rydd();
@@ -621,7 +622,9 @@ describe('prøvene hos mestrene', () => {
         s.gjort['sett:smed1'] = s.gjort['mott:smed'] = 1;
         expect(merketHos(s, 'smed')).toBeNull();
         s.utstyr.vaapen = 2;
-        expect(merketHos(s, 'smed')).toBe('klar');
+        // Sverdet er smidd. Den prøven er bestått på stedet, så ingen roper etter deg.
+        expect(kanLeveres(s, proven('smed1')!)).toBe(true);
+        expect(merketHos(s, 'smed')).toBeNull();
     });
     it('lar bare én mester rope om gangen den første dagen', () => {
         const s = fraOya(),

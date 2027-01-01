@@ -6,6 +6,7 @@ import {
     MESTER,
     kanLeveres,
     laeresAv,
+    maaLeveres,
     mangler,
     framgang,
     type Krav,
@@ -190,6 +191,9 @@ const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
 };
 /** Det neste du skal gjøre i en prøve. Er alt gjort, er det å gå tilbake til mesteren. */
 export const skrittet = (s: Spiller, p: Prove): Skritt => {
+    // Alt er gjort. Den er bestått så snart du får igjen pusten, og da trenger du ikke gå noe sted.
+    if (kanLeveres(s, p) && !maaLeveres(p))
+        return { ikon: p.ikon, tekst: p.tekst, har: 1, av: 1 };
     if (kanLeveres(s, p))
         return {
             ikon: p.ikon,

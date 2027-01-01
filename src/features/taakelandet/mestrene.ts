@@ -11,6 +11,7 @@ import {
     folg,
     fullfor,
     kanLeveres,
+    maaLeveres,
     merketHos,
     mine,
     moett,
@@ -22,6 +23,7 @@ import { RANGER, rangen } from './regler/rang';
 import { gjor, niva, paaOya } from './regler/spiller';
 import { OPPSKRIFTER, TING, type Oppskrift } from './regler/ting';
 import { erSent } from './scene/byliv';
+import { urolig } from './brukspill';
 import type { Spill } from './spill';
 
 const navnPaa = ({ ut }: Oppskrift) => ('ting' in ut ? TING[ut.ting].navn : '');
@@ -86,7 +88,21 @@ export class Mestrene {
         if (p) sp.gjort[`sett:${p.id}`] ??= 1;
         this.sjekk = 0;
     }
-    /** Du gir mesteren det hen ba om. Vinduet lukker seg, og lønna kommer flygende. */
+    /** Ingen slåss, ser på noe eller bygger akkurat nå. Da kan prøven være bestått med en gang. */
+    private get rolig() {
+        const { s } = this;
+        return (
+            !urolig(s) &&
+            !s.feiring.naa &&
+            !s.lager.naa &&
+            !s.tavle.s.vindu &&
+            !s.tavle.s.sted &&
+            !s.bygging.valgt &&
+            !s.kongesal.opptatt &&
+            s.nede <= 0
+        );
+    }
+    /** Prøven er bestått. Vinduet lukker seg, og lønna kommer flygende der du står. */
     lever(p: Prove) {
         const { s } = this,
             { sp } = s,
@@ -99,7 +115,7 @@ export class Mestrene {
         const alle = [p];
         for (let q = provaHos(sp, p.mester); q; q = provaHos(sp, p.mester)) {
             begynn(sp, p.mester);
-            if (q.krav.some((k) => k.lever)) break;
+            if (maaLeveres(q)) break;
             for (const [f] of q.lonn.xp) if (!for_.has(f)) for_.set(f, niva(sp, f));
             const mer = fullfor(sp, q);
             if (!mer) break;
@@ -115,8 +131,11 @@ export class Mestrene {
                 steder: alle.flatMap((q) => q.lonn.steder ?? []),
             },
             ny = rangen(sp),
-            sier = `${MESTER[p.mester].navn}: «${siste.takk}»`,
-            fra = this.hvor(p.mester) ?? s.jeg,
+            hos = this.hvor(p.mester),
+            naer = !!hos && Math.hypot(hos.x - s.jeg.x, hos.z - s.jeg.z) < 16,
+            // Er mesteren et annet sted, er det jobben som står der, og ikke noe hen sier.
+            sier = naer ? `${MESTER[p.mester].navn}: «${siste.takk}»` : siste.tekst,
+            fra = naer ? hos : { x: s.jeg.x, z: s.jeg.z },
             y = s.jeg.y + 1.5,
             etter = (om: number, gjor: () => void) => this.kommer.push({ om, gjor });
         s.feiring.start(
@@ -187,7 +206,10 @@ export class Mestrene {
         if (paaOya(s.sp)) return;
         // Når Leif har hjulpet deg, begynner prøven hos Embla av seg selv.
         for (const m of MESTRENE) begynn(s.sp, m);
-        const klare = mine(s.sp).filter((p) => kanLeveres(s.sp, p));
+        const alle = mine(s.sp).filter((p) => kanLeveres(s.sp, p)),
+            her = this.rolig && alle.find((p) => !maaLeveres(p));
+        if (her) this.lever(her);
+        const klare = alle.filter(maaLeveres);
         if (this.klare)
             for (const p of klare) {
                 if (this.klare.has(p.id)) continue;

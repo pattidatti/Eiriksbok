@@ -522,8 +522,8 @@ const RADER: Record<Mester, Rad[]> = {
             { mynter: 70, xp: [['slaas', 900]], ting: [['suppe', 2]] },
             { forst: ['sovet'] }],
         ['Kom deg til bålet i Dalgrotta', 'iskrystall',
-            ['Alt det vonde kommer fra Dalgrotta.', 'Finn bålet i rom seks, og kom tilbake.'],
-            'Du kom tilbake. Det gjør ikke alle.',
+            ['Alt det vonde kommer fra Dalgrotta.', 'Finn bålet i rom seks. Der er du trygg.'],
+            'Du kom helt ned til bålet. Det gjør ikke alle.',
             [paa('Kobberhjelm', 'hjelm', 2, 'benk:smie'), har('Rom', 'iskrystall', 'rom', 6, 'grotte')],
             { mynter: 90, xp: [['slaas', 2000]], ting: [['ild', 3], ['suppe', 2]] },
             { forst: ['prove:vaktsjef3'] }],
@@ -609,6 +609,8 @@ export const framgang = (s: Spiller, p: Prove) =>
 /** Alt er gjort. Nå kan du gå til mesteren. */
 export const kanLeveres = (s: Spiller, p: Prove) =>
     igang(s, p) && framgang(s, p).every((n, i) => n >= p.krav[i].n);
+/** Skal du gi fra deg noe, må mesteren ta imot det. Alle de andre er bestått der du gjorde jobben. */
+export const maaLeveres = (p: Prove) => p.krav.some((k) => k.lever);
 /** Det første kravet som ikke er oppfylt. Det er det pila viser. */
 export const mangler = (s: Spiller, p: Prove): Krav | null => {
     const f = framgang(s, p);
@@ -635,7 +637,7 @@ export const begynn = (s: Spiller, m: Mester) => {
 export const merketHos = (s: Spiller, m: Mester): 'ny' | 'klar' | null => {
     const p = provaHos(s, m);
     if (!p) return null;
-    if (kanLeveres(s, p)) return 'klar';
+    if (kanLeveres(s, p)) return maaLeveres(p) ? 'klar' : null;
     if (venterPaa(s, p) || s.gjort[`sett:${p.id}`]) return null;
     // Den første dagen roper bare én mester om gangen, ellers vet du ikke hvor du skal begynne.
     if (nykommer(s) && (s.gjort.prove ?? 0) < 3) {
