@@ -93,6 +93,7 @@ import {
     type Spiller,
     medBue,
     kampstil,
+    type Kampstil,
     naerVaapen,
     medVern,
 } from './regler/spiller';
@@ -119,7 +120,6 @@ import {
     KAMPXP,
     MAT,
     FERDIGHET,
-    KRUKKER,
     MAKSSEKK,
     OPPSKRIFTER,
     REDSKAP,
@@ -135,6 +135,7 @@ import {
     tomSekk,
     type Ferdighet,
     type Krukke,
+    type Benk,
     type Oppskrift,
     type Sekk,
     type Sekkvare,
@@ -148,6 +149,18 @@ import {
 } from './regler/ting';
 import { Blomsterspor } from './scene/blomsterspor';
 import { Isflak } from './scene/isflak';
+import { Takene } from './takene';
+import { Formler } from './formler';
+import {
+    STEINVERN,
+    krukka,
+    kanTrolle,
+    leggI,
+    linja,
+    rutevalg,
+    velgKrukke,
+    type Formel,
+} from './regler/trolldom';
 import { Smellring } from './scene/smell';
 import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
 import { lagEmner } from './scene/emner';
@@ -197,6 +210,7 @@ import { Brutroll } from './brutroll';
 import { Brutrollet } from './hendelser/brutrollet';
 import { Aasene } from './hendelser/aasene';
 import { Elva } from './hendelser/elva';
+import { Svartboka } from './hendelser/svartboka';
 import { Jon } from './hendelser/jon';
 import { Huset } from './hendelser/huset';
 import { Tomtebesok, Vakthjelp } from './hendelser/besok';
@@ -362,6 +376,7 @@ export class Spill {
     readonly skogen = new Skogen(this);
     readonly aasene = new Aasene(this);
     readonly elva = new Elva(this);
+    readonly svartboka = new Svartboka(this);
     readonly jon = new Jon(this);
     /** Huset til Rusk som forsvant, og enden på tråden nede i Rothulen. */
     readonly huset = new Huset(this);
@@ -369,6 +384,7 @@ export class Spill {
     /** Basene med egen historie, etter navnet i `bok.id`. */
     readonly historier: Record<string, Fortelling<string>> = {
         aas: this.aasene as unknown as Fortelling<string>,
+        svart: this.svartboka as unknown as Fortelling<string>,
         elv: this.elva as unknown as Fortelling<string>,
         hus: this.huset as unknown as Fortelling<string>,
     };
@@ -457,7 +473,7 @@ export class Spill {
     private haugM: Mange;
     private bruk: Bruk = null;
     private ildtid = 0;
-    private siktpunkt = { x: 0, z: 0 };
+    siktpunkt = { x: 0, z: 0 };
     private sted = -1;
     private stedsjekk = 0;
     private lagres = 0;
@@ -1414,17 +1430,20 @@ export class Spill {
         // Tasten som åpnet vinduet, lukker det også.
         const stedet = this.tavle.s.vinduer.find((q) => gruppen(q) === 'sted');
         if (t === 'bruk' && stedet) return this.lukk(stedet);
-        if (t === 'sekk' || t === 'deg' || t === 'kart' || t === 'logg') {
+        if (t === 'sekk' || t === 'deg' || t === 'kart' || t === 'logg' || t === 'svartbok') {
             const oppe = this.tavle.s.vinduer.find((q) => gruppen(q) === t);
-            if (harFaatt(this.sp, t === 'deg' || t === 'logg' ? 'sekk' : t))
+            if (
+                t === 'svartbok' ? kanTrolle(this.sp) : harFaatt(this.sp, t === 'kart' ? t : 'sekk')
+            )
                 if (oppe) this.lukk(oppe);
                 else this.vindu(t);
             return;
         }
+        if (this.rutemeny(t)) return;
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'chat') return this.nett?.prat.aapne();
         if (t === 'folge') return this.nett?.folgeKnapp();
-        if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
+        if (this.tavle.s.rop && t.startsWith('rute')) return this.ropUt(+t.slice(4) - 1);
         if (this.nede > 0) {
             // Du fektet kanskje med knappene da du falt. Da skal ikke teksten forsvinne med en gang.
             if (t === 'bruk' && this.jeg.ned >= 1) this.vaaknOpp();
@@ -1445,12 +1464,43 @@ export class Spill {
         else if (t === 'vri' && this.bygging.valgt) this.bygging.vri();
         // R er vern når du ikke bygger.
         else if (t === 'vri' || t === 'vern') this.motvern.start();
-        else if (t === 'evne') this.aktive.start();
+        else if (t === 'evne') this.aktive.start(0);
+        else if (t.startsWith('rute')) this.rute(+t.slice(4));
         else if (t === 'hoyreklikk') {
             if (this.bruk) this.bruk.gjor();
             else if (this.harMaal()) this.sla();
         } else if (t === 'angre') this.bygging.angre();
-        else if (t.startsWith('kast')) this.kast(KRUKKER[+t.slice(4) - 1]);
+    }
+    /** Rutene på linja, som tallene på tastaturet: våpenets evner, krukka, og det du har lagt i de frie. */
+    private rute(n: number) {
+        if (n <= 3) this.aktive.start(n - 1);
+        else if (n === 4) {
+            const k = krukka(this.sp);
+            if (k) this.kast(k);
+            else this.effekter.settSikte(null);
+        } else {
+            const f = linja(this.sp)[n - 5];
+            if (f) this.formler.bruk(f);
+            else if (kanTrolle(this.sp)) this.tavle.sett({ rutemeny: n });
+        }
+    }
+    /** Er menyen over en rute oppe, velger tallene i den. Alt annet lukker den. */
+    private rutemeny(t: Trykk) {
+        const m = this.tavle.s.rutemeny;
+        if (m === null) return false;
+        this.tavle.sett({ rutemeny: null });
+        if (t === 'lukk') return true;
+        if (!t.startsWith('rute')) return false;
+        const valg = rutevalg(this.sp, m)[+t.slice(4) - 1];
+        if (valg) this.velgRute(m, valg);
+        return true;
+    }
+    velgRute(m: 'krukke' | number, valg: Krukke | Formel | 'tom') {
+        if (m === 'krukke') velgKrukke(this.sp, valg as Krukke);
+        else leggI(this.sp, m - 5, valg === 'tom' ? null : (valg as Formel));
+        this.tavle.sett({ rutemeny: null });
+        lyd('klikk', 0.6);
+        this.tavle.endret();
     }
     ropUt(n: number) {
         this.tavle.sett({ rop: false });
@@ -1469,7 +1519,11 @@ export class Spill {
             this.tall.vis(`+${Math.round(n)} XP`, ved?.x ?? j.x, y, ved?.z ?? j.z, 'xpt', 1, 1.6);
         // Et nytt kampnivå feirer `nivaafest` for seg, uansett hvor XP-en kom fra.
         // Nærkamp og Bue går ofte opp sammen med kampnivået. Store vinduet kommer bare når nivået gir noe nytt.
-        if (nytt && (f === 'naerkamp' || f === 'bue') && !evnerPaa(f, nytt).length)
+        if (
+            nytt &&
+            (f === 'naerkamp' || f === 'bue' || f === 'trolldom') &&
+            !evnerPaa(f, nytt).length
+        )
             this.tavle.si(`${FERDIGHET[f]} er nå nivå ${nytt}. Du treffer hardere.`, 'god');
         else if (nytt && f !== 'slaas') {
             // På øya lærer du én ting om gangen. Der holder det med gnistene.
@@ -1937,8 +1991,8 @@ export class Spill {
         return ut;
     }
     /** Husker hvordan du slo hver av dem, så trening og piler havner riktig når den faller. */
-    private truffet = new Map<number, { stil: 'naerkamp' | 'bue'; piler: number }>();
-    merk(k: Kryp, stil: 'naerkamp' | 'bue') {
+    private truffet = new Map<number, { stil: Kampstil; piler: number }>();
+    merk(k: Kryp, stil: Kampstil) {
         const t = this.truffet.get(k.id) ?? { stil, piler: 0 };
         t.stil = stil;
         if (stil === 'bue') t.piler++;
@@ -2102,6 +2156,8 @@ export class Spill {
     }
     readonly motvern = new Motvern(this);
     readonly aktive = new Aktive(this);
+    readonly takene = new Takene(this);
+    readonly formler = new Formler(this);
     private tingliv = new Map<string, number>();
     /** Bruk-knappen plukker opp det som ligger ved føttene dine. */
     plukk(t: Ting) {
@@ -2612,8 +2668,9 @@ export class Spill {
                 fraElev ? 1 : niva(this.sp, 'slaas')
             ),
             // Har du falt mye i det siste, slår de litt svakere. Ryggen i Haugen er lik for alle.
-            mild = fraElev || this.haug.her ? 1 : mildere(this.sp),
-            s = Math.max(1, Math.round(n * slipper(vern) * som * mild));
+            mild = fraElev || this.haug.her ? 1 : mildere(this.sp);
+        let s = Math.max(1, Math.round(n * slipper(vern) * som * mild));
+        if (this.formler.stein) s = Math.max(1, Math.round(s * STEINVERN));
         this.sp.liv -= s;
         for (const k of KLAERNE) this.sliter(k);
         this.usaarbar = 0.55;
@@ -2830,6 +2887,7 @@ export class Spill {
             hjem = paaOya_
                 ? { ...this.oya.vaaknested, r: Math.PI, y: undefined, hvor: 'ved bålet på øya' }
                 : (this.aasene.vaaknested ??
+                  this.svartboka.vaaknested ??
                   this.elva.vaaknested ??
                   this.huset.vaaknested ??
                   this.samfunn.vaknested(this.jeg.x, this.jeg.z));
@@ -2882,7 +2940,7 @@ export class Spill {
     }
     /* ---------- krukker ---------- */
     /** Der krukka lander: der musa peker, ellers på nærmeste monster foran deg. */
-    private finnSikte() {
+    finnSikte() {
         const j = this.jeg,
             p = this.siktpunkt,
             m = this.styring.peker;
@@ -3544,6 +3602,7 @@ export class Spill {
             else j.ned = Math.max(0, j.ned - dt * 0.8);
             this.kropp.steg(dt);
             this.aktive.steg();
+            this.formler.steg(dt);
             this.gaaMotAapning();
         }
         this.stoffer.steg(dt);
@@ -3569,6 +3628,8 @@ export class Spill {
         this.smellring.steg(dt);
         this.blomsterspor.tegn(dt);
         this.isflak.tegn(dt);
+        this.takene.tegn();
+        this.formler.tegn();
         this.funn.steg(dt);
         this.munner.steg(dt);
         // På øya skjer bare det som hører til der.
@@ -3815,8 +3876,8 @@ export class Spill {
     private sikte() {
         const n = this.styring.sikter;
         if (!n || this.nede > 0 || this.tavle.s.rop) return this.effekter.settSikte(null);
-        const k = KRUKKER[n - 1];
-        if (!antall(this.sp.sekk, k)) return this.effekter.settSikte(null);
+        const k = krukka(this.sp);
+        if (!k) return this.effekter.settSikte(null);
         this.finnSikte();
         const { x, z } = this.siktpunkt,
             j = this.jeg;
@@ -4119,7 +4180,9 @@ export class Spill {
                     ovn: 'Bruk ovnen',
                     smie: 'Bruk smia',
                     gryte: 'Bruk gryta',
-                }[s.benk],
+                    runestein: 'Riss runer',
+                    toppstein: 'Riss runer',
+                }[s.benk as Benk],
                 merke = !t && this.mestrene.iByen && this.mestrene.vedBenken(s.benk);
             this.medMester = false;
             if (merke) return { tekst: merke, gjor: () => this.vindu(s.benk) };

@@ -2,6 +2,7 @@
 
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import { BOKNIVA, SVARTBOKA } from './trollfolk';
 import type { Laas } from './bytte';
 import { HUSBOKA, HUSNIVA } from './husfolk';
 import type { Teig } from './teig';
@@ -62,6 +63,8 @@ export type Spiller = {
     /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
     hauger?: Haug[];
     /** Det du har låst i et bytte, og hvor mange ganger låsen er lukket og åpnet. Se bytte.ts. */
+    /** Formlene i de frie rutene på linja. Se trolldom.ts. */
+    linje?: (string | null)[];
     bytte?: Laas;
     byttenr?: number;
     x: number;
@@ -150,6 +153,7 @@ export type Sted =
     /** Historiene i Åsene og ved Elva. */
     | 'aas'
     | 'elv'
+    | 'svart'
     | 'hus'
     /** En av basene, med nummeret i `STED`. */
     | `sted:${number}`;
@@ -238,6 +242,7 @@ export const MAAL: Maal[] = [
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     // Resten av landet.
     til('skogkanten', 'Dra til Skogkanten', 'silke', 'her:3', 1, 'sted:3', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
+    til('svartboka', 'Noen roper nord for Elva', 'tegn:svartbok', 'svart:boka', SVARTBOKA.oppdrag.boka.skritt.length, 'svart', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
     til('huset', 'Se hvordan det går på Skogkanten', 'snelle', 'hus:hus', HUSBOKA.oppdrag.hus.skritt.length, 'hus', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
     til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
     til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
@@ -255,6 +260,7 @@ export const MAALNIVA: Record<string, number> = {
     rom: 3,
     kjempe: 9,
     skogkanten: 9,
+    svartboka: BOKNIVA,
     huset: HUSNIVA,
     lysene: 45,
 };
@@ -302,6 +308,8 @@ export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
     // Før fantes bare sverdet, så alt du har slåss, var nærkamp. Buen begynner alle på bunnen med.
     s.xp.naerkamp ??= s.xp.slaas;
     s.xp.bue ??= 0;
+    // Trolldom kom enda senere.
+    s.xp.trolldom ??= 0;
 };
 /** Har du noe å slåss med på nært hold? */
 export const naerVaapen = (u: Utstyr) => u.tohand || u.vaapen;
@@ -317,6 +325,7 @@ export const medVern = (s: Pick<Spiller, 'utstyr' | 'gjort' | 'slit'>) => {
 export const medBue = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
     s.utstyr.bue > 0 && (!naerVaapen(s.utstyr) || !!s.gjort.buestil);
 /** Ferdigheten som gir skaden for det du har i hånda. */
+export type Kampstil = 'naerkamp' | 'bue' | 'trolldom';
 export const kampstil = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
     medBue(s) ? ('bue' as const) : ('naerkamp' as const);
 /** Gjør en gammel lagring klar for det som er nytt. */

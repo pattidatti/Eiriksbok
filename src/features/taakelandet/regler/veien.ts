@@ -39,6 +39,8 @@ export const VED: Record<Benk, string> = {
     ovn: 'Bruk ovnen',
     smie: 'Bruk smia',
     gryte: 'Bruk gryta',
+    runestein: 'Riss den ved en runestein',
+    toppstein: 'Riss den ved en runestein på en topp',
 };
 /** Hvor du finner det som ikke kan lages. */
 const KILDE: Partial<Record<Tingen, [tekst: string, sted: Provested]>> = {
@@ -76,6 +78,7 @@ const OV: Record<Ferdighet, [tekst: string, lag: Tingen | null, sted?: Provested
     naerkamp: ['slåss med sverdet', null, 'monster'],
     bue: ['skyte monstre med buen', null, 'monster'],
     klatre: ['klatre mer', null],
+    trolldom: ['bruk formlene dine på monstre', null, 'monster'],
 };
 const eier = (s: Spiller, t: Tingen) => antall(s.sekk, t) + antall(s.bank, t);
 const oppskriftPaa = (s: Spiller, t: Tingen) => {

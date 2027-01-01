@@ -10,7 +10,7 @@ import {
     type Bukkeslag,
 } from './bukk';
 import { DRONN, TVIST } from './haug';
-import { EVNESLAG, evneslag } from './aktiv';
+import { evneslag, type Evneslag } from './aktiv';
 import { VAKLER, VAKLER_STOR, VERNDYTT } from './motvern';
 import { klem, vinkel, type Tilfeldig } from './tall';
 import { naerLinje, type Stoffer } from './stoffer';
@@ -886,17 +886,20 @@ export const skad = (
     fraX: number,
     fraZ: number,
     dytt: number,
-    hendt: Treff[]
+    hendt: Treff[],
+    /** Navnet på evnen eller formelen som traff. */
+    navn?: Evneslag
 ) => {
     if (k.t === 'dod') return 0;
     // Slaget traff skjoldet til eleven. Da vakler den, og blir ikke dyttet så langt.
     const vern = Math.abs(dytt - VERNDYTT) < 0.01,
-        evne = evneslag(dytt),
+        evne = evneslag(navn),
+        forbi = !!evne && dytt >= TUNGT,
         // De aktive evnene går forbi skjold, så skaden regnes før dyttet byttes ut.
         s = virkning(k, skade, fraX, fraZ, dytt);
     if (vern) dytt = 2;
-    if (evne) dytt = bukken(k) ? 6 : 2;
-    const dekket = !vern && !evne && dekker(k, dytt, fraX, fraZ),
+    if (evne) dytt = bukken(k) ? Math.max(6, evne.flytt ?? 0) : (evne.flytt ?? dytt);
+    const dekket = !vern && !forbi && dekker(k, dytt, fraX, fraZ),
         blaaste = blaaser(k);
     if (bukken(k)) return skadBukk(k, s, fraX, fraZ, dytt, hendt);
     if (dekket) hendt.push({ slag: 'blokk', fra: k });
@@ -938,14 +941,16 @@ export const skad = (
         k.t = 'pust';
         k.tid = sjefen(k) || tung > 2 ? VAKLER_STOR : VAKLER;
         k.slag = 0;
-    } else if (evne && !k.konge && !k.tvist && !k.haug && !sjefen(k) && k.dyr !== 'kjempe') {
+    } else if (evne?.t && !k.konge && !k.tvist && !k.haug && !sjefen(k) && k.dyr !== 'kjempe') {
         // Sjefene lar seg ikke stoppe. De store kommer seg fortere.
-        if (evne === EVNESLAG.stormlop) hendt.push({ slag: 'svimmel', fra: k });
+        if (evne.svimmel) hendt.push({ slag: 'svimmel', fra: k });
         k.t = evne.t;
-        k.tid = k.lammet = evne.tid * (tung > 2 ? 0.5 : 1);
+        k.tid = k.lammet = (evne.tid ?? 0) * (tung > 2 ? 0.5 : 1);
         k.sover = false;
         k.sint = 8;
-        k.slag = k.vx = k.vz = 0;
+        k.slag = 0;
+        // De som skal bli stående, stopper. De som blåses bort, flyr.
+        if (evne.flytt) k.vx = k.vz = 0;
     } else if (k.tvist && Math.abs(dytt - DRONN) < 0.01) {
         // Trommehinna drønner, og han ruller over på ryggen.
         if (k.t !== 'nede') hendt.push({ slag: 'svimmel', fra: k });

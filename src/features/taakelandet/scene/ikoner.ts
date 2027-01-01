@@ -17,6 +17,7 @@ import { tingmodell } from './tingdeler';
 import { Stas, type Stasdel } from './stas';
 import { stasform } from './stasdeler';
 import { modellen } from './steder';
+import { FORMELBILDER } from '../drakt/formelbilde';
 import { tegnmodeller } from './tegnikoner';
 import { modellnavn } from './teiger';
 
@@ -58,7 +59,7 @@ const utstyrsdeler = (slag: Utstyrsplass, n: number): [Stasdel, T.Matrix4][] => 
     return en(slag + n);
 };
 const KJOLE = new T.Color('#c8503a');
-const ut: Ikoner = {};
+const ut: Ikoner = { ...FORMELBILDER };
 let ferdige: Promise<void> | null = null;
 /**
  * Tegner noen få om gangen, for de er mange, og spillet er alt i gang. `vis` får bildene i to

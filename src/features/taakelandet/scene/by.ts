@@ -1,5 +1,6 @@
 // Byen i midten, og landsbyene ute ved stedene.
 
+import type { Benk } from '../regler/ting';
 import type { Mester } from '../regler/prover';
 import * as T from 'three';
 import { bysted, type Bystedid } from '../regler/byfolk';
@@ -26,7 +27,7 @@ import { syn, synes } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
 import { VAKTPLASS, halmmann, vaapenstativ } from './vaktplass';
 
-export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
+export type { Benk };
 export type Sone =
     | {
           slag: 'benk';

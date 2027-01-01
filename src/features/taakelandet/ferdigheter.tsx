@@ -22,6 +22,7 @@ import {
     type Ferdighet,
     type Tingen,
 } from './regler/ting';
+import { kanTrolle } from './regler/trolldom';
 import { kilden } from './regler/veien';
 import type { Spill } from './spill';
 import { medTastatur } from './tastatur';
@@ -334,7 +335,7 @@ export const Ferdigheter = ({
                 </div>
             ) : (
                 <ul className="taake-plater">
-                    {FERDIGHETER.map((f) => {
+                    {FERDIGHETER.filter((f) => f !== 'trolldom' || kanTrolle(s.sp)).map((f) => {
                         const nf = niva(sp, f),
                             neste = belonninger(f).find((q) => q.niva > nf);
                         return (

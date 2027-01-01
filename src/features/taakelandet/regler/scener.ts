@@ -67,6 +67,12 @@ export const ELVBRYGGE = strid('elvbrygge', 8),
     ELVTROLL = strid('elvtroll', 9),
     ELVBAAT = strid('elvbaat', 9),
     ANDERS: Kort = { ...strid('anders', 10), sjef: true };
+/** Kampene om Svartboka. Se trollfolk.ts. */
+export const BOKBAAL = strid('bokbaal', 12),
+    BOKGRAV = strid('bokgrav', 12),
+    BOKHAAND = strid('bokhaand', 13),
+    BOKRING = strid('bokring', 13),
+    BOKSKRIVER: Kort = { ...strid('bokskriver', 13), sjef: true };
 /** Kampene om huset til Rusk. Se husfolk.ts. */
 export const HUSPORT = strid('husport', 16),
     HUSHULL = strid('hushull', 16),
@@ -92,6 +98,11 @@ export const EGNE_KORT = [
     ELVTROLL,
     ELVBAAT,
     ANDERS,
+    BOKBAAL,
+    BOKGRAV,
+    BOKHAAND,
+    BOKRING,
+    BOKSKRIVER,
     HUSPORT,
     HUSHULL,
     HUSSTI,

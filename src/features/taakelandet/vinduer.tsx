@@ -5,6 +5,7 @@ import { Annenvindu } from './annen';
 import { Byttevindu } from './byttevindu';
 import { useSpill, useVelg } from './brukspill';
 import { Utstyrsbilde } from './drakt/meg';
+import { Svartbok, Veihopp } from './svartbok';
 import { Tegn } from './drakt/tegn';
 import { useMesterfaner } from './mesterfaner';
 import { Mestervindu } from './mestervindu';
@@ -62,11 +63,12 @@ const Bank = ({ s, ikon }: Felles) => {
                                         p &&
                                         TING[p.t].slag !== 'krukke' &&
                                         TING[p.t].slag !== 'mat' &&
+                                        TING[p.t].slag !== 'rune' &&
                                         s.flyttPlass(sp.sekk, sp.bank, i)
                                 )
                             }
                         >
-                            Legg inn alt utenom krukker og mat
+                            Legg inn alt utenom krukker, mat og runer
                         </button>
                     </div>
                 )}
@@ -327,7 +329,13 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
         case 'ovn':
         case 'smie':
         case 'gryte':
+        case 'runestein':
+        case 'toppstein':
             return <Benkvindu {...f} benk={v} key={v} />;
+        case 'svartbok':
+            return <Svartbok {...f} />;
+        case 'veihopp':
+            return <Veihopp {...f} />;
         case 'krukkebok':
             return <Degvindu {...f} start="krukkebok" key="bok" />;
         case 'bank':

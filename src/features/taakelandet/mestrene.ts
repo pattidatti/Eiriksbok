@@ -35,6 +35,9 @@ export const VED_BENKEN = {
     gryte: 'kokk',
     marked: 'marked',
 } as const satisfies Record<string, Mester>;
+/** Ved runesteinene står det ingen. */
+export const hosBenken = (b: string): Mester | undefined =>
+    (VED_BENKEN as Record<string, Mester>)[b];
 
 export class Mestrene {
     private s: Spill;
@@ -68,10 +71,11 @@ export class Mestrene {
         return this.sover(m) ? `Les lappen fra ${navn}` : `Snakk med ${navn}`;
     }
     /** Det samme ved en benk. Tomt når det bare er benken som gjelder. */
-    vedBenken(b: keyof typeof VED_BENKEN) {
+    vedBenken(b: string) {
+        if (!hosBenken(b)) return '';
         const sted = gjoremaal(this.s)[0]?.sted;
         // Er det nettopp denne benken pila viser vei til, er det den du vil bruke.
-        return sted === `benk:${b}` || sted === b ? '' : this.tilbud(VED_BENKEN[b]);
+        return sted === `benk:${b}` || sted === b ? '' : this.tilbud(hosBenken(b)!);
     }
     /** Du snakker med mesteren. Fra nå av er dere kjente, og det du gjør, teller. */
     moet(m: Mester) {

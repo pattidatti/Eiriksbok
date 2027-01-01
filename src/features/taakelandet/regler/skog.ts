@@ -2,6 +2,7 @@
 // Alt her regnes ut likt for alle.
 
 import { LEIR, STORVARDEN, TROLLPLASS, VOGNA } from './aasfolk';
+import { BRENNBAALET, GRAVHAUGEN, HYTTA, STEINRINGEN } from './trollfolk';
 import { BAATEN, LEIR as ELVLEIR, PLASSEN, SIVET, ULVEKRUKKA, VRAKET } from './elvfolk';
 import { BASERADIUS } from './baser';
 import { NYBY, nybyOpptatt } from './nyby';
@@ -74,6 +75,10 @@ const RYDDET: [{ x: number; z: number }, number][] = [
     [SIVET, 12],
     [BAATEN, 13],
     [VRAKET, 15],
+    [HYTTA, 15],
+    [BRENNBAALET, 15],
+    [GRAVHAUGEN, 14],
+    [STEINRINGEN, 19],
 ];
 const ryddet = (x: number, z: number) =>
     RYDDET.reduce((t, [p, r]) => Math.min(t, jevn(Math.hypot(p.x - x, p.z - z), r, r + 6)), 1);

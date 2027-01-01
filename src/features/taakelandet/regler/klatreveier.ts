@@ -4,6 +4,7 @@
 
 import { veiVed, bakke } from './kart';
 import type { Tingen } from './ting';
+import { STEINHAANDA } from './trollfolk';
 
 /**
  * `kropp` er selve trollet, glatt hele veien. `trinn` er en stein å hoppe til, og du får tak i kanten av den.
@@ -137,6 +138,21 @@ export const KLATREVEIER: Klatrevei[] = [
         ],
         ned: [11, -6],
         slag: 'kiste', ting: [['edelstein', 2], ['barre', 2]], kobber: 60, daglig: false, xp: 180, knapp: 'Åpne kista',
+    },
+    {
+        // Den andre hånda til det samme trollet, med seks fingre. Sidene fra Svartboka blåser opp hit (trollfolk.ts).
+        id: 'kv4', x: STEINHAANDA.x, z: STEINHAANDA.z, h: 13.6, rad: 7.6, form: 'haand',
+        kropp: [d('kropp', 0, -0.4, 3.5, -1, 2)],
+        rute: [
+            d('tak', -2.8, 3.6, 1.35, -1, 3.4),
+            d('trinn', 2.8, 3.6, 1.35, -1, 5.4, { fot: [1.4, 1.8] }),
+            d('trinn', 5, 0, 1.35, -1, 7.5, { fot: [2.5, 0] }),
+            d('trinn', 3, -4, 1.4, -1, 9.6, { fot: [1.5, -2] }),
+            d('trinn', -1.6, -5, 1.4, -1, 11.6, { fot: [-0.8, -2.4] }),
+            d('trinn', -5, -1.9, 1.8, -1, 13.6, { fot: [-2.5, -0.9] }),
+        ],
+        ned: [-5.4, -6.6],
+        slag: 'urter', ting: [['urt', 6]], kobber: 0, daglig: true, xp: 60, knapp: 'Plukk urtene',
     },
 ];
 

@@ -936,6 +936,81 @@ const toppen = (a: Ark, i: number) => {
         2 * s + 0.4
     );
 };
+/** Ringen av steiner. De reiser seg én for én, får tegn risset i seg, og så tennes stjernene over dem. */
+const steinringen = (a: Ark, i: number) => {
+    const { c, l, form } = a,
+        nr = [4, 1, 7, 2, 6, 0, 8, 3, 5][(i - 1) % 9],
+        v = Math.PI * (1.06 + (nr / 8) * 0.88),
+        x = 120 + Math.cos(v) * 96,
+        y = 138 + Math.sin(v) * 34,
+        h = 30 + 14 * Math.sin((nr / 8) * Math.PI) + (nr % 3) * 3,
+        b = 8;
+    if (i === 1)
+        l(
+            [
+                [6, 142],
+                [120, 146],
+                [234, 142],
+            ],
+            1.6
+        );
+    if (i <= 9)
+        return form(
+            [
+                [x - b, y],
+                [x - b + 1, y - h + 4],
+                [x - 1, y - h - 2],
+                [x + b - 1, y - h + 3],
+                [x + b, y],
+            ],
+            c.bunn
+        );
+    if (i <= 18) {
+        const m = y - h * 0.5;
+        l(
+            [
+                [x, m - 9],
+                [x, m + 9],
+            ],
+            1.8,
+            c.is
+        );
+        l(
+            [
+                [x - 4, m - 7 + (nr % 3) * 3],
+                [x, m - 2],
+                [x + 4, m - 8 + (nr % 2) * 6],
+            ],
+            1.6,
+            c.is
+        );
+        return;
+    }
+    const sx = 26 + nr * 23.5,
+        sy = 24 + Math.abs(nr - 4) * 6 + (nr % 2) * 9;
+    for (const [dx, dy] of [
+        [5.5, 0],
+        [0, 6.5],
+        [3, 3],
+        [-3, 3],
+    ])
+        l(
+            [
+                [sx - dx, sy - dy],
+                [sx + dx, sy + dy],
+            ],
+            1.5,
+            c.gull
+        );
+    if (nr)
+        l(
+            [
+                [sx - 7, sy],
+                [sx - 17, sy + 4],
+            ],
+            0.7
+        );
+};
 const TEGNING: Record<Ferdighet, [antall: number, tegn: (a: Ark, i: number) => void]> = {
     hogge: [26, skogen],
     grave: [31, fjellet],
@@ -950,6 +1025,7 @@ const TEGNING: Record<Ferdighet, [antall: number, tegn: (a: Ark, i: number) => v
     naerkamp: [RINGER, lindormen],
     bue: [RINGER, lindormen],
     klatre: [28, toppen],
+    trolldom: [27, steinringen],
 };
 const FRO = Object.keys(TEGNING);
 /** Tegner det som er nytt på akkurat dette nivået. */

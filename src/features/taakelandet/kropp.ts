@@ -190,6 +190,10 @@ export class Kropp {
     /** Har du brukt vindkastet siden du sist sto på bakken? */
     /** Så mange vindkast du har brukt i dette svevet. */
     private blaast = 0;
+    /** Spranget er over, og du er på vei ned igjen. */
+    get synker() {
+        return this.vy < 1.5;
+    }
     /** Du er på vei rett ned med et stupslag. */
     stuper = false;
     stup() {
@@ -435,7 +439,7 @@ export class Kropp {
         j.kvetsj = klem(fart / 60, 0.06, 0.3);
         if (this.stuper) {
             this.stuper = false;
-            s.smell(klem(fall, 1, 14));
+            if (!s.aktive.landet(fall)) s.smell(klem(fall, 1, 14));
             this.fallFra = y;
             return;
         }
@@ -789,11 +793,17 @@ export class Kropp {
             j = s.jeg,
             q = this.spaken(),
             niv = niva(s.sp, 'klatre'),
-            sprang = this.takk > 0;
+            sprang = this.takk > 0,
+            // Et tau fra buen, eller tak som er tryllet fram.
+            tak = s.takene.ved(j.x, j.z);
         this.takk -= dt;
-        const fart = (2.5 + niv * 0.022) * (kan(s.sp, 'fjellgeit') ? 1.7 : 1) * (sprang ? 3.4 : 1),
+        const fart =
+                (2.5 + niv * 0.022) *
+                (kan(s.sp, 'fjellgeit') ? 1.7 : 1) *
+                (sprang ? 3.4 : 1) *
+                (tak === 'tau' ? 2.3 : tak ? 1.5 : 1),
             opp = sprang ? 1 : q.opp;
-        if (!sprang)
+        if (!sprang && !tak)
             this.bruk(
                 (q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * (kan(s.sp, 'godtgrep') ? 0.7 : 1) * dt
             );

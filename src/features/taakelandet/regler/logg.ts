@@ -8,6 +8,7 @@ import * as fest from './bryllup';
 import { GARDER, erFri } from './gardene';
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import { SVARTBOKA } from './trollfolk';
 import { HUSBOKA } from './husfolk';
 import { iGang, siste, trinnet as skrittI, type Bok } from './fortelling';
 import * as skog from './skogfolk';
@@ -88,8 +89,19 @@ export const SKOGEN = 5;
 export const BASER = 6;
 /** Tallet i `gjort['folger:stor']` når pila heller skal vise vei til noe annet enn et stort oppdrag. */
 export const ANNET = 9;
-/** Plassen i lista er lagret hos eleven, så nye legges til sist. Nummer ni er `ANNET`. */
-export const STOREMAAL = ['krims', 'haug', 'bryllup', 'brutroll', 'skogen', 'aas', 'elv', 'hus'];
+/** Plassen i lista er lagret hos eleven, så nye legges til sist. Nummer ni er `ANNET`, så den står tom. */
+export const STOREMAAL = [
+    'krims',
+    'haug',
+    'bryllup',
+    'brutroll',
+    'skogen',
+    'aas',
+    'elv',
+    'hus',
+    '-',
+    'svart',
+];
 /** Hvilket stort oppdrag et mål hører til, som tallet i `folger:stor`, eller null. */
 export const stortFra = (maalId: string) => {
     const i = STOREMAAL.indexOf(maalId.split(':')[0]);
@@ -130,6 +142,7 @@ const NAVN: Record<string, string> = {
     jon: 'Jon',
     jorunn: 'Jorunn',
     halvard: 'Halvard',
+    haldis: 'Haldis',
 };
 const sagt = (l: [string, string, ...unknown[]][]): [string, string][] =>
     l.map(([hvem, tekst]) => [NAVN[hvem] ?? hvem, tekst]);
@@ -643,6 +656,7 @@ export const loggen = (s: Spiller): Side[] => [
     ...storsidene(s),
     ...basesidene(s, AASBOKA),
     ...basesidene(s, ELVBOKA),
+    ...basesidene(s, SVARTBOKA),
     ...basesidene(s, HUSBOKA),
     ...skogsidene(s),
     ...mestrene(s),

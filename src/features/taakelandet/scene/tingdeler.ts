@@ -367,7 +367,63 @@ const tunge = (b: Bygg, x: number, y: number, z: number, r: number, h: number, f
         8
     );
 
+/** En rune: ei lita helle med et tegn risset i, og noe som viser hva den er laget av. */
+const runen = (stein: string, lys: string, strek: [number, number, number, number][]) => {
+    const b = ny().fas(0.06);
+    b.boks(0.62, 0.9, 0.2, stein, 0, 0.5, 0, -0.18, 0, 0.04);
+    b.fas(0.03).boks(0.5, 0.18, 0.18, stein, -0.02, 0.98, -0.09, -0.18, 0, 0.16);
+    // Strekene ligger like utenpå hella, og lyser.
+    for (const [x, y, l, r] of strek)
+        b.fas(0).boks(0.07, l, 0.05, `*${lys}`, x, 0.5 + y, 0.1 - y * 0.18, -0.18, 0, r);
+    return b;
+};
 const TINGMODELL: Record<Tingen, () => Bygg> = {
+    leirrune: () =>
+        runen('#b0684a', '#9fe6ff', [
+            [0, 0, 0.62, 0],
+            [0.1, 0.16, 0.28, 0.8],
+            [-0.1, 0.16, 0.28, -0.8],
+        ]),
+    skinnrune: () => {
+        const b = runen('#c77a3a', '#ffd860', [
+            [-0.1, 0, 0.6, 0],
+            [0.04, 0.14, 0.3, -0.9],
+            [0.04, -0.06, 0.3, -0.9],
+        ]);
+        // Ei reim av skinn surret rundt.
+        b.fas(0.02).boks(0.68, 0.1, 0.27, '#6a4428', 0, 0.22, 0.05, -0.18, 0, 0.08);
+        b.boks(0.68, 0.08, 0.27, '#7a5232', 0, 0.84, -0.06, -0.18, 0, -0.05);
+        return b;
+    },
+    silkerune: () => {
+        const b = runen('#e8e0f0', '#c58bff', [
+            [-0.12, 0, 0.6, 0],
+            [0.12, 0, 0.6, 0],
+            [0, 0.02, 0.36, 0.9],
+        ]);
+        for (const [y, r] of [
+            [0.18, 0.1],
+            [0.25, -0.06],
+            [0.88, 0.05],
+        ])
+            b.fas(0.01).boks(0.67, 0.035, 0.25, '#f6d9ff', 0, y, 0.02, -0.18, 0, r);
+        return b;
+    },
+    jernrune: () => {
+        const b = runen('#59626e', '#fff2a0', [
+            [0.06, 0.16, 0.34, -0.5],
+            [0, 0, 0.26, 1.1],
+            [-0.06, -0.16, 0.34, -0.5],
+        ]);
+        for (const [x, y] of [
+            [-0.24, 0.16],
+            [0.24, 0.16],
+            [-0.24, 0.84],
+            [0.24, 0.84],
+        ])
+            b.kule(0.05, '#a8b4c0', x, y, 0.13 - (y - 0.5) * 0.18);
+        return b;
+    },
     planke: () =>
         ny()
             .fas(0.03)
