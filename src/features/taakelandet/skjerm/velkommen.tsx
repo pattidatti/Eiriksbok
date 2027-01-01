@@ -8,6 +8,7 @@ import { gjoremaal } from '../maalene';
 import { NYTT } from '../nytt';
 import { niva, type Spiller } from '../regler/spiller';
 import type { Spill } from '../spill';
+import { tegnet } from './tegnet';
 import { Lasting } from './start';
 
 export const Velkommen = ({
@@ -30,7 +31,13 @@ export const Velkommen = ({
         maal = s && !ny ? gjoremaal(s)[0] : undefined,
         nytt = NYTT.slice(0, 3)[nr];
     useEffect(() => {
-        if (trykket && klar) spill();
+        if (!trykket || !klar) return;
+        let borte = false;
+        // Knappen må rekke å vise at den er trykket før maskinen får det travelt.
+        void tegnet().then(() => !borte && spill());
+        return () => {
+            borte = true;
+        };
     }, [trykket, klar, spill]);
     useEffect(() => {
         const id = setInterval(() => settNr((n) => (n + 1) % Math.min(3, NYTT.length)), 5000);
@@ -54,10 +61,11 @@ export const Velkommen = ({
             <button
                 type="button"
                 autoFocus
-                aria-busy={trykket && !klar}
+                className={trykket ? 'trykket' : ''}
+                aria-busy={trykket}
                 onClick={() => settTrykket(true)}
             >
-                {trykket && !klar ? 'Vent litt …' : 'Spill'}
+                {trykket ? (klar ? 'Åpner …' : 'Vent litt …') : 'Spill'}
             </button>
             {trykket && !klar && <Lasting />}
         </div>

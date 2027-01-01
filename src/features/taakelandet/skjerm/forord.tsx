@@ -84,6 +84,8 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
             // I feltet med navnet sender nettleseren skjemaet selv.
             if (
                 e.key === 'Enter' &&
+                // Så lenge startskjermen ligger over, er det den Enter gjelder.
+                !document.querySelector('.taake-start:not(.ut)') &&
                 !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)
             )
                 knapp.current?.click();

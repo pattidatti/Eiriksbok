@@ -1045,6 +1045,11 @@ export class Spill {
         }
     }
     private startet = 0;
+    /** Startskjermen ligger over hele verden. Da tegner vi sjelden, så maskinen har tid til å svare på «Spill». */
+    private dekket = false;
+    dekk(ja: boolean) {
+        this.dekket = ja;
+    }
     private start() {
         this.sist = this.startet = performance.now();
         const panel = new URLSearchParams(location.search).has('fart')
@@ -1057,10 +1062,12 @@ export class Spill {
             if (this.maaler) return void (this.sist = na);
             // Vil eleven spare batteri, hopper vi over bilder skjermen kunne vist.
             if (this.finvalg.fart === 30 && na - this.sist < SPARETID) return;
+            if (this.dekket && na - this.sist < 1000) return;
             const ms = na - this.sist,
                 dt = klem(ms / 1000, 0, 0.05),
                 fra = performance.now();
-            this.tilpass(ms);
+            // De sjeldne bildene bak startskjermen sier ingenting om hvor rask maskinen er.
+            if (!this.dekket) this.tilpass(ms);
             this.styring.bilde = ms;
             this.sist = na;
             this.steg(dt);
