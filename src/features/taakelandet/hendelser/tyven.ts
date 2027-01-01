@@ -781,7 +781,10 @@ export class Tyven {
         }
         const baerer = t === TRINN.lever && !s.hule;
         if (baerer && !this.paaRyggen) {
-            this.paaRyggen = new T.Mesh(del.klokke(undefined, 0.75).geo(), this.mat);
+            // Eget stoff: det vanlige skjærer hull i det som står mellom deg og kameraet, og klokka henger der.
+            const m = stoff();
+            m.userData.vern = { value: 1.6 };
+            this.paaRyggen = new T.Mesh(del.klokke(undefined, 0.75).geo(), m);
             this.paaRyggen.castShadow = true;
             s.ute.add(this.paaRyggen);
         }
@@ -998,6 +1001,7 @@ export class Tyven {
         this.rot.traverse((o) => (o as T.Mesh).geometry?.dispose());
         this.rot.removeFromParent();
         this.paaRyggen?.geometry.dispose();
+        (this.paaRyggen?.material as T.Material | undefined)?.dispose();
         this.paaRyggen?.removeFromParent();
         this.mat.dispose();
         this.sot.dispose();
