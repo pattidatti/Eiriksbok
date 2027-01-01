@@ -28,6 +28,7 @@ import { gruveVed } from './gruver';
 import { HENT, lagRute, type Vekst } from './natur';
 import type { Land } from './kart';
 import { SLEKTENE, SLEKTER, type Slektsnavn } from './slekter';
+import { taktikk } from './taktikk';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig, vinkel } from './tall';
 import {
@@ -114,6 +115,7 @@ const slaass = (
             return liv / maks;
         }
         if (!lever.length) continue;
+        taktikk(lever, DT);
         for (const k of lever) stegKryp(k, DT, o, h);
         spre(lever);
         usaarbar -= DT;

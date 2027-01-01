@@ -4,6 +4,7 @@
 //   Er du alene, kjører maskinen din monstrene selv, og sier nesten ingenting.
 //   Kommer noen i nærheten, tar tjeneren over de samme monstrene med den samme koden, og sender til alle.
 
+import { taktikk } from '../regler/taktikk';
 import { forGammel, gyldigLaas, type Utfall } from '../regler/bytte';
 import { trygtHer } from '../regler/baser';
 import { BYRADIUS, STED, elvVed, gulv, landsdel, leirplass, veiVed } from '../regler/kart';
@@ -1580,6 +1581,7 @@ export class Tjener {
             if (f.rykk !== undefined && f.rykk !== nr) rist(vaakne, -side);
             f.rykk = nr;
         }
+        taktikk(vaakne, dt);
         for (let n = 0; n < 2; n++) for (const k of vaakne) stegKryp(k, dt / 2, o, hendt);
         for (const [k, liv] of saaret)
             if (k.t === 'ro') k.liv = Math.round(erHulesjef(k) ? liv + (k.maks - liv) / 4 : liv);
