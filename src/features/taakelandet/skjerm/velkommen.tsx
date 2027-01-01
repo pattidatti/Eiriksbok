@@ -35,9 +35,11 @@ export const Velkommen = ({
                     Nivå <b>{niva(sp, 'slaas')}</b> · Klatring <b>{niva(sp, 'klatre')}</b>
                 </p>
             </section>
-            <section>
+            <section className="maalet">
                 <h3>Målet ditt</h3>
                 <p className="maal">{maal?.tekst ?? '…'}</p>
+            </section>
+            <section className="nytt">
                 <h3>Nytt i Eventyrmarka</h3>
                 <ul>
                     {NYTT.slice(0, 3).map((n) => (

@@ -1092,8 +1092,11 @@ export class Spill {
     }
     /** Eleven står stille mens startskjermen ligger over verden. */
     holdIgjen(ja: boolean) {
-        this.styring.sperret = ja;
+        this.holdt = this.styring.sperret = ja;
+        // Ingen ser eller slår deg så lenge du står her. Tida begynner først å gå når turen inn er over.
+        if (ja) this.trygg = 3;
     }
+    private holdt = false;
     /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
     bildeSted(x: number, y: number, hoyde = 1) {
         this.kamera.utsnitt = { x, y, hoyde };
@@ -1385,7 +1388,13 @@ export class Spill {
     }
     trykk(t: Trykk) {
         const aapent = this.tavle.s.vindu;
-        if (this.tavle.s.flyr === 'bok' || this.baatturen.paaSjoen || this.temming.paa) return;
+        if (
+            this.holdt ||
+            this.tavle.s.flyr === 'bok' ||
+            this.baatturen.paaSjoen ||
+            this.temming.paa
+        )
+            return;
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.lukk(aapent) : this.vindu('meny');
