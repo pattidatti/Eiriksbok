@@ -184,6 +184,8 @@ export const KURVEN = paa(LUNTEROM, kongen + 1.9, 7.2);
 
 /** Tårnklokka, snudd opp ned over et bål. Tussene koker suppe i den. */
 export const SUPPA = paa(KONGEROM, kongen + 2.45, 11.6);
+/** Forsiden av suppa er mot midten av salen. */
+export const SUPPEVEI = Math.atan2(KONGEROM.x - SUPPA.x, KONGEROM.z - SUPPA.z);
 
 /** Trona står innerst, rett mot porten. */
 const TRONA = paa(KONGEROM, kongen, 12.9);
@@ -362,6 +364,8 @@ export const ERTER = [
 /** Det du hører nede i hula. */
 export const KONGEN = {
     inne: ['Hvem lukter på suppa mi?', 'MINE ting! Alt er MITT!'],
+    /** Det kokkene sier når de stikker av. */
+    kokk: 'Suppa er ferdig! Vi går!',
     gryte: 'Ikke hatten min!',
     kappe: 'Nå fryser jeg!',
     svimmel: 'Hvem flyttet veggen?',

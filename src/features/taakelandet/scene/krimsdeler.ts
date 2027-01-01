@@ -2,7 +2,8 @@
 // Tingene han har på seg, ligger også her, for de faller av ham underveis.
 
 import * as T from 'three';
-import { fro, ny, tilf } from './bygg';
+import { fro, ny, stoffhint, tilf } from './bygg';
+import { EMNE } from './emner';
 import { ball, dreid, lokk, ring, slange, stang, toy } from './former';
 
 const TAU = Math.PI * 2,
@@ -167,8 +168,11 @@ export const klokkestativ = (n: number) => {
     return b;
 };
 /** Klokka henger ned fra null. */
-export const klokke = (f = GULL, s = 1, rand = GULL2, medKolv = true) => {
-    const b = ny();
+export const klokke = (f = GULL, s = 1, rand = GULL2) => {
+    const b = ny(),
+        for_ = stoffhint.v;
+    // Gult er ikke halm og tre her.
+    stoffhint.v = () => EMNE.slitt;
     ring(b, 0.09 * s, 0.03 * s, JERN, TAU, 9, 0, -0.06 * s, 0);
     dreid(
         b,
@@ -193,10 +197,9 @@ export const klokke = (f = GULL, s = 1, rand = GULL2, medKolv = true) => {
         14,
         '#4a3326'
     );
-    if (medKolv) {
-        stang(b, [0, -0.3 * s, 0], [0, -0.98 * s, 0], 0.03 * s, 0.03 * s, JERN, 5);
-        ball(b, 0.11 * s, JERN2, 0, -1.03 * s, 0, 0, 0, 0, 1, 1);
-    }
+    stang(b, [0, -0.3 * s, 0], [0, -0.98 * s, 0], 0.03 * s, 0.03 * s, JERN, 5);
+    ball(b, 0.11 * s, JERN2, 0, -1.03 * s, 0, 0, 0, 0, 1, 1);
+    stoffhint.v = for_;
     return b;
 };
 /** Kolven: jernpinnen inni klokka, den som slår. Kongen har den om halsen. */
@@ -207,29 +210,110 @@ export const kolv = (s = 1) => {
     ball(b, 0.24 * s, JERN2, 0, -1.05 * s, 0, 0, 0, 0, 1, 1);
     return b;
 };
-/** Bålet under suppa: en ring av stein og kryssede stokker. */
+/** Stativet over ilden: tre stokker, en jernring som klokka hviler i, og en ring av stein rundt. */
 export const suppebaal = () => {
+    fro(51);
     const b = ny();
-    for (let i = 0; i < 9; i++) {
-        const v = (i / 9) * TAU;
-        ball(b, 0.3, '#6f6878', Math.sin(v) * 1.25, 0.14, Math.cos(v) * 1.25, 0, v, 0, 1, 1);
-    }
-    for (let i = 0; i < 4; i++) {
-        const v = (i / 4) * TAU + 0.4;
-        stang(b, [Math.sin(v), 0.12, Math.cos(v)], [0, 0.5, 0], 0.13, 0.1, '#5a3a24', 5);
-        ball(
-            b,
-            0.22,
-            i % 2 ? '#ffb32c' : '#ff6a2c',
-            Math.sin(v + 0.7) * 0.45,
-            0.28,
-            Math.cos(v + 0.7) * 0.45,
+    for (let i = 0; i < 11; i++) {
+        const v = (i / 11) * TAU + tilf() * 0.2,
+            r = 0.24 + tilf() * 0.1;
+        b.stein(
+            r,
+            i % 3 ? '#6f6878' : '#57505f',
+            Math.sin(v) * 1.12,
+            r * 0.5,
+            Math.cos(v) * 1.12,
+            tilf() * 3,
+            v,
             0,
-            0,
-            0,
-            1,
-            1
+            [1.15, 0.85, 1]
         );
+    }
+    for (let i = 0; i < 6; i++) {
+        const v = (i / 6) * TAU + 0.3;
+        stang(
+            b,
+            [Math.sin(v) * 0.85, 0.1, Math.cos(v) * 0.85],
+            [Math.sin(v + 0.5) * 0.12, 0.34, Math.cos(v + 0.5) * 0.12],
+            0.1,
+            0.08,
+            i % 2 ? '#4a2f20' : '#2b2024',
+            6
+        );
+    }
+    // Stokkene lener seg innover og holder jernringen.
+    for (let i = 0; i < 3; i++) {
+        const v = (i / 3) * TAU + 0.55,
+            fot: [number, number, number] = [Math.sin(v) * 1.55, 0, Math.cos(v) * 1.55];
+        stang(b, fot, [Math.sin(v) * 0.76, 1.95, Math.cos(v) * 0.76], 0.1, 0.075, TRE2, 6);
+        ring(
+            b,
+            0.13,
+            0.035,
+            '#c9a86a',
+            TAU,
+            8,
+            Math.sin(v) * 0.79,
+            1.77,
+            Math.cos(v) * 0.79,
+            1.4,
+            v
+        );
+    }
+    ring(b, 0.71, 0.05, JERN, TAU, 20, 0, 1.75, 0, Math.PI / 2);
+    return b;
+};
+/** Krakken en tuss står på for å nå opp i suppa. */
+export const krakk = () => {
+    fro(52);
+    const b = ny();
+    b.fas(0.04);
+    b.boks(0.95, 0.1, 0.75, '#9a6a3d', 0, 0.72, 0, 0, 0, 0.03);
+    for (const x of [-1, 1])
+        for (const z of [-1, 1])
+            stang(b, [x * 0.42, 0, z * 0.32], [x * 0.32, 0.7, z * 0.24], 0.06, 0.05, TRE2, 5);
+    b.boks(0.7, 0.07, 0.06, TRE2, 0, 0.3, 0.28);
+    return b;
+};
+/** Sleiva: et langt skaft og en skje som er for stor. Skjeen er i null. */
+export const sleiv = () => {
+    const b = ny();
+    stang(b, [0, 0.05, 0], [0, 1.5, 0.55], 0.045, 0.055, '#b98a52', 6);
+    ball(b, 0.17, '#a87742', 0, 0, 0, 0.3, 0, 0, [1, 0.5, 1.2], 1);
+    return b;
+};
+/** Det som flyter i suppa: en støvel, et bein, ei gulrot og en sopp. */
+export const suppemat = (nr: number) => {
+    const b = ny();
+    if (nr === 0) {
+        b.ror(0.13, 0.15, 0.42, 7, '#6b4630', 0, 0.16, 0);
+        ball(b, 0.15, '#6b4630', 0, -0.03, 0.14, 0, 0, 0, [0.95, 0.7, 1.5], 1);
+        ring(b, 0.14, 0.03, '#d8b27a', TAU, 8, 0, 0.36, 0, Math.PI / 2);
+    } else if (nr === 1) {
+        stang(b, [-0.24, 0, 0], [0.24, 0.05, 0], 0.045, 0.045, BEIN, 5);
+        for (const s of [-1, 1])
+            for (const e of [-1, 1]) ball(b, 0.07, BEIN, s * 0.26, 0.02, e * 0.05, 0, 0, 0, 1, 1);
+    } else if (nr === 2) {
+        b.kjegle(0.09, 0.45, 7, '#ff8a3c', 0, 0, 0, 1.9);
+        for (const s of [-1, 0, 1])
+            b.kjegle(0.03, 0.2, 4, '#6fbf4a', s * 0.04, 0.09, -0.27, -1.2, s * 0.4);
+    } else {
+        b.ror(0.05, 0.06, 0.16, 6, '#f4e6cf', 0, 0, 0);
+        ball(b, 0.15, '#d8433a', 0, 0.08, 0, 0, 0, 0, [1, 0.6, 1], 1);
+        for (let i = 0; i < 4; i++)
+            ball(
+                b,
+                0.03,
+                '#fff4e0',
+                Math.sin(i * 1.6) * 0.09,
+                0.14,
+                Math.cos(i * 1.6) * 0.09,
+                0,
+                0,
+                0,
+                1,
+                0
+            );
     }
     return b;
 };

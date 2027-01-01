@@ -9,6 +9,7 @@ import type { Flate, Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
 import { felles, kvalitet, stoff } from './bygg';
 import * as ben from './benker';
+import { KROKEN, Tarnklokke } from './tarnklokke';
 import * as del from './bydeler';
 import { erHage, lagGater } from './gater';
 import { HUSENE, INFO, K } from './hus';
@@ -178,15 +179,15 @@ export class By {
     private skiltene: T.Mesh;
     readonly piper: P3[] = [];
     private dott: Myk;
-    private klokke: T.Mesh;
+    readonly klokke = new Tarnklokke();
     /** Der klokka henger, og der du står for å henge den opp. */
     klokkerom = { x: 0, y: 0, z: 0 };
     /** Det øverste løpet i trappa, helt og knust. */
     private trapper: { mesh: T.Mesh; former: Former }[] = [];
-    /** Tussene har tatt klokka og knust trappa. */
+    /** Tussene har tatt klokka. */
     klokkaBorte = false;
-    /** Sekunder igjen av klokkeslagene. */
-    ringer = 0;
+    /** De knuste trappa da de bar den ut. Den er hel igjen når du har vært en tur borte. */
+    trappaKnust = false;
     fontene: P3 = [0, 0, 0];
     /** Husene med åpen front. Kartet tegner dem, men kameraet kan stå foran dem. */
     readonly haller: Vegg[] = [];
@@ -779,12 +780,9 @@ export class By {
             });
             this.gjemmer.push({ x, y: H + gulv, z, r: ry });
             for (const s of [-1, 1]) this.lykter.push(new T.Vector3(x + s, H + gulv + 2.2, z));
-            this.klokke = new T.Mesh(del.klokke(), this.mat);
-            this.klokke.position.set(x, H + gulv + 3.95, z);
-            this.klokke.rotation.set(0, ry, 0, 'YXZ');
-            this.klokke.castShadow = true;
-            til.add(this.klokke);
-            this.ting.push(this.klokke);
+            this.klokke.rot.position.set(x, H + gulv + KROKEN, z);
+            this.klokke.rot.rotation.y = ry;
+            til.add(this.klokke.rot);
             this.klokkerom = { x, y: H + gulv, z };
             this.trapper = [helt, knust].map((former, i) => {
                 const mesh = new T.Mesh(del.tarntrapp(i === 1), this.mat);
@@ -1110,11 +1108,11 @@ export class By {
     private borte = false;
     /** Formene til det øverste løpet i trappa, slik det er nå. Legges inn i `Hoyder` av den som spør. */
     get trappa() {
-        return this.trapper[this.klokkaBorte ? 1 : 0].former;
+        return this.trapper[this.trappaKnust ? 1 : 0].former;
     }
     /** Står du så nær tårnet at et fall kommer av klatringen i det? */
     vedTaarnet(x: number, z: number) {
-        return Math.hypot(x - this.klokkerom.x, z - this.klokkerom.z) < 7;
+        return Math.hypot(x - this.klokkerom.x, z - this.klokkerom.z) < 12;
     }
     /** Hvert bilde: velger de fine modellene, og flytter røyk, vann og klokka. */
     steg(dt: number, kam: T.Camera) {
@@ -1127,6 +1125,7 @@ export class By {
             this.borte = borte;
             for (const m of [...this.klynge.grov, ...this.ting]) m.visible = !borte;
             for (const q of this.trapper) q.mesh.visible = false;
+            this.klokke.rot.visible = false;
         }
         if (borte) return;
         // Fra Utkikken er vimplene mindre enn en piksel.
@@ -1135,13 +1134,13 @@ export class By {
         for (const [m, { center: c, radius }] of this.faste)
             m.visible = synes(c.x, c.y, c.z, radius, 14);
         this.dott.m.visible = this.skiltene.visible = naer;
-        this.klokke.visible = naer && !this.klokkaBorte;
-        this.trapper.forEach((q, i) => (q.mesh.visible = (i === 1) === this.klokkaBorte));
+        this.klokke.rot.visible = naer;
+        this.klokke.henger = !this.klokkaBorte;
+        this.trapper.forEach((q, i) => (q.mesh.visible = (i === 1) === this.trappaKnust));
         this.klynge.velg(kam);
         if (!naer) return;
-        this.ringer = Math.max(0, this.ringer - dt);
+        this.klokke.steg(dt);
         const t = felles.tid.value;
-        this.klokke.rotation.x = Math.sin(t * 3.2) * 0.5 * Math.min(1, this.ringer * 0.4);
         const d = this.dott;
         d.tom();
         // Røyk fra pipene. Den driver med vinden, blir større og tynnere, og går i ett.
@@ -1238,6 +1237,7 @@ export class By {
         this.kroner.forEach(fjernKroner);
         for (const m of this.ting) if (m instanceof T.Mesh) m.geometry.dispose();
         for (const q of this.trapper) q.mesh.geometry.dispose();
+        this.klokke.dispose();
         this.dott.dispose();
         this.toystoff.dispose();
         this.mat.dispose();

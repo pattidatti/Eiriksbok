@@ -451,7 +451,7 @@ export const murtrapp = () => {
 /** Kjernen er firkantet, trappa går én gang rundt utenpå, og klokkerommet er øverst. */
 export const KLOKKE = { halv: 2.7, trapp: 1.7, etasje: 4.25, gulv: 17 };
 /** Så stor del av det øverste løpet som står igjen når trappa er knust. */
-export const BRUDD = 0.35;
+export const BRUDD = 0.16;
 /** Ett løp i trappa, langs siden mot +z, eller bare begynnelsen av det. */
 const loep = (q: ReturnType<typeof ny>, k: number, del: number) => {
     const { halv: H, trapp: W, etasje: E } = KLOKKE,
@@ -519,10 +519,21 @@ export const tarntrapp = (brutt: boolean) => {
             const u = BRUDD + (i / 5) * (1 - BRUDD);
             q.boks(0.16, 0.16, 0.45, TRE2, -H + H * 2 * u, 3 * E + E * u - 0.3, H + 0.2);
         }
-        // Takene: lyse steiner, så det synes at akkurat her går det an å klatre.
-        for (let y = 3 * E + 0.9, r = 0; y < G - 0.1; y += 0.42, r++)
-            for (let x = -H + 0.5 + (r % 2) * 0.35; x < x1 + 0.5; x += 0.72)
-                q.boks(0.34, 0.16, 0.2, r % 3 ? '#e6dfd0' : '#c6c0d0', x, y, H + 0.09);
+        // Takene: steiner i ulik størrelse som stikker ut av muren, med slitte, lyse topper.
+        for (let y = 3 * E + 0.75, r = 0; y < G - 0.15; y += 0.44, r++)
+            for (let x = -H + 0.45 + (r % 2) * 0.42; x < H - 0.5; x += 0.86) {
+                // Tettest der trappa stopper, og tynnere bortover.
+                if (x > -0.4 && tilf() < 0.45) continue;
+                const b_ = 0.34 + tilf() * 0.26,
+                    h = 0.17 + tilf() * 0.1,
+                    dx = (tilf() - 0.5) * 0.24,
+                    dy = (tilf() - 0.5) * 0.14,
+                    v = (tilf() - 0.5) * 0.5;
+                q.fas(0.05);
+                q.boks(b_, h, 0.34, '#a39db0', x + dx, y + dy, H + 0.1, 0, 0, v);
+                q.boks(b_ * 0.92, 0.07, 0.36, '#fff6e2', x + dx, y + dy + h / 2, H + 0.11, 0, 0, v);
+                q.fas(0);
+            }
         stang(
             q,
             [x1 + 0.4, G + 0.2, H + 0.16],

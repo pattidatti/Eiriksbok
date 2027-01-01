@@ -4417,6 +4417,7 @@ export class Spill {
             if (!k.tvist && !bukken(k))
                 this.flokk.tegn(k, this.fiender.syn.get(k.id)!, this.blikk.sikt.klarhet(k));
         this.tyven.tegnTusser(this.flokk);
+        this.krims.tegnKokker(this.flokk);
         this.aasene.tegnUlven(this.flokk);
         this.bryllup.tegnTroll(this.flokk);
         this.flokk.ferdig();

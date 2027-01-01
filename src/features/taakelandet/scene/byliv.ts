@@ -331,6 +331,10 @@ export class Byliv {
     }
     /** Disse går ikke hjem for natta. Noen har stjålet fra dem. */
     vaakne = new Set<string>();
+    /** Noe braker løs over byen, og alle duene letter. */
+    skremDuene() {
+        for (const q of this.duer) if (q.opp <= 0) q.opp = 0.001 + this.r() * 0.05;
+    }
     /** Den som jobber her, og hvor hen står når alt er som vanlig. */
     hvem(id: string) {
         return this.folk.find((a) => a.id === id) ?? null;

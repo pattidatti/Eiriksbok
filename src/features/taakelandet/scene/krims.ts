@@ -7,6 +7,7 @@ import { gulvI, type Hule } from '../regler/hule';
 import {
     KLOKKER,
     SUPPA,
+    SUPPEVEI,
     KRIMSPLAN,
     KURVEN,
     ROM,
@@ -16,10 +17,22 @@ import {
     type P,
 } from '../regler/krims';
 import { klem } from '../regler/tall';
-import { felles, stoff } from './bygg';
+import { felles, rent, stoff } from './bygg';
 import * as del from './krimsdeler';
 import { Myk } from './myk';
+import { Ildsted } from './ild';
+import { stasstoff } from './stas';
+import { STOR, klokkeform } from './tarnklokke';
 
+/** Så mye rart flyter det i suppa. */
+const MAT = 4,
+    /** Der klokka hviler over ilden, og der suppa står i den. */
+    KRONE = 0.5,
+    SUPPETOPP = KRONE + 0.93 * STOR,
+    /** Så lenge bruker klokka på å velte. */
+    VELT = 0.9,
+    DAMP = new T.Color('#b9dc8a'),
+    BOBLE = new T.Color('#c8f06a');
 const HVITT = new T.Color('#dff4ff'),
     BLAATT = new T.Color('#8fd8ff'),
     GULT = new T.Color('#ffd98a'),
@@ -57,9 +70,12 @@ const OPPSKRIFT: Record<string, () => T.BufferGeometry> = {
     gryte: () => del.gryta().geo(),
     kappe: () => del.kappa().geo(),
     lita: () => del.kolv(0.5).geo(),
-    suppeklokke: () => del.klokke(undefined, 2, undefined, false).geo(0.2),
+    suppeklokke: () => klokkeform({ sot: true }),
     suppebaal: () => del.suppebaal().geo(0.2),
+    krakk: () => del.krakk().geo(0.2),
+    sleiv: () => del.sleiv().geo(0),
 };
+for (let n = 0; n < MAT; n++) OPPSKRIFT[`mat${n}`] = () => del.suppemat(n).geo(0);
 portslag.forEach((slag, i) => {
     OPPSKRIFT[`port-${slag}`] = () =>
         del.port(KRIMSPLAN.ganger[KRIMSPLAN.porter[i].gang][2] + 1.1, slag).geo(0.35);
@@ -124,6 +140,15 @@ export class Krimsscene {
 
     constructor(h: Hule) {
         this.h = h;
+        this.ild = new Ildsted(
+            SUPPA.x,
+            gulvI(h, SUPPA.x, SUPPA.z) + 0.5,
+            SUPPA.z,
+            0.95,
+            0.42,
+            Math.sin(SUPPEVEI) * 1.9,
+            Math.cos(SUPPEVEI) * 1.9
+        );
         this.lys = new Myk(this.rot, 260, { lys: true, kant: 0 });
         this.portene();
         this.klokkene();
@@ -250,39 +275,188 @@ export class Krimsscene {
         this.rot.add(this.sett(this.mesh(form('kurv'), this.rot), KURVEN.x, KURVEN.z, 0.4, 1.25));
         this.hindre.push([KURVEN.x, KURVEN.z, 0.8]);
     }
+    /* ---------- suppa ---------- */
     private suppa = new T.Group();
+    private gryta = new T.Group();
+    private metall = stasstoff();
+    private suppemat: T.Mesh[] = [];
+    private sleiv!: T.Mesh;
     private suppen!: T.Mesh;
-    /** Tårnklokka ligger opp ned over et bål, full av grønn suppe. */
+    private solt!: T.Mesh;
+    private bobler: { x: number; z: number; t: number; s: number }[] = [];
+    private damp!: Myk;
+    /** Ilden under, og det grønne skinnet fra suppa. Hula tenner dem sammen med faklene. */
+    readonly ild: Ildsted;
+    /** Der de to kokkene står, og hvilken vei de ser. */
+    readonly kokker: (P & { y: number; r: number })[] = [];
+    /** Sekunder siden klokka veltet. Null mens den koker, og `borte` når du har den. */
+    private velt: number | null = null;
+    private tatt = false;
+    /** Tårnklokka ligger opp ned over et bål, full av grønn suppe. To tusser rører. */
     private suppe() {
-        const g = this.suppa;
+        const g = this.suppa,
+            k = this.gryta;
         this.rot.add(g);
-        this.sett(g, SUPPA.x, SUPPA.z, 0, 1);
+        this.sett(g, SUPPA.x, SUPPA.z, SUPPEVEI, 1);
         this.mesh(form('suppebaal'), g);
-        const k = this.mesh(form('suppeklokke'), g);
-        k.rotation.x = Math.PI;
-        k.position.y = 0.62;
+        const m = this.mesh(form('suppeklokke'), k, this.metall);
+        m.rotation.x = Math.PI;
+        m.scale.setScalar(STOR);
+        k.position.y = KRONE;
+        g.add(k);
         this.suppen = new T.Mesh(
-            new T.CircleGeometry(0.97, 20).rotateX(-Math.PI / 2),
-            new T.MeshBasicMaterial({ color: '#8fc23a' })
+            new T.CircleGeometry(0.8, 22).rotateX(-Math.PI / 2),
+            rent({ color: '#7fae2e' })
         );
-        g.add(this.suppen);
-        this.suppen.position.y = 2.44;
-        const flamme = new T.ConeGeometry(0.24, 0.8, 5).translate(0, 0.4, 0);
-        ['#ff7a2c', '#ffb32c', '#ff5a1e', '#ffc94a', '#ff7a2c', '#ffa02c', '#ff5a1e'].forEach(
-            (farge, i) => {
-                const m = new T.Mesh(flamme, new T.MeshBasicMaterial({ color: farge })),
-                    v = (i / 7) * Math.PI * 2;
-                g.add(m);
-                m.position.set(Math.sin(v) * 0.78, 0.1, Math.cos(v) * 0.78);
-                m.scale.setScalar(i % 2 ? 1 : 0.75);
-            }
+        this.suppen.position.y = SUPPETOPP - KRONE;
+        k.add(this.suppen);
+        for (let n = 0; n < MAT; n++) this.suppemat.push(this.mesh(form(`mat${n}`), k));
+        this.sleiv = this.mesh(form('sleiv'), k);
+        // Sølet på gulvet når den velter.
+        this.solt = new T.Mesh(
+            new T.CircleGeometry(1, 26).rotateX(-Math.PI / 2),
+            rent({
+                color: '#86b832',
+                transparent: true,
+                opacity: 0.8,
+                depthWrite: false,
+                polygonOffset: true,
+                polygonOffsetFactor: -4,
+                polygonOffsetUnits: -4,
+            })
         );
-        this.hindre.push([SUPPA.x, SUPPA.z, 1.5]);
+        this.solt.visible = false;
+        g.add(this.solt);
+        const krakk = form('krakk'),
+            ut = (x: number, z: number): P => {
+                const c = Math.cos(SUPPEVEI),
+                    n = Math.sin(SUPPEVEI);
+                return { x: SUPPA.x + x * c + z * n, z: SUPPA.z - x * n + z * c };
+            };
+        for (const v of [-1.15, 1.15]) {
+            const [x, z] = [Math.sin(v) * 1.72, Math.cos(v) * 1.72],
+                o = this.mesh(krakk, g),
+                p = ut(x, z);
+            o.position.set(x, 0, z);
+            o.rotation.y = v;
+            o.scale.setScalar(1.55);
+            this.kokker.push({
+                ...p,
+                y: gulvI(this.h, SUPPA.x, SUPPA.z) + 1.2,
+                r: Math.atan2(SUPPA.x - p.x, SUPPA.z - p.z),
+            });
+        }
+        this.damp = new Myk(this.rot, 60, { kant: 0.3 });
+        this.hindre.push([SUPPA.x, SUPPA.z, 1.7]);
     }
     /** Står klokka der ennå? Når du har tatt den, er det bare bålet igjen. */
     kokes(ja: boolean) {
-        if (this.suppa.children.length < 3) return;
-        this.suppa.children[1].visible = this.suppen.visible = ja;
+        this.tatt = !ja;
+        this.velt = null;
+        this.gryta.visible = ja;
+    }
+    get klokkaStaar() {
+        return !this.tatt;
+    }
+    /** Den velter, og suppa renner ut. */
+    velter() {
+        if (!this.tatt && this.velt === null) this.velt = 0;
+    }
+    /** Der klokka ligger nå, når den skal opp på ryggen din. */
+    taKlokka() {
+        const p = this.gryta.localToWorld(new T.Vector3(0, 0.9, 0));
+        this.tatt = true;
+        this.gryta.visible = false;
+        return p;
+    }
+    private suppesteg(dt: number, jeg: P) {
+        const d = Math.hypot(SUPPA.x - jeg.x, SUPPA.z - jeg.z);
+        this.damp.tom();
+        if (d < LANGT) {
+            const t = felles.tid.value,
+                y = gulvI(this.h, SUPPA.x, SUPPA.z),
+                l = this.lys;
+            if (this.velt !== null) {
+                this.velt += dt;
+                // Den vipper, og dunker ned i gulvet med et lite sprett.
+                const u = klem(this.velt / VELT, 0, 1),
+                    b = this.velt > VELT ? Math.exp(-(this.velt - VELT) * 6) : 0,
+                    f = u * u * u - b * 0.12 * Math.abs(Math.sin((this.velt - VELT) * 13));
+                this.gryta.rotation.x = f * 1.72;
+                this.gryta.position.set(0, KRONE + f * 0.35, f * 0.95);
+                const s = klem((this.velt - VELT * 0.6) / 1.1, 0, 1);
+                this.solt.visible = s > 0;
+                this.solt.position.set(0, 0.05, 2.1 + s * 1.3);
+                this.solt.scale.set(0.3 + s * 1.9, 1, 0.3 + (1 - (1 - s) ** 2) * 2.5);
+                this.suppen.visible = this.velt < VELT * 0.75;
+                this.sleiv.visible = this.suppen.visible;
+                this.suppemat.forEach((m, i) => {
+                    // Det som fløt, blir liggende i sølet.
+                    if (this.velt! < VELT * 0.7) return;
+                    if (m.parent !== this.suppa) this.suppa.add(m);
+                    m.position.set((i - 1.5) * 0.75, 0.1, 2.5 + s * (0.7 + (i % 2) * 0.9));
+                    m.rotation.set(0.3, i * 2, i % 2 ? 1.4 : 0);
+                });
+            } else if (!this.tatt) {
+                // Suppa vugger, og det som er oppi, dupper rundt.
+                this.suppen.rotation.y = t * 0.3;
+                const a = t * 1.5;
+                this.suppemat.forEach((m, i) => {
+                    const v = (i / MAT) * Math.PI * 2 + t * 0.35,
+                        r = 0.42 + (i % 2) * 0.12;
+                    m.position.set(
+                        Math.sin(v) * r,
+                        SUPPETOPP - KRONE + Math.sin(t * 2.3 + i * 2) * 0.05,
+                        Math.cos(v) * r
+                    );
+                    m.rotation.set(Math.sin(t * 1.7 + i) * 0.2, v, Math.sin(t * 2.1 + i) * 0.2);
+                });
+                this.sleiv.position.set(
+                    Math.sin(a) * 0.3,
+                    SUPPETOPP - KRONE + 0.02,
+                    Math.cos(a) * 0.3
+                );
+                this.sleiv.rotation.set(0, -1.15 + Math.sin(a) * 0.15, 0);
+                // Bobler vokser og sprekker.
+                if (this.bobler.length < 9 && Math.random() < dt * 9) {
+                    const v = Math.random() * 6.28,
+                        r = Math.sqrt(Math.random()) * 0.66;
+                    this.bobler.push({
+                        x: Math.sin(v) * r,
+                        z: Math.cos(v) * r,
+                        t: 0,
+                        s: 0.05 + Math.random() * 0.1,
+                    });
+                }
+                this.bobler = this.bobler.filter((q) => {
+                    q.t += dt * 1.6;
+                    const s = q.s * Math.min(1, q.t * 1.4);
+                    this.damp.legg(
+                        SUPPA.x + q.x,
+                        y + SUPPETOPP + s * 0.5,
+                        SUPPA.z + q.z,
+                        s,
+                        BOBLE,
+                        0.95
+                    );
+                    return q.t < 1;
+                });
+                for (let i = 0; i < 15; i++) {
+                    const f = (t * 0.26 + i / 15) % 1,
+                        v = i * 2.4 + t * 0.3;
+                    this.damp.legg(
+                        SUPPA.x + Math.sin(v) * (0.25 + f * 0.4),
+                        y + SUPPETOPP + 0.1 + f * 2.5,
+                        SUPPA.z + Math.cos(v) * (0.25 + f * 0.4),
+                        0.3 + f * 0.75,
+                        DAMP,
+                        0.34 * Math.min(1, f * 6) * (1 - f) ** 1.2
+                    );
+                }
+                l.legg(SUPPA.x, y + SUPPETOPP + 0.15, SUPPA.z, 1.25, BOBLE, 0.3);
+            }
+        }
+        this.damp.ferdig();
     }
     private skrotet() {
         for (const q of this.h.hauger)
@@ -380,6 +554,7 @@ export class Krimsscene {
             q.m.rotation.y = q.r;
         });
         this.lyset(l, t, o.lys, o.lyser);
+        this.suppesteg(dt, jeg);
         for (const q of this.ting) {
             if (q.ro) continue;
             q.vy -= 18 * dt;
@@ -446,6 +621,12 @@ export class Krimsscene {
     }
     dispose() {
         this.lys.dispose();
+        this.damp.dispose();
+        this.metall.dispose();
+        for (const m of [this.suppen, this.solt]) {
+            m.geometry.dispose();
+            (m.material as T.Material).dispose();
+        }
         this.straalemat.dispose();
         this.mat.dispose();
         this.portmat.dispose();
