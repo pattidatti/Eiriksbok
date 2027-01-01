@@ -868,6 +868,10 @@ export const tromme = (l: Kryp[], fra: Kryp) => {
         k.neste = Math.min(k.neste ?? 0, 1);
     }
 };
+/** Så mye en pil dytter. Tallet går over nettet og forteller at det var en pil. */
+export const PILDYTT = 0.8;
+/** En som får en pil i seg, stormer mot skytteren så lenge, i sekunder. */
+export const PILSINT = 4;
 export const skad = (
     k: Kryp,
     skade: number,
@@ -888,6 +892,7 @@ export const skad = (
     k.liv -= s;
     k.truffet = 0.16;
     k.sint = 8;
+    if (Math.abs(dytt - PILDYTT) < 0.01) k.ivrig = Math.max(k.ivrig ?? 0, PILSINT);
     if (dytt > 0) {
         k.mx = fraX;
         k.mz = fraZ;

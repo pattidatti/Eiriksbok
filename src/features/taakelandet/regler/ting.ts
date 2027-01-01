@@ -230,9 +230,9 @@ export const REDSKAP = [
 ];
 export const BUER = [
     { navn: 'Ingen bue', kraft: 0, metall: '#ffffff', bue: '#e9e4f5' },
-    { navn: 'Jaktbue', kraft: 8, metall: '#a9764a', bue: '#f3d9a8' },
-    { navn: 'Langbue', kraft: 10, metall: '#8a5c38', bue: '#cfe0ff' },
-    { navn: 'Silkebue', kraft: 11.2, metall: '#d9bd86', bue: '#fff2b0' },
+    { navn: 'Jaktbue', kraft: 6.4, metall: '#a9764a', bue: '#f3d9a8' },
+    { navn: 'Langbue', kraft: 8, metall: '#8a5c38', bue: '#cfe0ff' },
+    { navn: 'Silkebue', kraft: 9, metall: '#d9bd86', bue: '#fff2b0' },
 ];
 /** Så mange piler får koggeret plass til. */
 export const MAKSPILER = 200;

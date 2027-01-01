@@ -73,7 +73,7 @@ import {
 } from './regler/kart';
 import { BASERADIUS, baseVed, trygtHer } from './regler/baser';
 import { Hoyder } from './regler/flater';
-import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kryp';
+import { ARTER, breddeAv, erHulesjef, PILDYTT, type Kryp, type Treff } from './regler/kryp';
 import { nivaVed, nivaene } from './regler/nivaer';
 import { TRINN } from './scene/malmsteiner';
 import { EDELSJANSE, HENT, erStein, hentingAv, type Ting } from './regler/natur';
@@ -1977,7 +1977,7 @@ export class Spill {
             b = breddeAv(k),
             y = this.gulv(k.x, k.z) + b + 0.5;
         this.merkTreff(k, 'bue');
-        const gitt = this.fiender.slaa(k, skade, j.x, j.z, tung ? 6 : 2.5, hendt);
+        const gitt = this.fiender.slaa(k, skade, j.x, j.z, PILDYTT, hendt);
         if (sov) gjor(this.sp, 'overrumplet');
         this.tall.vis(String(gitt), k.x, y + b, k.z, tung ? 'stort' : 'skade', tung ? 1.3 : 1);
         this.effekter.sprut(k.x, y, k.z, tung ? 14 : 7, ['#ffffff', '#ffd23f', '#ff5d73'], {
