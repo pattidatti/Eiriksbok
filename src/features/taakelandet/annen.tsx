@@ -133,10 +133,15 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                                     }
                                 >
                                     {n.spor?.id === elev.id
-                                        ? 'Si ja til å gå sammen'
+                                        ? 'Ja, slå følge'
                                         : n.harSpurt(elev.id)
-                                          ? 'Spurt'
+                                          ? 'Venter på svar …'
                                           : 'Slå følge'}
+                                </button>
+                            )}
+                            {!folge && n.spor?.id === elev.id && (
+                                <button type="button" onClick={() => n.neiTakk()}>
+                                    Nei takk
                                 </button>
                             )}
                             <button

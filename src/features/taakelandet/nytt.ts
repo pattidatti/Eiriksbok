@@ -1,0 +1,9 @@
+// Det som vises under «Nytt» på startskjermen. Nyeste først, og bare tre vises.
+// Legg til en linje når noe legges ut, skrevet så en 14-åring skjønner den.
+export const NYTT: { tittel: string; tekst: string }[] = [
+    { tittel: 'Se hele følget ditt', tekst: 'En egen boks viser hvem du går sammen med.' },
+    { tittel: 'Finere vinduer', tekst: 'Sekken, kartet og de andre vinduene har fått ny drakt.' },
+    { tittel: 'Klatre-knapp og tre klatreveier', tekst: 'Finn veggene du kan klatre opp.' },
+    { tittel: 'Tre nye evner på nivå 10', tekst: 'Stormløp, Bakkesmell og Bindepil.' },
+    { tittel: 'Fiendene går i flokk', tekst: 'De omringer deg og slår etter tur.' },
+];

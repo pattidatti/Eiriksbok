@@ -4,17 +4,19 @@ import { useState } from 'react';
 import { Annenvindu } from './annen';
 import { Byttevindu } from './byttevindu';
 import { useSpill, useVelg } from './brukspill';
+import { Utstyrsbilde } from './drakt/meg';
+import { Tegn } from './drakt/tegn';
 import { useMesterfaner } from './mesterfaner';
 import { Mestervindu } from './mestervindu';
 import { HULER, ryktene } from './regler/huler';
 import { trengs } from './regler/prover';
 import { nykommer } from './regler/rolig';
-import { SEKKSALG, TING, antall, plassTil, type Tingen } from './regler/ting';
+import { SEKKENE, SEKKSALG, TING, antall, plassTil, type Tingen } from './regler/ting';
 import { Pause } from './pause';
 import { Ramme } from './ramme';
 import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
-import { Degvindu, Plasser } from './sekkvindu';
+import { Degvindu, Plasser, Rute } from './sekkvindu';
 import { Hallen, Hallkasse } from './hallvindu';
 import { Kartvindu, Ledigtomt, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
 import { Loggvindu } from './logg';
@@ -100,6 +102,13 @@ const SALG: Tingen[] = [
     'varmestein',
     'stjernemalm',
 ];
+/** En pris med mynten bak. Leses opp som «5 kobber». */
+const Pris = ({ n }: { n: number }) => (
+    <span className="taake-pris" role="img" aria-label={`${n} kobber`}>
+        {n}
+        <Tegn n="mynt" />
+    </span>
+);
 const Marked = ({ s, ikon }: Felles) => {
     const [iByen] = useState(() => s.mestrene.iByen),
         [fane, faner] = useMesterfaner<'selg' | 'kjop' | 'hall'>(s, 'marked', [
@@ -138,18 +147,27 @@ const Marked = ({ s, ikon }: Felles) => {
             bred
             faner={faner}
         >
-            <ul className="taake-varer">
+            <ul className={`taake-varer en rader ${fane}`}>
                 {(fane === 'kjop' ? sekker : []).map((q) => {
                     const kjopt = q.plasser <= sp.sekk.length,
                         raad = kjopt || sp.penger >= q.pris;
                     return (
                         <li key={q.plasser} className={raad ? 'sekken raad' : 'sekken'}>
-                            <img src={ikon.sekk} alt="" />
+                            <span className="taake-rute skatt">
+                                <Utstyrsbilde
+                                    s={s}
+                                    k="sekk"
+                                    n={SEKKENE.findIndex((k) => k.plasser === q.plasser)}
+                                    utseende={sp.utseende}
+                                    ikon={ikon}
+                                />
+                            </span>
                             <div>
                                 <strong>Sekk med {q.plasser} plasser</strong>
                                 <span>
-                                    {q.pris} kobber
-                                    {!raad && `, du mangler ${q.pris - sp.penger}`}
+                                    {raad
+                                        ? 'Plass til mer'
+                                        : `Du mangler ${q.pris - sp.penger} kobber`}
                                 </span>
                             </div>
                             <button
@@ -158,7 +176,13 @@ const Marked = ({ s, ikon }: Felles) => {
                                 disabled={!raad || kjopt}
                                 onClick={() => s.kjopSekk(q)}
                             >
-                                {kjopt ? 'Kjøpt' : 'Kjøp'}
+                                {kjopt ? (
+                                    'Kjøpt'
+                                ) : (
+                                    <>
+                                        Kjøp <Pris n={q.pris} />
+                                    </>
+                                )}
                             </button>
                         </li>
                     );
@@ -168,11 +192,15 @@ const Marked = ({ s, ikon }: Felles) => {
                         e = s.prisendring(t);
                     return (
                         <li key={t}>
-                            <img src={ikon[t]} alt="" />
+                            <Rute t={t} ikon={ikon} />
                             <div>
                                 <strong>{TING[t].navn}</strong>
                                 <span>
-                                    {p} kobber
+                                    {fane === 'selg' ? (
+                                        <Pris n={p} />
+                                    ) : (
+                                        antall(sp.sekk, t) > 0 && `Du har ${antall(sp.sekk, t)}`
+                                    )}
                                     {e > 0.15 ? (
                                         <em className="opp"> dyrt nå</em>
                                     ) : e < -0.15 ? (
@@ -204,11 +232,16 @@ const Marked = ({ s, ikon }: Felles) => {
                             ) : (
                                 <button
                                     type="button"
-                                    className="hoved"
                                     disabled={sp.penger < p || !plassTil(sp.sekk, t)}
                                     onClick={() => s.kjop(t)}
                                 >
-                                    {plassTil(sp.sekk, t) ? 'Kjøp' : 'Full sekk'}
+                                    {plassTil(sp.sekk, t) ? (
+                                        <>
+                                            Kjøp <Pris n={p} />
+                                        </>
+                                    ) : (
+                                        'Full sekk'
+                                    )}
                                 </button>
                             )}
                         </li>
