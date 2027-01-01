@@ -29,7 +29,6 @@ import { ikoner } from './scene/ikoner';
 import { Forord } from './skjerm/forord';
 import { Start } from './skjerm/start';
 import { Velkommen } from './skjerm/velkommen';
-import { paaOya } from './regler/spiller';
 import { tegnet } from './skjerm/tegnet';
 import { kle, skyndStoff } from './drakt/stoff';
 import { BYMIDT, NYBY, PORTER } from './regler/nyby';
@@ -151,18 +150,18 @@ export function TaakelandetPage() {
         [bla, settBla] = useState(false),
         [klar, settKlar] = useState(false),
         [feil, settFeil] = useState(false),
-        /** Den som har spilt før, får startskjermen mens verden bygges. Nye får boka. */
-        [gammel, settGammel] = useState(() => {
-            if (new URLSearchParams(location.search).has('prove')) return null;
-            const sp = hentSpiller('felles') ?? hentSpiller('alene');
-            return sp && !paaOya(sp) ? sp : null;
-        });
-    const varHer = useRef(gammel);
+        /** Det som ligger lagret, så navnet står der før verden er begynt på. */
+        [lagret] = useState(() => hentSpiller('felles') ?? hentSpiller('alene')),
+        /** Prøvene i nettleseren går rett inn, uten å trykke på «Spill». */
+        [prove] = useState(() => new URLSearchParams(location.search).has('prove'));
     const spillNaa = useCallback(() => {
         const s = spill?.s;
         if (!s) return;
-        s.holdIgjen(false);
-        s.flyInn();
+        // Den nye har boka liggende klar. De andre får turen inn over landet.
+        if (s.tavle.s.flyr !== 'bok') {
+            s.holdIgjen(false);
+            s.flyInn();
+        }
         settBla(true);
     }, [spill?.s]);
     useEffect(() => {
@@ -210,16 +209,13 @@ export function TaakelandetPage() {
                     lagreSpiller(sp, hvor);
                     lagreVerden(w, hvor);
                 };
-            // Med startskjermen venter turen inn til eleven trykker «Spill».
-            const venter = !!varHer.current && !s.erNy;
-            if (venter) s.holdIgjen(true);
-            else {
-                settGammel(null);
-                if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
+            // Startskjermen ligger over til eleven trykker «Spill». Boka til den nye gjøres klar under den.
+            if (!prove) {
+                if (s.erNy) s.flyInn();
+                else s.holdIgjen(true);
             }
             // Boka først. Landet bygges ferdig bak den, mens eleven velger navn og hår.
             settSpill({ s, ikon: {} });
-            if (s.tavle.s.flyr === 'bok') settBla(true);
             skyndStoff();
             await pust();
             await s.klargjor();
@@ -227,7 +223,7 @@ export function TaakelandetPage() {
             // Prøvene i nettleseren venter på denne. Da går alt av seg selv.
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settKlar(true);
-            if (!venter) settBla(true);
+            if (prove) settBla(true);
             const den = s;
             if (!f.nett && f.url) void finnSeinere(s, { ...f, url: f.url }, () => borte);
             await ikoner((ikon) => !borte && settSpill({ s: den, ikon }));
@@ -240,7 +236,7 @@ export function TaakelandetPage() {
             s?.dispose();
             stoppLyd();
         };
-    }, []);
+    }, [prove]);
     return (
         <div className="taake" ref={side}>
             <i className="taake-stoffer" aria-hidden />
@@ -251,19 +247,19 @@ export function TaakelandetPage() {
                 <>
                     <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
                     <Vinduer s={spill.s} ikon={spill.ikon} />
-                    <Forord s={spill.s} />
+                    {/* Boka kommer først etter «Spill», så Enter ikke blar i den under startskjermen. */}
+                    {(prove || bla) && <Forord s={spill.s} />}
                     <Navnelapp />
                 </>
             )}
             <Start ferdig={bla}>
-                {gammel && !feil && (
-                    <Velkommen s={spill?.s ?? null} sp={spill?.s.sp ?? gammel} spill={spillNaa} />
-                )}
-                {feil && (
+                {feil ? (
                     <p>
                         Nettleseren din klarer ikke å vise 3D akkurat nå. Prøv å lukke andre faner,
                         eller bruk en annen maskin. <Link to="/spill">Tilbake til Spill</Link>
                     </p>
+                ) : prove ? null : (
+                    <Velkommen s={spill?.s ?? null} lagret={lagret} spill={spillNaa} />
                 )}
             </Start>
         </div>
