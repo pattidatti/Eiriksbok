@@ -845,7 +845,7 @@ ${fjellform(kvalitet.niva > 1)}
   vec2 dH = tett * samme * mix(mix(vec2(dFdx(ujevn), dFdy(ujevn)), vec2(dFdx(ujBerg), dFdy(ujBerg)) * som + dV, bergM), vec2(dFdx(ujSno), dFdy(ujSno)), snoM), dM = .5 * vec2(length(px), length(py)); dH = clamp(dH, -dM, dM);
   vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
   vec3 g_ = sign(det) * (dH.x * r1 + dH.y * r2);
-  normal = normalize(abs(det) * normal - g_ * 1.25);
+  normal = normalize(abs(det) * normal - g_ * ${kvalitet.niva > 2 ? '1.9' : '1.25'});
   normal = normalize(normal + mat3(viewMatrix) * emN);
  }/*>ujevn*/`
                 )
@@ -859,6 +859,13 @@ ${fjellform(kvalitet.niva > 1)}
   outgoingLight += vec3(1.9, .42, .05) * gloM * ${kvalitet.niva > 1 ? '2.7' : '1.'} * (.75 + .25 * sin(tidU * .9 + vVerden.x * .13 + vVerden.z * .09));
   float sp = pow(1. - clamp(-synR.y, 0., 1.), 3.);
   outgoingLight = mix(outgoingLight, kantU * .8, vaatt * sp * .6);
+  ${
+      kvalitet.niva > 2
+          ? `vec3 hvB = normalize(normalize((viewMatrix * vec4(solRetning, 0.)).xyz) + normalize(vViewPosition));
+  // Berget og det våte glimter når sola står imot.
+  outgoingLight += disSol * pow(max(dot(normal, hvB), 0.), 40.) * (bergM * (1. - snoM) * .35 + vaatt * .5) * naert * smoothstep(.1, .6, reflectedLight.directDiffuse.g);`
+          : ''
+  }
  }`
                 );
         s.uniforms.kantU = felles.kantlys;

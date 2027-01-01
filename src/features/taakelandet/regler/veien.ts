@@ -73,6 +73,8 @@ const OV: Record<Ferdighet, [tekst: string, lag: Tingen | null, sted?: Provested
     brygge: ['fyll krukker', 'ild'],
     sy: ['finn silke', null, 'natur:silke'],
     slaas: ['slå monstre', null, 'monster'],
+    naerkamp: ['slåss med sverdet', null, 'monster'],
+    bue: ['skyte monstre med buen', null, 'monster'],
     klatre: ['klatre mer', null],
 };
 const eier = (s: Spiller, t: Tingen) => antall(s.sekk, t) + antall(s.bank, t);

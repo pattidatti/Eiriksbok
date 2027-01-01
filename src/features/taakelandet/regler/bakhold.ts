@@ -21,7 +21,16 @@ import {
     type Land,
 } from './kart';
 import { vedNyby } from './nyby';
-import { gjorFlokkleder, nyttKryp, styrkeFor, type Dyr, type Kryp, type Verv } from './kryp';
+import {
+    giSlekt,
+    gjorFlokkleder,
+    nyttKryp,
+    styrkeFor,
+    type Dyr,
+    type Kryp,
+    type Verv,
+} from './kryp';
+import { slektIFlokk } from './slekter';
 import { nivaVed } from './nivaer';
 import { iAasoppdrag } from './aasfolk';
 import { iElvoppdrag } from './elvfolk';
@@ -258,6 +267,7 @@ export const fyllBakhold = (b: Bakhold, fra: { x: number; z: number }, folk = 1)
         k.r = Math.atan2(fra.x - p.x, fra.z - p.z);
         k.land = b.land;
         k.bo = b.id;
+        if (!(k.stor && k.stor > 1)) giSlekt(k, slektIFlokk(k.dyr, b.land, b.niva, b.x, b.z, i));
         return k;
     });
 };

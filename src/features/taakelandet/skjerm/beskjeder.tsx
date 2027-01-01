@@ -7,10 +7,10 @@ import { Mus, Trackpad, type Museknapp } from '../drakt/mus';
 import { Kjempeas, Livstrek, Stedsmotiv, Tegning } from '../drakt/blekk';
 import { Ferdbilde } from '../drakt/ferdbilde';
 import { Provebilde } from '../drakt/provebilde';
-import { LITT, belonninger } from '../regler/evner';
+import { belonninger } from '../regler/evner';
 import { LAND, LANDENE, STED, landsdel } from '../regler/kart';
 import { niva } from '../regler/spiller';
-import { FERDIGHET, xpTil } from '../regler/ting';
+import { FERDIGHET, livAv, xpTil } from '../regler/ting';
 import type { Spill } from '../spill';
 import type { Vink as Vinket } from '../stand';
 
@@ -22,7 +22,10 @@ export const Varsler = ({ s, ikon }: Felles) => {
         meldinger = vindu ? alle.filter((q) => q.slag !== 'nyhet') : alle,
         xp = useVelg(s, (q) => q.tavle.s.xp),
         // Øver du på det samme flere ganger på rad, holder det med ei linje.
-        sisteHver = xp.filter((x, i) => !xp.slice(i + 1).some((y) => y.f === x.f)),
+        // Kamp har sin egen linje oppe til venstre.
+        sisteHver = xp.filter(
+            (x, i) => x.f !== 'slaas' && !xp.slice(i + 1).some((y) => y.f === x.f)
+        ),
         sp = s.sp;
     return (
         <div className="taake-varsler" aria-live="polite">
@@ -30,21 +33,22 @@ export const Varsler = ({ s, ikon }: Felles) => {
                 const n = niva(sp, x.f),
                     opp = xp.filter((y) => y.f === x.f && y.opp).at(-1)?.opp,
                     a = xpTil(x.f, n),
-                    b = xpTil(x.f, n + 1),
-                    // Et nytt kampnivå gir alltid det samme, så det kan stå rett under.
-                    kamp = opp && x.f === 'slaas';
+                    b = xpTil(x.f, n + 1);
                 return (
-                    <div
-                        key={`x${x.f}`}
-                        className={`xp ${opp ? 'opp' : ''} ${kamp ? 'kampopp' : ''}`}
-                    >
+                    <div key={`x${x.f}`} className={`xp ${opp ? 'opp' : ''}`}>
                         <img src={ikon[FERDIKON[x.f]]} alt="" />
                         <i>
                             <b style={{ transform: `scaleX(${(sp.xp[x.f] - a) / (b - a)})` }} />
                         </i>
                         <span key={opp ? `n${opp}` : x.id}>
-                            {opp ? `${kamp ? 'Kampnivå' : FERDIGHET[x.f]} ${opp}` : `+${x.n}`}
-                            {kamp && <small>{LITT.slaas}</small>}
+                            {opp
+                                ? `${FERDIGHET[x.f]} ${opp}`
+                                : `+${x.n} XP · ${FERDIGHET[x.f]} ${n}`}
+                            {!opp && (
+                                <small>
+                                    {Math.floor(sp.xp[x.f] - a)} / {b - a} til nivå {n + 1}
+                                </small>
+                            )}
                         </span>
                     </div>
                 );
@@ -93,6 +97,25 @@ export const Sted = ({ s, ikon }: Felles) => {
                 {sted.under && <p>{sted.under}</p>}
             </div>
         )
+    );
+};
+/** Du gikk opp et nivå. Det skal ingen være i tvil om. */
+export const Nivaafeiring = ({ s }: { s: Spill }) => {
+    const t = useVelg(s, (q) => q.tavle.s.opp);
+    if (!t) return null;
+    const trinn = t.n - t.fra;
+    return (
+        <div className="taake-nivaafest" key={t.id} role="status">
+            <div className="glimt" />
+            <div className="straaler" />
+            <small>Nytt nivå</small>
+            <strong>{t.n}</strong>
+            <ul>
+                <li>+{livAv(t.n) - livAv(t.fra)} liv</li>
+                <li>+{trinn} vern</li>
+                <li>+{trinn} % skade</li>
+            </ul>
+        </div>
     );
 };
 /** Tegningen til ferdigheten får noe nytt mens du ser på. */

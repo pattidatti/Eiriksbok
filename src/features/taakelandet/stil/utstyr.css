@@ -96,6 +96,14 @@
 .taake-dukke .skygge {
     --farge: #a08a5e55;
 }
+/* Amulett og ringer har ingen modell ennå, så skyggen er tegnet som et omriss. */
+.taake-dukke .taake-rute > svg {
+    position: relative;
+    width: 70%;
+    height: 70%;
+    color: var(--blekk);
+    opacity: 0.3;
+}
 .taake-dukke .skygge img {
     filter: brightness(0);
     opacity: 0.3;
@@ -232,12 +240,13 @@
     /* Ligger telefonen, står våpen og verktøy i en egen søyle, så alt synes uten å rulle. */
     .taake-dukke {
         --rute: 2.5em;
-        grid-template: 'venstre figur hoyre under' / var(--rute) minmax(0, 1fr) var(--rute) var(
-                --rute
-            );
+        grid-template: 'venstre figur hoyre under' / var(--rute) minmax(0, 1fr) var(--rute) auto;
     }
+    /* Med buen og koggeret er det sju ting her, så de står to og to. */
     .taake-dukke .under {
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: repeat(2, var(--rute));
+        align-content: start;
     }
     .taake-dukke ul {
         gap: 0.16em;
@@ -359,4 +368,24 @@
 /* Tegningene blir til de første sekundene. Til da er plassen tom, ikke et knust bilde. */
 .taake img:not([src]) {
     visibility: hidden;
+}
+
+/* Koggeret: pilene du har. */
+.taake-dukke .taake-rute.piler {
+    position: relative;
+}
+.taake-dukke .taake-rute.piler em {
+    position: absolute;
+    right: -0.3em;
+    bottom: -0.4em;
+    font-style: normal;
+    font-weight: 900;
+    font-size: 0.8em;
+    text-shadow:
+        0 0 3px #fff,
+        0 0 3px #fff;
+}
+/* Ligger i sekken: du eier den, men har den ikke i hånda. */
+.taake-dukke .taake-rute.ubrukt img {
+    opacity: 0.55;
 }

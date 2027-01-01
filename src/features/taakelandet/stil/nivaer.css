@@ -32,20 +32,165 @@
     color: #ff9a80;
 }
 .taake-kampniva {
-    margin: 0.25em 0 0;
-    display: flex;
+    margin: 0.15em 0 0.5em;
+    display: grid;
+    grid-template-columns: auto 1fr;
     align-items: baseline;
-    gap: 0.35em;
-    width: max-content;
-    padding: 0.1em 0.5em;
-    font-size: 1.05em;
+    gap: 0.12em 0.5em;
+    width: 13em;
+    max-width: 100%;
+    padding: 0 0.5em;
     text-shadow: var(--skygge);
 }
-.taake .taake-kampniva b {
-    color: #ffdc9a;
-    font-size: 1.35em;
-    font-weight: 900;
+.taake-kampniva span {
+    font-size: 1.05em;
     line-height: 1;
+}
+.taake .taake-kampniva span b {
+    color: #ffdc9a;
+    font-size: 1.45em;
+    font-weight: 900;
+}
+.taake-kampniva i {
+    grid-area: 2 / 1 / 3 / 3;
+    display: block;
+    height: 0.6em;
+    overflow: hidden;
+    background: rgb(12 14 24 / 72%);
+    border: 1px solid rgb(255 220 154 / 55%);
+    border-radius: 99px;
+}
+.taake .taake-kampniva i b {
+    display: block;
+    height: 100%;
+    background: linear-gradient(#ffe9a8, #f2a93b);
+    border-radius: 99px;
+    transition: width 0.6s ease-out;
+    animation: taake-xpblink 0.9s ease-out;
+}
+.taake-kampniva small {
+    grid-area: 1 / 2;
+    justify-self: end;
+    white-space: nowrap;
+    font-size: 0.78em;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+@keyframes taake-xpblink {
+    from {
+        filter: brightness(2.2) drop-shadow(0 0 6px #fff2b0);
+    }
+}
+.taake-tall.xpt {
+    color: #ffe27a;
+    font-size: 2.1em;
+    white-space: nowrap;
+    text-shadow:
+        0 0 0.35em rgb(255 180 40 / 85%),
+        0 2px 2px #1a1206;
+}
+/* Et nytt kampnivå. Ligger øverst i midten og tar aldri imot trykk. */
+.taake-nivaafest {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 13vh;
+    pointer-events: none;
+    isolation: isolate;
+    z-index: 3;
+    animation: taake-fest-ut 3.6s both;
+}
+.taake-nivaafest .glimt {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(ellipse at 50% 30%, transparent 35%, rgb(255 190 60 / 45%));
+    animation: taake-fest-glimt 1.4s ease-out both;
+}
+.taake-nivaafest .straaler {
+    position: absolute;
+    left: 50%;
+    top: calc(13vh + 4.2em);
+    z-index: -1;
+    width: min(30em, 100vw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: repeating-conic-gradient(rgb(255 214 110 / 55%) 0 7deg, transparent 7deg 20deg);
+    mask: radial-gradient(circle, #000 10%, transparent 68%);
+    animation: taake-fest-snurr 9s linear infinite;
+}
+.taake-nivaafest small {
+    font-family: 'IM Fell English', serif;
+    font-size: 2em;
+    color: #fff2c8;
+    text-shadow: var(--skygge);
+}
+.taake-nivaafest strong {
+    font-family: 'IM Fell English', serif;
+    font-size: 7.5em;
+    font-weight: 400;
+    line-height: 0.95;
+    color: #ffdc6a;
+    text-shadow:
+        0 0 0.3em rgb(255 170 30 / 90%),
+        0 4px 0 #6b3f07,
+        0 6px 12px #000;
+    animation: taake-fest-tall 0.7s cubic-bezier(0.2, 2.2, 0.4, 1) both;
+}
+.taake-nivaafest ul {
+    display: flex;
+    gap: 0.5em;
+    margin: 0.6em 0 0;
+    padding: 0;
+    list-style: none;
+}
+.taake-nivaafest li {
+    padding: 0.3em 0.8em;
+    font-size: 1.15em;
+    font-weight: 800;
+    background: rgb(14 16 28 / 82%);
+    border: 1px solid rgb(255 220 154 / 60%);
+    border-radius: 99px;
+    white-space: nowrap;
+}
+@keyframes taake-fest-tall {
+    from {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+@keyframes taake-fest-glimt {
+    from {
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+@keyframes taake-fest-snurr {
+    to {
+        rotate: 360deg;
+    }
+}
+@keyframes taake-fest-ut {
+    85% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake-nivaafest .straaler,
+    .taake-nivaafest strong {
+        animation: none;
+    }
 }
 .taake .taake-summen {
     display: flex;
@@ -57,18 +202,29 @@
 .taake-summen b {
     font-size: 1.2em;
 }
-/* Et nytt kampnivå, med det du fikk rett under. */
-.taake-varsler .xp.kampopp {
-    align-items: flex-end;
-}
-.taake-varsler .xp.kampopp > i {
-    display: none;
-}
-.taake-varsler .xp.kampopp small {
+/* Hvor langt du har igjen i det du nettopp øvde på. */
+.taake-varsler .xp span small {
     display: block;
-    margin-top: 0.2em;
-    font-family: 'Alegreya Sans', 'Schibsted Grotesk', sans-serif;
-    font-size: 0.8em;
+    color: #f1e4c6;
+    font-size: 0.72em;
     font-weight: 700;
-    white-space: normal;
+}
+/* Er skjermen lav, må feiringen ta mindre plass. */
+@media (max-height: 480px) {
+    .taake-nivaafest {
+        padding-top: 4vh;
+        font-size: 0.7em;
+    }
+    .taake-nivaafest .straaler {
+        top: calc(4vh + 4.2em);
+    }
+}
+/* Smal telefon: når livet er borte, står nivået på linje med knappene, og må holde seg til venstre for dem. */
+@media (max-width: 420px) {
+    .beroring .taake-topp .taake-liv:not(.framme) + .taake-kampniva {
+        width: 6em;
+    }
+    .beroring .taake-topp .taake-liv:not(.framme) + .taake-kampniva small {
+        display: none;
+    }
 }

@@ -4,6 +4,7 @@ import type { Land } from './kart';
 
 export type Vare =
     | 'tre'
+    | 'planke'
     | 'stein'
     | 'siv'
     | 'leire'
@@ -68,6 +69,8 @@ export type Ferdighet =
     | 'brygge'
     | 'sy'
     | 'slaas'
+    | 'naerkamp'
+    | 'bue'
     | 'klatre';
 
 export type Info = {
@@ -81,6 +84,7 @@ export type Info = {
 // prettier-ignore
 export const TING: Record<Tingen, Info> = {
     tre:         { navn: 'Tre', stabel: 40, pris: 1, slag: 'vare', om: 'Hogg det av trær. Brukes til nesten alt.' },
+    planke:      { navn: 'Planke', stabel: 40, pris: 3, slag: 'vare', om: 'Saget av en stokk. Brua trenger fem.' },
     stein:       { navn: 'Stein', stabel: 40, pris: 1, slag: 'vare', om: 'Hakk den løs fra steinblokker.' },
     siv:         { navn: 'Siv', stabel: 40, pris: 1, slag: 'vare', om: 'Lange strå fra kanten av vannet. Flett en sekk av dem.' },
     leire:       { navn: 'Leire', stabel: 40, pris: 2, slag: 'vare', om: 'Grav den opp ved elva. Alle krukker er laget av leire.' },
@@ -170,6 +174,10 @@ export type Utstyr = {
     ring2: Trinn;
     /** 0 er lommene i kjolen. Se SEKKENE. */
     sekk: Trinn;
+    /** Buen henger på ryggen ved siden av sverdet, så du kan veksle når du vil. */
+    bue: Trinn;
+    /** Våpenet du holder med begge hender. Står det noe her, bruker du det i stedet for sverdet og skjoldet. */
+    tohand: Trinn;
 };
 export const TOMT: Utstyr = {
     vaapen: 0,
@@ -188,6 +196,8 @@ export const TOMT: Utstyr = {
     amulett: 0,
     ring1: 0,
     ring2: 0,
+    bue: 0,
+    tohand: 0,
 };
 /**
  * Utstyr fra før kroppen ble delt i flere plasser: brynja var bukser og skuldre også, så den som hadde den, får
@@ -217,6 +227,27 @@ export const REDSKAP = [
     { navn: 'jern', kraft: 2.4, metall: METALL[3] },
     { navn: 'glo', kraft: 3.1, metall: METALL[4] },
     { navn: 'stjerne', kraft: 4, metall: METALL[5] },
+];
+export const BUER = [
+    { navn: 'Ingen bue', kraft: 0, metall: '#ffffff', bue: '#e9e4f5' },
+    { navn: 'Jaktbue', kraft: 6.4, metall: '#a9764a', bue: '#f3d9a8' },
+    { navn: 'Langbue', kraft: 8, metall: '#8a5c38', bue: '#cfe0ff' },
+    { navn: 'Silkebue', kraft: 9, metall: '#d9bd86', bue: '#fff2b0' },
+];
+/** Så mange piler får koggeret plass til. */
+export const MAKSPILER = 200;
+/** Den første buen kommer med litt å skyte med. */
+export const FORSTEPILER = 30;
+/** Så langt ut i draget slippes pila. */
+export const SLIPP = 0.5;
+/** Så langt rekker en pil når du sikter på noen. */
+export const SKUDDREKKE = 18;
+/** Våpnene for to hender. De slår saktere og mye hardere, og du kan ikke holde skjold samtidig. */
+export const TOHAND = [
+    { navn: 'Ingenting', kraft: 0, metall: '#ffffff', bue: '#e9e4f5' },
+    { navn: 'Tømmerklubbe', kraft: 11.5, metall: '#a87443', bue: '#f3d9a8' },
+    { navn: 'Kobberslagsverd', kraft: 15.5, metall: METALL[2], bue: '#ffa45c' },
+    { navn: 'Jernslagsverd', kraft: 19, metall: METALL[3], bue: '#cfe0ff' },
 ];
 /** `vern` er poeng. Alle delene legges sammen, og hvert kampnivå gir ett til. Se `slipper`. */
 export const KLAER = [
@@ -313,7 +344,9 @@ export type Oppskrift = {
         | { ting: Tingen; n: number }
         | { utstyr: keyof Utstyr; trinn: number }
         /** En ny sekk. Tallet er plassen i SEKKENE. */
-        | { sekk: number };
+        | { sekk: number }
+        /** Piler. De ligger i koggeret på ryggen, ikke i sekken. */
+        | { piler: number };
 };
 const o = (
     id: string,
@@ -334,10 +367,15 @@ const ting = (t: Tingen, n = 1) => ({ ting: t, n }),
 export const OPPSKRIFTER: Oppskrift[] = [
     // Det første du lager, av det som ligger på bakken.
     o('oks1',       'arbeidsbenk', 'snekre', 1,  12, [['tre', 3], ['stein', 1]], paa('oks', 1)),
+    o('planke',     'arbeidsbenk', 'snekre', 1,   4, [['tre', 2]], ting('planke')),
     o('sekk1',      'arbeidsbenk', 'sy',     1,  30, [['siv', 6]], { sekk: 1 }),
     o('hakke1',     'arbeidsbenk', 'snekre', 1,  14, [['tre', 3], ['stein', 2]], paa('hakke', 1)),
     o('klubbe',     'arbeidsbenk', 'snekre', 1,  16, [['tre', 4]], paa('vaapen', 1)),
     o('skjold1',    'arbeidsbenk', 'snekre', 1,  20, [['tre', 5], ['siv', 2]], paa('skjold', 1)),
+    o('piler',      'arbeidsbenk', 'snekre', 1,   6, [['tre', 1], ['stein', 1]], { piler: 20 }),
+    o('bue1',       'arbeidsbenk', 'snekre', 1,  30, [['tre', 4], ['urt', 2]], paa('bue', 1)),
+    o('bue2',       'arbeidsbenk', 'snekre', 8,  90, [['planke', 4], ['skinn', 3]], paa('bue', 2)),
+    o('bue3',       'arbeidsbenk', 'snekre', 16, 220, [['planke', 6], ['silke', 4]], paa('bue', 3)),
     // Krukker og tau.
     o('ild',        'arbeidsbenk', 'brygge', 1,  12, [['krukke', 1], ['tre', 1]], ting('ild')),
     o('royk',       'arbeidsbenk', 'brygge', 1,  12, [['krukke', 1], ['urt', 1]], ting('royk')),
@@ -363,6 +401,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('barre',      'ovn',         'smi',    1,  16, [['kobbermalm', 2], ['tre', 1]], ting('barre')),
     o('jernbarre',  'ovn',         'smi',    15, 30, [['jern', 2], ['tre', 2]], ting('jernbarre')),
     // Kobber.
+    o('tohand1',    'arbeidsbenk', 'snekre', 3,  40, [['tre', 8], ['stein', 4]], paa('tohand', 1)),
     o('sverd1',     'smie',        'smi',    1,  60, [['barre', 3], ['tre', 1]], paa('vaapen', 2)),
     o('oks2',       'smie',        'smi',    2,  40, [['barre', 2], ['tre', 2]], paa('oks', 2)),
     o('hakke2',     'smie',        'smi',    3,  40, [['barre', 2], ['tre', 2]], paa('hakke', 2)),
@@ -374,6 +413,8 @@ export const OPPSKRIFTER: Oppskrift[] = [
     // Jern.
     o('oks3',       'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('oks', 3)),
     o('hakke3',     'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('hakke', 3)),
+    o('tohand2',    'smie',        'smi',    8, 140, [['barre', 6], ['tre', 3]], paa('tohand', 2)),
+    o('tohand3',    'smie',        'smi',    22, 280, [['jernbarre', 6], ['tre', 3]], paa('tohand', 3)),
     o('sverd2',     'smie',        'smi',    18, 160, [['jernbarre', 3], ['tre', 1]], paa('vaapen', 3)),
     o('hjelm3',     'smie',        'smi',    20, 160, [['jernbarre', 3], ['skinn', 2]], paa('hjelm', 3)),
     o('skjold3',    'smie',        'smi',    22, 180, [['jernbarre', 4], ['tre', 4]], paa('skjold', 3)),
@@ -431,6 +472,8 @@ export const OPPSKRIFTER: Oppskrift[] = [
 const STEINTING = ['', 'Stein', 'Kobber', 'Jern', 'Glo', 'Stjerne'];
 /** Alt som finnes på hver plass, i rekkefølge fra ingenting til det beste. Øks og hakke deler REDSKAP. */
 const PAA_PLASSEN = () => ({
+    bue: BUER,
+    tohand: TOHAND,
     vaapen: VAAPEN,
     klaer: KLAER,
     hjelm: HJELM,
@@ -582,7 +625,9 @@ export const FERDIGHET: Record<Ferdighet, string> = {
     koke: 'Koke',
     brygge: 'Brygge',
     sy: 'Sy',
-    slaas: 'Slåss',
+    slaas: 'Kampnivå',
+    naerkamp: 'Nærkamp',
+    bue: 'Bue',
     klatre: 'Klatre',
 };
 export const MAKSNIVA = 99;
@@ -596,20 +641,82 @@ export const nivaFor = (xp: number) =>
 export const KAMPXP = 10;
 /** Dette ene tallet styrer hvor lang tid hele stigen tar. Med 120 slåtte i timen gir det rundt 300 timer. */
 const TREGHET = 0.95;
+/** De første nivåene krever så mange ganger mer, så de ikke raser forbi. Toner ut mot nivå 40. */
+const SEIGHET = 1.2;
+/** Helt i starten kommer nivåene tettere, så den første halvtimen ikke står stille. */
+const TRAPP = [0, 1 / 6, 0.4, 0.65];
+const slaatteFoer = (niva: number) => Math.round(4 + TREGHET * niva ** 1.5);
 /** Hvor mange på ditt eget nivå du må slå for å komme til det neste. */
-export const slaatteFor = (niva: number) => Math.round(4 + TREGHET * niva ** 1.5);
-const KAMPSTIGE = [0, 0];
-for (let n = 1; n < MAKSNIVA; n++) KAMPSTIGE.push(KAMPSTIGE[n] + slaatteFor(n) * KAMPXP * n);
+export const slaatteFor = (niva: number) =>
+    Math.round(
+        (4 + TREGHET * niva ** 1.5) *
+            (1 + SEIGHET * (TRAPP[niva] ?? 1) * Math.min(1, Math.max(0, (40 - niva) / 25)))
+    );
+const stige = (antall: (niva: number) => number) => {
+    const s = [0, 0];
+    for (let n = 1; n < MAKSNIVA; n++) s.push(s[n] + antall(n) * KAMPXP * n);
+    return s;
+};
+const KAMPSTIGE = stige(slaatteFor);
 export const kampxpFor = (niva: number) => KAMPSTIGE[Math.min(MAKSNIVA, Math.max(1, niva))];
 export const kampnivaFor = (xp: number) => {
     let n = 1;
     while (n < MAKSNIVA && xp >= KAMPSTIGE[n + 1]) n++;
     return n;
 };
-/** Slåss har sin egen stige. Alle de andre ferdighetene deler den vanlige. */
+/** Stigen før nivåene ble seigere. Brukes bare til å flytte dem som alt har spilt. */
+const FOERSTIGE = stige(slaatteFoer);
+/** Samme nivå på den nye stigen, og like langt på vei til det neste. */
+export const seigereKampxp = (xp: number) => {
+    let n = 1;
+    while (n < MAKSNIVA && xp >= FOERSTIGE[n + 1]) n++;
+    if (n === MAKSNIVA) return kampxpFor(n);
+    const del = Math.max(0, (xp - FOERSTIGE[n]) / (FOERSTIGE[n + 1] - FOERSTIGE[n]));
+    return Math.min(
+        kampxpFor(n + 1) - 1,
+        Math.round(kampxpFor(n) + del * (kampxpFor(n + 1) - kampxpFor(n)))
+    );
+};
+/**
+ * Så mye seigere enn grunnstigen ferdighetene er, så det alltid er noe å strekke seg etter. Sy står ikke her:
+ * det du syr, lager du bare én gang, så en seigere stige ville stengt deg ute. Klatre står heller ikke her.
+ */
+const SEIG: Partial<Record<Ferdighet, number>> = {
+    smi: 3,
+    hogge: 2,
+    grave: 2,
+    fiske: 2,
+    dyrke: 2,
+    koke: 2,
+    brygge: 2,
+    snekre: 2,
+};
+/** Det første nivået kommer like fort som før, og så tar det seg opp. Toner ut mot nivå 40. */
+const seighet = (f: Ferdighet, niva: number) =>
+    1 +
+    ((SEIG[f] ?? 1) - 1) *
+        ([0, 0, 0.3, 0.5, 0.75][niva] ?? 1) *
+        Math.min(1, Math.max(0, (40 - niva) / 25));
+/** Kampnivået, og de to måtene å slåss på, har samme stige. Den er ikke den samme som håndverkene har. */
+export const erKamp = (f: Ferdighet) => f === 'slaas' || f === 'naerkamp' || f === 'bue';
 export const xpTil = (f: Ferdighet, niva: number) =>
-    f === 'slaas' ? kampxpFor(niva) : xpFor(niva);
-export const nivaI = (f: Ferdighet, xp: number) => (f === 'slaas' ? kampnivaFor(xp) : nivaFor(xp));
+    erKamp(f) ? kampxpFor(niva) : Math.ceil(xpFor(niva) * seighet(f, niva));
+export const nivaI = (f: Ferdighet, xp: number) => {
+    if (erKamp(f)) return kampnivaFor(xp);
+    let n = 1;
+    while (n < MAKSNIVA && xp >= xpTil(f, n + 1)) n++;
+    return n;
+};
+/** Samme nivå i en ferdighet på den seigere stigen, og like langt på vei til det neste. */
+export const seigereXp = (f: Ferdighet, xp: number) => {
+    const n = nivaFor(xp);
+    if (n === MAKSNIVA) return Math.max(xp, xpTil(f, n));
+    const del = Math.max(0, (xp - xpFor(n)) / (xpFor(n + 1) - xpFor(n)));
+    return Math.min(
+        xpTil(f, n + 1) - 1,
+        Math.round(xpTil(f, n) + del * (xpTil(f, n + 1) - xpTil(f, n)))
+    );
+};
 /** Fra den gamle stigen til den nye, med samme nivå og like langt på vei til det neste. */
 export const nyKampxp = (xp: number) => {
     const n = nivaFor(xp),
@@ -628,6 +735,13 @@ export const LAASER: Partial<Record<Ferdighet, [number, string][]>> = {
         [50, 'Hylla bak fossen'],
     ],
 };
-/** Hvert kampnivå gir alltid det samme: 1 % skade, 2 liv og 1 vern. */
+/** Hvert kampnivå gir alltid 2 liv og 1 vern. Hvert nivå i Nærkamp eller Bue gir 1 % skade på den måten. */
 export const skadeAv = (vaapen: number, niva = 1) => VAAPEN[vaapen].kraft * (1 + (niva - 1) * 0.01);
+/** Ett slag med begge hender. */
+export const tohandAv = (trinn: number, niva = 1) => TOHAND[trinn].kraft * (1 + (niva - 1) * 0.01);
+/** Skaden i det du slåss med på nært hold. */
+export const naerAv = (u: Pick<Utstyr, 'vaapen' | 'tohand'>, niva = 1) =>
+    u.tohand ? tohandAv(u.tohand, niva) : skadeAv(u.vaapen, niva);
+/** Ett vanlig skudd. Sverdet slår litt hardere over tid, for med bue står du på trygg avstand. */
+export const skuddAv = (bue: number, niva = 1) => BUER[bue].kraft * 1.15 * (1 + (niva - 1) * 0.01);
 export const livAv = (niva: number) => 60 + (niva - 1) * 2;

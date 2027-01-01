@@ -452,6 +452,19 @@ const vindeltrapp = (
             y: y - h,
             stig: h * 1.05,
         });
+        // Nederst henger trinnene i hodehøyde. Ytterkanten og enden stenges, så ingen går tvers gjennom
+        // trappa. Midt på trinnet står det ingenting, så den som går opp, går fritt.
+        const opp = y - o.y0;
+        if (opp > 0.66 && opp < 2.4) {
+            const [ux, uz] = paa(a, o.inn + o.bredde - 0.05);
+            vegg(ut, ux, uz, 0.05, l * 0.56, o.y0 - 1, y - 0.55, a + Math.PI / 2);
+            ut.vegger[ut.vegger.length - 1].lav = true;
+            if (opp - h < 1.25 && opp >= 1.25) {
+                const [ex, ez] = paa(a + steg / 2, R);
+                vegg(ut, ex, ez, o.bredde / 2, 0.05, o.y0 - 1, y - 0.75, a + Math.PI / 2);
+                ut.vegger[ut.vegger.length - 1].lav = true;
+            }
+        }
     }
     b.fas(0);
 };
@@ -1881,19 +1894,74 @@ const fyr = (b: Bygg, ut: Ut) => {
             h = (H - 0.6) / 5;
         b.ror(rad(y + h), rad(y), h, 20, i % 2 ? '#d1503f' : '#fbf3e4', 0, y + h / 2, 0);
     }
-    b.ror(2.6, 2.1, 0.4, 20, STEIN2, 0, H + 0.1, 0).ror(2.7, 2.7, 0.14, 20, TRE2, 0, H + 0.34, 0);
-    plankegolv(b, 0, H + 0.42, 0, 2.7);
+    // Trappa: hvor den starter, og hvor mange runder den går til den er oppe.
+    const A0 = 0.6,
+        RUNDER = 1.95,
+        TOPP = H + 0.42,
+        opp = A0 + RUNDER * TAU,
+        // Over de øverste trinnene er det et hull i galleriet, så du får med deg hodet.
+        hull = (a: number) => (((opp - a) % TAU) + TAU) % TAU < 2.2;
+    b.ror(2.05, 1.6, 0.4, 20, STEIN2, 0, H + 0.1, 0).ror(2.1, 2.1, 0.14, 20, TRE2, 0, H + 0.34, 0);
+    plankegolv(b, 0, TOPP, 0, 2.05);
+    plate(ut, 0, 0, 2.05, TOPP);
+    const BITER = 24,
+        dA = TAU / BITER;
+    for (let i = 0; i < BITER; i++) {
+        const a = opp + (i + 0.5) * dA,
+            [x, z] = paa(a, 2.55);
+        if (hull(a)) continue;
+        b.boks(
+            1.15,
+            0.14,
+            2.55 * dA * 1.12,
+            i % 2 ? '#a9744b' : '#96653f',
+            x,
+            TOPP - 0.07,
+            z,
+            0,
+            a + Math.PI / 2
+        );
+        gulv(ut, x, z, 0.6, 2.55 * dA * 0.6, TOPP, a + Math.PI / 2);
+    }
     b.ror(1.05, 1.05, 1.8, 12, GLO, 0, H + 1.3, 0);
     for (let i = 0; i < 8; i++) {
         const [x, z] = paa((i / 8) * TAU, 1.12);
         b.ror(0.06, 0.06, 1.9, 5, '#4a3b45', x, H + 1.3, z);
-        const [u, v] = paa((i / 8) * TAU + 0.2, 2.55),
-            [u2, v2] = paa(((i + 1) / 8) * TAU + 0.2, 2.55);
-        if (i !== 6) {
-            b.ror(0.05, 0.05, 0.95, 5, '#4a3b45', u, H + 0.85, v);
-            stang(b, [u, H + 1.3, v], [u2, H + 1.3, v2], 0.045, 0.045, 5, '#4a3b45');
-        }
     }
+    // Gjerdet går rundt hele galleriet, utenfor trappehullet, med én åpning på motsatt side.
+    const R = 3.08,
+        LEDD = 14;
+    for (let i = 0; i < LEDD; i++) {
+        const a = opp + (i / LEDD) * TAU,
+            a1 = opp + ((i + 1) / LEDD) * TAU,
+            [u, v] = paa(a, R),
+            [u2, v2] = paa(a1, R);
+        // Stolpen står også der gelenderet slutter, så ingenting henger i lufta.
+        b.ror(0.05, 0.05, 1, 5, '#4a3b45', u, TOPP + 0.45, v);
+        if (i === LEDD / 2) continue;
+        stang(b, [u, TOPP + 0.92, v], [u2, TOPP + 0.92, v2], 0.045, 0.045, 5, '#4a3b45');
+        stang(b, [u, TOPP + 0.5, v], [u2, TOPP + 0.5, v2], 0.03, 0.03, 4, '#4a3b45');
+        const am = (a + a1) / 2,
+            [mx, mz] = paa(am, R * Math.cos(Math.PI / LEDD));
+        vegg(
+            ut,
+            mx,
+            mz,
+            0.07,
+            R * Math.sin(Math.PI / LEDD),
+            TOPP - 0.3,
+            TOPP + 0.9,
+            am + Math.PI / 2
+        );
+    }
+    // Og et kort gjerde der hullet begynner, så du ikke går ut i lufta.
+    const kant = opp - 2.2,
+        [ix, iz] = paa(kant, 2.1),
+        [yx, yz] = paa(kant, R);
+    stang(b, [ix, TOPP + 0.92, iz], [yx, TOPP + 0.92, yz], 0.045, 0.045, 5, '#4a3b45');
+    b.ror(0.05, 0.05, 1, 5, '#4a3b45', ix, TOPP + 0.45, iz);
+    const [kx, kz] = paa(kant, (2.1 + R) / 2);
+    vegg(ut, kx, kz, 0.07, (R - 2.1) / 2, TOPP - 0.3, TOPP + 0.9, kant);
     b.ror(0.2, 1.55, 1.15, 14, '#d1503f', 0, H + 2.75, 0).kule(
         0.24,
         HALM,
@@ -1911,8 +1979,8 @@ const fyr = (b: Bygg, ut: Ut) => {
         bredde: 1.12,
         y0: 0.68,
         y1: H + 0.42,
-        a0: 0.6,
-        runder: 1.95,
+        a0: A0,
+        runder: RUNDER,
         n: 40,
         c: (i) => (i % 2 ? '#d9cdbd' : '#c9bcae'),
         tykk: 0.2,
@@ -1932,7 +2000,6 @@ const fyr = (b: Bygg, ut: Ut) => {
     }
     stolpe(ut, 0, 0, 1.95, -3, H + 0.2);
     stolpe(ut, 0, 0, 1.05, H, H + 3);
-    plate(ut, 0, 0, 2.68, H + 0.42);
     ut.kiste = [paa(3.6, 1.85)[0], H + 0.42, paa(3.6, 1.85)[1], 3.6];
     ut.fro = [0, H + 3.95, 0];
     ut.lys.push([0, H + 1.3, 0]);
@@ -4655,6 +4722,7 @@ export const malen = (slag: Funnslag): Mal => {
         const h = new Hoyder();
         h.sett('m', { flater: ut.flater });
         for (const v of ut.vegger) {
+            if (v.lav) continue;
             const y = h.stotte(v.x, v.z, (v.y1 ?? 0) + 1.2, 0);
             if (y !== null && v.y1 !== undefined && y > v.y1) v.y1 = y - 0.04;
         }

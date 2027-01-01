@@ -126,16 +126,30 @@ export class Andre {
                 ? 'oks'
                 : holder === 2
                   ? 'hakke'
-                  : a.utstyr.vaapen > 1
-                    ? 'sverd'
-                    : a.utstyr.vaapen
-                      ? 'klubbe'
-                      : null;
+                  : holder === 3
+                    ? 'bue'
+                    : a.utstyr.tohand
+                      ? 'tohand'
+                      : a.utstyr.vaapen > 1
+                        ? 'sverd'
+                        : a.utstyr.vaapen
+                          ? 'klubbe'
+                          : null;
         if (!holder) {
             const { x, y, z, r } = a.f;
             this.s.effekter.slagbue(x, y + 0.95, z, r, 2.1, kombo, a.utstyr.vaapen);
         }
         if (holder === 1) this.s.samspill.andreHugg(a);
+        if (holder === 3) {
+            // Deres pil er bare til pynt her. Treffet sender de selv.
+            const { x, y, z, r } = a.f,
+                fra = { x: x + Math.sin(r) * 0.5, y: y + 1.25, z: z + Math.cos(r) * 0.5 };
+            this.s.effekter.skytPil(fra, () => ({
+                x: fra.x + Math.sin(r) * 12,
+                y: fra.y - 0.4,
+                z: fra.z + Math.cos(r) * 12,
+            }));
+        }
         lyd('sving', 0.4 * this.naerhet(a));
     }
     private naerhet(a: Annen) {

@@ -34,7 +34,9 @@ const oppskriftbilde = (id: string) => {
         ? { ikon: ut.ting as string, navn: TING[ut.ting].navn }
         : 'sekk' in ut
           ? { ikon: `sekk${ut.sekk}`, navn: 'Sekk' }
-          : { ikon: `${ut.utstyr}${ut.trinn}`, navn: 'Glødende utstyr' };
+          : 'piler' in ut
+            ? { ikon: 'pil', navn: 'Piler' }
+            : { ikon: `${ut.utstyr}${ut.trinn}`, navn: 'Glødende utstyr' };
 };
 /** Det du får. Myntene først, så tingene, og så det du lærer. */
 const Lonnen = ({ ikon, p }: { ikon: Ikon; p: Prove }) => {

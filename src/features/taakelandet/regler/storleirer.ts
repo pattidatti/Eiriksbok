@@ -16,8 +16,18 @@ import {
 import { funnIVeien } from './funn';
 import { festningNaer } from './festninger';
 import { gardVed } from './gardene';
-import { LEDERNIVA, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp, type Verv } from './kryp';
+import {
+    LEDERNIVA,
+    giSlekt,
+    gjorLeder,
+    nyttKryp,
+    styrkeFor,
+    type Dyr,
+    type Kryp,
+    type Verv,
+} from './kryp';
 import { nivaVed } from './nivaer';
+import { slektIFlokk } from './slekter';
 import { rutetall } from './tall';
 
 /** Rutenettet reirene ligger i, i meter. */
@@ -30,7 +40,9 @@ export const AAPNING = 0.36;
 /** Så lenge er leiren tom etter at den siste er slått, i sekunder. */
 export const LEIRTID = 1200;
 
-/** Hvor ofte en blokk har en leir, og hvem tussene har med seg. */
+/** Så ofte er det orker og ikke tusser som eier leiren. Lenger ut i verden er det bare orker igjen. */
+const ORKER: Record<Land, number> = { dal: 0, skog: 0.4, kyst: 0.6, fjell: 1, ild: 1, taake: 1 };
+/** Hvor ofte en blokk har en leir, og hvem de har med seg. */
 const MED: Record<Land, { tett: number; dyr: Dyr; antall: number }> = {
     dal: { tett: 0.45, dyr: 'ulv', antall: 2 },
     skog: { tett: 0.75, dyr: 'ulv', antall: 3 },
@@ -47,7 +59,9 @@ export type Storleir = {
     z: number;
     land: Land;
     niva: number;
-    /** Hvor mange tusser det er, med høvdingen og vaktene. */
+    /** Hvem som eier leiren. */
+    folk: 'tusse' | 'ork';
+    /** Hvor mange av dem det er, med høvdingen og vaktene. */
     tusser: number;
     vakter: number;
     vend: number;
@@ -92,7 +106,9 @@ const iBlokk = (a: number, b: number): Storleir | null => {
             if (rutetall(a, b, 69) > MED[land].tett) return null;
             const niva = nivaVed(x, z);
             if (niva < 4 || !plass(x, z)) continue;
-            const tusser = 9 + Math.floor(rutetall(a, b, 68) * 3);
+            // Orkene er større, så det er færre av dem.
+            const folk = rutetall(a, b, 66) < ORKER[land] ? 'ork' : 'tusse',
+                tusser = (folk === 'ork' ? 7 : 9) + Math.floor(rutetall(a, b, 68) * 3);
             return {
                 i,
                 j,
@@ -100,8 +116,9 @@ const iBlokk = (a: number, b: number): Storleir | null => {
                 z,
                 land,
                 niva,
+                folk,
                 tusser,
-                vakter: tusser > 9 ? 4 : 3,
+                vakter: tusser > (folk === 'ork' ? 7 : 9) ? 4 : 3,
                 vend: rutetall(a, b, 67) * 1.57,
             };
         }
@@ -145,14 +162,16 @@ export const fyllStor = (l: Storleir): Kryp[] => {
             k.land = l.land;
             k.bo = bo;
             if (verv) k.verv = verv;
+            // Vaktene må kunne blåse i hornet, så de er alltid den vanlige sorten.
+            if (verv !== 'vakt') giSlekt(k, slektIFlokk(dyr, l.land, niva, l.x, l.z, ut.length));
             // De inne i leiren sitter og prater. Bare vaktene følger ordentlig med.
             if (verv !== 'vakt') k.vaken = 0.5;
             ut.push(k);
             return k;
         };
-    gjorLeder(ny('tusse', l.vend + 2.4, 3.4, undefined, l.niva + LEDERNIVA));
+    gjorLeder(ny(l.folk, l.vend + 2.4, 3.4, undefined, l.niva + LEDERNIVA));
     const porter = aapninger(l);
-    for (let k = 0; k < l.vakter; k++) ny('tusse', porter[k], PALISADE + 4.5, 'vakt');
+    for (let k = 0; k < l.vakter; k++) ny(l.folk, porter[k], PALISADE + 4.5, 'vakt');
     // Resten sitter i små grupper ved teltene, så du kan ta én gruppe om gangen.
     const VERV: (Verv | undefined)[] = [
             'skjold',
@@ -165,7 +184,7 @@ export const fyllStor = (l: Storleir): Kryp[] => {
         resten = l.tusser - 1 - l.vakter;
     for (let k = 0; k < resten; k++) {
         const gruppe = Math.floor(k / 2);
-        ny('tusse', l.vend + 0.8 + gruppe * 1.57 + (k % 2 ? 0.2 : -0.2), 8.5, VERV[k % 6]);
+        ny(l.folk, l.vend + 0.8 + gruppe * 1.57 + (k % 2 ? 0.2 : -0.2), 8.5, VERV[k % 6]);
     }
     const { dyr, antall } = MED[l.land];
     for (let k = 0; k < antall; k++) ny(dyr, l.vend + 5.5 + k * 0.45, dyr === 'troll' ? 7 : 8.5);

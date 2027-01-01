@@ -10,6 +10,7 @@ export type Trykk =
     | 'rull'
     | 'bruk'
     | 'spis'
+    | 'bytt'
     | 'sekk'
     | 'deg'
     | 'kart'
@@ -24,6 +25,7 @@ export type Trykk =
     | 'lukk'
     | 'hoyreklikk'
     | 'vern'
+    | 'evne'
     | `kast${number}`;
 type Lytt = <K extends keyof WindowEventMap>(
     m: HTMLElement | Window,
@@ -45,6 +47,7 @@ const TAST: Record<string, Trykk> = {
     KeyE: 'bruk',
     KeyF: 'bruk',
     KeyQ: 'spis',
+    KeyV: 'bytt',
     KeyI: 'sekk',
     KeyP: 'deg',
     KeyB: 'bygg',
@@ -52,6 +55,7 @@ const TAST: Record<string, Trykk> = {
     KeyM: 'kart',
     KeyL: 'logg',
     KeyR: 'vri',
+    KeyX: 'evne',
     KeyT: 'rop',
     Enter: 'chat',
     NumpadEnter: 'chat',

@@ -332,6 +332,7 @@ export const OYSTED: Record<string, { x: number; z: number; y?: number }> = {
     skog: sted(-14, 76),
     ask: sted(BRUA.u + 4.6, BRUA.sor + 2.6),
     bru: sted(BRUA.u, BRUA.sor),
+    bukk: sted(BRUA.u + 7.4, BRUA.sor + 3.4),
     siv: sted(31, 14),
     runa: sted(17, 16.5),
     benk: sted(14.2, 13.6),
@@ -491,7 +492,6 @@ export const TRENGER: Record<string, [Tingen, number][]> = {
         ['tre', 3],
         ['stein', 1],
     ],
-    bru: [['tre', 1]],
     sekk: [['siv', 6]],
     hakke: [
         ['tre', 3],

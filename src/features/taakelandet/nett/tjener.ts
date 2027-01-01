@@ -4,6 +4,7 @@
 //   Er du alene, kjører maskinen din monstrene selv, og sier nesten ingenting.
 //   Kommer noen i nærheten, tar tjeneren over de samme monstrene med den samme koden, og sender til alle.
 
+import { taktikk } from '../regler/taktikk';
 import { forGammel, gyldigLaas, type Utfall } from '../regler/bytte';
 import { trygtHer } from '../regler/baser';
 import { BYRADIUS, STED, elvVed, gulv, landsdel, leirplass, veiVed } from '../regler/kart';
@@ -14,6 +15,7 @@ import {
     kongenRoper,
     VERV,
     alarm,
+    tromme,
     sjefen,
     tilpassSjef,
     tvistenRoper,
@@ -67,6 +69,8 @@ import { PALISADE, storleirNaer } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import {
     KAMPXP,
+    SKUDDREKKE,
+    erKamp,
     LOMMER,
     MAKSSEKK,
     KRUKKER,
@@ -553,7 +557,13 @@ export class Tjener {
             case 't': {
                 const f = this.felt.get(j.rom),
                     k = f?.liste.find((q) => q.id === p[1]);
-                if (!f || !k || !j.styrt || !nummer(p[2]) || Math.hypot(k.x - j.x, k.z - j.z) > 14)
+                if (
+                    !f ||
+                    !k ||
+                    !j.styrt ||
+                    !nummer(p[2]) ||
+                    Math.hypot(k.x - j.x, k.z - j.z) > SKUDDREKKE + 6
+                )
                     return;
                 // Jo flere som slåss, desto mer tåler de store. Da er det like gøy med fem som med én.
                 const med = [...this.inne.values()].filter(
@@ -1025,7 +1035,7 @@ export class Tjener {
             ny.xp[f] = klem(
                 Math.round(ny.xp[f] ?? 0),
                 for_.xp[f],
-                for_.xp[f] + (f === 'slaas' ? kamptak(for_, sek) : 700 + sek * 20) + faar(f)
+                for_.xp[f] + (erKamp(f) ? kamptak(for_, sek) : 700 + sek * 20) + faar(f)
             );
         }
         ny.navn = for_.navn;
@@ -1067,6 +1077,7 @@ export class Tjener {
             rant: '',
         };
         this.skitten('spiller', j.id, j.l);
+        this.hall.glem(j.id);
         for (const o of this.inne.values()) o.ser.delete(j.id);
         j.ko.push(['forfra']);
         this.tom(j);
@@ -1578,10 +1589,12 @@ export class Tjener {
             if (f.rykk !== undefined && f.rykk !== nr) rist(vaakne, -side);
             f.rykk = nr;
         }
+        taktikk(vaakne, dt);
         for (let n = 0; n < 2; n++) for (const k of vaakne) stegKryp(k, dt / 2, o, hendt);
         for (const [k, liv] of saaret)
             if (k.t === 'ro') k.liv = Math.round(erHulesjef(k) ? liv + (k.maks - liv) / 4 : liv);
         for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
+        for (const q of hendt) if (q.slag === 'tromme') tromme(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);
         if (h && bru) {

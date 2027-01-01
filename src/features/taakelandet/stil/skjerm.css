@@ -649,6 +649,57 @@
     line-height: 1.1;
     animation: taake-opp 0.22s ease-out;
 }
+/* Streken mens du lager noe. Den står der knappen for å bruke ellers står. */
+.taake-lager {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b) + 4.6em);
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: min(19em, calc(100% - 2em));
+    padding: 0.45em 0.6em;
+    translate: -50% 0;
+    background: #171017e6;
+    border: 1px solid #c9a46a80;
+    border-radius: 0.6em;
+    font-weight: 800;
+    animation: taake-opp 0.22s ease-out;
+}
+.taake-lager img {
+    width: 2.4em;
+    height: 2.4em;
+}
+.taake-lager > div {
+    flex: 1;
+    min-width: 0;
+}
+.taake-lager span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.taake-lager i {
+    display: block;
+    height: 0.6em;
+    margin-top: 0.3em;
+    overflow: hidden;
+    background: #0009;
+    border-radius: 1em;
+}
+.taake-lager b {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #c98a2e, #ffd873);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+.taake-lager button {
+    width: 2em;
+    height: 2em;
+    font-size: 1.1em;
+}
 /* Tasten står i voksesegl. */
 .taake .taake-bruk kbd,
 .taake .taake-folge kbd {
@@ -1487,7 +1538,8 @@
     display: grid;
     gap: 0.1em;
     width: max-content;
-    max-width: min(16em, calc(100vw - 16px));
+    max-width: min(17em, calc(100vw - 16px));
+    font-size: max(18px, 1.15em);
     padding: 0.45em 0.75em;
     border: 1px solid #f1e4c655;
     border-radius: 0.35em;
@@ -1502,7 +1554,7 @@
 }
 .taake-navnelapp span {
     color: var(--kremsvak);
-    font-size: 0.85em;
+    font-size: 0.94em;
     font-weight: 500;
 }
 .taake-meldinger img[data-ting] {
@@ -1525,6 +1577,35 @@
 .taake-belte .vern {
     margin-right: 0.5em;
 }
+/* Våpenet du bruker, det andre i hjørnet, og pilene igjen. */
+.taake-rute.vaapenvalg {
+    --farge: #7a5a3a;
+}
+.taake-belte .vaapenvalg {
+    margin-right: 0.5em;
+}
+.taake-rute.vaapenvalg img.andre,
+.taake-trykk.vaapenvalg img.andre {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 45%;
+    height: 45%;
+    opacity: 0.8;
+}
+.taake-rute.vaapenvalg em.piler,
+.taake-trykk.vaapenvalg em.piler {
+    position: absolute;
+    right: -6px;
+    top: -8px;
+    padding: 0 0.4em;
+    border-radius: 1em;
+    background: #100b11d9;
+    color: #fff;
+    font-size: 0.85em;
+    font-style: normal;
+    font-weight: 900;
+}
 .taake-vent {
     position: absolute;
     inset: 12%;
@@ -1545,4 +1626,25 @@
     to {
         --gaatt: 360deg;
     }
+}
+/* Våpenvalget har alltid fargen under seg, ellers forsvinner den tynne buen i graset. */
+.taake-belte button.vaapenvalg::before {
+    opacity: 0.9;
+}
+
+/* ---------- aktiv evne ---------- */
+.taake-rute.evne {
+    --farge: #3d6a9a;
+}
+.taake-belte .evne {
+    margin-right: 0.5em;
+}
+.taake-belte .evne .tegn {
+    width: 68%;
+    height: 68%;
+    color: #fff;
+}
+/* Banker til du har prøvd den første gang. */
+.taake-belte .evne.puls {
+    animation: taake-vern 0.7s ease-in-out infinite alternate;
 }

@@ -563,9 +563,17 @@ const LAG: Record<string, () => Bygg> = {
     edderkopp: vevtre,
     troll: trollsted,
 };
-export type Leirdyr = Exclude<Dyr, 'kjempe'>;
+export type Leirdyr = Exclude<Dyr, 'kjempe' | 'ork' | 'gast' | 'orm' | 'stein'>;
 export const LEIRDYR: Leirdyr[] = ['tusse', 'ulv', 'edderkopp', 'troll', 'gloso', 'draug'];
-export const leirdyr = (d: Dyr): Leirdyr => (d === 'kjempe' ? 'troll' : d);
+/** De nye familiene låner et sted som ligner: orkene har bål og telt, og gastene holder til ved gravene. */
+const LAANER: Partial<Record<Dyr, Leirdyr>> = {
+    kjempe: 'troll',
+    ork: 'tusse',
+    gast: 'draug',
+    orm: 'gloso',
+    stein: 'troll',
+};
+export const leirdyr = (d: Dyr): Leirdyr => LAANER[d] ?? (d as Leirdyr);
 /** Hele leiren som én form, med bålet i midten der det hører hjemme. */
 export const leirmodell = (d: Leirdyr) => LAG[d]().geo(0.25);
 export const baalmodell = () => baal();

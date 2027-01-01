@@ -1,6 +1,8 @@
 // Festningene på skjermen: murene, portene og hallen, beskjedene når en ring er tatt, livet til sjefen, og den
 // store kista. Hvem som bor der og når de kommer tilbake, står i regler/festninger.ts og regler/reir.ts.
 
+import { KNEPLYD, KNEPSYN, langsSonen } from './scene/knepsyn';
+import type { Knep } from './regler/knep';
 import * as T from 'three';
 import { lyd } from './lyd';
 import { iLava, tilHula, tilPlan } from './regler/borgplan';
@@ -257,6 +259,7 @@ const LYDEN: Record<Storslag, Parameters<typeof lyd>[0]> = {
     kulper: 'skvulp',
     noster: 'dunk',
     garn: 'sving',
+    ...KNEPLYD,
 };
 
 export class Festningene {
@@ -391,11 +394,30 @@ export class Festningene {
         }
         return ut;
     }
+    /** Et knep fra et vanlig monster: det samme, men mindre og rett på bakken der det traff. */
+    knep(k: Kryp, navn: Knep) {
+        const { s } = this,
+            { slag, tett, s: st, farger, glo, opp } = KNEPSYN[navn],
+            v = klem(1.2 - Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z) / 28, 0, 1),
+            alle = soner(k);
+        if (slag) for (const q of alle) this.pynt.push(...this.langs(q, slag, tett ?? 1.6, st));
+        for (const q of alle)
+            for (const [x, z] of langsSonen(q))
+                s.effekter.sprut(x, gulv(x, z) + 0.2, z, alle.length > 2 ? 4 : 6, farger, {
+                    fart: 3,
+                    opp: opp ?? 4.5,
+                    s: 0.2,
+                    glo,
+                });
+        if (navn !== 'tromme') s.kamera.stot(0.14 * v);
+        lyd(KNEPLYD[navn], 0.7 * v);
+    }
     /** Sjefen kom med et stort slag. Røttene spretter opp, bølgene går, eller mørket griper. */
     smell(k: Kryp) {
         const { s } = this,
             navn = storslag(k)?.navn;
         if (!navn) return;
+        if (navn in KNEPSYN) return this.knep(k, navn as Knep);
         const alle = soner(k),
             trygge = tryggeSoner(k),
             stov =

@@ -40,6 +40,8 @@ export type Vegg = {
     trinn?: boolean;
     /** Låver, møller og lykter ute i landet. Du må hoppe mot veggen for å få tak. */
     hopp?: boolean;
+    /** Under et trappetrinn. Veggen skal ikke strekkes opp til det som ligger over. */
+    lav?: boolean;
     /** Det ligger et gulv oppå. Kommer du opp en trapp, går du rett over kanten. */
     over?: boolean;
 };

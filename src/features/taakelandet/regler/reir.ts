@@ -30,6 +30,7 @@ import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
 import {
     LEDERNIVA,
+    giSlekt,
     erLeder,
     gjorFlokkleder,
     gjorLeder,
@@ -38,6 +39,7 @@ import {
     type Dyr,
     type Kryp,
 } from './kryp';
+import { slektIFlokk } from './slekter';
 import { nivaVed } from './nivaer';
 import { gruveVed } from './gruver';
 import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './storleirer';
@@ -47,17 +49,18 @@ import { iHusoppdrag } from './husfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
 import { paaFeltet } from './tomter';
+import { BORTE, FORAN, STREIFTID, SYNLIG, streifRundt, type Streif } from './streif';
 
 export { REIR };
 /** Hvor tett det er med reir, og hvem som bor der: slag, fra og til hvor mange, og hvor stor del av reirene. */
 // prettier-ignore
 const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number, number][] }> = {
-    dal:   { tett: 0.32, hvem: [['ulv', 3, 5, 0.6], ['gloso', 2, 3, 0.22], ['tusse', 3, 5, 0.18]] },
-    skog:  { tett: 0.42, hvem: [['edderkopp', 3, 5, 0.6], ['ulv', 4, 6, 0.4]] },
-    kyst:  { tett: 0.24, hvem: [['draug', 4, 6, 0.45], ['tusse', 4, 7, 0.15], ['troll', 1, 2, 0.4]] },
-    fjell: { tett: 0.42, hvem: [['troll', 1, 2, 0.6], ['ulv', 4, 7, 0.4]] },
-    ild:   { tett: 0.42, hvem: [['gloso', 3, 5, 0.35], ['tusse', 5, 7, 0.25], ['troll', 2, 3, 0.4]] },
-    taake: { tett: 0.42, hvem: [['edderkopp', 4, 6, 0.45], ['draug', 4, 6, 0.25], ['troll', 1, 2, 0.3]] },
+    dal:   { tett: 0.32, hvem: [['ulv', 3, 5, 0.42], ['gloso', 2, 3, 0.18], ['ork', 3, 4, 0.14], ['orm', 3, 4, 0.12], ['tusse', 3, 5, 0.14]] },
+    skog:  { tett: 0.42, hvem: [['edderkopp', 3, 5, 0.42], ['ork', 3, 5, 0.24], ['ulv', 4, 6, 0.16], ['gast', 3, 4, 0.1], ['troll', 1, 1, 0.08]] },
+    kyst:  { tett: 0.24, hvem: [['draug', 4, 6, 0.32], ['ork', 4, 6, 0.24], ['tusse', 4, 7, 0.12], ['orm', 3, 4, 0.1], ['troll', 1, 2, 0.22]] },
+    fjell: { tett: 0.42, hvem: [['troll', 1, 2, 0.35], ['ork', 4, 6, 0.25], ['ulv', 4, 7, 0.2], ['stein', 2, 3, 0.2]] },
+    ild:   { tett: 0.42, hvem: [['ork', 4, 6, 0.25], ['gloso', 3, 5, 0.2], ['tusse', 5, 7, 0.15], ['orm', 3, 4, 0.12], ['troll', 2, 3, 0.28]] },
+    taake: { tett: 0.42, hvem: [['edderkopp', 4, 6, 0.28], ['gast', 3, 5, 0.22], ['draug', 4, 6, 0.18], ['ork', 4, 6, 0.12], ['troll', 1, 2, 0.2]] },
 };
 export type Reir = {
     x: number;
@@ -105,7 +108,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         return {
             x: s.x,
             z: s.z,
-            dyr: 'tusse',
+            dyr: s.folk,
             n: antallI(s),
             niva: s.niva,
             id: `${i},${j}`,
@@ -148,6 +151,9 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         }
     // Den som er helt ny, møter noe som er lettere å lese enn en som stormer.
     if (dyr === 'gloso' && niva < 3) dyr = 'tusse';
+    // Orkene kommer først når du kan litt mer.
+    if (dyr === 'ork' && niva < 7) dyr = 'ulv';
+    if (dyr === 'orm' && niva < 2) dyr = 'ulv';
     return {
         x,
         z,
@@ -188,16 +194,33 @@ const fyll = (r: Reir, i: number, j: number): Kryp[] => {
                 r.z + (hi ? Math.cos(a) : Math.sin(a)) * d,
                 styrkeFor(r.niva + (sjef ? 2 : 0))
             );
+        if (!r.gard) giSlekt(k, slektIFlokk(r.dyr, r.land, r.niva, r.x, r.z, n));
         if (sjef) gjorLeder(k);
         else if (!r.gard) ordne(k, n, r.n, r.niva);
         // Draugene ligger i hauger mellom steinene til noen kommer.
-        if (r.dyr === 'draug') Object.assign(k, { sover: true, t: 'nede' });
+        if (r.dyr === 'draug' || r.dyr === 'stein') Object.assign(k, { sover: true, t: 'nede' });
         k.land = r.land;
         k.bo = r.id;
         ut.push(k);
     }
     return ut;
 };
+const VAKEN = 0.7;
+/** En smågruppe på plass, samlet om stedet sitt. */
+const fyllStreif = (id: string, s: Streif): Kryp[] =>
+    Array.from({ length: s.n }, (_, n) => {
+        const a = (n / s.n) * 6.283 + s.x,
+            d = s.n > 1 ? 2.2 : 0,
+            k = nyttKryp(s.dyr, s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, styrkeFor(s.niva));
+        giSlekt(k, slektIFlokk(s.dyr, s.land, s.niva, s.x, s.z, n));
+        // Steinfolket ligger som vanlige steiner til noen løper forbi.
+        if (s.dyr === 'stein') Object.assign(k, { sover: true, t: 'nede' });
+        k.land = s.land;
+        k.bo = id;
+        // De ser litt kortere enn de andre, så du velger selv om du går bort til dem eller forbi.
+        k.vaken = VAKEN;
+        return k;
+    });
 /** Ruta en gård ligger i. Det er også navnet på reiret der. */
 export const gardrute = (g: Gard) => `${Math.floor(g.x / REIR)},${Math.floor(g.z / REIR)}`;
 /** De som har tatt en gård. Er dere flere som kommer for å jage dem, er de flere også. */
@@ -227,9 +250,9 @@ const STREIFER: Record<Land, Dyr> = {
     dal: 'ulv',
     skog: 'ulv',
     kyst: 'draug',
-    fjell: 'ulv',
-    ild: 'gloso',
-    taake: 'edderkopp',
+    fjell: 'ork',
+    ild: 'ork',
+    taake: 'gast',
 };
 const punktet = (v: { x: number; z: number }, n: number) => {
     const a = (n / HJORNER) * 6.283;
@@ -301,17 +324,19 @@ const vandret = (v: Vandring, naa: number, nr: number) => {
 
 /** Hvor lenge det er tomt etter at den siste er slått. */
 const pause = (id: string, i: number, j: number) =>
-    id[0] === 'F'
-        ? RINGTID
-        : id[0] === 'B'
-          ? BAKHOLDTID
-          : id[0] === 'P'
-            ? 200
-            : gardI(i, j, REIR)
-              ? 1500
-              : storleirI(i, j)
-                ? LEIRTID
-                : 200;
+    id[0] === 'S'
+        ? STREIFTID
+        : id[0] === 'F'
+          ? RINGTID
+          : id[0] === 'B'
+            ? BAKHOLDTID
+            : id[0] === 'P'
+              ? 200
+              : gardI(i, j, REIR)
+                ? 1500
+                : storleirI(i, j)
+                  ? LEIRTID
+                  : 200;
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();
@@ -355,6 +380,8 @@ export class Reirvakt {
                     this.tomt.set(id, naa + pause(id, i, j));
                 if (!this.er(`P${id}`, naa)) this.tomt.set(`P${id}`, naa + 200);
             }
+        for (const { id } of streifRundt(x, z, SYNLIG))
+            if (!this.er(id, naa)) this.tomt.set(id, naa + STREIFTID);
         // Edderkoppene viser seg ikke før du er rett under dem.
         for (const b of bakholdene(this.klokke()))
             if (
@@ -384,12 +411,29 @@ export class Reirvakt {
         for (let nr = 0; nr < v.n; nr++) {
             const h = vandret(v, naa, nr),
                 k = nyttKryp(v.dyr, h.x, h.z, styrkeFor(v.niva));
+            giSlekt(k, slektIFlokk(v.dyr, v.land, v.niva, v.x, v.z, nr));
             ordne(k, nr, v.n, v.niva);
             k.land = v.land;
             k.bo = v.id;
             nye(k);
         }
         this.levende.add(v.id);
+    }
+    /** De små gruppene rundt eleven. */
+    private streif(
+        naa: number,
+        folk: { x: number; z: number }[],
+        trykk: (x: number, z: number) => number,
+        nye: (k: Kryp) => void
+    ) {
+        for (const p of folk)
+            for (const { id, s } of streifRundt(p.x, p.z, SYNLIG)) {
+                // Ingen dukker opp rett foran noen, og de kommer ikke på en gård du har ryddet.
+                if (this.er(id, naa) || !trykk(s.x, s.z)) continue;
+                if (folk.some((q) => Math.hypot(s.x - q.x, s.z - q.z) < FORAN)) continue;
+                for (const k of fyllStreif(id, s)) nye(k);
+                this.levende.add(id);
+            }
     }
     /** Bakholdene langs veien, for dem som er klare for det. */
     private bakhold<P extends { x: number; z: number }>(
@@ -454,6 +498,7 @@ export class Reirvakt {
         klar: (p: P, b: Bakhold) => boolean = () => false
     ) {
         this.bakhold(naa, folk, klar, nye);
+        this.streif(naa, folk, trykk, nye);
         for (const f of FESTNINGER) {
             if (!folk.some((p) => Math.hypot(f.x - p.x, f.z - p.z) < 95)) continue;
             const ferdig = tatt(f);
@@ -481,8 +526,16 @@ export class Reirvakt {
                     this.levende.add(id);
                 }
         }
+        // Sortert på reir én gang, for med en hel klasse er det mange av begge deler.
+        const bor = new Map<string, Kryp[]>();
+        for (const k of liste) {
+            if (!k.bo) continue;
+            const b = bor.get(k.bo);
+            if (b) b.push(k);
+            else bor.set(k.bo, [k]);
+        }
         for (const id of this.levende) {
-            const l = liste.filter((k) => k.bo === id);
+            const l = bor.get(id) ?? [];
             if (id[0] === 'B') this.folge(id, l, naa, folk);
             if (id[0] === 'P') {
                 const [i, j] = id.slice(1).split(',').map(Number),
@@ -501,13 +554,17 @@ export class Reirvakt {
                 const [i, j] = id.split(',').map(Number);
                 this.tomt.set(id, naa + pause(id, i, j));
             } else if (
-                l.every((k) => folk.every((p) => Math.hypot(k.hx - p.x, k.hz - p.z) > 130))
+                l.every((k) =>
+                    folk.every(
+                        (p) => Math.hypot(k.hx - p.x, k.hz - p.z) > (id[0] === 'S' ? BORTE : 130)
+                    )
+                )
             ) {
                 bort(l);
                 this.levende.delete(id);
                 // Er høvdingen slått, kommer ikke en ny med det samme, selv om du går fra resten.
                 const [i, j] = id.split(',').map(Number);
-                if (id[0] === 'F' || id[0] === 'B') continue;
+                if (id[0] === 'F' || id[0] === 'B' || id[0] === 'S') continue;
                 if (id[0] !== 'P' && storleirI(i, j) && !l.some(erLeder))
                     this.tomt.set(id, naa + LEIRTID);
             }
@@ -518,11 +575,11 @@ export class Reirvakt {
 // prettier-ignore
 const LEIR: Record<Land, { hvem: Dyr[]; hovding: Dyr; antall: number }> = {
     dal:   { hvem: ['ulv', 'gloso', 'tusse'], hovding: 'ulv', antall: 7 },
-    skog:  { hvem: ['edderkopp'], hovding: 'edderkopp', antall: 7 },
-    kyst:  { hvem: ['draug', 'tusse', 'troll'], hovding: 'troll', antall: 8 },
-    fjell: { hvem: ['troll', 'ulv', 'ulv'], hovding: 'troll', antall: 7 },
-    ild:   { hvem: ['gloso', 'troll', 'tusse'], hovding: 'troll', antall: 8 },
-    taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', antall: 8 },
+    skog:  { hvem: ['edderkopp', 'ork', 'edderkopp'], hovding: 'edderkopp', antall: 7 },
+    kyst:  { hvem: ['draug', 'ork', 'troll'], hovding: 'troll', antall: 8 },
+    fjell: { hvem: ['troll', 'ork', 'ulv'], hovding: 'troll', antall: 7 },
+    ild:   { hvem: ['gloso', 'troll', 'ork'], hovding: 'troll', antall: 8 },
+    taake: { hvem: ['gast', 'edderkopp', 'troll'], hovding: 'troll', antall: 8 },
 };
 /** Er dette for nær basen eller leirplassen ved sted `i`? Der skal det ikke bo noen fra før. */
 const iBaseland = (i: number, x: number, z: number, kant: number) => {
@@ -552,6 +609,7 @@ export const lagLeir = (i: number, andel: number): Kryp[] => {
                 p.z + Math.cos(a) * d,
                 styrkeFor(niva + (k ? 0 : LEDERNIVA))
             );
+        giSlekt(q, slektIFlokk(q.dyr, land, niva, p.x, p.z, k));
         if (!k) gjorLeder(q);
         q.land = land;
         q.bo = `L${i}`;

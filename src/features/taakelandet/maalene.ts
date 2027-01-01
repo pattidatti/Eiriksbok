@@ -107,7 +107,8 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
     if (slag === 'oy') return s.oya.pila(navn);
     if (slag === 'mester') {
         // `y` i lista er hvor høyt over gulvet hen står, ikke hvor i verden.
-        const m = s.by.arbeid.find((q) => q.rolle === navn);
+        // Er Embla ute og viser deg vei, er det henne du skal til, ikke den tomme ambolten.
+        const m = (navn === 'smed' && s.dagen.embla) || s.by.arbeid.find((q) => q.rolle === navn);
         return m ? { x: m.x, z: m.z } : null;
     }
     switch (sted) {
@@ -144,6 +145,13 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
                 z
             );
             return k ? { x: k.x, z: k.z, y: bakke(k.x, k.z) + 2.4 } : DALGROTTA;
+        }
+        case 'bue': {
+            // Først ved, så urter til strengen, og til slutt benken.
+            if (antall(s.sp.sekk, 'tre') < 4) return punktet(s, 'tre');
+            if (antall(s.sp.sekk, 'urt') < 2)
+                return provepunkt(s, 'natur:urt') ?? punktet(s, 'port');
+            return provepunkt(s, 'benk:arbeidsbenk') ?? punktet(s, 'mester:smed');
         }
         case 'grotte':
             return DALGROTTA;
@@ -453,7 +461,12 @@ const andreMaal = (s: Spill): Naa[] => {
     if (m?.id === 'sverd') {
         if (s.dagen.viserVei)
             return [
-                { ...eventyret(s, m), tekst: 'Bli med Embla til smia', id: 'embla', sted: 'port' },
+                {
+                    ...eventyret(s, m),
+                    tekst: `Bli med Embla til ${s.dagen.viserVei}`,
+                    id: 'embla',
+                    sted: 'port',
+                },
             ];
         return [moett(sp, 'smed') ? somProve(s, proven('smed1')!) : hilsPaa('smed')];
     }

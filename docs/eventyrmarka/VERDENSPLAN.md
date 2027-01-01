@@ -111,6 +111,39 @@ Tussene skal ikke være svaret overalt. Trenger du fiender et sted, velg den som
 - Glosoa stormer rett fram. Gå ett skritt til siden, så løper hun forbi og blir stående og pese. Treffer hun en vegg eller et tre, blir hun svimmel. Hun kommer først fra nivå 3.
 - Draugen er treg, men faller i en haug og reiser seg igjen til du knuser haugen. Ligger det beinhauger i bakken, våkner de når noen løper forbi. Den hører til ved kysten, i vann og i gamle graver.
 
+### Familier og varianter
+
+Hver fiende hører til en familie (kroppen og lynnet), og de fleste er en variant av den. Varianten har eget navn,
+egen farge og pynt, og ett angrep som bare den har. Familiene er tusse, ulv, edderkopp, troll, gloso, draug, ork,
+gjenferd, orm og steinfolk.
+
+- Variantene står i `regler/slekter.ts`, én linje hver: land, nivå, hvor seig den er, og angrepet. Angrepene står i
+  `regler/knep.ts`, og hvordan de ser ut i `scene/knepsyn.ts`. En ny variant er en ny linje sist i lista, for
+  rekkefølgen går over nettet.
+- Hvem som bor hvor, bestemmes av `HVEM` i `regler/streif.ts` og `BOR` i `regler/reir.ts`. Tusser streifer ikke ute i
+  landet. Fra Fjellet og utover er det orker som eier de store leirene.
+- Angrepet viser på bakken hvor det treffer, og det skal alltid gå an å gå unna. `slekter.test.ts` og
+  `balanse.test.ts` passer på det for alle variantene.
+- De som kaster noe, trekker seg litt unna igjen. Et gjenferd som er gjennomsiktig, tar halv skade. Et steinfolk som
+  sover, tar dobbel.
+
+### Flokken slåss sammen
+
+Er de to eller flere, omringer de deg (`regler/taktikk.ts`). Noen få slår om gangen, og resten venter på tur rundt deg.
+Kasterne står bak, høvdingen lar de andre gå først, og en såret ulv, tusse eller edderkopp trekker seg unna én gang.
+Skyter du på dem fra langt hold, løper de i sikksakk mot deg og kommer fra flere kanter. `paaLikt` bestemmer hvor mange
+som slår samtidig, så det er tallet å skru på hvis flokker blir for lette eller vanskelige.
+
+### Alltid noe å slåss mot
+
+Ute i landet står det små grupper på en til tre fiender omtrent hver 30. meter, også rett utenfor Byen
+(`regler/streif.ts`). De er lavest nivå nær Byen og følger nivået på stedet. Gruppene ser litt kortere enn andre
+fiender, så eleven velger selv om hen går bort til dem.
+
+- Veiene, basene, tomtene, gårdene, gruvene, hulene og historiene er fredet. Lager du et nytt sted utenom disse,
+  skal det inn i `opptatt()` i `regler/streif.ts`, eller i `HISTORIESTEDER` i `regler/tomter.ts`.
+- Er en gruppe slått, er plassen tom i fire minutter.
+
 ### Fra land til land
 
 | Fra → til           | Hva du mangler                     | Slik kommer du dit                                                                             |

@@ -10,9 +10,12 @@ import {
     TOMT,
     antall,
     heltUtstyr,
+    erKamp,
     livAv,
     nivaI,
     nyKampxp,
+    seigereKampxp,
+    seigereXp,
     nullXp,
     sekktrinn,
     tomSekk,
@@ -41,6 +44,8 @@ export type Spiller = {
     xp: Xp;
     /** Det du har på deg. */
     utstyr: Utstyr;
+    /** Pilene i koggeret. */
+    piler?: number;
     /** Det du eier og ikke har på deg, for hver plass. Mangler hos dem som aldri har byttet noe. */
     garderobe?: Partial<Record<keyof Utstyr, Trinn[]>>;
     /** Hvor mange ganger du har gjort noe. Målene og prøvene leser dette. */
@@ -81,7 +86,9 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         z: START.z + ((utseende * 0.755) % 1) * 3,
     };
     s.liv = maksLiv(s);
-    s.gjort.trinn = s.gjort.kampxp = 1;
+    s.gjort.trinn = 1;
+    s.gjort.kampxp = KAMPUTGAVE;
+    s.gjort.seig = 1;
     s.gjort.nyeveien = 2;
     return s;
 };
@@ -132,6 +139,8 @@ export type Sted =
     | 'trollhule'
     | 'port'
     | 'smie'
+    /** Ved, urt og så arbeidsbenken. */
+    | 'bue'
     | 'gard'
     | 'grotte'
     | 'lysene'
@@ -204,6 +213,7 @@ export const MAAL: Maal[] = [
     til('by', 'Gå mot Klokkeheim. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
     til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['prove:smed1', 'skjote', 'teig', 'kjempe:dal']),
     til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
+    til('bue', 'Lag deg en bue', 'bue1', 'lagd:bue1', 1, 'bue', ['skjote', 'teig', 'hule', 'kjempe:dal']),
     til('skjote', 'Torkel har et stykke land til deg', 'skilt:tomt', 'skjote', 1, 'mester:tomt', ['teig']),
     // `tomtfull` står bare mens hver eneste tomt i landet er tatt. Da går historien videre uten et hjem.
     til('teig', 'Velg en ledig tomt', 'kloss:vegg', 'teig', 1, 'ledig', ['tomtfull']),
@@ -236,12 +246,12 @@ export const MAAL: Maal[] = [
 ];
 /** Så høyt nivå i kamp må du ha før historien sender deg dit. Er du lavere, kommer det neste målet først. */
 export const MAALNIVA: Record<string, number> = {
-    aasene: 5,
-    elva: 8,
-    hule: 4,
-    rom: 4,
-    kjempe: 11,
-    skogkanten: 11,
+    aasene: 4,
+    elva: 6,
+    hule: 3,
+    rom: 3,
+    kjempe: 9,
+    skogkanten: 9,
     huset: HUSNIVA,
     lysene: 45,
 };
@@ -272,12 +282,35 @@ const nyeTrinn = (s: Spiller) => {
         for (const k of ['iland', 'landet', 'stang', 'vinge']) g[k] ??= 1;
     else Object.assign(s, nySpiller(s.navn, s.utseende));
 };
-/** Slåss fikk sin egen stige. Den som spilte før, har samme nivå som hen hadde. */
+/** Stigen for kamp er byttet to ganger. Den som spilte før, har samme nivå som hen hadde. */
+const KAMPUTGAVE = 2;
 export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
-    if (s.gjort.kampxp) return;
-    s.gjort.kampxp = 1;
-    s.xp.slaas = nyKampxp(s.xp.slaas);
+    // Ferdighetene ble også seigere. Nivået i hver av dem blir stående.
+    if (!s.gjort.seig) {
+        s.gjort.seig = 1;
+        for (const f of Object.keys(s.xp) as Ferdighet[])
+            if (!erKamp(f)) s.xp[f] = seigereXp(f, s.xp[f]);
+    }
+    const utgave = s.gjort.kampxp ?? 0;
+    if (utgave < KAMPUTGAVE) {
+        s.gjort.kampxp = KAMPUTGAVE;
+        s.xp.slaas = utgave ? seigereKampxp(s.xp.slaas) : nyKampxp(s.xp.slaas);
+    }
+    // Før fantes bare sverdet, så alt du har slåss, var nærkamp. Buen begynner alle på bunnen med.
+    s.xp.naerkamp ??= s.xp.slaas;
+    s.xp.bue ??= 0;
 };
+/** Har du noe å slåss med på nært hold? */
+export const naerVaapen = (u: Utstyr) => u.tohand || u.vaapen;
+/** Utstyret som teller for vern akkurat nå: med bue eller to hender henger skjoldet på ryggen. */
+export const medVern = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
+    medBue(s) || s.utstyr.tohand ? { ...s.utstyr, skjold: 0 as const } : s.utstyr;
+/** Slåss du med buen nå? Har du bare det ene, er det det du bruker. */
+export const medBue = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
+    s.utstyr.bue > 0 && (!naerVaapen(s.utstyr) || !!s.gjort.buestil);
+/** Ferdigheten som gir skaden for det du har i hånda. */
+export const kampstil = (s: Pick<Spiller, 'utstyr' | 'gjort'>) =>
+    medBue(s) ? ('bue' as const) : ('naerkamp' as const);
 /** Gjør en gammel lagring klar for det som er nytt. */
 export const fornyMaal = (s: Spiller) => {
     if (!s.gjort.trinn) nyeTrinn(s);
@@ -347,3 +380,6 @@ export const harFaatt = (s: Spiller, d: Skjermting) => {
     // Alt annet venter på fastlandet.
     return false;
 };
+/** Alt våpenknappen viser. Endrer noe av det seg, tegnes den på nytt. */
+export const vaapenvalget = (s: { sp: Spiller }) =>
+    `${s.sp.utstyr.vaapen} ${s.sp.utstyr.tohand} ${s.sp.utstyr.bue} ${s.sp.gjort.buestil ?? 0} ${s.sp.piler ?? 0}`;

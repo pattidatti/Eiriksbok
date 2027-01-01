@@ -21,9 +21,21 @@ import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted, type Ildfarge } from './ild';
 import * as mod from './modeller';
 import { tingmodell } from './tingdeler';
+import { VAAPENDELER } from './vaapen';
 import { FALL, hoydenTil } from './monstre';
 import { Myk } from './myk';
 
+/** Ei pil i lufta. Den følger målet, så den treffer selv om det flytter seg. */
+type Pil = {
+    x: number;
+    y: number;
+    z: number;
+    til: () => { x: number; y: number; z: number };
+    t: number;
+    tid: number;
+    framme?: () => void;
+};
+const BUESKJAER = new T.Color('#fff2c0');
 type Bit = {
     x: number;
     y: number;
@@ -82,6 +94,8 @@ export class Effekter {
     readonly rot = new T.Group();
     private biter: Bit[] = [];
     private kast: Kast[] = [];
+    private skudd: Pil[] = [];
+    private piler: Mange;
     private losse: Loff[] = [];
     private bitM: Mange;
     /** Gnister og andre små lys, og myke dotter av støv, damp og røyk. */
@@ -187,6 +201,7 @@ export class Effekter {
             false
         );
         this.aate = new Mange(r, kjottet(), 20, stoff());
+        this.piler = new Mange(r, VAAPENDELER.pil0().geo(), 40, stoff(), false);
         this.pinne = new Mange(
             r,
             ny().ror(0.05, 0.06, 0.6, 5, '#74492c', 0, 0.25, 0).geo(),
@@ -318,6 +333,39 @@ export class Effekter {
             tid: 0.28 + d * 0.028,
             framme,
         });
+    }
+    skytPil(
+        fra: { x: number; y: number; z: number },
+        til: () => { x: number; y: number; z: number },
+        framme?: () => void
+    ) {
+        const m = til(),
+            d = Math.hypot(m.x - fra.x, m.y - fra.y, m.z - fra.z);
+        this.skudd.push({ ...fra, til, t: 0, tid: Math.max(0.08, d / 34), framme });
+    }
+    private tegnPiler(dt: number) {
+        this.piler.tom();
+        this.skudd = this.skudd.filter((p) => {
+            p.t += dt;
+            const u = Math.min(1, p.t / p.tid),
+                m = p.til(),
+                dx = m.x - p.x,
+                dy = m.y - p.y,
+                dz = m.z - p.z,
+                l = Math.hypot(dx, dz),
+                // Litt bue på banen, mer jo lenger den skal.
+                topp = Math.min(1.1, l * 0.04),
+                x = p.x + dx * u,
+                y = p.y + dy * u + Math.sin(u * Math.PI) * topp,
+                z = p.z + dz * u,
+                opp = dy + Math.cos(u * Math.PI) * Math.PI * topp;
+            this.piler.legg(x, y, z, Math.atan2(dx, dz), 1.25, -Math.atan2(opp, l || 0.01));
+            this.glo.legg(x - dx * 0.02, y, z - dz * 0.02, 0.09, BUESKJAER, 0.6);
+            if (u < 1) return true;
+            p.framme?.();
+            return false;
+        });
+        this.piler.ferdig();
     }
     /** Alle ildsteder i nærheten. Spillet bytter ut lista når noe er bygd. */
     faste: T.Vector3[] = [];
@@ -660,6 +708,7 @@ export class Effekter {
         ild.ferdig();
         flekker.ferdig();
         isbiter.ferdig();
+        this.tegnPiler(dt);
         this.glo.ferdig();
         dotter.ferdig();
         const l = this.brann[0];

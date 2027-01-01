@@ -53,7 +53,8 @@ export const Navnelapp = () => {
                 return;
             }
             borte();
-            if (!el) return;
+            // `data-mus` er knapper med tegn på. Der viser vi navnet bare for musa.
+            if (!el || el.dataset.mus !== undefined) return;
             sett(les(el));
             klokke = window.setTimeout(borte, TRYKKTID);
         };

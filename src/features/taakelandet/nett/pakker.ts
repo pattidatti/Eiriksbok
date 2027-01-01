@@ -1,5 +1,6 @@
 // Det som går mellom elevene og tjeneren. Hver pakke er en liste av korte beskjeder.
 
+import { SLEKTENE, SLEKTER } from '../regler/slekter';
 import type { Bunke } from '../regler/bytte';
 import type { Budslag, Kasse } from '../regler/hallen';
 import { LANDENE } from '../regler/kart';
@@ -141,6 +142,8 @@ export type Krypdata = [
     /** Hendelsen den er med i, og hvilken av dem den er. */
     hendelse?: number,
     rolle?: number,
+    /** Varianten i familien, pluss én. */
+    slekt?: number,
 ];
 export type Folkdata = [
     id: number,
@@ -268,7 +271,15 @@ const DYR = Object.keys(ARTER) as Dyr[],
         'dod',
     ];
 /** Det en eldre nettside skal vise i stedet. */
-const ELDRE: Partial<Record<Dyr, Dyr>> = { gloso: 'ulv', draug: 'tusse' };
+const ELDRE: Partial<Record<Dyr, Dyr>> = {
+    gloso: 'ulv',
+    draug: 'tusse',
+    // Disse er alltid en variant, og den nye siden leser dyret ut av den.
+    ork: 'tusse',
+    gast: 'tusse',
+    orm: 'ulv',
+    stein: 'troll',
+};
 const R = Math.round;
 export const pakkKryp = (k: Kryp): Krypdata => [
     k.id,
@@ -291,14 +302,16 @@ export const pakkKryp = (k: Kryp): Krypdata => [
         // Bit 5 til 7 og bit 9 er vervet.
         (k.konge ? 256 : 0) |
         (k.tvist ? 1024 : 0) |
-        (ELDRE[k.dyr] ? 2048 : 0),
+        (k.dyr === 'gloso' || k.dyr === 'draug' ? 2048 : 0),
     R(k.styrke * 100),
     R((k.stor ?? 0) * 100),
     k.land ? LANDENE.indexOf(k.land) : -1,
     k.slag,
     R(k.fart * 50),
     k.bo?.[0] === 'L' ? +k.bo.slice(1) : 0,
-    ...(k.rolle ?? []),
+    ...(k.slekt
+        ? ([...(k.rolle ?? [0, 0]), SLEKTENE.indexOf(k.slekt) + 1] as const)
+        : (k.rolle ?? [])),
 ];
 /** Nummeret på vervet i flagget. De tre første bitene lå der før kongen fikk sin, så den fjerde står for seg selv. */
 const vervbit = (n: number) => ((n & 7) << 5) | ((n & 8) << 6);
@@ -308,6 +321,8 @@ export const pakkUt = (d: Krypdata, k: Kryp) => {
     k.id = d[0];
     k.dyr = DYR[d[1]];
     if (d[9] & 2048) k.dyr = k.dyr === 'ulv' ? 'gloso' : 'draug';
+    k.slekt = SLEKTENE[(d[18] ?? 0) - 1];
+    if (k.slekt) k.dyr = SLEKTER[k.slekt].dyr;
     k.r = d[4] / 50;
     k.liv = d[5];
     k.maks = d[6];
