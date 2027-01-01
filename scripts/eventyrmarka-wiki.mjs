@@ -10,7 +10,7 @@ const rot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const R = path.join(rot, 'src/features/taakelandet/regler');
 const { build } = await import(process.env.ESBUILD ? pathToFileURL(process.env.ESBUILD).href : 'esbuild');
 const moduler = ['reir', 'byfolk', 'ting', 'spiller', 'prover', 'kart', 'baser', 'kryp', 'huler', 'gruver', 'festninger', 'logg', 'fortelling',
-    'aasfolk', 'elvfolk', 'husfolk', 'skogfolk', 'krims', 'haug', 'bryllup', 'brutroll', 'slekter', 'evner'];
+    'aasfolk', 'elvfolk', 'husfolk', 'skogfolk', 'krims', 'haug', 'bryllup', 'brutroll', 'slekter', 'evner', 'trollfolk', 'trolldom', 'jobbene', 'klatreveier'];
 const inn = moduler.map((m) => `export * as ${m} from ${JSON.stringify(path.join(R, m + '.ts'))};`).join('\n');
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wiki-')), 'r.mjs');
 await build({
@@ -21,7 +21,7 @@ await build({
         contents: fs.readFileSync(a.path, 'utf8') + '\nexport { store, skogsidene };', loader: 'ts' })) }],
 });
 const G = await import(pathToFileURL(tmp).href);
-const { reir: RE, byfolk: BY, ting: T, spiller: S, prover: P, kart: K, baser: B, kryp: KR, huler: H, gruver: GR, festninger: F, logg: L, fortelling: FT, slekter: SL, evner: EV } = G;
+const { reir: RE, byfolk: BY, ting: T, spiller: S, prover: P, kart: K, baser: B, kryp: KR, huler: H, gruver: GR, festninger: F, logg: L, fortelling: FT, slekter: SL, evner: EV, trollfolk: TF, trolldom: TD, jobbene: JB, klatreveier: KV } = G;
 
 const navn = (t) => T.TING[t]?.navn ?? t;
 const liste = (l) => (l ?? []).map(([t, n]) => `${n} ${navn(t).toLowerCase()}`).join(', ');
@@ -56,7 +56,7 @@ for (const [id, q] of Object.entries(store)) {
         pkt('Sagt i starten', sagt(q.sagt)),
     ]);
 }
-for (const [mod, bok] of [[G.aasfolk, G.aasfolk.AASBOKA], [G.elvfolk, G.elvfolk.ELVBOKA ?? G.elvfolk.ELVEBOKA], [G.husfolk, G.husfolk.HUSBOKA]]) {
+for (const [mod, bok] of [[G.aasfolk, G.aasfolk.AASBOKA], [G.elvfolk, G.elvfolk.ELVBOKA ?? G.elvfolk.ELVEBOKA], [G.husfolk, G.husfolk.HUSBOKA], [TF, TF.SVARTBOKA]]) {
     for (const q of Object.values(bok.oppdrag))
         side('Quester', q.tittel, `${bok.navn}. ${q.start ? 'Start: ' + q.start + '. ' : ''}${q.kobber ? 'Lønn: ' + q.kobber + ' mynter.' : ''}`, [
             tab('Steg', ['#', 'Hva du gjør', 'Tips og krav'], q.skritt.map((s, i) => [i + 1, s.skal, s.raad ?? ''])),
@@ -79,6 +79,16 @@ for (const m of P.MESTRENE)
             p.krav.map((k) => `${k.n} × ${k.navn}`).join(', ') + (p.niva ? ` (${T.FERDIGHET[p.niva[0]]} ${p.niva[1]} anbefales)` : ''),
             [`${p.lonn.mynter} mynter`, ...p.lonn.xp.map(([f, x]) => `${x} XP ${T.FERDIGHET[f]}`), liste(p.lonn.ting), p.lonn.laer ? 'lærer: ' + p.lonn.laer.map((id) => utNavn(T.OPPSKRIFTER.find((o) => o.id === id))).join(', ') : ''].filter(Boolean).join(', ')])),
     ]);
+
+// Prøvene som skjer ute i landet, med stegene sine.
+for (const j of JB.JOBBER) {
+    const p = P.proven(j.id);
+    side('Quester', p.tekst, `Prøve for ${P.MESTER[j.mester].navn} (${hvor(j.sted)}). Først ser du: «${j.lokk}».`, [
+        pkt('Steg', j.steg.map((s) => s.skal).filter(Boolean)),
+    ]);
+}
+side('XP og nivåer', 'Trolldom', 'Formlene i Svartboka. Runer lages på runesteinen.', [tab('', ['Formel', 'Nivå', 'Rune', 'Vent', 'Hva den gjør'],
+    TD.FORMLENE.map((f) => TD.FORMLER[f]).map((f) => [f.navn, f.niva, f.rune ? navn(f.rune) : '', f.vent + ' s', f.om]))]);
 
 /* ---------- ting ---------- */
 function utNavn(o) {
@@ -142,7 +152,7 @@ for (let i = -90; i <= 90; i++) for (let j = -90; j <= 90; j++) { const r = RE.r
 const naer = (p) => B.REISEN.map((b) => [b, Math.hypot(K.STED[b.i].x - p.x, K.STED[b.i].z - p.z)]).sort((a, c) => a[1] - c[1])[0];
 const oppdragI = { Øya: [], Klokkeheim: ['Tyven i Klokkeheim', 'Haugen som gikk sin vei', 'Bryllupet i berget', 'Brutrollet har fri'],
     Åsene: Object.values(G.aasfolk.AASBOKA.oppdrag).map((q) => q.tittel),
-    Elva: Object.values((G.elvfolk.ELVBOKA ?? G.elvfolk.ELVEBOKA).oppdrag).map((q) => q.tittel),
+    Elva: [...Object.values((G.elvfolk.ELVBOKA ?? G.elvfolk.ELVEBOKA).oppdrag), ...Object.values(TF.SVARTBOKA.oppdrag)].map((q) => q.tittel),
     Skogkanten: [...L.skogsidene(full).map((q) => q.tittel), ...Object.values(G.husfolk.HUSBOKA.oppdrag).map((q) => q.tittel)] };
 const sjefI = { Åsene: ['Gneisten'], Elva: ['Anders'], Skogkanten: ['Nøstemor'], Klokkeheim: ['Haugkallen', 'Brudgommen Gyllenhale'] };
 const paaOyaMaal = S.MAAL.filter((m) => m.sted?.startsWith?.('oy:'));
@@ -157,7 +167,11 @@ for (const b of B.REISEN) {
     const slekter = SL.SLEKTENE.filter((n) => { const s = SL.SLEKTER[n];
         return her.some((r) => r.dyr === s.dyr && s.land.includes(r.land) && r.niva >= s.fra && r.niva <= s.til && r.niva <= b.til + 2); })
         .map((n) => SL.SLEKTER[n].navn);
-    verden.push({ navn: navnet, slekter, niva: `${b.fra}-${b.til}`, varer: b.varer, oppdrag: oppdragI[navnet] ?? [],
+    const prover = JB.JOBBER.filter((j) => naer(j.sted)[0] === b).map((j) => P.proven(j.id).tekst);
+    const KLATRENAVN = { haand: 'Steinhånda', loefter: 'Trollet som løfter', kjempe: 'Kjempetrollet' };
+    const klatre = KV.KLATREVEIER.filter((k) => naer(k)[0] === b).map((k) => ({ navn: KLATRENAVN[k.form], hvor: hvor(k),
+        om: `${k.h} m høyt. Øverst: ${liste(k.ting)}${k.kobber ? `, ${k.kobber} mynter` : ''}, ${k.xp} XP` }));
+    verden.push({ navn: navnet, slekter, prover, klatre, niva: `${b.fra}-${b.til}`, varer: b.varer, oppdrag: oppdragI[navnet] ?? [],
         maal: navnet === 'Klokkeheim' ? S.MAAL.filter((m) => !paaOyaMaal.includes(m)).map((m) => m.tekst) : [],
         fiender: Object.entries(arter).map(([navn, a]) => ({ navn, ...a, til: Math.min(a.til, b.til + 2) })).filter((a) => a.fra <= b.til + 2).sort((a, c) => a.fra - c.fra),
         sjefer: [...(sjefI[navnet] ?? []), ...fest.map((f) => KR.SJEFER[f.sjef].navn)],

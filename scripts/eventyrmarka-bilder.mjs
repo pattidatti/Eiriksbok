@@ -56,6 +56,8 @@ const S = 220, N = 8;
     let ik: Record<string, string> = {};
     await ikoner((l) => (ik = l));
     for (const [k, url] of Object.entries(ik)) {
+        // Formlene er tegnet som SVG, og kan brukes som de er.
+        if (String(url).startsWith('data:image/svg')) { ut.ikoner[k] = url; continue; }
         try {
             const b = await createImageBitmap(await (await fetch(url)).blob()), c = document.createElement('canvas');
             c.width = c.height = 96;
