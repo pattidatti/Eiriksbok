@@ -700,6 +700,18 @@ export const lag = (s: Sekk, op: Oppskrift, bank?: Sekk): boolean => {
     return true;
 };
 
+/* ---------- tunge hugg ---------- */
+/** Øksa og hakka svinges tregere enn våpnene, og hvert hugg biter litt mindre. Til sammen tar et tre eller en
+ * stein rundt 70 % lengre tid enn om de var lette. */
+export const TUNG = {
+    /** Så mye lenger varer svinget. */
+    tid: 1.35,
+    /** Så langt må svinget være kommet før det neste kan starte, mellom 0 og 1. */
+    igjen: 0.72,
+    kraft: 1 / 1.2,
+};
+export const medRedskap = (holder: string | null) => holder === 'oks' || holder === 'hakke';
+
 /* ---------- ferdigheter ---------- */
 export const FERDIGHET: Record<Ferdighet, string> = {
     hogge: 'Hogge',
@@ -718,6 +730,9 @@ export const FERDIGHET: Record<Ferdighet, string> = {
     trolldom: 'Trolldom',
 };
 export const MAKSNIVA = 99;
+/** Trær og stein gir lite i starten, så de første nivåene i Hogge og Grave ikke raser forbi. Fullt fra nivå 14. */
+export const sankeXp = (f: Ferdighet, xp: number, niva: number) =>
+    f === 'hogge' || f === 'grave' ? xp * Math.min(1, 0.35 + 0.05 * (Math.max(1, niva) - 1)) : xp;
 /** Så mye trening trenger du for å komme til et nivå. Hvert nivå krever ti prosent mer enn det forrige. */
 export const xpFor = (niva: number) => Math.ceil((25 * (1.1 ** (niva - 1) - 1)) / 0.1);
 export const nivaFor = (xp: number) =>
@@ -733,12 +748,13 @@ const SEIGHET = 1.2;
 /** Helt i starten kommer nivåene tettere, så den første halvtimen ikke står stille. */
 const TRAPP = [0, 1 / 6, 0.4, 0.65];
 const slaatteFoer = (niva: number) => Math.round(4 + TREGHET * niva ** 1.5);
+/** Hvert nivå krever 70 % mer enn før, for nivåene raste forbi. */
+const HARDERE = 1.7;
+const slaatteMellom = (niva: number) =>
+    (4 + TREGHET * niva ** 1.5) *
+    (1 + SEIGHET * (TRAPP[niva] ?? 1) * Math.min(1, Math.max(0, (40 - niva) / 25)));
 /** Hvor mange på ditt eget nivå du må slå for å komme til det neste. */
-export const slaatteFor = (niva: number) =>
-    Math.round(
-        (4 + TREGHET * niva ** 1.5) *
-            (1 + SEIGHET * (TRAPP[niva] ?? 1) * Math.min(1, Math.max(0, (40 - niva) / 25)))
-    );
+export const slaatteFor = (niva: number) => Math.round(HARDERE * slaatteMellom(niva));
 const stige = (antall: (niva: number) => number) => {
     const s = [0, 0];
     for (let n = 1; n < MAKSNIVA; n++) s.push(s[n] + antall(n) * KAMPXP * n);
@@ -751,19 +767,22 @@ export const kampnivaFor = (xp: number) => {
     while (n < MAKSNIVA && xp >= KAMPSTIGE[n + 1]) n++;
     return n;
 };
-/** Stigen før nivåene ble seigere. Brukes bare til å flytte dem som alt har spilt. */
+/** Stigene før nivåene ble seigere, og så før de ble 70 % seigere. Brukes bare til å flytte dem som har spilt. */
 const FOERSTIGE = stige(slaatteFoer);
+const MELLOMSTIGE = stige((niva) => Math.round(slaatteMellom(niva)));
 /** Samme nivå på den nye stigen, og like langt på vei til det neste. */
-export const seigereKampxp = (xp: number) => {
+const flyttStige = (xp: number, fra: number[]) => {
     let n = 1;
-    while (n < MAKSNIVA && xp >= FOERSTIGE[n + 1]) n++;
+    while (n < MAKSNIVA && xp >= fra[n + 1]) n++;
     if (n === MAKSNIVA) return kampxpFor(n);
-    const del = Math.max(0, (xp - FOERSTIGE[n]) / (FOERSTIGE[n + 1] - FOERSTIGE[n]));
+    const del = Math.max(0, (xp - fra[n]) / (fra[n + 1] - fra[n]));
     return Math.min(
         kampxpFor(n + 1) - 1,
         Math.round(kampxpFor(n) + del * (kampxpFor(n + 1) - kampxpFor(n)))
     );
 };
+export const seigereKampxp = (xp: number) => flyttStige(xp, FOERSTIGE);
+export const hardereKampxp = (xp: number) => flyttStige(xp, MELLOMSTIGE);
 /**
  * Så mye seigere enn grunnstigen ferdighetene er, så det alltid er noe å strekke seg etter. Sy står ikke her:
  * det du syr, lager du bare én gang, så en seigere stige ville stengt deg ute. Klatre står heller ikke her.

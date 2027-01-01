@@ -123,6 +123,9 @@ import {
     MAKSSEKK,
     OPPSKRIFTER,
     REDSKAP,
+    TUNG,
+    medRedskap,
+    sankeXp,
     TING,
     UTSTYRNAVN,
     antall,
@@ -1554,6 +1557,10 @@ export class Spill {
         }
         this.tavle.endret();
     }
+    /** XP for noe du har felt eller hakket løs. */
+    gaSankeXp(f: Ferdighet, n: number) {
+        this.gaXp(f, sankeXp(f, n, niva(this.sp, f)));
+    }
     /** Kamp-XP for noe annet enn et slag: verdt like mye som `n` fiender på nivået til stedet du er. */
     gaKamp(n: number) {
         this.gaXp('slaas', n * KAMPXP * nivaVed(this.jeg.x, this.jeg.z));
@@ -1704,7 +1711,7 @@ export class Spill {
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (
             j.rull > 0 ||
-            (j.slag >= 0 && j.slag < 0.68) ||
+            (j.slag >= 0 && j.slag < (this.tungtHugg() ? TUNG.igjen : 0.68)) ||
             this.motvern.oppe ||
             this.aktive.stormer
         )
@@ -1860,6 +1867,10 @@ export class Spill {
             ut = t;
         }
         return ut;
+    }
+    /** Svinger du øksa eller hakka mot noe? */
+    tungtHugg() {
+        return this.slagpaa === 'ting' && medRedskap(this.jeg.holder);
     }
     treff() {
         const j = this.jeg;
@@ -2219,6 +2230,7 @@ export class Spill {
                 h.redskap === 'hand'
                     ? 1
                     : REDSKAP[h.redskap === 'oks' ? u.oks : u.hakke].kraft *
+                      TUNG.kraft *
                       virkning(this.sp, h.redskap) *
                       (1 + niv * 0.012) *
                       (j.kombo === 3
@@ -2286,11 +2298,19 @@ export class Spill {
                 this.stov(t.x, t.y, t.z, liv <= 0 ? 14 : 6);
             }
         }
-        this.kamera.stot(ryker ? 0.11 : 0.05);
+        if (h.redskap === 'hand') this.kamera.stot(0.05);
+        else {
+            // Hugget sitter: alt stopper et øyeblikk, kroppen tar imot, og det dunker i bakken.
+            this.frys = 0.04;
+            j.kvetsj = 0.1;
+            this.kamera.stot(ryker ? 0.22 : 0.12);
+            lyd('dunk', 0.3);
+        }
         if (erTre(t.slag)) this.samspill.mittHugg(t);
         if (liv > 0) {
             this.tingliv.set(t.id, liv);
-            this.gaXpStille(h.ferdighet, 1);
+            // Hogst og graving gir bare XP når noe går i stykker.
+            if (h.ferdighet !== 'hogge' && h.ferdighet !== 'grave') this.gaXpStille(h.ferdighet, 1);
             return;
         }
         this.tingliv.delete(t.id);
@@ -2330,7 +2350,7 @@ export class Spill {
             lyd('fall', 0.5);
             this.oya.hentet(t);
         }
-        this.gaXp(h.ferdighet, h.xp);
+        this.gaSankeXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
     }
     /** Av og til ligger det noe helt annet inni steinen. */
@@ -2444,7 +2464,7 @@ export class Spill {
                 this.natur.fell(o, vei + (this.rgn() - 0.5) * 0.5, this.naa + 240);
                 lyd('knak', v);
                 felte(this.sp);
-                this.gaXp('hogge', hentingAv(o).xp * 0.6);
+                this.gaSankeXp('hogge', hentingAv(o).xp * 0.6);
             }
         /* et tre som faller, slår også monstre */
         const hendt: Treff[] = [];
@@ -2461,7 +2481,7 @@ export class Spill {
     private hakkSkatt(s: Skatt) {
         const liv =
                 (this.skattliv.get(s.id) ?? (s.slag === 'malm' ? 5 : 3)) -
-                REDSKAP[this.sp.utstyr.hakke].kraft,
+                REDSKAP[this.sp.utstyr.hakke].kraft * TUNG.kraft,
             y = this.gulv(s.x, s.z);
         lyd('stein');
         if (s.slag === 'krystall') lyd('frys', 0.4);
@@ -2502,7 +2522,7 @@ export class Spill {
             // To troll vokter kista i niende rom. Hjertesteinen deres er verdt slagene.
             else if (s.id === `k${TROLLROM}` && !h.h.sted) this.hjertestein('trollrom');
             // Sidekamrene i Dalgrotta må du lete etter.
-        } else this.gaXp('grave', 18);
+        } else this.gaSankeXp('grave', 18);
     }
     /** Det du har tatt i en hule, er borte til i morgen, også om siden lastes på nytt. */
     private huskSkatt(h: Hule, s: Skatt) {
