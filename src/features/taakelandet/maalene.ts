@@ -14,6 +14,7 @@ import {
     VINGEN,
     KAMPMAAL,
     folger,
+    hort,
     forTidlig,
     kanLeveres,
     klart,
@@ -309,6 +310,9 @@ const eventyret = (s: Spill, m: Maal): Naa => {
     };
 };
 const somProve = (s: Spill, p: Prove): Naa => {
+    // Har hen ikke bedt deg om det ennå, er målet å finne hen og høre hva det er.
+    if (!hort(s.sp, p) && !kanLeveres(s.sp, p))
+        return { ...hilsPaa(s, p.mester, 'Snakk med'), id: `prove:${p.id}`, hos: p.mester };
     const jobb = kanLeveres(s.sp, p) ? null : s.jobber.maaletFor(p.id),
         q = skrittet(s.sp, p);
     if (jobb)
@@ -335,12 +339,12 @@ const somProve = (s: Spill, p: Prove): Naa => {
     };
 };
 /** En mester du ikke har snakket med. */
-const hilsPaa = (s: Spill, m: Mester): Naa => {
+const hilsPaa = (s: Spill, m: Mester, ord = 'Hils på'): Naa => {
     const q = BYSTEDER.find((b) => b.rolle === m)!,
         lokk = s.jobber.lokk(m);
     return {
         id: `hils:${m}`,
-        tekst: `${lokk ? 'Finn' : 'Hils på'} ${MESTER[m].navn}`,
+        tekst: `${lokk ? 'Finn' : ord} ${MESTER[m].navn}`,
         om: lokk || q.gjor,
         ikon: `skilt:${q.id}`,
         sted: `mester:${m}`,

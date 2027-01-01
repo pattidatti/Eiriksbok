@@ -18,6 +18,7 @@ import {
     MESTER,
     MESTRENE,
     framgang,
+    hort,
     klart,
     moett,
     provaHos,
@@ -166,7 +167,7 @@ const store = (s: Eier): Record<StortId, Stort> => {
             trinn: k,
             ferdig: K.ferdig,
             kan: krims.kanBegynne(s),
-            laast: 'Smi ditt første sverd først.',
+            laast: 'Hjelp Sigrun først.',
             steg: [
                 ['Rolf fortalte at klokka i tårnet var stjålet', 'Snakk med Rolf', k >= K.spor],
                 [
@@ -405,6 +406,24 @@ const mestrene = (s: Spiller): Side[] => {
                       har: k.n > 1 ? f[i] : undefined,
                       av: k.n > 1 ? k.n : undefined,
                   }));
+        // Før hen har bedt deg om det, står det ikke i boka hva hen vil, og ingenting er «sagt».
+        if (!venter && !hort(s, p))
+            return [
+                {
+                    ...felles,
+                    status: gjorte.length ? 'paagaar' : 'ny',
+                    steg: [
+                        ...gjorte,
+                        {
+                            tekst: `Hør hva ${MESTER[m].navn} vil ha hjelp til`,
+                            gjort: false,
+                            naa: true,
+                        },
+                    ],
+                    skjult: l.length - gjorte.length - 1,
+                    vei,
+                },
+            ];
         if (!venter && krav.every((k) => k.gjort))
             krav.push({ tekst: `Gå til ${MESTER[m].navn}`, gjort: false, naa: true });
         return [

@@ -3,6 +3,7 @@
 // Fører ikke regnskap med noe eget: alt som er gjort, står i `gjort`, så det tåler at siden lastes på nytt.
 
 import { lyd } from './lyd';
+import { klart, proven } from './regler/prover';
 import { EMBLAPLASS, MOTTAKET, mottaket } from './hendelser/forste';
 import type { Rom } from './hendelser/rom';
 import type { Baal } from './hendelser/rom';
@@ -77,6 +78,9 @@ export class Dagen {
             g = s.sp.gjort,
             j = s.jeg;
         if (g.mottatt || !g.iland || s.hule || this.vert || s.kropp.modus === 'sveve') return;
+        // Har du smidd sverdet, er du tatt imot. Ellers sto hun på knausen igjen og ville ha deg med til byen,
+        // midt i oppdraget i Kobbergruva like ved.
+        if (klart(s.sp, proven('smed1')!)) return void (g.mottatt = 1);
         if (Math.hypot(j.x, j.z) < BYRADIUS - 2) return;
         // Hun står på knausen fra du går i land, så du ser henne fra brygga.
         const d = Math.hypot(j.x - EMBLAPLASS.x, j.z - EMBLAPLASS.z);

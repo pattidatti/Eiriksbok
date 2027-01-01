@@ -258,6 +258,17 @@ export const mottaket: Scene = {
                 rop -= dt;
                 // Gikk du rett forbi henne og inn i byen, tar hun imot deg ved ambolten i stedet.
                 if (iByen && (fase === 'vink' || fase === 'snakk' || fase === 'malm')) return true;
+                // Smidde du sverdet uten å vente på henne, er det ingenting mer å vise deg. Hun går hjem.
+                if (
+                    fase !== 'smi' &&
+                    fase !== 'ferdig' &&
+                    fase !== 'hjem' &&
+                    klart(s.sp, sverdet)
+                ) {
+                    gjor(s.sp, 'mottatt');
+                    finn([plass.x, plass.z]);
+                    bytt('hjem');
+                }
                 if (fase === 'vink') {
                     // Hun hakker til hun får øye på deg.
                     if (d > 52 && stein) {

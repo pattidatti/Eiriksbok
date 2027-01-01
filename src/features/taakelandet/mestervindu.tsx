@@ -233,7 +233,7 @@ export const Mestervindu = ({
         hjelper = naa && hjelperen(sp, naa),
         [sover] = useState(() => s.mestrene.sover(m)),
         [ute] = useState(() => s.jobber.borte(m));
-    useEffect(() => s.mestrene.moet(m), [s, m]);
+    useEffect(() => s.mestrene.moet(m), [s, m, naa?.id]);
     const sier = !naa
         ? 'Nå kan du alt jeg kan. Du er mesteren her.'
         : hjelper

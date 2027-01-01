@@ -268,9 +268,12 @@ describe('historien om tyven', () => {
     it('begynner når du har det første sverdet, og går bare framover', () => {
         const s = { gjort: { iland: 1 } as Record<string, number> };
         expect(kanBegynne(s)).toBe(false);
+        // Sverdet er ikke nok: Rolf venter til du har hjulpet Sigrun.
         s.gjort['lagd:sverd1'] = 1;
+        expect(kanBegynne(s)).toBe(false);
+        s.gjort['prove:vaktsjef1'] = 1;
         expect(kanBegynne(s)).toBe(true);
-        expect(kanBegynne({ gjort: { 'lagd:sverd1': 1 } })).toBe(false);
+        expect(kanBegynne({ gjort: { 'prove:vaktsjef1': 1 } })).toBe(false);
         expect(videre(s, TRINN.spor)).toBe(true);
         expect(kanBegynne(s)).toBe(false);
         videre(s, TRINN.hule);
