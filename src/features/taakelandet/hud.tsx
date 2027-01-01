@@ -67,7 +67,7 @@ export const Hud = ({
                     </div>
                 )}
                 <div className="taake-topp">
-                    <Liv s={s} />
+                    <Liv s={s} ikon={ikon} />
                     <Skilt s={s} />
                     {!kjempe && !bygger && <Maal s={s} ikon={ikon} />}
                 </div>

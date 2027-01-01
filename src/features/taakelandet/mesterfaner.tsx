@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { lyd } from './lyd';
 import type { VED_BENKEN } from './mestrene';
+import { SLITT, reparasjoner } from './regler/slitasje';
 import type { Spill } from './spill';
 
 export const useMesterfaner = <F extends string>(
@@ -13,7 +14,13 @@ export const useMesterfaner = <F extends string>(
 ) => {
     const [her] = useState(() => s.mestrene.iByen),
         [fane, settFane] = useState<F | 'prover'>(() =>
-            her && (s.medMester || s.mestrene.vedBenken(benk)) ? 'prover' : andre[0][0]
+            her &&
+            (s.medMester ||
+                // Har du noe utslitt med til smia, står reparasjonen framme.
+                (s.mestrene.vedBenken(benk) &&
+                    !(benk === 'smie' && reparasjoner(s.sp).some((q) => q.igjen <= SLITT))))
+                ? 'prover'
+                : andre[0][0]
         ),
         alle: [F | 'prover', string][] = her ? [['prover', 'Prøver'], ...andre] : andre,
         knapper =

@@ -4,18 +4,39 @@ import { useEffect, useState } from 'react';
 import { dempet } from './brukspill';
 import { Tegn } from './drakt/tegn';
 import { Tittel } from './drakt/tittel';
-import { useKlaer } from './klaer';
+import { tilfeldigeKlaer } from './klaer';
 import { Klesvalg } from './klesvalg';
-import { KAPPER, harKappe } from './regler/utseende';
+import { KAPPER, harKappe, klespris, nyeKlaer, pakkUtseende, type Valg } from './regler/utseende';
+import { valgNaa } from './scene/figur';
 import type { Spill } from './spill';
 
 export const Speil = ({ s }: { s: Spill }) => {
-    const { v, bytt, tilfeldig } = useKlaer(s),
+    // `paa` er det du har på deg og har betalt for, `v` er det du prøver.
+    const [paa, settPaa] = useState(() => valgNaa(s.sp.utseende)),
+        [v, settV] = useState(paa),
+        pris = klespris(s.sp.gjort),
+        endret = nyeKlaer(paa, v),
+        bytt = (d: Partial<Valg>) => {
+            const ny = { ...v, ...d };
+            settV(ny);
+            s.provKlaer(pakkUtseende(ny));
+        },
+        // Kappa har du tjent, så den får du på med en gang.
+        kappe = (nr: number) => {
+            const q = { ...paa, kappe: nr };
+            settPaa(q);
+            s.kle(pakkUtseende(q));
+            bytt({ kappe: nr });
+        },
         [demp] = useState(() => dempet(s)),
         [gjemt, settGjemt] = useState(s.skatter.hjelmGjemt);
     useEffect(() => {
         s.speil(true);
-        return () => s.speil(false);
+        // Går du uten å betale, har du på deg det samme som før.
+        return () => {
+            s.provKlaer(s.sp.utseende);
+            s.speil(false);
+        };
     }, [s]);
     return (
         <div
@@ -63,7 +84,7 @@ export const Speil = ({ s }: { s: Spill }) => {
                     <button
                         type="button"
                         className={v.kappe === 0 ? 'paa' : ''}
-                        onClick={() => bytt({ kappe: 0 })}
+                        onClick={() => kappe(0)}
                     >
                         Ingen
                     </button>
@@ -75,7 +96,7 @@ export const Speil = ({ s }: { s: Spill }) => {
                                 type="button"
                                 className={v.kappe === i + 1 ? 'paa' : ''}
                                 disabled={!har}
-                                onClick={() => bytt({ kappe: i + 1 })}
+                                onClick={() => kappe(i + 1)}
                             >
                                 <i style={{ background: k.farge }} />
                                 {har ? k.navn : k.av}
@@ -86,12 +107,26 @@ export const Speil = ({ s }: { s: Spill }) => {
                 </div>
             </div>
             <footer>
-                <button type="button" onClick={tilfeldig}>
+                <button type="button" onClick={() => bytt(tilfeldigeKlaer())}>
                     <Tegn n="terning" /> Overrask meg
                 </button>
-                <button type="button" className="hoved" onClick={() => s.vindu(null)}>
-                    Ferdig
-                </button>
+                <span className="pung">
+                    Du har {s.sp.penger} <Tegn n="mynt" />
+                </span>
+                {endret ? (
+                    <button
+                        type="button"
+                        className="hoved"
+                        disabled={s.sp.penger < pris}
+                        onClick={() => s.kjopKlaer(pakkUtseende(v))}
+                    >
+                        Bytt for {pris} <Tegn n="mynt" />
+                    </button>
+                ) : (
+                    <button type="button" className="hoved" onClick={() => s.vindu(null)}>
+                        Ferdig
+                    </button>
+                )}
             </footer>
         </div>
     );

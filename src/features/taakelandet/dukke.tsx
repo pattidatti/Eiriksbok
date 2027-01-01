@@ -6,6 +6,7 @@ import { Meg, Utstyrsbilde } from './drakt/meg';
 import { Skattbilde } from './drakt/skattbilde';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
+import { SLITEDELER, SLITT, helhet, utslitt, virkning, type Slitedel } from './regler/slitasje';
 import { bedre, hvor, laast, navnPaa, veien } from './oppskrift';
 import {
     FASTE,
@@ -215,6 +216,13 @@ const Dukken = ({
                                         <Omriss k={k} />
                                     )}
                                     {kan.includes(k) && <i className="kan" />}
+                                    {erSlitedel(k) && !tom && helhet(s.sp, k, n) < 1 && (
+                                        <span
+                                            className={`hold ${helhet(s.sp, k, n) <= SLITT ? 'lite' : ''}`}
+                                        >
+                                            <b style={{ width: `${helhet(s.sp, k, n) * 100}%` }} />
+                                        </span>
+                                    )}
                                 </button>
                             </li>
                             {k === 'bue' && (
@@ -255,6 +263,7 @@ const Dukken = ({
         </div>
     );
 };
+const erSlitedel = (k: Utstyrsplass): k is Slitedel => (SLITEDELER as string[]).includes(k);
 /** Det neste du kan få på en plass: hva det gir, hvor du lager det, og hva du trenger. */
 const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
     const { sp, bankVed } = s,
@@ -328,8 +337,9 @@ export const Dukke = ({ s, ikon }: Felles) => {
                     <b>
                         {Math.round(
                             medBue(sp)
-                                ? skuddAv(u.bue, niva(sp, 'bue'))
-                                : naerAv(u, niva(sp, 'naerkamp'))
+                                ? skuddAv(u.bue, niva(sp, 'bue')) * virkning(sp, 'bue')
+                                : naerAv(u, niva(sp, 'naerkamp')) *
+                                      virkning(sp, u.tohand ? 'tohand' : 'vaapen')
                         )}
                     </b>
                 </span>
@@ -347,6 +357,13 @@ export const Dukke = ({ s, ikon }: Felles) => {
                             <p className="har">
                                 <strong>{UTSTYRNAVN(valgt, u[valgt])}</strong>
                                 <span>{verdien(u, valgt, niva(sp, stilFor(valgt)))}</span>
+                                {erSlitedel(valgt) && helhet(sp, valgt) < 1 && (
+                                    <span className={utslitt(sp, valgt) ? 'utslitt' : ''}>
+                                        {utslitt(sp, valgt)
+                                            ? 'Utslitt. Smeden reparerer den.'
+                                            : `Holder ${Math.ceil(helhet(sp, valgt) * 100)} %`}
+                                    </span>
+                                )}
                                 {valgt === 'hjelm' && (
                                     <button
                                         type="button"
