@@ -65,15 +65,26 @@
     outline: 2px solid #ffd98a;
     outline-offset: 12px;
 }
-.taake-velkommen button.bygges {
-    filter: saturate(0.45) brightness(0.8);
-}
 .taake-velkommen button[aria-busy='true'] {
     font-size: 22px;
 }
-/* Streken nederst trenger ikke ordene her. Knappen sier det som trengs. */
-.taake-velkommen .taake-lasting span {
-    display: none;
+/* Streken kommer bare etter et trykk, og står tydelig nederst. Da flytter resten seg opp. */
+.taake-velkommen.venter :is(.meg, button) {
+    translate: 0 -42px;
+}
+.taake-velkommen .taake-lasting {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: min(30em, 100% - 32px);
+    font-size: 18px;
+}
+.taake-velkommen .taake-lasting i {
+    height: 14px;
+    border: 2px solid #ffd98a;
+    border-radius: 9px;
+    background: #000a;
 }
 /* Smalt eller lavt, som en Fold. */
 @media (max-width: 900px), (max-height: 480px) {
