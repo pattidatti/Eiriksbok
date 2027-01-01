@@ -9,7 +9,13 @@ import { useLasting } from '../lasting';
 /** Streken som fylles mens landet bygges, med det som skjer akkurat nå skrevet over. */
 export const Lasting = () => {
     const { del, hva, mot } = useLasting(),
-        prosent = Math.round(del * 100);
+        prosent = Math.round(del * 100),
+        /** Streken begynner der lastingen er, og kryper videre derfra. */
+        [i_gang, settIGang] = useState(false);
+    useEffect(() => {
+        const id = requestAnimationFrame(() => settIGang(true));
+        return () => cancelAnimationFrame(id);
+    }, []);
     return (
         <div
             className="taake-lasting"
@@ -23,7 +29,10 @@ export const Lasting = () => {
             <span>{hva}</span>
             <i>
                 {/* Streken kryper mot enden av biten også mens maskinen er opptatt. Den siste biten går fort. */}
-                <b className={del >= 1 ? 'ferdig' : ''} style={{ transform: `scaleX(${mot})` }} />
+                <b
+                    className={del >= 1 ? 'ferdig' : ''}
+                    style={{ transform: `scaleX(${i_gang ? mot : del})` }}
+                />
             </i>
         </div>
     );

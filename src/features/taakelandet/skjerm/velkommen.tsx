@@ -1,5 +1,6 @@
-// Det som står på startskjermen til den som har spilt før: navnet, målet, det som er nytt og «Spill».
-// Alt ligger langs kanten, så trollet får stå i fred. Verden bygges bak imens.
+// Det som står på startskjermen: «Spill», det som er nytt, og for den som har spilt før, navnet og
+// målet. Alt ligger langs kanten, så trollet får stå i fred. Verden bygges i det skjulte: streken
+// kommer bare hvis eleven trykker før den er klar.
 
 import { useEffect, useState } from 'react';
 import { useLasting } from '../lasting';
@@ -11,18 +12,22 @@ import { Lasting } from './start';
 
 export const Velkommen = ({
     s,
-    sp,
+    lagret,
     spill,
 }: {
     /** Tomt til verden er begynt på. Da kommer målet. */
     s: Spill | null;
-    sp: Spiller;
+    lagret: Spiller | null;
     spill: () => void;
 }) => {
-    const klar = useLasting().del >= 1,
+    const { del } = useLasting(),
+        ny = s?.erNy,
+        sp = ny ? null : (s?.sp ?? lagret),
+        // Boka til den nye kan åpnes så snart verden er begynt på. De andre venter til landet står.
+        klar = !!s && (s.tavle.s.flyr === 'bok' || del >= 1),
         [trykket, settTrykket] = useState(false),
         [nr, settNr] = useState(0),
-        maal = s ? gjoremaal(s)[0] : undefined,
+        maal = s && !ny ? gjoremaal(s)[0] : undefined,
         nytt = NYTT.slice(0, 3)[nr];
     useEffect(() => {
         if (trykket && klar) spill();
@@ -32,28 +37,29 @@ export const Velkommen = ({
         return () => clearInterval(id);
     }, []);
     return (
-        <div className="taake-velkommen">
+        <div className={`taake-velkommen ${trykket && !klar ? 'venter' : ''}`}>
             <p className="nytt" key={nr}>
                 <small>Nytt</small>
                 <b>{nytt.tittel}</b>
                 <span>{nytt.tekst}</span>
             </p>
-            <div className="meg">
-                <small>
-                    {sp.navn}, nivå {niva(sp, 'slaas')}
-                </small>
-                <p>{maal?.tekst}</p>
-            </div>
+            {sp && (
+                <div className="meg">
+                    <small>
+                        {sp.navn}, nivå {niva(sp, 'slaas')}
+                    </small>
+                    <p>{maal?.tekst}</p>
+                </div>
+            )}
             <button
                 type="button"
                 autoFocus
-                className={klar ? '' : 'bygges'}
                 aria-busy={trykket && !klar}
                 onClick={() => settTrykket(true)}
             >
                 {trykket && !klar ? 'Vent litt …' : 'Spill'}
             </button>
-            {!klar && <Lasting />}
+            {trykket && !klar && <Lasting />}
         </div>
     );
 };
