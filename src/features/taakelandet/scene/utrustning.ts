@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { bland, klem } from '../regler/tall';
-import { settet, type Trinn, type Utstyr } from '../regler/ting';
+import { erSydd, grad, settet, type Trinn, type Utstyr } from '../regler/ting';
 import type { Figur } from './figur';
 import { Lyskappe } from './lyskappe';
 import { BELTEVIDDE, HANSKEFARGE, KAPPEFARGE } from './plaggdeler';
@@ -21,11 +21,33 @@ const PI = Math.PI,
     E = new T.Euler(),
     S = new T.Vector3();
 /** Hvor langt bak det ytterste på ryggen er, i meter: først av klærne, så av sekken. */
-const RYGG = [0.185, 0.275, 0.235, 0.235, 0.25, 0.25],
+const RYGG = [0.185, 0.275, 0.235, 0.235, 0.25, 0.25, 0.275, 0.275, 0.275, 0.275],
     SEKKRYGG = [0, 0.49, 0.45, 0.49, 0.535];
 /** Armene og hendene får fargen til brynja når den dekker dem, og beina til buksa. Null er din egen farge. */
-const ERMER = [null, null, null, '#8790a4', '#332b38', '#2c4191'],
-    BEIN = [null, '#7a4c2f', null, null, '#2b252e', '#26346f'],
+const ERMER = [
+        null,
+        null,
+        null,
+        '#8790a4',
+        '#332b38',
+        '#2c4191',
+        null,
+        '#3f7048',
+        '#7f2f28',
+        '#2f407f',
+    ],
+    BEIN = [
+        null,
+        '#7a4c2f',
+        null,
+        null,
+        '#2b252e',
+        '#26346f',
+        '#6c432e',
+        '#3f7048',
+        '#7f2f28',
+        '#2f407f',
+    ],
     HENDER = [null, null, null, '#6b4630', '#2d2733', '#c9dcf8'];
 const farger = (l: (string | null)[]) => l.map((f) => f && new T.Color(f)),
     ERMEFARGE = farger(ERMER),
@@ -117,7 +139,7 @@ export class Utrustning {
     /** Skinnene på underarmen og leggen. Langt unna synes de ikke. */
     skinne(f: Figur, slag: 'arm' | 'legg', m: T.Matrix4, s: 1 | -1, u: Utgave, blink: T.Color) {
         const n = slag === 'arm' ? f.utstyr!.klaer : f.utstyr!.bukser;
-        if (n < 2 || (u > 2 && (n < 4 || slag === 'arm'))) return;
+        if (n < 2 || (u > 2 && (grad(n) < 4 || slag === 'arm'))) return;
         u = u > 2 ? 3 : u > 1.5 ? 2 : u && 1.5;
         if (slag === 'arm' && s < 0) m = A.copy(m).multiply(B.makeRotationY(PI));
         this.stas.legg(`${slag}skinne${n}` as Stasdel, m, u, blink, !u);
@@ -131,7 +153,7 @@ export class Utrustning {
     stovel(f: Figur, legg: T.Matrix4, u: Utgave) {
         const { stovler: n, bukser } = f.utstyr!;
         // Skoene under har alt en skygge.
-        if (n && bukser < 4 && u < 2)
+        if (n && (bukser < 4 || erSydd(bukser)) && u < 2)
             this.stas.legg(`stovel${n}` as Stasdel, legg, u && 2, HVIT, false);
     }
     belte(f: Figur, bryst: T.Matrix4, u: Utgave) {
@@ -236,7 +258,7 @@ export class Utrustning {
     }
     /** Et helt sett i det samme metallet: gnister ved føttene av glo, og et svakt skinn av stjerne. */
     sett(f: Figur, rot: T.Matrix4, u: Utgave, t: number) {
-        const n = u < 2 && f.ned < 0.5 && f.rull <= 0 ? settet(f.utstyr!) : 0;
+        const n = u < 2 && f.ned < 0.5 && f.rull <= 0 ? grad(settet(f.utstyr!)) : 0;
         if (n < 4) return;
         const sin = Math.sin,
             fro = f.id * 1.7,

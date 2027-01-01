@@ -140,6 +140,7 @@ import {
     type Sekkvare,
     type Tingen,
     type Trinn,
+    grad,
     SKUDDREKKE,
     MAKSPILER,
     FORSTEPILER,
@@ -226,7 +227,7 @@ import { urolig } from './brukspill';
 import { borgloft } from './regler/borgplan';
 import { sperretUte } from './regler/murer';
 import { seBruk, truffet, type Vist } from './seer';
-import { eid, taPaa, verdien, type Utstyrsplass, stilFor } from './regler/neste';
+import { eid, harSaaGod, taPaa, verdien, type Utstyrsplass, stilFor } from './regler/neste';
 import {
     KLAERNE,
     reparer,
@@ -1981,7 +1982,7 @@ export class Spill {
         this.sp.piler!--;
         gjor(this.sp, 'skutt');
         this.tavle.endret();
-        const grunn = skuddAv(this.sp.utstyr.bue, niva(this.sp, 'bue')) * virkning(this.sp, 'bue');
+        const grunn = skuddAv(this.sp.utstyr, niva(this.sp, 'bue')) * virkning(this.sp, 'bue');
         this.sliter('bue');
         if (elev) {
             this.effekter.skytPil(
@@ -1990,7 +1991,7 @@ export class Spill {
                 () => {
                     // Mellom elever er det utstyret som teller, ikke nivået.
                     const s = Math.round(
-                        skuddAv(this.sp.utstyr.bue) * virkning(this.sp, 'bue') * (tung ? 0.7 : 0.45)
+                        skuddAv(this.sp.utstyr) * virkning(this.sp, 'bue') * (tung ? 0.7 : 0.45)
                     );
                     elev.f.blink = 0.14;
                     this.nett?.si(['pvp', elev.id, s], true);
@@ -3015,7 +3016,7 @@ export class Spill {
         if ((niva(s, op.ferdighet) < op.niva && !HJELPES.has(op.id)) || laeresAv(s, op))
             return false;
         if (!harTil(s.sekk, op, bank)) return false;
-        if ('utstyr' in op.ut) return eid(s, op.ut.utstyr) < op.ut.trinn;
+        if ('utstyr' in op.ut) return !harSaaGod(s, op.ut.utstyr, op.ut.trinn);
         if ('sekk' in op.ut) return s.sekk.length < SEKKENE[op.ut.sekk].plasser;
         if ('piler' in op.ut) return (s.piler ?? 0) < MAKSPILER;
         const kopi = (l?: Sekk) => l?.map((p) => (p ? { ...p } : null));
@@ -3134,7 +3135,7 @@ export class Spill {
     faUtstyr(k: Utstyrsplass, n: Trinn) {
         const s = this.sp,
             fra = s.utstyr[k];
-        if (eid(s, k) >= n) return;
+        if (grad(eid(s, k)) >= n) return;
         taPaa(s, k, n);
         this.nett?.lagre();
         this.feiring.start(
