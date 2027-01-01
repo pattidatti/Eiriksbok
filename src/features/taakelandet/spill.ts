@@ -308,6 +308,12 @@ const FLIS: Partial<Record<Ting['slag'], string[]>> = {
     edelstein: ['#ffa3c0', '#96f0c4', '#7d7380'],
     is: ['#d9f3fc', '#8fd0ee', '#ffffff'],
 };
+/** «plank», eller «3 ting», til knappen som tar opp det som ligger der. */
+const hvaLigger = (innhold: Sekk) => {
+    const slag = [...new Set(innhold.flatMap((p) => (p ? [p.t] : [])))];
+    return slag.length === 1 ? TING[slag[0]].navn.toLowerCase() : `${slag.length} ting`;
+};
+
 export class Spill {
     readonly scene = new T.Scene();
     readonly tegner: T.WebGLRenderer;
@@ -2681,7 +2687,9 @@ export class Spill {
         if (dytt && !this.funn.dyr.ri.evne('seig')) this.funn.dyr.ri.av();
         this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
         this.brutroll.truffet(dytt, (j.x - fx) / d, (j.z - fz) / d);
-        j.blink = 0.18;
+        // Lenge nok til to røde blink, så du rekker å se det.
+        j.blink = 0.5;
+        this.visTraff(fx - j.x, fz - j.z);
         this.frys = 0.06;
         this.kamera.stot(0.2);
         this.kamera.dytt(
@@ -2691,7 +2699,7 @@ export class Spill {
             klem(0.06 + Math.abs(dytt) * 0.016, 0.06, 0.26)
         );
         lyd('au');
-        this.tall.vis(String(s), j.x, j.y + 1.9, j.z, 'vondt', 1.2);
+        this.tall.vis(`−${s}`, j.x, j.y + 2.1, j.z, 'vondt', 1.5, 1.9);
         this.effekter.sprut(j.x, j.y + 1, j.z, 10, ['#ff5d73', '#ffffff'], {
             fart: 5,
             opp: 4,
@@ -2701,6 +2709,18 @@ export class Spill {
         this.tavle.endret();
     }
     skadetid = 9;
+    private traffNr = 0;
+    /** Skjermkanten gløder på den siden slaget kom fra. Uten en side (kulde, ild) gløder den rundt det hele. */
+    private visTraff(dx: number, dz: number) {
+        const f = this.kamera.c.getWorldDirection(new T.Vector3()),
+            vinkel = Math.atan2(dz * f.x - dx * f.z, dx * f.x + dz * f.z);
+        this.tavle.sett({
+            traff: {
+                id: ++this.traffNr,
+                side: Math.hypot(dx, dz) > 0.2 ? vinkel : null,
+            },
+        });
+    }
     /** Våpenet du slår med på nært hold. */
     private get vaapenet() {
         return this.sp.utstyr.tohand ? ('tohand' as const) : ('vaapen' as const);
@@ -3960,12 +3980,12 @@ export class Spill {
         else if (kiste && !h?.mistet) b = kiste;
         else if (h && !(this.krims.foranHaugen && !h.mistet))
             b = {
-                tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',
+                tekst: h.mistet ? 'Ta opp sekken' : `Ta opp ${hvaLigger(h.innhold)}`,
                 gjor: () => this.taHaug(h),
             };
         else if (andres)
             b = {
-                tekst: 'Ta sekken',
+                tekst: andres.innhold ? `Ta ${hvaLigger(andres.innhold)}` : 'Ta sekken',
                 gjor: () => this.nett!.si(['ta', andres.id], true),
             };
         else if (this.hule) {

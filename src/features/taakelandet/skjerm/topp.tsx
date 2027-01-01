@@ -1,6 +1,6 @@
 // Oppe til venstre: livet, pengene, klokka og det du holder på med.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
@@ -79,6 +79,28 @@ const Slitt = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
         </button>
     );
 };
+/** Et slag: kanten gløder rødt på siden det kom fra, og livstreken rister. */
+export const Kanten = ({ s }: { s: Spill }) => {
+    const traff = useVelg(s, (q) => q.tavle.s.traff),
+        liv = useVelg(s, livet),
+        lavt = useVelg(s, (q) => harFaatt(q.sp, 'liv') && liv > 0 && liv / maksLiv(q.sp) < 0.3);
+    return (
+        <>
+            <div className={`taake-rand ${lavt ? 'lavt' : ''}`} />
+            {traff && <Glo key={traff.id} {...traff} />}
+        </>
+    );
+};
+const Glo = ({ side }: { side: number | null }) => {
+    const stil =
+        side === null
+            ? undefined
+            : ({
+                  '--x': `${50 + Math.sin(side) * 50}%`,
+                  '--y': `${50 - Math.cos(side) * 50}%`,
+              } as CSSProperties);
+    return <div className={`taake-traff ${side === null ? 'rundt' : ''}`} style={stil} />;
+};
 /** Livet er borte når du er hel og trygg. Det kommer fram når du blir slått eller noe farlig er nær. */
 export const Liv = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const liv = useVelg(s, livet),
@@ -86,12 +108,22 @@ export const Liv = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => 
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
         lavt = liv > 0 && liv / maks < 0.3,
         faatt = useVelg(s, (q) => harFaatt(q.sp, 'liv')),
-        ny = useNy(s, (q) => harFaatt(q.sp, 'liv'));
+        ny = useNy(s, (q) => harFaatt(q.sp, 'liv')),
+        boks = useRef<HTMLElement>(null),
+        traff = useVelg(s, (q) => q.tavle.s.traff);
+    // Livstreken rister når du blir slått.
+    useEffect(() => {
+        if (!traff) return;
+        boks.current?.animate(
+            [0, -9, 8, -6, 5, -3, 0].map((x) => ({ translate: `${x}px 0` })),
+            { duration: 420 }
+        );
+    }, [traff]);
     if (!faatt) return null;
     return (
         <>
-            <div className={`taake-rand ${lavt ? 'lavt' : ''}`} />
             <section
+                ref={boks}
                 className={`taake-fold taake-liv ${framme ? 'framme' : ''} ${lavt ? 'lavt' : ''} ${ny}`}
             >
                 <div role="meter" aria-label="Liv" aria-valuenow={liv} aria-valuemax={maks}>

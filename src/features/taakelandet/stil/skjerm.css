@@ -136,6 +136,26 @@
 .taake-rand.lavt {
     animation: taake-puls 1.2s infinite alternate;
 }
+/* Slaget: en rød glo fra den siden det kom. */
+.taake-traff {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background:
+        radial-gradient(60% 65% at var(--x) var(--y), #e0140ae6, #c0100866 45%, #0000 75%),
+        radial-gradient(90% 85% at 50% 50%, #0000 68%, #9a120a80);
+    animation: taake-traff 1.1s ease-out;
+}
+.taake-traff.rundt {
+    background: radial-gradient(80% 75% at 50% 50%, #0000 45%, #c01008cc);
+}
+@keyframes taake-traff {
+    0%,
+    35% {
+        opacity: 1;
+    }
+}
 
 /* ---------- målet ---------- */
 .taake-maal {
@@ -764,31 +784,32 @@
 }
 
 /* ---------- det du får ---------- */
+/* Det du får, står oppe til høyre, rett under de runde knappene. */
 .taake-varsler {
     position: absolute;
     right: var(--h);
-    bottom: var(--b);
+    top: calc(var(--t) + 4em);
     display: grid;
     justify-items: end;
-    gap: 0.35em;
-    max-width: min(23em, 31vw);
+    gap: 0.4em;
+    max-width: min(23em, 34vw);
 }
 .taake-varsler > div {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.4em;
-    padding: 0.28em 0.8em;
+    padding: 0.32em 0.8em;
     isolation: isolate;
-    font-size: 1.06em;
+    font-size: 1.25em;
     font-weight: 800;
     line-height: 1.15;
     animation: taake-fra-siden 0.3s ease-out;
 }
 .taake-varsler img {
     flex: none;
-    width: 2em;
-    height: 2em;
+    width: 2.4em;
+    height: 2.4em;
     margin: -0.15em 0;
 }
 .taake-varsler .god {
@@ -1272,7 +1293,9 @@
     background: var(--sprut) center / contain no-repeat;
 }
 .taake-tall.vondt {
-    color: #ff9a80;
+    color: #ff5a40;
+    font-size: 2.4em;
+    font-weight: 700;
 }
 .taake-tall.mynt {
     color: #f5d48c;
@@ -1608,4 +1631,48 @@
 /* Banker til du har prøvd den første gang. */
 .taake-belte .evne.puls {
     animation: taake-vern 0.7s ease-in-out infinite alternate;
+}
+
+/* Ting du får, står i en egen ramme, så de synes mot både himmel og vegg. */
+.taake-varsler > div:has(> img[data-ting]) {
+    background: #171017e6;
+    border: 1px solid #c9a46a;
+    border-radius: 0.7em;
+}
+.taake-varsler > div:has(> img[data-ting])::before {
+    display: none;
+}
+
+/* ---------- det som ligger på bakken ---------- */
+.taake-bakkelapper {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.taake-bakkelapper > div {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.2em 0.55em;
+    background: #171017d9;
+    border: 1px solid #c9a46a;
+    border-radius: 0.7em;
+    font-weight: 800;
+    white-space: nowrap;
+    opacity: 0;
+}
+.taake-bakkelapper span {
+    display: flex;
+    align-items: center;
+}
+.taake-bakkelapper img {
+    width: 2.2em;
+    height: 2.2em;
+}
+.taake-bakkelapper em {
+    font-style: normal;
 }

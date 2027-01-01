@@ -84,6 +84,8 @@ const Valgt = ({ s, ikon, op }: Felles & { op: Oppskrift }) => {
     const sp = s.sp,
         { stengt, eier, kan } = staar(s, op),
         paa = utstyrFra(op),
+        // Utstyr og sekker lager du én av. Resten kan du lage alle av i ett strekk.
+        flere = ('ting' in op.ut || 'piler' in op.ut) && kan ? ganger(s, op) : 0,
         lagNaa = (n: number) => {
             // Vinduet går bort, så du ser deg selv jobbe.
             if (s.lager.start(op, n)) s.lukkOverste();
@@ -106,13 +108,9 @@ const Valgt = ({ s, ikon, op }: Felles & { op: Oppskrift }) => {
             {!stengt && !eier && (
                 <div className="bunn">
                     <Trengs sekk={sp.sekk} bank={s.bankVed} op={op} ikon={ikon} />
-                    {'ting' in op.ut && kan && !s.oya.egen && (
-                        <button
-                            type="button"
-                            onClick={() => lagNaa(20)}
-                            title="Lag så mange du kan"
-                        >
-                            Alle
+                    {flere > 1 && (
+                        <button type="button" onClick={() => lagNaa(flere)}>
+                            Alle ({flere})
                         </button>
                     )}
                     <button
