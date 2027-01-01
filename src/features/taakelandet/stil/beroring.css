@@ -296,12 +296,6 @@
     .beroring.kamp .taake-folge {
         top: calc(var(--t) + 6em);
     }
-    .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
-        display: none;
-    }
-    .taake-folge .flere {
-        display: block;
-    }
     .beroring .taake-belte {
         left: auto;
         right: calc(var(--h) + 2px);
@@ -427,17 +421,6 @@
     .beroring .taake-folge {
         right: calc(var(--h) + 240px);
         top: var(--t);
-    }
-    /* Et spørsmål er bredere enn et navn, og får plassen under knappene. */
-    .beroring .taake-folge:has(> button) {
-        right: var(--h);
-        top: calc(var(--t) + 46px);
-    }
-    .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
-        display: none;
-    }
-    .taake-folge .flere {
-        display: block;
     }
 }
 /* Når åsen ligger øverst, er den lav, og navnet står foran den. */
