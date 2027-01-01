@@ -163,7 +163,7 @@
     border: 0.6em solid #0000;
     border-image: var(--ramme) 16% / 0.9em;
 }
-.taake-kart > canvas:nth-child(-n + 2) {
+.taake-kart > canvas:not([class]) {
     position: absolute;
     inset: 0;
     display: block;
@@ -172,7 +172,21 @@
     cursor: grab;
     touch-action: none;
 }
-.taake-kart > canvas:active {
+/* Arket er større enn vinduet, så det kan flyttes uten å tegnes på nytt. MARG i kartvindu.tsx. */
+.taake-kart > .arket {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+.taake-kart > .arket > canvas {
+    position: absolute;
+    display: block;
+    width: calc(100% + 224px);
+    height: calc(100% + 224px);
+    max-width: none;
+}
+.taake-kart > canvas:not([class]):active {
     cursor: grabbing;
 }
 /* Trollet og kompassrosa sitter fast i hjørnene. Landet glir under dem. */

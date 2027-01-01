@@ -19,7 +19,12 @@ import type { Spill } from './spill';
 const NAER = 0.1,
     LANGT = 26,
     /** Så mye av landet du ser når du ikke ser på byen. */
-    LANDET = 5;
+    LANDET = 5,
+    /**
+     * Arket tegnes så mange piksler forbi kanten. Når du drar eller forstørrer, flytter vi bare det ferdige
+     * bildet, og tegner på nytt først når kanten nærmer seg eller kartet har stått stille et øyeblikk.
+     */
+    MARG = 112;
 /** `rom` er kartet inne i kartrommet. Der handler det om landet, så byen kommer ikke fram av seg selv. */
 export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
     const bunn = useRef<HTMLCanvasElement>(null),
@@ -57,6 +62,12 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
         let r = 0,
             tegnet = '',
             sist = 0,
+            /** Utsnittet arket sist ble tegnet fra, og hva som var på det. */
+            arket = { x: 0, z: 0, m: 1 },
+            innhold = '',
+            arktid = 0,
+            forrige = '',
+            flytt = 0,
             maalt = -1e9;
         /** Tittelen og knappene ligger oppå arket når kartet er brettet helt ut. */
         const finnFaste = () => {
@@ -112,13 +123,15 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
                 h = c.clientHeight,
                 m = mot.current;
             if (!b || !h) return;
-            if (c.width !== Math.round(b * px) || c.height !== Math.round(h * px))
-                for (const q of [c, d]) {
-                    q.width = Math.round(b * px);
-                    q.height = Math.round(h * px);
-                    // Vinduet er dratt større eller mindre, så knappene og lista har flyttet seg.
-                    maalt = -1e9;
-                }
+            if (d.width !== Math.round(b * px) || d.height !== Math.round(h * px)) {
+                d.width = Math.round(b * px);
+                d.height = Math.round(h * px);
+                c.width = Math.round((b + 2 * MARG) * px);
+                c.height = Math.round((h + 2 * MARG) * px);
+                // Vinduet er dratt større eller mindre, så knappene og lista har flyttet seg.
+                maalt = -1e9;
+                innhold = '';
+            }
             const naer = v.m < STEDENE && Math.hypot(v.x, v.z) < BYRADIUS + 40;
             settByen(!rom && (naer || (villeByen && !mot.current && !tegnet)));
             if (naa - maalt > 1000 || villeByen) {
@@ -140,17 +153,42 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
             }
             hold(v, b, h);
             K.tegn(tegnet ? 7 : 1);
+            const arkflate = { g, b: b + 2 * MARG, h: h + 2 * MARG, px };
             // Arket først, så vinduet åpner med en gang. Skogen og fjellene kommer i neste bilde.
             if (!tegnet) {
-                ark.tegn({ g, b, h, px }, v, [], true);
+                ark.tegn(arkflate, v, [], true);
+                arket = { ...v };
                 lag.tegn({ g: o, b, h, px }, v, naa, b < 560);
                 tegnet = 'arket';
                 return;
             }
-            const nytt = `${v.x} ${v.z} ${v.m} ${K.versjon} ${K.grunn.versjon} ${c.width} ${c.height}`,
+            const syn = `${v.x} ${v.z} ${v.m}`,
+                nytt = `${syn} ${K.versjon} ${K.grunn.versjon} ${d.width} ${d.height}`,
                 flyttet = nytt !== tegnet;
-            if (flyttet) ark.tegn({ g, b, h, px }, v, lag.opptatt(v, b, h));
+            if (syn !== forrige) flytt = naa;
+            forrige = syn;
             tegnet = nytt;
+            // Så mye er det ferdige bildet større og forskjøvet i forhold til utsnittet du ser nå.
+            let k = arket.m / v.m,
+                dx = (arket.x - v.x) / v.m,
+                dy = (arket.z - v.z) / v.m;
+            const paaArk = `${K.versjon} ${K.grunn.versjon}`,
+                utenfor =
+                    k < 0.7 ||
+                    k > 1.45 ||
+                    Math.abs(dx) > (k * (b + 2 * MARG) - b) / 2 ||
+                    Math.abs(dy) > (k * (h + 2 * MARG) - h) / 2,
+                stille = naa - flytt > 120 && (k !== 1 || dx !== 0 || dy !== 0);
+            // Mens skogen og fjellene blir klare, er det nok å male dem inn noen ganger i sekundet.
+            if (!innhold || utenfor || stille || (paaArk !== innhold && naa - arktid > 250)) {
+                ark.tegn(arkflate, v, lag.opptatt(v, b + 2 * MARG, h + 2 * MARG));
+                arket = { ...v };
+                innhold = paaArk;
+                arktid = naa;
+                k = 1;
+                dx = dy = 0;
+            }
+            c.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`;
             if (!flyttet && naa - sist < 80) return;
             sist = naa;
             lag.tegn({ g: o, b, h, px }, v, naa, b < 560);
@@ -208,7 +246,9 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
     };
     return (
         <div className={`taake-kart ${byen ? 'medliste' : ''}`}>
-            <canvas ref={bunn} />
+            <div className="arket">
+                <canvas ref={bunn} style={{ inset: -MARG }} />
+            </div>
             <canvas
                 ref={topp}
                 onPointerDown={(e) => {
