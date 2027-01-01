@@ -666,7 +666,8 @@ const merk = (s: Spiller, p: Prove) => {
     gjor(s, 'prove');
     delete s.gjort[`sett:${p.id}`];
     // Valgte du å få vist vei til det første oppdraget, gjelder ikke valget det neste. Da går runden videre.
-    if (nummeret(p) === 0 && MESTRENE[(s.gjort.folger ?? 0) - 1] === p.mester) delete s.gjort.folger;
+    if (nummeret(p) === 0 && MESTRENE[(s.gjort.folger ?? 0) - 1] === p.mester)
+        delete s.gjort.folger;
     slettStart(s, p);
     for (const i of p.lonn.steder ?? []) s.gjort[`hort:${i}`] = 1;
     if (!provaHos(s, p.mester)) s.gjort[FERDIGMERKE(p.mester)] = 1;
