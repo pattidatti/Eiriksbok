@@ -23,7 +23,7 @@ import {
     type Prove,
 } from './regler/prover';
 import { skatt } from './regler/skatter';
-import { FERDIGHET, OPPSKRIFTER, TING } from './regler/ting';
+import { FERDIGHET, OPPSKRIFTER, TING, type Ferdighet } from './regler/ting';
 import { skrittet } from './regler/veien';
 import type { Spill } from './spill';
 
@@ -37,6 +37,12 @@ const oppskriftbilde = (id: string) => {
           : 'piler' in ut
             ? { ikon: 'pil', navn: 'Piler' }
             : { ikon: `${ut.utstyr}${ut.trinn}`, navn: 'Glødende utstyr' };
+};
+/** De fleste ferdighetene er noe du gjør. Disse må skrives litt om for å stå i en setning. */
+const OVER: Partial<Record<Ferdighet, string>> = {
+    slaas: 'å slåss',
+    naerkamp: 'nærkamp',
+    bue: 'å skyte med bue',
 };
 /** Det du får. Myntene først, så tingene, og så det du lærer. */
 const Lonnen = ({ ikon, p }: { ikon: Ikon; p: Prove }) => {
@@ -66,7 +72,8 @@ const Lonnen = ({ ikon, p }: { ikon: Ikon; p: Prove }) => {
                 </li>
             )}
             <li className="bred ov">
-                Du blir flinkere til å {xp.map(([f]) => FERDIGHET[f].toLowerCase()).join(' og ')}.
+                Du øver på{' '}
+                {xp.map(([f]) => OVER[f] ?? `å ${FERDIGHET[f].toLowerCase()}`).join(' og ')}.
             </li>
         </ul>
     );

@@ -82,7 +82,7 @@ export const Folkevindu = ({ s }: { s: Spill }) => {
                 </button>
             )}
             {oppe ? (
-                <ul className="taake-varer en folk">
+                <ul className="taake-varer en rader folk">
                     {l.map(([id, navn, utseende, sted]) => {
                         const venn = n!.iFolge(id),
                             nei = venn ? s.samfunn.hvorforIkkeDra(id) : '',
