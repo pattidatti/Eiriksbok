@@ -175,7 +175,7 @@
 }
 .beroring .taake-belte .taake-rutemeny button {
     width: 100%;
-    height: 46px;
+    height: 44px;
 }
 .taake-trykk.g {
     right: 158px;
@@ -256,13 +256,15 @@
 }
 .taake-formel {
     display: flex;
-    align-items: flex-start;
-    gap: 1em;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 0.9em;
+    padding: 0.5em 0.8em 0.3em;
 }
 .taake-formel .stor {
     flex: none;
-    width: 4.4em;
-    height: 4.4em;
+    width: 3.8em;
+    height: 3.8em;
 }
 .taake-formel .om {
     flex: 1;
@@ -272,25 +274,33 @@
     font-size: 1.3em;
 }
 .taake-formel .om p {
-    margin: 0.1em 0 0.4em;
+    margin: 0.1em 0 0;
+}
+.taake-formel > .taake-runa,
+.taake-formel > small {
+    flex: 1;
+    min-width: 11em;
 }
 .taake-formel .ruter {
+    display: flex;
     flex: none;
-    text-align: center;
+    align-items: center;
+    gap: 0.9em;
+    margin-left: auto;
 }
 .taake-formel .ruter > div {
     display: flex;
-    gap: 0.4em;
-    margin-top: 0.2em;
+    gap: 0.5em;
 }
 .taake-formel .ruter .taake-rute {
     width: 3.4em;
     height: 3.4em;
 }
-.taake-formel .ruter kbd {
+.taake .taake-formel .ruter .taake-rute kbd {
     position: absolute;
-    left: -0.35em;
-    top: -0.5em;
+    z-index: 2;
+    inset: -0.6em auto auto -0.4em;
+    background: #f6e7c4;
 }
 .taake-formel .laas {
     padding: 0.5em 0.8em;
@@ -336,21 +346,25 @@
     .taake-formler {
         grid-template-columns: repeat(3, 1fr);
     }
-    .taake-formel {
-        flex-wrap: wrap;
-        gap: 0.5em 0.8em;
+}
+/* Ligger telefonen, står formlene til venstre og den du har valgt til høyre. */
+@media (max-height: 480px) {
+    .taake .taake-bak .taake-vindu.svartbok {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 17em;
+        width: min(42em, 100% - 24px);
     }
-    .taake-formel .stor {
-        width: 3.6em;
-        height: 3.6em;
+    .taake-vindu.svartbok .taake-formler {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .taake-vindu.svartbok > header {
+        grid-column: 1 / -1;
+    }
+    .taake-vindu.svartbok .taake-formel {
+        align-content: center;
+        overflow-y: auto;
     }
     .taake-formel .ruter {
-        display: flex;
-        align-items: center;
-        gap: 0.8em;
-        width: 100%;
-    }
-    .taake-formel .ruter > div {
-        margin: 0;
+        margin: 0.3em auto 0;
     }
 }

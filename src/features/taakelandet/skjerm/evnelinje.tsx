@@ -132,11 +132,19 @@ const Bytt = ({ s, meny, navn }: { s: Spill; meny: 'krukke' | number; navn: stri
     </button>
 );
 /** Det du kan velge mellom, over ruta. */
+/** Skyver menyen inn på skjermen når ruta står ytterst. */
+const innenfor = (e: HTMLElement | null) => {
+    if (!e) return;
+    e.style.marginLeft = '0';
+    const { left, right } = e.getBoundingClientRect(),
+        kant = 8;
+    e.style.marginLeft = `${Math.max(kant - left, Math.min(0, innerWidth - kant - right))}px`;
+};
 const Meny = ({ s, ikon, beroring, meny }: Felles & { meny: 'krukke' | number }) => {
     const valg = rutevalg(s.sp, meny),
         naa = meny === 'krukke' ? krukka(s.sp) : linja(s.sp)[meny - 5];
     return (
-        <div className={`taake-rutemeny ${valg.length > 5 ? 'to' : ''}`} role="menu">
+        <div ref={innenfor} className={`taake-rutemeny ${valg.length > 5 ? 'to' : ''}`} role="menu">
             {valg.map((v, i) => {
                 const krukke = meny === 'krukke',
                     navn =

@@ -73,12 +73,12 @@ export const Svartbok = ({ s, ikon }: Felles) => {
                     <div className="om">
                         <strong>{q.navn}</strong>
                         <p>{q.om}</p>
-                        {q.rune ? (
-                            <Runa s={s} ikon={ikon} r={q.rune} />
-                        ) : (
-                            <small>Gratis. Klar igjen etter {q.vent} sekunder.</small>
-                        )}
                     </div>
+                    {q.rune ? (
+                        <Runa s={s} ikon={ikon} r={q.rune} />
+                    ) : (
+                        <small>Gratis. Klar igjen etter {q.vent} sekunder.</small>
+                    )}
                     <div className="ruter">
                         {kan ? (
                             <>
