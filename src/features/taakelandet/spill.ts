@@ -310,56 +310,56 @@ const FLIS: Partial<Record<Ting['slag'], string[]>> = {
 };
 export class Spill {
     readonly scene = new T.Scene();
-    readonly tegner: T.WebGLRenderer;
+    tegner!: T.WebGLRenderer;
     /** Alt som skal til for å gjøre verden om til et bilde. */
-    readonly grafikk: Grafikk;
+    grafikk!: Grafikk;
     readonly bildevalg: Bildevalg;
     /** Teksturene i alt som er bygd, og i bakken. */
     private emner!: T.WebGLArrayRenderTarget;
     readonly kamera = new Kamera();
     readonly blikk = new Blikk();
-    readonly styring: Styring;
+    styring!: Styring;
     /** Hvilken vei du er vendt når musa og tastene styrer. */
     readonly front = new Front();
-    readonly himmel: Himmel;
-    readonly vaer: Vaer;
-    readonly terreng: Terreng;
-    readonly natur: Natur;
-    readonly by: By;
-    readonly folk: Folk;
+    himmel!: Himmel;
+    vaer!: Vaer;
+    terreng!: Terreng;
+    natur!: Natur;
+    by!: By;
+    folk!: Folk;
     /** Ser etter om hodet ditt synes. */
-    private oye: Oye;
-    readonly flokk: Flokk;
-    readonly effekter: Effekter;
-    readonly fiender: Fiender;
-    readonly samfunn: Samfunn;
+    private oye!: Oye;
+    flokk!: Flokk;
+    effekter!: Effekter;
+    fiender!: Fiender;
+    samfunn!: Samfunn;
     readonly bygging = new Bygging(this);
-    readonly fiske: Fiske;
-    readonly leirer: Leirer;
+    fiske!: Fiske;
+    leirer!: Leirer;
     readonly bakhold = new Bakholdene(this);
-    readonly gruvene: Gruvene;
-    readonly festningene: Festningene;
-    readonly smellring: Smellring;
-    private blomsterspor: Blomsterspor;
-    private isflak: Isflak;
-    readonly apning: Apning;
-    readonly baatturen: Baatturen;
-    readonly oya: Oya;
+    gruvene!: Gruvene;
+    festningene!: Festningene;
+    smellring!: Smellring;
+    private blomsterspor!: Blomsterspor;
+    private isflak!: Isflak;
+    apning!: Apning;
+    baatturen!: Baatturen;
+    oya!: Oya;
     /** De ville dyrene som kan temmes. */
-    readonly temming: Temming;
-    readonly falk: Falk;
-    readonly dagen: Dagen;
-    readonly mestrene: Mestrene;
-    readonly gardene: Gardene;
-    readonly lysene: Lysene;
+    temming!: Temming;
+    falk!: Falk;
+    dagen!: Dagen;
+    mestrene!: Mestrene;
+    gardene!: Gardene;
+    lysene!: Lysene;
     readonly feiring = new Feiring(this);
     readonly nivaafest = new Nivaafest(this);
     readonly lager = new Lager(this);
     /** Spilles det med fingrene? */
     beroring = false;
-    readonly funn: Funnene;
+    funn!: Funnene;
     /** Pynten: det du aldri mister, og det du har på deg. */
-    readonly skatter: Skattene;
+    skatter!: Skattene;
     readonly hulene = new Hulene(this);
     readonly kongesal = new Kongesal(this);
     /** Hula til Kong Krimskrams, og tyven i byen som fører deg dit. */
@@ -405,23 +405,23 @@ export class Spill {
     /** Mørkvard i grått. Bare med ?by=ny. */
     nyby: Nyby | null = null;
     /** Det som lever og skjer mellom stedene. */
-    readonly villmark: Villmark;
-    private readonly morgen: Morgen;
-    readonly munner: Hulemunner;
+    villmark!: Villmark;
+    private morgen!: Morgen;
+    munner!: Hulemunner;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
-    vegger: Vegg[];
+    vegger!: Vegg[];
     /** Alt du kan stå på eller støte borti utenom bakken: gulv, trapper, tak, heller og tårn. */
     readonly hoyder = new Hoyder();
-    readonly tall: Tallene;
+    tall!: Tallene;
     /** Navnene over hodet på folk og over stedene i byen. */
-    readonly lapper: Navnelapper;
-    private fiendelapper: Fiendelapper;
+    lapper!: Navnelapper;
+    private fiendelapper!: Fiendelapper;
     readonly tavle = new Tavle();
     readonly ute = new T.Group();
-    readonly jeg: Figur;
+    jeg!: Figur;
     readonly sp: Spiller;
-    stoffer: Stoffer;
-    private uteStoffer: Stoffer;
+    stoffer!: Stoffer;
+    private uteStoffer!: Stoffer;
     hule: HuleRunde | null = null;
     /** Spilltid i sekunder. */
     naa = 0;
@@ -430,12 +430,12 @@ export class Spill {
     /** Sekunder igjen ingen kan se deg eller skade deg etter at du kom til et nytt sted. Tida går bare når
      * du ser bildet og kan styre. */
     trygg = 0;
-    readonly byliv: Byliv;
+    byliv!: Byliv;
     /** Dyrene som står i stallen til Ragna. */
-    private staldyr: Staldyr;
+    private staldyr!: Staldyr;
     /** Folk i byen som går i utstyret du kan lage. */
-    readonly vakter: Vakter;
-    readonly grensevakt: Grensevakt;
+    vakter!: Vakter;
+    grensevakt!: Grensevakt;
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
@@ -445,12 +445,12 @@ export class Spill {
     private sist = 0;
     /** Så mange piksler verden tegnes i, per piksel på siden. */
     skala = 1;
-    private maksSkala: number;
-    private fart: Fartsvakt;
-    readonly kort: Kortmaaler;
+    private maksSkala!: number;
+    private fart!: Fartsvakt;
+    kort!: Kortmaaler;
     /** Skyggene tegnes bare i hvert tredje bilde når maskinen strever. */
     private spar = 0;
-    readonly hoy: boolean;
+    hoy!: boolean;
     readonly rydd: (() => void)[] = [];
     private rnd = lagTilfeldig(81273);
     readonly kropp = new Kropp(this);
@@ -471,7 +471,7 @@ export class Spill {
     private set hauger(l: Haug[]) {
         this.sp.hauger = l;
     }
-    private haugM: Mange;
+    private haugM!: Mange;
     private bruk: Bruk = null;
     private ildtid = 0;
     siktpunkt = { x: 0, z: 0 };
@@ -487,15 +487,30 @@ export class Spill {
     /** Da Glokallen sist satte fyr på gulvet. Den ilden skader alle. */
     sjefsild = -99;
 
-    constructor(
+    /**
+     * Bygger verden i biter og puster mellom dem, så siden kan svare på «Spill» mens det står på. Et svar fra
+     * `bygg` som er et løfte, venter vi på: da lager skjermkortet et program.
+     */
+    static async lag(
         el: HTMLCanvasElement,
         overlegg: HTMLElement,
         sp: Spiller,
         w: Verden,
         bildevalg: Bildevalg
     ) {
+        const s = new Spill(sp, bildevalg);
+        for (const vent of s.bygg(el, overlegg, w)) {
+            await vent;
+            await pust();
+        }
+        return s;
+    }
+    private constructor(sp: Spiller, bildevalg: Bildevalg) {
         this.sp = sp;
         this.bildevalg = bildevalg;
+    }
+    private *bygg(el: HTMLCanvasElement, overlegg: HTMLElement, w: Verden) {
+        const { sp, bildevalg } = this;
         const niva_ = nivaAv(bildevalg),
             hoy = (this.hoy = niva_ > 0);
         const g = (this.tegner = new T.WebGLRenderer({
@@ -533,14 +548,19 @@ export class Spill {
         settKvalitet(niva_, this.finvalg);
         g.toneMapping = T.AgXToneMapping;
         g.toneMappingExposure = STIL.eksponering;
+        yield;
         this.emner = lagEmner(g);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.himmel.stemning = this.finvalg.stemning / 100;
         this.grafikk = new Grafikk(g, this.scene, this.kamera.c, this.himmel);
         this.scene.add(this.ute, this.lykt);
         this.vaer = new Vaer(this);
+        yield;
         this.terreng = new Terreng(this.ute, hoy);
+        yield;
         this.natur = new Natur(this.ute, hoy, g);
+        yield;
+        yield this.natur.varm();
         this.by = new By(this.ute);
         this.natur.byGress = (x, z) => this.by.gress(x, z);
         this.natur.brostein = (x, z) =>
@@ -549,6 +569,7 @@ export class Spill {
         this.natur.settFormer = (n, f) => this.hoyder.sett(n, f);
         this.natur.knak = (t) =>
             lyd('knak', klem(1.1 - Math.hypot(t.x - this.jeg.x, t.z - this.jeg.z) / 60, 0, 1));
+        yield;
         this.folk = new Folk(this.scene);
         this.oye = new Oye(this.scene, g.getContext() as WebGL2RenderingContext, this.kamera.c);
         this.rydd.push(() => this.oye.dispose());
@@ -571,19 +592,24 @@ export class Spill {
         this.tall = new Tallene(overlegg);
         this.stoffer = this.uteStoffer = new Stoffer((x, z) => this.gress(x, z));
         this.fiender = new Fiender(this);
+        yield;
         this.samfunn = new Samfunn(this, w);
         fornyMaal(sp);
         fornyRidedyr(sp);
         godkjennGamle(sp);
+        yield;
         this.gardene = new Gardene(this);
         this.lysene = new Lysene(this);
         this.gamleSekker();
         this.tavle.travelt = () => urolig(this);
         this.tavle.rolig = () => nykommer(this.sp);
         this.tavle.faarSkatt = () => this.skatter.opptatt;
+        yield;
         this.apning = new Apning(this);
         this.baatturen = new Baatturen(this);
+        yield;
         this.oya = new Oya(this, overlegg);
+        yield;
         this.temming = new Temming(this);
         this.falk = new Falk(this);
         this.fiske = new Fiske(this);
@@ -594,7 +620,9 @@ export class Spill {
         this.blomsterspor = new Blomsterspor(this);
         this.isflak = new Isflak(this);
         for (const k of [{ x: 22.4, z: 306.9 }, ENGA]) this.natur.rydd(k.x, k.z, 7);
+        yield;
         this.funn = new Funnene(this);
+        yield;
         this.munner = new Hulemunner(this, this.ute);
         this.villmark = new Villmark(this);
         this.morgen = new Morgen(this, this.by.piper);
@@ -602,6 +630,7 @@ export class Spill {
         this.mestrene = new Mestrene(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
+        yield;
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
         this.staldyr = new Staldyr(this, this.by.stallen);
         this.vakter = new Vakter(this.by.portene, bakke(0, 0));
@@ -635,6 +664,7 @@ export class Spill {
             const ut = utAvByen(q.x, q.z, elvFraByen);
             if (ut) Object.assign(q, ut);
         }
+        yield;
         // Står du alt i byen, bygges hele byen nå, så ingen vegger dukker opp rundt deg etterpå.
         if (NYBY.paa && Math.hypot(sp.x - BYMIDT.x, sp.z - BYMIDT.z) < 450) {
             this.nyby = new Nyby(this);
@@ -646,12 +676,14 @@ export class Spill {
             this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : NYBY.prove ? -0.95 : Math.PI
         );
         // Sluttet du på ei brygge eller ei bru, står du oppå den igjen, ikke i vannet under.
+        yield;
         this.oya.begynn();
         const vann = vannflate(sp.x, sp.z),
             golv = this.hoyder.stotte(sp.x, sp.z, vann + 7, 0);
         if (golv !== null && golv > this.jeg.y && this.gulv(sp.x, sp.z) < vann + 1)
             this.jeg.y = golv;
         if (this.erNy) this.nyMorgen();
+        yield;
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
                 s = this.by.soner[2 + (i % 9)];
@@ -1042,10 +1074,18 @@ export class Spill {
         }
     }
     private startet = 0;
-    /** Startskjermen ligger over hele verden. Da tegner vi sjelden, så maskinen har tid til å svare på «Spill». */
+    /**
+     * Startskjermen ligger over hele verden. Da går den sakte, og bare ett bilde tegnes, så maskinen har tid til å
+     * svare på «Spill».
+     */
     private dekket = false;
+    private varmet = false;
     dekk(ja: boolean) {
         this.dekket = ja;
+    }
+    /** Ingen ser noe ennå. Bilder som tar tid å tegne, kan vente. */
+    get bakSkjerm() {
+        return this.dekket;
     }
     private start() {
         this.sist = this.startet = performance.now();
@@ -1059,12 +1099,19 @@ export class Spill {
             if (this.maaler) return void (this.sist = na);
             // Vil eleven spare batteri, hopper vi over bilder skjermen kunne vist.
             if (this.finvalg.fart === 30 && na - this.sist < SPARETID) return;
-            if (this.dekket && na - this.sist < 1000) return;
+            // Ett helt bilde gjør skjermkortet varmt. Flere ville bare stått i veien for trykket.
+            if (this.dekket) {
+                if (na - this.sist < 1000) return;
+                this.sist = na;
+                this.steg(0.05);
+                if (!this.varmet) this.tegn(0.05);
+                this.varmet = true;
+                return;
+            }
             const ms = na - this.sist,
                 dt = klem(ms / 1000, 0, 0.05),
                 fra = performance.now();
-            // De sjeldne bildene bak startskjermen sier ingenting om hvor rask maskinen er.
-            if (!this.dekket) this.tilpass(ms);
+            this.tilpass(ms);
             this.styring.bilde = ms;
             this.sist = na;
             this.steg(dt);

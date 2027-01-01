@@ -188,12 +188,16 @@ export function TaakelandetPage() {
             if (borte) return f.nett?.ws.close();
             const { sp, w, hvor } = f;
             try {
-                s = new Spill(lerret.current!, overlegg.current!, sp, w, velgBilde());
+                s = await Spill.lag(lerret.current!, overlegg.current!, sp, w, velgBilde());
             } catch (e) {
                 // Nettleseren har ikke 3D, eller den er slått av.
                 if (import.meta.env.DEV) console.error(e);
                 f.nett?.ws.close();
                 return settFeil(true);
+            }
+            if (borte) {
+                f.nett?.ws.close();
+                return s.dispose();
             }
             meldLasting(0.1, 'Tegner fjell og daler', 0.6);
             s.beroring = beroring();
@@ -247,8 +251,13 @@ export function TaakelandetPage() {
             <div ref={overlegg} className="taake-overlegg" />
             {spill && (
                 <>
-                    <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
-                    <Vinduer s={spill.s} ikon={spill.ikon} />
+                    {/* Linja og bildet av deg tegner på skjermkortet. Bak startskjermen ville det låst «Spill». */}
+                    {(prove || bla) && (
+                        <>
+                            <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
+                            <Vinduer s={spill.s} ikon={spill.ikon} />
+                        </>
+                    )}
                     {/* Boka gjøres klar under startskjermen, så den er der straks eleven trykker «Spill». */}
                     <div inert={!prove && !bla}>
                         <Forord s={spill.s} />

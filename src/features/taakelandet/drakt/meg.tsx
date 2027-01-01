@@ -34,6 +34,8 @@ export const Meg = ({
         let borte = false;
         const tegn = () => {
             if (borte) return;
+            // Boka ligger klar bak startskjermen. Bildet av deg venter, så det ikke låser «Spill».
+            if (s.bakSkjerm) return void setTimeout(tegn, 150);
             const t = selvbilde(s.tegner, { utseende, utstyr, paa, bue }, b, h, vis);
             if (!t) return void setTimeout(tegn, 60);
             c.width = b;
