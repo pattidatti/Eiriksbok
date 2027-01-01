@@ -257,7 +257,7 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 
 Eieren vil at penger skal forsvinne ut av spillet mange steder, så prisene ikke løper løpsk.
 
-Bygd (venter på utlegging): slitasje på utstyr som smeden reparerer, og klær og hår som koster mer for hver gang.
+Lagt ut 1. januar 2027: slitasje på utstyr som smeden reparerer, og klær og hår som koster mer for hver gang.
 
 **Bestilt 1. januar 2027**, alle fire, etter hvert:
 
