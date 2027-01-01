@@ -68,6 +68,12 @@
 .taake-velkommen button[aria-busy='true'] {
     font-size: 22px;
 }
+/* Et trykk synes med en gang: knappen går ned og blir mørkere. */
+.taake-velkommen button:active,
+.taake-velkommen button.trykket {
+    scale: 0.9;
+    filter: brightness(0.75);
+}
 /* Streken kommer bare etter et trykk, og står tydelig nederst. Da flytter resten seg opp. */
 .taake-velkommen.venter :is(.meg, button) {
     translate: 0 -42px;

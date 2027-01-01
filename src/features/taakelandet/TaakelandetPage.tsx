@@ -157,6 +157,7 @@ export function TaakelandetPage() {
     const spillNaa = useCallback(() => {
         const s = spill?.s;
         if (!s) return;
+        s.dekk(false);
         // Den nye har boka liggende klar. De andre får turen inn over landet.
         if (s.tavle.s.flyr !== 'bok') {
             s.holdIgjen(false);
@@ -211,6 +212,7 @@ export function TaakelandetPage() {
                 };
             // Startskjermen ligger over til eleven trykker «Spill». Boka til den nye gjøres klar under den.
             if (!prove) {
+                s.dekk(true);
                 if (s.erNy) s.flyInn();
                 else s.holdIgjen(true);
             }
@@ -247,8 +249,10 @@ export function TaakelandetPage() {
                 <>
                     <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
                     <Vinduer s={spill.s} ikon={spill.ikon} />
-                    {/* Boka kommer først etter «Spill», så Enter ikke blar i den under startskjermen. */}
-                    {(prove || bla) && <Forord s={spill.s} />}
+                    {/* Boka gjøres klar under startskjermen, så den er der straks eleven trykker «Spill». */}
+                    <div inert={!prove && !bla}>
+                        <Forord s={spill.s} />
+                    </div>
                     <Navnelapp />
                 </>
             )}
