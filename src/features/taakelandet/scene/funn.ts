@@ -33,6 +33,7 @@ import type { Dyreslag } from './dyremodeller';
 import { FUGL, medDyr } from '../regler/ridedyr';
 import { Modellhjelp } from './modellhjelp';
 import { Stunder } from './stunder';
+import { Klatreveiene } from './klatreveier';
 import { Toppene } from './topper';
 
 import { Smaatt } from './smaa';
@@ -404,6 +405,7 @@ export class Funnene {
     readonly smaa: Smaatt;
     readonly dyr: Dyrene;
     private topper: Toppene;
+    private veier: Klatreveiene;
     private stunder: Stunder;
     private forSlag = -1;
     private brukt = -99;
@@ -417,6 +419,7 @@ export class Funnene {
         this.hjelp = new Modellhjelp(this.celle);
         this.dyr = new Dyrene(s, this.hoy, this.hjelp);
         this.topper = new Toppene(s, this.hoy);
+        this.veier = new Klatreveiene(s);
         this.stunder = new Stunder(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
@@ -1013,6 +1016,7 @@ export class Funnene {
         this.stupte = s.kropp.stuper;
         this.smaa.steg(dt);
         this.topper.steg(dt);
+        this.veier.steg();
         this.stunder.steg(dt, this.svevoya());
         this.dyr.steg(dt, this.aktive, this.topper.ukjente);
         if ((this.sjekk -= dt) <= 0) {
@@ -1271,6 +1275,8 @@ export class Funnene {
     bruk(): Bruk {
         const s = this.s,
             ved = (p: P3, d: number, h?: number) => this.ved(p, d, h);
+        const vei = this.veier.bruk();
+        if (vei) return vei;
         for (const a of this.aktive) {
             if (a.d > 60) continue;
             const g = a.gate;

@@ -3916,6 +3916,8 @@ export class Spill {
             this.fiske.bruk() ??
             this.dagen.bruk();
         if (!this.hule && !this.fiender.truer(j.x, j.z)) b ??= plukkbart(this);
+        // Står du foran noe du kan ta tak i, sier knappen det.
+        if (this.kropp.kanTaTak()) b ??= { tekst: 'Klatre', gjor: () => this.kropp.klatreHer() };
         // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
         this.opptatt = !!b;
         if (!this.hule && !this.dagen.storre) b ??= this.funn.dyr.ri.bruk();
