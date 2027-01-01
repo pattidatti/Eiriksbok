@@ -28,6 +28,7 @@ import { gruveVed } from './gruver';
 import { HENT, lagRute, type Vekst } from './natur';
 import type { Land } from './kart';
 import { SLEKTENE, SLEKTER, type Slektsnavn } from './slekter';
+import { taktikk } from './taktikk';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig, vinkel } from './tall';
 import {
@@ -114,6 +115,7 @@ const slaass = (
             return liv / maks;
         }
         if (!lever.length) continue;
+        taktikk(lever, DT);
         for (const k of lever) stegKryp(k, DT, o, h);
         spre(lever);
         usaarbar -= DT;
@@ -306,7 +308,7 @@ const landFor = (n: number): Land =>
 const bakhold = (slag: Bakhold['slag'], niva: number, mitt: number, n = klaerPaa(mitt)) => {
     let vant = 0,
         liv = 0;
-    const RUNDER = 40;
+    const RUNDER = 120;
     for (let fro = 1; fro <= RUNDER; fro++) {
         const b: Bakhold = {
                 id: 'B',
@@ -338,8 +340,9 @@ describe('bakholdene på veiene', () => {
         for (const n of [1, 3, 5, 6, 8, 12, 15, 22, 40, 70])
             for (const slag of ['stokk', 'ulver', 'spinn'] as const) {
                 const m = bakhold(slag, n, n);
+                // En flokk som omringer deg, koster litt mer liv. Men du vinner like ofte.
                 expect(m.vant, `${slag} ${n}`).toBeGreaterThanOrEqual(0.9);
-                expect(m.liv, `${slag} ${n}`).toBeGreaterThan(0.4);
+                expect(m.liv, `${slag} ${n}`).toBeGreaterThan(0.32);
             }
     });
     it('slår ikke ned en ny elev uten utstyr på vei til Åsene', () => {
@@ -534,7 +537,7 @@ describe('glosoene og draugene', () => {
                 if (process.env.VIS)
                     process.stderr.write(`${dyr} ${n} ${JSON.stringify(m)} tid ${varte}\n`);
                 expect(m.vant, `${dyr} ${n}`).toBeGreaterThanOrEqual(0.9);
-                expect(m.liv, `${dyr} ${n}`).toBeGreaterThan(0.35);
+                expect(m.liv, `${dyr} ${n}`).toBeGreaterThan(0.32);
                 expect(m.liv, `${dyr} ${n}`).toBeLessThan(0.9);
             }
     });
@@ -544,7 +547,7 @@ describe('glosoene og draugene', () => {
                 const m = bakhold(slag, n, n);
                 if (process.env.VIS) process.stderr.write(`${slag} ${n} ${JSON.stringify(m)}\n`);
                 expect(m.vant, `${slag} ${n}`).toBeGreaterThanOrEqual(0.9);
-                expect(m.liv, `${slag} ${n}`).toBeGreaterThan(0.4);
+                expect(m.liv, `${slag} ${n}`).toBeGreaterThan(0.32);
             }
             expect(bakhold(slag, 3, 1, 0).vant, slag).toBeGreaterThanOrEqual(0.95);
             expect(bakhold(slag, 5, 3, 0).vant, slag).toBeGreaterThanOrEqual(0.9);

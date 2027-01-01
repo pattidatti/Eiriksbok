@@ -1,5 +1,6 @@
 // Hvem som bor hvor ute i verden, og hva som skjer når de slår, faller og dør.
 
+import { taktikk } from './regler/taktikk';
 import { utfor } from './regler/haug';
 import { trygtHer } from './regler/baser';
 import {
@@ -283,6 +284,7 @@ export class Fiender {
             };
         if (this.manus) mal.push(...manusmaal(this.manus));
         mal.push(...krigsmaal(this.liste));
+        taktikk(this.liste, dt);
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
         for (const h of hendt) if (h.slag === 'horn') alarm(this.liste, h.fra);
         for (const h of hendt) if (h.slag === 'tromme') tromme(this.liste, h.fra);

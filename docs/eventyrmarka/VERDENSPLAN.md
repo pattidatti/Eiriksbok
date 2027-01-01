@@ -127,6 +127,13 @@ gjenferd, orm og steinfolk.
 - De som kaster noe, trekker seg litt unna igjen. Et gjenferd som er gjennomsiktig, tar halv skade. Et steinfolk som
   sover, tar dobbel.
 
+### Flokken slåss sammen
+
+Er de to eller flere, omringer de deg (`regler/taktikk.ts`). Noen få slår om gangen, og resten venter på tur rundt deg.
+Kasterne står bak, høvdingen lar de andre gå først, og en såret ulv, tusse eller edderkopp trekker seg unna én gang.
+Skyter du på dem fra langt hold, løper de i sikksakk mot deg og kommer fra flere kanter. `paaLikt` bestemmer hvor mange
+som slår samtidig, så det er tallet å skru på hvis flokker blir for lette eller vanskelige.
+
 ### Alltid noe å slåss mot
 
 Ute i landet står det små grupper på en til tre fiender omtrent hver 30. meter, også rett utenfor Byen
