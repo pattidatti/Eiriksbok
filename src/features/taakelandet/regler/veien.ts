@@ -11,6 +11,7 @@ import {
     type Prove,
     type Provested,
 } from './prover';
+import { HJELPES } from './jobber';
 import { STED } from './kart';
 import { HENT } from './natur';
 import { niva, type Spiller } from './spiller';
@@ -102,7 +103,8 @@ const oving = (s: Spiller, f: Ferdighet, n: number, dybde: number): Skritt => {
 };
 /** Det neste for å lage noe `ganger` ganger. */
 const lage = (s: Spiller, op: Oppskrift, ganger: number, dybde: number): Skritt | null => {
-    if (niva(s, op.ferdighet) < op.niva) return oving(s, op.ferdighet, op.niva, dybde);
+    if (niva(s, op.ferdighet) < op.niva && !HJELPES.has(op.id))
+        return oving(s, op.ferdighet, op.niva, dybde);
     for (const [t, n] of op.inn) {
         const q = mot(s, t, n * ganger, dybde + 1);
         if (q) return q;

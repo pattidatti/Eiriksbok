@@ -172,6 +172,7 @@ const leif1: Jobb = {
         {
             slag: 'kamp',
             kort: 'jleire',
+            vern: 'Ovnen',
             p: OVNEN,
             r: 20,
             skal: 'Pass på ovnen mens krukkene brenner',

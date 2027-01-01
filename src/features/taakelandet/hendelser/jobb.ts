@@ -7,6 +7,7 @@ import { gjoremaal, punktet } from '../maalene';
 import type { Oppdrag, P } from '../regler/fortelling';
 import { bakke } from '../regler/kart';
 import {
+    HJELPES,
     JOBBER,
     ferdig,
     harLaget,
@@ -37,6 +38,7 @@ import { VED, utstyret, varene, type Skritt as Neste } from '../regler/veien';
 import type { Sone } from '../scene/by';
 import { hvemEr } from '../regler/byfolk';
 import { drei, nyFigur, nyRolle, type Figur } from '../scene/figur';
+import { kobleDis } from '../scene/bygg';
 import { jobbmodell } from '../scene/jobbdeler';
 import { navngi } from '../scene/navnelapper';
 import type { Spill } from '../spill';
@@ -47,7 +49,34 @@ const REKKE = 210,
     HJEM = 75,
     /** Så lenge tar det før en urt eller en leirgrop kan brukes igjen. */
     VOKSER = 22;
+/** Berg med en stein på toppen som kan veltes ned i kampen. */
+const VELTES = ['bergkant3'];
+const STORE = ['troll', 'kjempe'];
 type Sted = P & { y?: number };
+/** Så stort er det bare feltet rundt det som står der, og på plassen i midten. */
+const traakker = new Map<string, [x: number, z: number, r: number][]>();
+const traakket = (j: Jobb) => {
+    let l = traakker.get(j.id);
+    if (!l) {
+        l = j.rydd.map(([p, r]) => [p.x, p.z, Math.min(7.5, r * 0.62)]);
+        for (const t of j.ting)
+            if (
+                t.m &&
+                t.hinder &&
+                !t.y &&
+                !t.hoyde &&
+                !l.some(([x, z, r]) => L({ x, z }, t.p) < r - 1)
+            )
+                l.push([t.p.x, t.p.z, t.hinder + 1.5]);
+        traakker.set(j.id, l);
+    }
+    return l;
+};
+const iTraakk = (j: Jobb, x: number, z: number) =>
+    traakket(j).some(
+        ([a, b, r]) =>
+            Math.hypot(a - x, b - z) < r * (0.62 + (Math.abs(x * 7.3 + z * 3.1) % 1) * 0.4)
+    );
 type Av<S extends Steg['slag']> = Extract<Steg, { slag: S }>;
 
 /** Bare hvor på kartet. Høyden i en `Sted` er over bakken, og ikke i verden. */
@@ -306,6 +335,21 @@ export class Jobben extends Fortelling<string> {
             if (h === 'deg') this.tenk(tekst, 3.6);
             else this.si(h, tekst, gest ?? 'prate');
     }
+    /** Alt du skal lage ved benkene her, klarer du med mesteren ved siden av deg. */
+    hjelp() {
+        const q = this.steget;
+        if (q?.slag !== 'lag' || !this.naer(this.midt, 40)) return;
+        const med = (o: Oppskrift | undefined, dybde = 0) => {
+            if (!o || dybde > 3 || !this.j.benker?.some((b) => b.benk === o.benk)) return;
+            HJELPES.add(o.id);
+            for (const [x] of o.inn) med(oppskriften(x), dybde + 1);
+        };
+        med(this.oppskrift(q));
+    }
+    /** Så langt unna jobben gjelder den fortsatt. */
+    get nok() {
+        return this.rekke;
+    }
     private oppskrift(q: Av<'lag'>) {
         return oppskriften(q.hva);
     }
@@ -328,6 +372,7 @@ export class Jobben extends Fortelling<string> {
             t = this.trinnNaa,
             q = this.steget;
         this.tingene(dt);
+        this.steinene(dt);
         this.varene();
         if (this.tilstede) this.figurene();
         if (!this.gjelder || !q) return;
@@ -368,29 +413,185 @@ export class Jobben extends Fortelling<string> {
     }
     private kjemp(q: Av<'kamp'>) {
         const { s } = this;
-        if (this.kamp || !this.naer(q.p, q.r)) return;
+        if (this.kamp) return this.underKampen(q);
+        if (!this.naer(q.p, q.r)) return;
         this.slaass(
             jobbkort(q.kort),
             q.p,
             () => {
+                this.etterKampen();
                 const k = q.krever;
-                // Etter tre forsøk er det godt nok. Ingen skal stå fast her.
-                if (k && teller(s.sp, k.teller) - this.krevd < k.n && ++this.forsok < 3) {
+                // Etter to forsøk er det godt nok. Ingen skal stå fast her.
+                if (k && teller(s.sp, k.teller) - this.krevd < k.n && ++this.forsok < 2) {
                     // Du slo dem uten å øve på det du skulle. Mesteren gir deg det du trenger, og så kommer flere.
-                    const f = this.figuren(this.j.mester) ?? s.jeg;
-                    for (const x of k.gir ?? []) {
-                        this.trenger.add(x);
-                        s.slippTing(x, 2, f.x, f.y + 1.3, f.z);
-                    }
-                    this.si(this.j.mester, k.tips, 'peke');
+                    this.viktig(q);
                     return;
                 }
                 for (const [x, n] of q.faa ?? [])
                     s.slippTing(x, n, s.jeg.x + 1, s.jeg.y + 1.2, s.jeg.z);
                 this.neste2();
             },
-            () => q.tapt && this.si(this.j.mester, q.tapt, 'prate')
+            () => {
+                this.etterKampen();
+                if (q.tapt) this.si(this.j.mester, q.tapt, 'prate');
+            }
         );
+    }
+    private tipset = false;
+    private strek = 0;
+    /** Det du passer på, har en strek øverst. Og den store som kommer, får du se med en gang. */
+    private underKampen(q: Av<'kamp'>) {
+        const { s, dt } = this,
+            { m } = this.kamp!.rom;
+        if (q.vern) {
+            const liv = Math.ceil(Math.max(0, m.d[0] ?? 0));
+            this.strek = Math.max(this.strek, liv);
+            if (this.strek) s.tavle.sett({ sjef: { navn: q.vern, liv, maks: this.strek } });
+        }
+        // Den store har navn og sin egen strek. Da vet du hvem du skal ta, og hvor langt det er igjen.
+        if (q.sjef) {
+            const stor = this.fiender
+                .filter((k) => (k.stor ?? 1) > 1.1 || STORE.includes(k.dyr))
+                .sort((a, b) => b.maks - a.maks)[0];
+            if (stor) {
+                if (!this.strek) {
+                    s.tavle.nyttSted(q.sjef, '');
+                    lyd('hardt', 0.9);
+                }
+                this.strek = stor.maks;
+                s.tavle.sett({
+                    sjef: { navn: q.sjef, liv: Math.ceil(stor.liv), maks: Math.ceil(stor.maks) },
+                });
+            } else if (this.strek > 0) {
+                s.tavle.sett({ sjef: null });
+                this.strek = -1;
+            }
+        }
+        // Har du aldri veltet en stein på noen, sier de fra om den.
+        if (!this.tipset && !this.prater && this.kampen > 5 && !s.sp.gjort.veltet) {
+            const v = this.velt.find((v) => s.naa >= v.tom);
+            if (v && this.hvorStein(v)) {
+                this.tipset = true;
+                this.si(this.j.mester, 'Klatre opp på berget, og velt steinen på dem!', 'peke');
+            }
+        }
+        // Har du ikke prøvd det du skal øve på, sier mesteren det mens det ennå er noen å øve på.
+        const k = q.krever;
+        if (k && !this.minnet && this.kampen > 9 && teller(s.sp, k.teller) - this.krevd < k.n) {
+            this.minnet = true;
+            this.viktig(q);
+        }
+        this.kampen += dt;
+    }
+    private minnet = false;
+    /** Mesteren gir deg det du mangler, og sier hva du skal bruke det til. */
+    private viktig(q: Av<'kamp'>) {
+        const k = q.krever!,
+            f = this.figuren(this.j.mester) ?? this.s.jeg;
+        for (const x of k.gir ?? [])
+            if (!this.har(x)) {
+                this.trenger.add(x);
+                this.s.slippTing(x, 2, f.x, f.y + 1.3, f.z);
+            }
+        this.ties();
+        this.si(this.j.mester, k.tips, 'peke');
+    }
+    private kampen = 0;
+    private etterKampen() {
+        const { s } = this;
+        this.tipset = this.minnet = false;
+        if (this.strek) s.tavle.sett({ sjef: null });
+        this.strek = this.kampen = 0;
+    }
+    /* ---------- steinene oppe på berget ---------- */
+    /** Én stein ligger øverst på berget i hver kamp. Klatrer du opp, kan du velte den på dem. */
+    private velt: { p: Sted; y: number; m: T.Mesh; tom: number }[] = [];
+    private ruller2: { m: T.Mesh; fra: T.Vector3; til: T.Vector3; t: number }[] = [];
+    private finnVelt(form: (m: string) => T.BufferGeometry) {
+        const { j } = this,
+            kamper = j.steg.flatMap((q) => (q.slag === 'kamp' ? [q.p] : []));
+        for (const t of j.ting) {
+            if (!VELTES.includes(t.m) || !t.hoyde) continue;
+            const mot = kamper.find((p) => L(p, t.p) < 19);
+            // Har berget alt noe annet å gjøre på toppen, er det det som gjelder.
+            if (
+                !mot ||
+                j.steg.some((q) => q.slag === 'gjor' && q.p.some((p) => p.y && L(p, t.p) < 4))
+            )
+                continue;
+            const l = L(mot, t.p) || 1,
+                p = {
+                    x: t.p.x + ((mot.x - t.p.x) / l) * 1.7,
+                    z: t.p.z + ((mot.z - t.p.z) / l) * 1.7,
+                    y: t.hoyde,
+                },
+                m = this.mesh(form('blokk'), p),
+                y = bakke(t.p.x, t.p.z) + t.hoyde;
+            m.position.y = y;
+            m.scale.setScalar(0.72);
+            this.velt.push({ p, y, m, tom: -1 });
+        }
+    }
+    private hvorStein(v: { p: Sted; y: number }) {
+        return this.fiender.filter((k) => L(k, v.p) < 17).sort((a, b) => L(a, v.p) - L(b, v.p))[0];
+    }
+    private veltes(v: (typeof this.velt)[number]) {
+        const { s } = this,
+            k = this.hvorStein(v);
+        if (!k) return;
+        v.tom = s.naa + 16;
+        lyd('knak', 0.8);
+        const fra = v.m.position.clone();
+        this.ruller2.push({
+            m: v.m,
+            fra,
+            til: new T.Vector3(k.x, s.gulv(k.x, k.z) + 0.3, k.z),
+            t: 0,
+        });
+        gjor(s.sp, 'veltet');
+        s.gaXp('klatre', 12);
+        s.jeg.slag = 0;
+    }
+    private steinene(dt: number) {
+        const { s } = this;
+        for (const r of this.ruller2) {
+            r.t += dt / 0.75;
+            const a = Math.min(1, r.t);
+            r.m.position.lerpVectors(r.fra, r.til, a);
+            r.m.position.y += Math.sin(a * Math.PI) * 1.5;
+            r.m.rotation.x += dt * 7;
+            r.m.rotation.z += dt * 4;
+            if (a < 1) continue;
+            const { x, y, z } = r.til;
+            lyd('hardt', 1);
+            s.stov(x, y, z, 14);
+            s.effekter.sprut(x, y + 0.5, z, 14, ['#8f8a96', '#a09ba8'], {
+                fart: 5,
+                opp: 6,
+                s: 0.2,
+                liv: 0.8,
+            });
+            for (const k of this.fiender)
+                if (L(k, r.til) < 3.4)
+                    s.fiender.slaa(
+                        k,
+                        k.maks * (k.dyr === 'troll' || k.dyr === 'kjempe' ? 0.16 : 0.5),
+                        x,
+                        z,
+                        7,
+                        []
+                    );
+        }
+        this.ruller2 = this.ruller2.filter((r) => r.t < 1);
+        for (const v of this.velt) {
+            if (this.ruller2.some((r) => r.m === v.m)) continue;
+            const ligger = s.naa >= v.tom && (this.gjelder || this.etterpaa);
+            if (ligger && !v.m.visible) {
+                v.m.position.set(v.p.x, v.y, v.p.z);
+                v.m.rotation.set(0, 1, 0);
+            }
+            v.m.visible = ligger;
+        }
     }
     private folg2(q: Av<'folg'>) {
         const f = this.figuren(q.hvem),
@@ -415,7 +616,18 @@ export class Jobben extends Fortelling<string> {
             q = this.steget,
             j = s.jeg,
             l: Handling[] = [];
-        if (this.kamp || s.lager.naa) return l;
+        if (s.lager.naa) return l;
+        if (this.kamp) {
+            for (const v of this.velt)
+                if (s.naa >= v.tom && Math.abs(j.y - v.y) < 1 && this.hvorStein(v))
+                    l.push({
+                        p: v.p,
+                        r: 3.4,
+                        tekst: 'Velt steinen på dem',
+                        gjor: () => this.veltes(v),
+                    });
+            return l;
+        }
         if (this.gjelder && q) {
             if (q.slag === 'gjor')
                 q.p.forEach((p, i) => {
@@ -607,6 +819,10 @@ export class Jobben extends Fortelling<string> {
             geo: Record<string, T.BufferGeometry> = {},
             form = (m: string) => (geo[m] ??= jobbmodell(m));
         for (const [p, r] of j.rydd) s.natur.rydd(p.x, p.z, r);
+        // Ingen trær vokser gjennom berget du skal stå på.
+        for (const t of j.ting) if (t.hoyde && t.hinder) s.natur.rydd(t.p.x, t.p.z, t.hinder);
+        if (j.jord !== null) this.jorda(j.jord ?? '#6e5439');
+        this.finnVelt(form);
         for (const t of j.ting) {
             const m = t.m ? this.mesh(form(t.m), t.p, t.r ?? 0, t.y ?? 0) : null;
             if (m && j.fot && t.hoyde) m.position.y = bakke(j.fot.x, j.fot.z);
@@ -622,6 +838,60 @@ export class Jobben extends Fortelling<string> {
                 if (m) m.position.y = this.hoyt(p);
                 this.planter.push({ k, n: `${a}:${i}`, p, m });
             });
+    }
+    /** Bakken er tråkket ned der folk holder til, og rundt alt som står der. */
+    private jorda(farge: string) {
+        const pos: number[] = [],
+            col: number[] = [],
+            nr: number[] = [],
+            c = new T.Color(farge);
+        for (const [x, z, r] of traakket(this.j)) {
+            const n0 = pos.length / 3,
+                ring = 5,
+                kant = 22;
+            for (let i = 0; i <= ring; i++)
+                for (let k = 0; k < kant; k++) {
+                    const a = (k / kant) * Math.PI * 2,
+                        ut = 1 + Math.sin(a * 3 + x) * 0.13 + Math.sin(a * 5 + z) * 0.09,
+                        d = (i / ring) * r * ut,
+                        px = x + Math.sin(a) * d,
+                        pz = z + Math.cos(a) * d,
+                        lys = 0.92 + ((Math.abs(px * 7.3 + pz * 3.1) % 1) - 0.5) * 0.16;
+                    pos.push(px, bakke(px, pz) + 0.05, pz);
+                    col.push(c.r * lys, c.g * lys, c.b * lys, 0.62 * (1 - (i / ring) ** 2));
+                    if (i < ring) {
+                        const q = n0 + i * kant,
+                            a0 = q + k,
+                            b0 = q + ((k + 1) % kant);
+                        nr.push(a0, a0 + kant, b0, b0, a0 + kant, b0 + kant);
+                    }
+                }
+        }
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        g.setAttribute('color', new T.Float32BufferAttribute(col, 4));
+        g.setIndex(nr);
+        g.computeVertexNormals();
+        const m = new T.MeshLambertMaterial({
+            vertexColors: true,
+            transparent: true,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -3,
+            polygonOffsetUnits: -12,
+        });
+        m.onBeforeCompile = kobleDis;
+        m.customProgramCacheKey = () => 'taake-jobbjord';
+        const o = new T.Mesh(g, m);
+        o.receiveShadow = true;
+        o.renderOrder = -1;
+        this.jordstoff = m;
+        this.rot.add(o);
+    }
+    private jordstoff: T.Material | null = null;
+    dispose() {
+        this.jordstoff?.dispose();
+        super.dispose();
     }
     private vises(t: Jobbting) {
         const nr = this.trinnNaa;
@@ -865,6 +1135,24 @@ export class Jobber {
         this.s = s;
         this.liste = JOBBER.map((j) => new Jobben(s, j));
     }
+    private koblet = false;
+    private kobleGress() {
+        const { s } = this;
+        this.koblet = true;
+        // Der folk jobber, står det bare noen få strå igjen.
+        const ellers = s.natur.utenGress;
+        s.natur.utenGress = (x, z) => {
+            for (const q of this.liste)
+                if (
+                    q.j.jord !== null &&
+                    Math.abs(q.j.sted.x - x) < 70 &&
+                    Math.abs(q.j.sted.z - z) < 70 &&
+                    iTraakk(q.j, x, z)
+                )
+                    return true;
+            return ellers?.(x, z) ?? false;
+        };
+    }
     /** Prøven denne mesteren har til deg nå, når den skjer ute. */
     aktiv(m: Mester) {
         const { sp } = this.s;
@@ -877,12 +1165,17 @@ export class Jobber {
         return q && !ferdig(sp, q.j) ? q : null;
     }
     steg(dt: number) {
+        if (!this.koblet) this.kobleGress();
         if ((this.om -= dt) > 0) return;
         this.om = 0.4;
         const { s } = this,
             { jeg: j, sp } = s;
         if (s.hule) return;
         const naa = gjoremaal(s)[0];
+        // Er du midt i en jobb, får du gjøre den ferdig. Ingen andre roper på deg så lenge du er i nærheten.
+        const holder = this.liste.find(
+            (q) => q.gjelder && q.trinnNaa > 0 && !ferdig(sp, q.j) && L(q.j.sted, j) < q.nok
+        );
         for (const q of this.liste) q.gjelder = false;
         for (const m of MESTRENE) {
             const q = this.aktiv(m);
@@ -890,19 +1183,31 @@ export class Jobber {
             const ute = `ute:${nokkel(q.j.id)}`,
                 hjemme = s.by.arbeid.find((a) => a.rolle === m);
             if (q.j.fraByen && !moett(sp, m)) continue;
+            if (holder && q !== holder && !q.trinnNaa) continue;
             // Hen drar når du er på vei, eller kommer forbi. Men aldri rett foran øynene dine.
             if (!sp.gjort[ute] && !q.trinnNaa) {
                 const p = proven(q.j.id)!,
                     vil =
                         naa?.hos === m ||
                         naa?.id === `hils:${m}` ||
-                        (L(q.j.sted, j) < 90 && !forTidlig(sp, p));
+                        (!q.j.fraByen && L(q.j.sted, j) < 90 && !forTidlig(sp, p));
                 if (!vil || (!q.j.fraByen && hjemme && L(hjemme, j) < 24)) continue;
                 sp.gjort[ute] = 1;
             }
             q.gjelder = true;
             q.laget();
         }
+        HJELPES.clear();
+        for (const q of this.liste) if (q.gjelder) q.hjelp();
+    }
+    /** Prøven du er midt i akkurat nå, og står der den skjer. */
+    get midtI() {
+        const { s } = this;
+        return (
+            this.liste.find(
+                (q) => q.gjelder && q.trinnNaa > 0 && !ferdig(s.sp, q.j) && L(q.j.sted, s.jeg) < 70
+            )?.j.id ?? null
+        );
     }
     /** Er mesteren ute i landet nå? Da står det ingen ved benken i byen. */
     ute(m: string): Figur | null {

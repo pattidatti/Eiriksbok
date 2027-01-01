@@ -318,7 +318,7 @@ const somProve = (s: Spill, p: Prove): Naa => {
     return {
         id: `prove:${p.id}`,
         tekst: p.tekst,
-        om: q.tekst,
+        om: q.tekst === p.tekst ? '' : q.tekst,
         // Skal du lage flere ting, er det den du mangler som vises.
         ikon: (p.krav.length > 1 && mangler(s.sp, p)?.ikon) || p.ikon,
         sted: q.sted,
@@ -381,6 +381,14 @@ const vingen = (s: Spill): Naa[] => {
  * gangen. Når den første natta er over, er det prøven du følger som står først, og eventyret rett etter.
  */
 export const gjoremaal = (s: Spill): Naa[] => {
+    const l = alleMaal(s),
+        id = s.hule || s.nede > 0 ? null : s.jobber.midtI,
+        p = id && mine(s.sp).find((q) => q.id === id);
+    // Midt i en prøve ute i landet er det den som gjelder, samme hva annet som skjer.
+    if (!p || (l[0] && NATTA.includes(l[0].id)) || l[0]?.id === `prove:${id}`) return l;
+    return [somProve(s, p), ...l.filter((q) => q.id !== `prove:${id}`)];
+};
+const alleMaal = (s: Spill): Naa[] => {
     const l = andreMaal(s),
         gjor = s.krims.gjoremaal;
     // Nede i hula til Kong Krimskrams er det rommet du står i som gjelder.

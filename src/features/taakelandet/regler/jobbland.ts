@@ -241,6 +241,7 @@ export const tyra5: Jobb = {
         {
             slag: 'kamp',
             kort: 'jtomme',
+            sjef: 'Trollet på veien',
             p: HOGSTEN,
             r: 26,
             krever: { teller: 'felt:dyr', n: 1, tips: 'Et til! Hogg et tre ned i hodet på det!' },
@@ -808,6 +809,7 @@ export const leif4: Jobb = {
         {
             slag: 'kamp',
             kort: 'jfrys',
+            sjef: 'Trollet i haugen',
             p: MYRA,
             r: 22,
             krever: {
@@ -1060,6 +1062,7 @@ export const leif6: Jobb = {
         {
             slag: 'kamp',
             kort: 'jtaarnet',
+            vern: 'Vakttårnet',
             p: TAARNET,
             r: 26,
             tapt: 'De fikk has på tårnet. Vi prøver igjen!',
@@ -1082,6 +1085,7 @@ export const leif6: Jobb = {
         {
             slag: 'kamp',
             kort: 'jtaarnet2',
+            vern: 'Vakttårnet',
             p: TAARNET,
             r: 26,
             med: ['krukkemaker'],

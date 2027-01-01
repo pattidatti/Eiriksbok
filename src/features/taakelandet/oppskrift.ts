@@ -1,5 +1,6 @@
 // Det vinduene sier om en oppskrift: hva den heter, hvor du lager den, og hvordan du lærer den.
 
+import { HJELPES } from './regler/jobber';
 import { tilOppdrag } from './regler/oppdragsting';
 import { bysted } from './regler/byfolk';
 import { eid, neste, utstyrFra, type Utstyrsplass } from './regler/neste';
@@ -54,7 +55,7 @@ export const eies = (sp: Spiller, op: Oppskrift) => {
 };
 /** Kan eleven ikke lage dette ennå, samme hvor mye hen har i sekken? */
 export const laast = (sp: Spiller, op: Oppskrift) =>
-    niva(sp, op.ferdighet) < op.niva || !!laeresAv(sp, op);
+    (niva(sp, op.ferdighet) < op.niva && !HJELPES.has(op.id)) || !!laeresAv(sp, op);
 /** Oppskriften på noe bedre enn det beste du eier på en plass. */
 export const bedre = (sp: Spiller, k: Utstyrsplass) =>
     neste({ ...sp.utstyr, [k]: k === 'sekk' ? sp.utstyr.sekk : eid(sp, k) }, k);

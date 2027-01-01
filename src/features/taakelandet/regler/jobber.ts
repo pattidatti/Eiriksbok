@@ -9,7 +9,15 @@ import { JOBBER } from './jobbene';
 import type { Replikk } from './krims';
 import type { Mester, Prove } from './prover';
 import type { Spiller } from './spiller';
-import { OPPSKRIFTER, antall, type Benk, type Ferdighet, type Tingen, type Utstyr } from './ting';
+import {
+    OPPSKRIFTER,
+    SEKKENE,
+    antall,
+    type Benk,
+    type Ferdighet,
+    type Tingen,
+    type Utstyr,
+} from './ting';
 
 /** Det du må lage: en ting, eller et plagg eller redskap og trinnet det skal ha. */
 export type Lages = Tingen | [keyof Utstyr, number];
@@ -39,8 +47,11 @@ export type Steg = Felles &
               krever?: Krevet;
               /** Det de mister når de er slått. */
               faa?: readonly [Tingen, number][];
-              /** Du skal passe på noe. Dette ropes når det faller. */
+              /** Du skal passe på noe. Det heter dette i streken øverst, og `tapt` ropes når det faller. */
+              vern?: string;
               tapt?: string;
+              /** Det den største heter. Den får en egen strek øverst. */
+              sjef?: string;
           }
         | { slag: 'hent'; ting: Tingen; n: number; p?: P }
         | { slag: 'lag'; hva: Lages; n?: number }
@@ -162,8 +173,15 @@ export type Jobb = {
     })[];
     /** Der du våkner hvis du faller. */
     vaakner?: P;
+    /** Fargen på bakken folk har tråkket ned. `null` der det ikke er jord, som på isen. */
+    jord?: string | null;
 };
 
+/**
+ * Det mesteren hjelper deg med akkurat nå. Står dere midt i noe som haster, skal du ikke måtte øve først, så disse
+ * oppskriftene klarer du uansett nivå. Fylles av `Jobber` i hendelser/jobb.ts.
+ */
+export const HJELPES = new Set<string>();
 export const jobben = (id: string) => JOBBER.find((j) => j.id === id);
 type Eier = Pick<Spiller, 'gjort'>;
 export const nokkel = (id: string) => `jobb:${id}`;
@@ -172,7 +190,10 @@ export const trinnet = (s: Eier, j: Jobb) => Math.min(j.steg.length, s.gjort[nok
 export const ferdig = (s: Eier, j: Jobb) => trinnet(s, j) >= j.steg.length;
 /** Har du det du skulle lage? */
 export const harLaget = (s: Spiller, hva: Lages, n = 1) =>
-    Array.isArray(hva) ? s.utstyr[hva[0]] >= hva[1] : antall(s.sekk, hva) >= n;
+    Array.isArray(hva)
+        ? s.utstyr[hva[0]] >= hva[1] ||
+          (hva[0] === 'sekk' && s.sekk.length >= SEKKENE[hva[1]].plasser)
+        : antall(s.sekk, hva) >= n;
 export const oppskriften = (hva: Lages) =>
     OPPSKRIFTER.find((o) =>
         Array.isArray(hva)

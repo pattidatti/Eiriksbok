@@ -51,6 +51,7 @@ import {
     type Skatt,
     TROLLROM,
 } from './regler/hule';
+import { HJELPES } from './regler/jobber';
 import { iOppdrag } from './regler/oppdragsting';
 import { falt, mildere, slo } from './regler/fortelling';
 import { AAPNINGER, HULER, huletall, smaahule, type Smaahule } from './regler/huler';
@@ -3011,7 +3012,8 @@ export class Spill {
     kanLage(op: Oppskrift) {
         const s = this.sp,
             bank = this.bankVed;
-        if (niva(s, op.ferdighet) < op.niva || laeresAv(s, op)) return false;
+        if ((niva(s, op.ferdighet) < op.niva && !HJELPES.has(op.id)) || laeresAv(s, op))
+            return false;
         if (!harTil(s.sekk, op, bank)) return false;
         if ('utstyr' in op.ut) return eid(s, op.ut.utstyr) < op.ut.trinn;
         if ('sekk' in op.ut) return s.sekk.length < SEKKENE[op.ut.sekk].plasser;

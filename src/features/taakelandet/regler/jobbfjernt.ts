@@ -83,6 +83,7 @@ export const tyra6: Jobb = {
         {
             slag: 'kamp',
             kort: 'jreir2',
+            sjef: 'Edderkoppmoren',
             p: REIRET,
             r: 26,
             med: ['snekker', 'f1'],
@@ -156,6 +157,7 @@ const SKIPET: P = { x: -666, z: 2004 },
     TONNA = 9.4;
 export const tyra8: Jobb = {
     id: 'snekker8',
+    jord: null,
     mester: 'snekker',
     sted: SKIPET,
     rydd: [[SKIPET, 15]],
@@ -226,6 +228,7 @@ export const tyra8: Jobb = {
         {
             slag: 'kamp',
             kort: 'jskip2',
+            vern: 'Skipet',
             p: SKIPET,
             r: 26,
             med: ['snekker', 'm1'],
@@ -277,6 +280,7 @@ const FJAERA: P = { x: -576, z: 2034 },
     KANT = ved(FJAERA, -6, 12);
 export const oda4: Jobb = {
     id: 'kokk4',
+    jord: null,
     mester: 'kokk',
     sted: FJAERA,
     rydd: [[FJAERA, 13]],
@@ -327,6 +331,7 @@ export const oda4: Jobb = {
         {
             slag: 'kamp',
             kort: 'jhav2',
+            sjef: 'Havormen',
             p: FJAERA,
             r: 24,
             med: ['j1', 'j2'],
@@ -379,6 +384,7 @@ const PASSET: P = { x: 30, z: -1510 },
     HYLLA = ved(PASSET, -2, 11);
 export const embla5: Jobb = {
     id: 'smed5',
+    jord: '#6d655e',
     mester: 'smed',
     sted: PASSET,
     rydd: [[PASSET, 14]],
@@ -424,6 +430,7 @@ export const embla5: Jobb = {
         {
             slag: 'kamp',
             kort: 'jpass2',
+            vern: 'Ovnen',
             p: ved(PASSET, 5.6, 1.4),
             r: 24,
             med: ['smed', 'h1'],
@@ -455,6 +462,7 @@ export const embla5: Jobb = {
         {
             slag: 'kamp',
             kort: 'jpass3',
+            sjef: 'Fjelltrollet',
             p: PASSET,
             r: 24,
             med: ['smed', 'h1'],
@@ -518,6 +526,7 @@ const ISEN: P = { x: 1604, z: -2528 },
     });
 export const oda6: Jobb = {
     id: 'kokk6',
+    jord: null,
     mester: 'kokk',
     sted: ISEN,
     rydd: [[ISEN, 15]],
@@ -581,6 +590,7 @@ export const oda6: Jobb = {
         {
             slag: 'kamp',
             kort: 'jis2',
+            sjef: 'Den som sov under isen',
             p: ISEN,
             r: 24,
             med: ['kokk', 'v1'],
@@ -630,6 +640,7 @@ const GLOSMIA: P = { x: 3256, z: -84 },
     KRATER = ved(GLOSMIA, -9, -5);
 export const embla8: Jobb = {
     id: 'smed8',
+    jord: '#33262a',
     mester: 'smed',
     sted: GLOSMIA,
     rydd: [[GLOSMIA, 15]],
@@ -661,6 +672,7 @@ export const embla8: Jobb = {
         {
             slag: 'kamp',
             kort: 'jglo',
+            vern: 'Smia',
             p: GLOSMIA,
             r: 24,
             med: ['smed'],
@@ -694,6 +706,7 @@ export const embla8: Jobb = {
         {
             slag: 'kamp',
             kort: 'jglo2',
+            vern: 'Smia',
             p: GLOSMIA,
             r: 24,
             med: ['smed'],
@@ -758,6 +771,7 @@ const TAAKEN: P = { x: 5792, z: 2612 },
 const LYS: [string, string] = ['#9fe8ff', '#ffffff'];
 export const leif8: Jobb = {
     id: 'krukkemaker8',
+    jord: '#5b5563',
     mester: 'krukkemaker',
     sted: MIDTVEIS,
     rydd: [

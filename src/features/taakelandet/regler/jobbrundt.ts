@@ -149,6 +149,7 @@ export const embla2: Jobb = {
         {
             slag: 'kamp',
             kort: 'jstollen',
+            sjef: 'Trollet i gruva',
             p: st(0, 7),
             r: 24,
             med: ['smed'],
