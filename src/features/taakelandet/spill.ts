@@ -1115,6 +1115,9 @@ export class Spill {
     get bakSkjerm() {
         return this.dekket;
     }
+    private bildenr = 0;
+    /** Tiden siden verden sist ble tegnet. */
+    private utegnet = 0;
     private start() {
         this.sist = this.startet = performance.now();
         const panel = new URLSearchParams(location.search).has('fart')
@@ -1137,11 +1140,17 @@ export class Spill {
             const ms = na - this.sist,
                 dt = klem(ms / 1000, 0, 0.05),
                 fra = performance.now();
-            this.tilpass(ms);
+            // Med kartet foran seg ser eleven lite av verden. Da tegnes den sjeldnere, så fingeren får flyte.
+            const bakKart = this.tavle.s.vinduer.includes('kart');
+            if (!bakKart) this.tilpass(ms);
             this.styring.bilde = ms;
             this.sist = na;
             this.steg(dt);
-            this.tegn(dt);
+            this.utegnet += dt;
+            if (!bakKart || ++this.bildenr % 3 === 0) {
+                this.tegn(Math.min(this.utegnet, 0.15));
+                this.utegnet = 0;
+            }
             panel?.bilde(this, ms, performance.now() - fra);
         };
         this.ramme = requestAnimationFrame(l);

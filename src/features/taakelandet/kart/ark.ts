@@ -100,7 +100,8 @@ export class Ark {
         /* det du har sett, i vannfarger */
         g.globalCompositeOperation = 'multiply';
         g.imageSmoothingEnabled = true;
-        g.imageSmoothingQuality = 'high';
+        // Vannfargene er bløte fra før. Den fineste utjevningen koster flere ganger så mye og synes ikke.
+        g.imageSmoothingQuality = 'low';
         g.drawImage(
             K.bilde,
             X(KANT.x0),
@@ -109,6 +110,7 @@ export class Ark {
             (KNZ * KARTRUTE) / v.m
         );
         g.globalCompositeOperation = 'source-over';
+        g.imageSmoothingQuality = 'high';
         this.bretter(g, X, Y, b, h);
         /* streker i landet: her måles alt i meter */
         g.save();
