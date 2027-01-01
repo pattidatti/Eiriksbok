@@ -10,7 +10,7 @@ const rot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const R = path.join(rot, 'src/features/taakelandet/regler');
 const { build } = await import(process.env.ESBUILD ? pathToFileURL(process.env.ESBUILD).href : 'esbuild');
 const moduler = ['reir', 'byfolk', 'ting', 'spiller', 'prover', 'kart', 'baser', 'kryp', 'huler', 'gruver', 'festninger', 'logg', 'fortelling',
-    'aasfolk', 'elvfolk', 'husfolk', 'skogfolk', 'krims', 'haug', 'bryllup', 'brutroll'];
+    'aasfolk', 'elvfolk', 'husfolk', 'skogfolk', 'krims', 'haug', 'bryllup', 'brutroll', 'slekter', 'evner'];
 const inn = moduler.map((m) => `export * as ${m} from ${JSON.stringify(path.join(R, m + '.ts'))};`).join('\n');
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wiki-')), 'r.mjs');
 await build({
@@ -21,7 +21,7 @@ await build({
         contents: fs.readFileSync(a.path, 'utf8') + '\nexport { store, skogsidene };', loader: 'ts' })) }],
 });
 const G = await import(pathToFileURL(tmp).href);
-const { reir: RE, byfolk: BY, ting: T, spiller: S, prover: P, kart: K, baser: B, kryp: KR, huler: H, gruver: GR, festninger: F, logg: L, fortelling: FT } = G;
+const { reir: RE, byfolk: BY, ting: T, spiller: S, prover: P, kart: K, baser: B, kryp: KR, huler: H, gruver: GR, festninger: F, logg: L, fortelling: FT, slekter: SL, evner: EV } = G;
 
 const navn = (t) => T.TING[t]?.navn ?? t;
 const liste = (l) => (l ?? []).map(([t, n]) => `${n} ${navn(t).toLowerCase()}`).join(', ');
@@ -83,6 +83,7 @@ for (const m of P.MESTRENE)
 /* ---------- ting ---------- */
 function utNavn(o) {
     if (!o) return '';
+    if ('piler' in o.ut) return o.ut.piler + ' piler';
     if ('ting' in o.ut) return (o.ut.n > 1 ? o.ut.n + ' × ' : '') + navn(o.ut.ting);
     if ('sekk' in o.ut) return T.SEKKENE[o.ut.sekk].navn ?? 'Sekk ' + o.ut.sekk;
     return T.UTSTYRNAVN(o.ut.utstyr, o.ut.trinn);
@@ -95,7 +96,7 @@ for (const [slag, tittel] of [['vare', 'Materialer og redskap'], ['mat', 'Mat'],
     side('Ting', tittel, '', [tab('', ['Ting', 'Hva det er', 'Får du fra', 'Brukes til', 'Pris', 'Stabel'],
         Object.entries(T.TING).filter(([, v]) => v.slag === slag).map(([t, v]) => [v.navn, v.om,
             [...(slipper[t] ?? []), ...lagesAv(t).map((l) => 'lages av ' + l)].join(', '), [...new Set(brukesI(t))].join(', '), v.pris, v.stabel]))]);
-const PLASSNAVN = { vaapen: 'Våpen', redskap: 'Redskap', klaer: 'Brynje', bukser: 'Bukser', skuldre: 'Skuldre', hjelm: 'Hjelm', skjold: 'Skjold', stovler: 'Støvler' };
+const PLASSNAVN = { vaapen: 'Våpen', redskap: 'Redskap', klaer: 'Brynje', bukser: 'Bukser', skuldre: 'Skuldre', hjelm: 'Hjelm', skjold: 'Skjold', stovler: 'Støvler', bue: 'Bue', tohand: 'Tohåndsvåpen' };
 side('Utstyr', 'Alt utstyr, trinn for trinn', 'Hvert trinn lages av oppskriften til høyre. Tom oppskrift: kan ikke lages.', Object.keys(T.TOMT).map((k) => {
     const rader = [];
     for (let i = 1; i <= T.toppen(k); i++) {
@@ -104,7 +105,7 @@ side('Utstyr', 'Alt utstyr, trinn for trinn', 'Hvert trinn lages av oppskriften 
     }
     return tab(PLASSNAVN[k] ?? stort(k), ['Trinn', 'Navn', 'Oppskrift'], rader);
 }));
-side('Utstyr', 'Våpenkraft', 'Skade er kraften ganger 1 % ekstra for hvert kampnivå.', [tab('', ['Våpen', 'Kraft'], T.VAAPEN.map((v) => [v.navn, v.kraft]))]);
+side('Utstyr', 'Våpenkraft', 'Skade er kraften ganger 1 % ekstra for hvert kampnivå.', [tab('', ['Våpen', 'Kraft'], [...T.VAAPEN, ...T.BUER.slice(1), ...T.TOHAND.slice(1)].map((v) => [v.navn, v.kraft]))]);
 for (const [b, n] of Object.entries(T.BENKNAVN))
     side('Oppskrifter', n, '', [tab('', ['Lager', 'Av', 'Ferdighet', 'Nivå', 'XP'],
         T.OPPSKRIFTER.filter((o) => o.benk === b).sort((a, c) => a.niva - c.niva).map((o) => [utNavn(o), liste(o.inn), T.FERDIGHET[o.ferdighet], o.niva, o.xp]))]);
@@ -118,6 +119,9 @@ side('XP og nivåer', 'Ferdighetene', Object.values(T.FERDIGHET).join(', ') + '.
     tab('', ['Nivå', 'XP totalt', 'XP til neste'], nivaer.map((n) => [n, T.xpFor(n), n < 99 ? T.xpFor(n + 1) - T.xpFor(n) : ''])),
     pkt('Låses opp', Object.entries(T.LAASER).flatMap(([f, l]) => l.map(([n, t]) => `${T.FERDIGHET[f]} ${n}: ${t}`))),
 ]);
+
+side('XP og nivåer', 'Evnene', 'Det ferdighetene gir deg utover skade og oppskrifter.', [tab('', ['Ferdighet', 'Nivå', 'Evne', 'Hva den gjør'],
+    Object.values(EV.EVNER).map((e) => [T.FERDIGHET[e.f], e.niva, e.navn, e.om]))]);
 
 /* ---------- fiender ---------- */
 side('Fiender', 'Artene', 'Tallene er på nivå 1. De vokser med nivået.', [tab('', ['Art', 'Liv', 'Skade', 'Fart', 'XP-faktor', 'Slipper'],
@@ -150,7 +154,10 @@ for (const b of B.REISEN) {
     const arter = {};
     for (const r of her) { const a = (arter[KR.ARTER[r.dyr].navn] ??= { fra: 99, til: 0, leirer: 0 }); a.fra = Math.min(a.fra, r.niva); a.til = Math.max(a.til, r.niva); a.leirer++; }
     const fest = F.FESTNINGER.filter((f) => B.REISEN.filter((q) => f.niva >= q.fra && f.niva <= q.til + 2).sort((q, w) => Math.hypot(K.STED[q.i].x - f.x, K.STED[q.i].z - f.z) - Math.hypot(K.STED[w.i].x - f.x, K.STED[w.i].z - f.z))[0] === b);
-    verden.push({ navn: navnet, niva: `${b.fra}-${b.til}`, varer: b.varer, oppdrag: oppdragI[navnet] ?? [],
+    const slekter = SL.SLEKTENE.filter((n) => { const s = SL.SLEKTER[n];
+        return her.some((r) => r.dyr === s.dyr && s.land.includes(r.land) && r.niva >= s.fra && r.niva <= s.til && r.niva <= b.til + 2); })
+        .map((n) => SL.SLEKTER[n].navn);
+    verden.push({ navn: navnet, slekter, niva: `${b.fra}-${b.til}`, varer: b.varer, oppdrag: oppdragI[navnet] ?? [],
         maal: navnet === 'Klokkeheim' ? S.MAAL.filter((m) => !paaOyaMaal.includes(m)).map((m) => m.tekst) : [],
         fiender: Object.entries(arter).map(([navn, a]) => ({ navn, ...a, til: Math.min(a.til, b.til + 2) })).filter((a) => a.fra <= b.til + 2).sort((a, c) => a.fra - c.fra),
         sjefer: [...(sjefI[navnet] ?? []), ...fest.map((f) => KR.SJEFER[f.sjef].navn)],

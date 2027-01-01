@@ -42,7 +42,8 @@ import { ROLLER } from '../src/features/taakelandet/scene/roller';
 import { rideform } from '../src/features/taakelandet/scene/ridedyrmodeller';
 import * as ride from '../src/features/taakelandet/regler/ridedyr';
 import { stoff, felles, settKvalitet, slippKvalitet } from '../src/features/taakelandet/scene/bygg';
-import { ARTER, SJEFER, nyttKryp, gjorSjef } from '../src/features/taakelandet/regler/kryp';
+import { ARTER, SJEFER, nyttKryp, gjorSjef, giSlekt } from '../src/features/taakelandet/regler/kryp';
+import { SLEKTER } from '../src/features/taakelandet/regler/slekter';
 
 const S = 220, N = 8;
 (window as any).tegn = async (historie: any[]) => {
@@ -55,10 +56,14 @@ const S = 220, N = 8;
     let ik: Record<string, string> = {};
     await ikoner((l) => (ik = l));
     for (const [k, url] of Object.entries(ik)) {
-        const b = await createImageBitmap(await (await fetch(url)).blob()), c = document.createElement('canvas');
-        c.width = c.height = 96;
-        c.getContext('2d')!.drawImage(b, 0, 0, 96, 96);
-        ut.ikoner[k] = c.toDataURL('image/webp', 0.85);
+        try {
+            const b = await createImageBitmap(await (await fetch(url)).blob()), c = document.createElement('canvas');
+            c.width = c.height = 96;
+            c.getContext('2d')!.drawImage(b, 0, 0, 96, 96);
+            ut.ikoner[k] = c.toDataURL('image/webp', 0.85);
+        } catch (e) {
+            ut.feil.push('ikon ' + k + ' (' + String(url).slice(0, 30) + '): ' + (e as Error).message);
+        }
     }
     const g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     g.setSize(S, S, false);
@@ -75,10 +80,10 @@ const S = 220, N = 8;
             bygg(s);
             s.updateMatrixWorld(true);
             const boks = new T.Box3(), m = new T.Matrix4(), del = new T.Box3();
-            s.traverse((q: any) => {
+            const maal = (gjennomsiktige: boolean) => s.traverse((q: any) => {
                 if (!q.isMesh || !q.visible || (q.isInstancedMesh && !q.count)) return;
                 // Skygger, glør og effekter skal ikke styre utsnittet.
-                if (q.material.transparent) return;
+                if (q.material.transparent && !gjennomsiktige) return;
                 q.geometry.computeBoundingBox();
                 for (let i = 0; i < (q.isInstancedMesh ? q.count : 1); i++) {
                     if (q.isInstancedMesh) q.getMatrixAt(i, m); else m.identity();
@@ -88,6 +93,9 @@ const S = 220, N = 8;
                 }
                 q.frustumCulled = false;
             });
+            maal(false);
+            // Gjenferdene er gjennomsiktige helt igjennom.
+            if (boks.isEmpty()) maal(true);
             if (boks.isEmpty()) throw new Error('tom');
             const midt = boks.getCenter(new T.Vector3()), str = boks.getSize(new T.Vector3());
             const r = Math.max(str.y, Math.hypot(str.x, str.z)) / 2;
@@ -117,6 +125,15 @@ const S = 220, N = 8;
         });
     for (const [d, a] of Object.entries(ARTER)) kryp('fiende', a.navn, d);
     for (const [id, a] of Object.entries(SJEFER)) kryp('sjef', a.navn, a.dyr, id);
+    for (const [id, sl] of Object.entries(SLEKTER))
+        bilde('variant', sl.navn, { art: ARTER[sl.dyr].navn, leder: sl.leder, fra: sl.fra, til: sl.til }, (s) => {
+            const f = new Flokk(s);
+            const q = nyttKryp(sl.dyr, 0, 0, 1, 1);
+            giSlekt(q, id as any);
+            f.tom();
+            f.tegn(q, { y: 0, fase: 0, vis: 1, helling: 0 } as any);
+            f.ferdig();
+        });
     const person = (navn: string, om: any, lag: () => any) =>
         bilde('folk', navn, om, (s) => {
             const f = new Folk(s, true), q = lag();
