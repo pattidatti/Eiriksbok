@@ -32,8 +32,8 @@ import {
     type Mester,
 } from '../regler/prover';
 import { gjor, paaOya, teller } from '../regler/spiller';
-import { TING, antall, type Tingen } from '../regler/ting';
-import { utstyret, varene, type Skritt as Neste } from '../regler/veien';
+import { TING, antall, type Oppskrift, type Tingen } from '../regler/ting';
+import { VED, utstyret, varene, type Skritt as Neste } from '../regler/veien';
 import type { Sone } from '../scene/by';
 import { hvemEr } from '../regler/byfolk';
 import { drei, nyFigur, nyRolle, type Figur } from '../scene/figur';
@@ -210,6 +210,7 @@ export class Jobben extends Fortelling<string> {
         return true;
     }
     private dt = 0;
+    private forsok = 0;
     private figurene() {
         const t = this.trinnNaa;
         for (const [id, q] of Object.entries(this.j.folk)) {
@@ -286,6 +287,7 @@ export class Jobben extends Fortelling<string> {
         this.feil.clear();
         this.baerer = null;
         this.gaatt = 0;
+        this.forsok = 0;
         this.ropt = 7;
         this.trenger.clear();
         if (!q) return;
@@ -372,7 +374,8 @@ export class Jobben extends Fortelling<string> {
             q.p,
             () => {
                 const k = q.krever;
-                if (k && teller(s.sp, k.teller) - this.krevd < k.n) {
+                // Etter tre forsøk er det godt nok. Ingen skal stå fast her.
+                if (k && teller(s.sp, k.teller) - this.krevd < k.n && ++this.forsok < 3) {
                     // Du slo dem uten å øve på det du skulle. Mesteren gir deg det du trenger, og så kommer flere.
                     const f = this.figuren(this.j.mester) ?? s.jeg;
                     for (const x of k.gir ?? []) {
@@ -452,6 +455,8 @@ export class Jobben extends Fortelling<string> {
                     l.push({ p: p.p, r: 2.2, tekst: p.k.knapp, gjor: () => this.plukk(p) });
         }
         if (q?.slag === 'selg') return l;
+        // Skal du gi noen noe, er det det knappen gjør. Praten kan vente.
+        if (q?.slag === 'gjor' && l.some((h) => h.tekst === q.knapp && L(h.p, j) < h.r)) return l;
         for (const id of Object.keys(this.personer)) {
             const { f } = this.personer[id],
                 d = L(f, j);
@@ -627,6 +632,7 @@ export class Jobben extends Fortelling<string> {
     private tingene(dt: number) {
         for (const q of this.modeller) {
             const paa = this.vises(q.t);
+            if (q.t.folger && q.m && this.her) this.ruller(q.m, q.t);
             if (paa === q.paa) continue;
             q.paa = paa;
             if (q.m) q.m.visible = paa;
@@ -639,6 +645,20 @@ export class Jobben extends Fortelling<string> {
             p.m.scale.setScalar(na + (vil - na) * Math.min(1, dt * 7));
             p.m.visible = p.m.scale.x > 0.02;
         }
+    }
+    /** Vogna ruller etter den som drar den, og svinger med. */
+    private ruller(m: T.Object3D, t: Jobbting) {
+        const f = this.figuren(t.folger!);
+        if (!f) return;
+        const d = Math.hypot(f.x - m.position.x, f.z - m.position.z);
+        if (d > 30) m.position.set(f.x - Math.sin(f.r) * 3, 0, f.z - Math.cos(f.r) * 3);
+        else if (d > 3.1) {
+            const k = (d - 3.1) / d;
+            m.position.x += (f.x - m.position.x) * k;
+            m.position.z += (f.z - m.position.z) * k;
+            m.rotation.y = Math.atan2(f.x - m.position.x, f.z - m.position.z) + (t.r ?? 0);
+        }
+        m.position.y = this.s.gulv(m.position.x, m.position.z);
     }
     /** Noe du kan klatre i og stå oppå. En stige er smal og flat, alt annet er rundt. */
     private klatres(t: Jobbting, paa: boolean) {
@@ -655,11 +675,11 @@ export class Jobben extends Fortelling<string> {
                                 {
                                     x: t.p.x,
                                     z: t.p.z,
-                                    r: 0,
+                                    r: t.lang ? (t.r ?? 0) : 0,
                                     hl: t.hinder!,
-                                    hb: t.hinder!,
+                                    hb: t.lang ?? t.hinder!,
                                     y: y + t.hoyde!,
-                                    rund: true,
+                                    rund: !t.lang,
                                 },
                             ],
                       vegger: [
@@ -668,8 +688,8 @@ export class Jobben extends Fortelling<string> {
                               z: t.p.z,
                               r: t.r ?? 0,
                               hl: stige ? 0.65 : t.hinder!,
-                              hb: stige ? 0.1 : t.hinder!,
-                              rund: !stige,
+                              hb: stige ? 0.1 : (t.lang ?? t.hinder!),
+                              rund: !stige && !t.lang,
                               y0: y - 1,
                               y1: y + t.hoyde!,
                           },
@@ -718,11 +738,38 @@ export class Jobben extends Fortelling<string> {
     /* ---------- mål og pil ---------- */
     /** Det neste du mangler for å lage det du skal. */
     private mangler(q: Av<'lag'>): Neste | null {
+        const op = this.oppskrift(q),
+            naer =
+                op && !harLaget(this.s.sp, q.hva, q.n) ? this.fattes(op, this.antallet(q)) : null;
+        if (naer) return naer;
         // Det du har i banken, hjelper deg ikke her ute.
         const sp = this.s.bankVed ? this.s.sp : { ...this.s.sp, bank: [] };
         return Array.isArray(q.hva)
             ? utstyret(sp, q.hva[0], q.hva[1])
             : varene(sp, [[q.hva as Tingen, q.n ?? 1]]);
+    }
+    private antallet(q: Av<'lag'>) {
+        return Array.isArray(q.hva)
+            ? 1
+            : Math.max(1, (q.n ?? 1) - antall(this.s.sp.sekk, q.hva as Tingen));
+    }
+    /** Det som mangler, når det ligger her hos mesteren. Da slipper du å lete etter det et annet sted. */
+    private fattes(op: Oppskrift, ganger: number, dybde = 0): Neste | null {
+        const { kilder = [], benker = [] } = this.j;
+        for (const [x, n] of op.inn) {
+            const har = antall(this.s.sp.sekk, x),
+                av = n * ganger;
+            if (har >= av) continue;
+            const k = kilder.find((k) => k.ting === x && (k.fra ?? 0) <= this.trinnNaa);
+            if (k) return { ikon: x, tekst: k.knapp, har, av };
+            const under = oppskriften(x);
+            if (!under || dybde > 2 || !benker.some((b) => b.benk === under.benk)) continue;
+            const f = this.fattes(under, av - har, dybde + 1);
+            return (
+                f ?? { ikon: x, tekst: VED[under.benk] ?? '', har, av, sted: `benk:${under.benk}` }
+            );
+        }
+        return null;
     }
     private kilden(ting: string): Sted | null {
         const j = this.s.jeg;

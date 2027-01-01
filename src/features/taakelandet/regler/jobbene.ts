@@ -3,6 +3,21 @@
 import type { Jobb } from './jobber';
 import type { P } from './fortelling';
 import { embla2, sigrun1, solveig1, solveig2, tyra2 } from './jobbrundt';
+import {
+    embla3,
+    embla4,
+    tyra5,
+    oda2,
+    oda5,
+    oda9,
+    leif3,
+    leif4,
+    leif5,
+    leif6,
+    leif7,
+    solveig4,
+    solveig5,
+} from './jobbland';
 
 const ved = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z });
 
@@ -366,4 +381,17 @@ export const JOBBER: readonly Jobb[] = [
     solveig1,
     solveig2,
     tyra2,
+    embla3,
+    embla4,
+    tyra5,
+    oda2,
+    oda5,
+    oda9,
+    leif3,
+    leif4,
+    leif5,
+    leif6,
+    leif7,
+    solveig4,
+    solveig5,
 ];

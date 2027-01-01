@@ -6,6 +6,7 @@ import { fro, ny, undertak, type Bygg } from './bygg';
 import { krukka, medLeire } from './elvdeler';
 import { vogn } from './bydeler';
 import { ball, dreid, ring, slange, stang, toy } from './former';
+import { telt } from './modeller2';
 import { tingmodell } from './tingdeler';
 import type { Tingen } from '../regler/ting';
 
@@ -748,6 +749,36 @@ const langbord = () => {
     return ferdig(b);
 };
 
+/** Ei skål med suppe som damper, og ei skei. */
+const skaalmat = () => {
+    fro(94);
+    const b = ny();
+    dreid(
+        b,
+        [
+            [0.1, 0],
+            [0.19, 0.04],
+            [0.25, 0.15],
+            [0.22, 0.15],
+            [0.17, 0.09],
+        ],
+        12,
+        () => TRE[1]
+    );
+    b.ror(0.2, 0.2, 0.02, 12, '#d98a3a', 0, 0.12, 0);
+    for (let i = 0; i < 4; i++)
+        ball(
+            b,
+            0.035,
+            i % 2 ? '#7fae4a' : '#f4ead6',
+            ro(i) * 0.2 - 0.1,
+            0.14,
+            ro(i, 2) * 0.2 - 0.1
+        );
+    stang(b, [0.3, 0.02, -0.12], [0.34, 0.02, 0.14], 0.018, 0.018, TRE[2], 5);
+    return b.geo(0.1);
+};
+
 /** Benkene fra byen. De står ute, men det gror ikke mose på dem ennå. */
 const nytt = (lag: () => BufferGeometry) => () => undertak(lag(), 1e3);
 /** Navnene som brukes i jobbene. */
@@ -776,6 +807,8 @@ const MODELLER: Record<string, () => BufferGeometry> = {
     skinnrull,
     malmhaug,
     langbord,
+    skaalmat,
+    telt: nytt(telt),
     vogn: nytt(vogn),
     gryte: nytt(gryte),
     smie: nytt(smie),

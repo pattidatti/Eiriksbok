@@ -41,6 +41,36 @@ const RADER: [id: string, niva: number, valg: Flokkvalg][] = [
     ['jveien', 2, { kom: [['ulv', 'ulv'], ['ulvleder', 'ulv', 'ulv']], ut: 18 }],
     /* Tyra og stokkene på nordveien. */
     ['jbakhold', 3, { kom: [['tusse', 'kaster', 'tusse'], ['skjold', 'tusse', 'kaster']], ut: 15 }],
+    /* Embla: gloso i kullmila, og de som kaster stein. */
+    ['jmila', 4, { kom: [['gloso'], ['tusse', 'tusse', 'tusse']], ut: 9 }],
+    ['jstein', 6, { kom: [['kaster', 'kaster', 'tusse', 'kaster']], ut: 16 }],
+    ['jstein2', 6, { kom: [['kaster', 'kaster', 'kaster'], ['skjold', 'kaster', 'tusse']], ut: 16 }],
+    ['jstein3', 6, { kom: [['tusseleder', 'skjold', 'tusse', 'tusse'], ['skjold', 'tusse']], ut: 15 }],
+    /* Tyra: trollet som bare et tre biter på. */
+    ['jtomme', 6, { kom: [['trollleder']], ut: 12 }],
+    ['jtomme2', 6, { kom: [['ulv', 'tusse', 'tusse'], ['troll', 'tusse']], ut: 16 }],
+    /* Oda: suppa som lukter, og leiren som er omringet. */
+    ['jlukt', 4, { kom: [['ulv', 'ulv', 'ulv']], ut: 16 }],
+    ['jlukt2', 4, { kom: [['ulv', 'ulv', 'ulv'], ['ulvleder', 'ulv', 'ulv']], ut: 17 }],
+    ['jleir', 7, { kom: [['tusse', 'tusse', 'skjold', 'tusse']], ut: 18 }],
+    ['jleir2', 7, { kom: [['tusse', 'kaster', 'tusse'], ['skjold', 'kaster', 'tusse']], ut: 18 }],
+    ['jleir3', 7, { kom: [['tusse', 'skjold', 'tusse', 'kaster'], ['troll', 'tusse', 'tusse']], ut: 18 }],
+    ['jfest', 10, { kom: [['tusse', 'tusse', 'tusse'], ['tusseleder', 'skjold', 'tusse']], ut: 19 }],
+    /* Leif: åte, is, olje, tårnet og gruva som raste. */
+    ['jaate', 4, { kom: [['ulv', 'ulv', 'ulv', 'ulv']], ring: 6, ut: 8 }],
+    ['jaate2', 4, { kom: [['ulvleder', 'ulv', 'ulv']], ut: 17 }],
+    ['jfrys', 5, { kom: [['trollleder']], ut: 5 }],
+    ['jfrys2', 5, { kom: [['tusse', 'tusse', 'skjold'], ['tusse', 'kaster', 'tusse']], ut: 16 }],
+    ['jporten', 6, { kom: [['tusse', 'tusse', 'tusse', 'tusse'], ['tusseleder', 'skjold', 'tusse']], ut: 6 }],
+    ['jtaarnet', 8, { kom: [['tusse', 'tusse', 'tusse', 'tusse'], ['tusse', 'skjold', 'tusse', 'tusse']], ut: 19, maal: 190 }],
+    ['jtaarnet2', 8, { kom: [['tusse', 'tusse', 'skjold', 'tusse'], ['troll', 'tusse', 'tusse']], ut: 19, maal: 210 }],
+    ['jraset', 8, { kom: [['edderkopp', 'edderkopp', 'edderkopp']], ut: 8 }],
+    ['jraset2', 8, { kom: [['edderkoppleder', 'edderkopp'], ['edderkopp', 'edderkopp']], ut: 9 }],
+    /* Solveig: gjemmestedet, og veien ned til elva. */
+    ['jgjem', 5, { kom: [['tusse', 'tusse', 'kaster', 'tusse']], ring: 5, ut: 9 }],
+    ['jgjem2', 5, { kom: [['tusse', 'tusse', 'tusse'], ['tusseleder', 'skjold', 'tusse']], ut: 17 }],
+    ['jkara', 8, { kom: [['tusse', 'kaster', 'tusse'], ['tusse', 'skjold', 'tusse']], ut: 15 }],
+    ['jkara2', 8, { kom: [['tusseleder', 'tusse', 'kaster', 'tusse']], ut: 15 }],
 ];
 export const JOBBKAMPER: Record<string, Flokkvalg> = Object.fromEntries(
     RADER.map(([id, , valg]) => [id, valg])

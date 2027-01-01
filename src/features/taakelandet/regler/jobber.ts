@@ -106,6 +106,10 @@ export type Jobbting = {
     hinder?: number;
     /** Det kan klatres i, og du kan stå oppå. Høyden i meter. `hinder` er hvor bredt det er. */
     hoyde?: number;
+    /** Halve lengden når det er avlangt. Da er `hinder` halve bredden. */
+    lang?: number;
+    /** Det ruller etter denne personen. */
+    folger?: string;
     /** Det du har satt opp, blir stående for alltid. */
     blir?: true;
     /** Borte når du har gjort jobben på dette stedet i skrittet `fra`-`til` handler om: nummeret i `p`. */

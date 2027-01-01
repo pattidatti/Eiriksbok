@@ -35,7 +35,7 @@ export type Skritt = {
     har: number;
     av: number;
 };
-const VED: Record<Benk, string> = {
+export const VED: Record<Benk, string> = {
     arbeidsbenk: 'Lag det på arbeidsbenken',
     ovn: 'Bruk ovnen',
     smie: 'Bruk smia',

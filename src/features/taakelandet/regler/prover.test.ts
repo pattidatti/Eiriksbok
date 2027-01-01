@@ -534,18 +534,18 @@ describe('prøvene hos mestrene', () => {
     });
     it('teller bare det du gjør etter at du fikk prøven', () => {
         const s = fraOya(),
-            p = proven('krukkemaker7')!;
-        for (let i = 1; i < 7; i++) s.gjort[`prove:krukkemaker${i}`] = 1;
-        gjor(s, 'sprengt', 40);
-        gjor(s, 'mott:krukkemaker');
-        begynn(s, 'krukkemaker');
-        expect(framgang(s, p)).toEqual([0]);
-        gjor(s, 'sprengt', 7);
-        expect(framgang(s, p)).toEqual([7]);
+            p = proven('kokk7')!;
+        for (let i = 1; i < 7; i++) s.gjort[`prove:kokk${i}`] = 1;
+        gjor(s, 'host', 40);
+        gjor(s, 'mott:kokk');
+        begynn(s, 'kokk');
+        s.gjort.teig = 1;
+        expect(framgang(s, p)[1]).toBe(0);
+        gjor(s, 'host', 4);
+        expect(framgang(s, p)).toEqual([0, 4]);
         expect(fullfor(s, p)).toBeNull();
-        gjor(s, 'sprengt', 4);
-        expect(framgang(s, p)).toEqual([10]);
-        expect(kanLeveres(s, p)).toBe(true);
+        gjor(s, 'host', 4);
+        expect(framgang(s, p)).toEqual([0, 6]);
     });
     it('tar det du leverer, fra sekken først og så fra banken', () => {
         const s = fraOya(),

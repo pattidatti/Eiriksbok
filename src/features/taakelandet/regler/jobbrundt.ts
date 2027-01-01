@@ -1,17 +1,9 @@
 // Jobbene rundt Klokkeheim, etter de aller første. Se jobber.ts for hva hver del betyr.
 
 import type { P } from './fortelling';
+import { foran, ved } from './jobbhjelp';
 import type { Jobb } from './jobber';
 import { ENGA } from './skog';
-
-const ved = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z });
-/** Et sted sett fra noe som vender `r`: så langt til høyre, og så langt fram. */
-const foran =
-    (p: P, r: number) =>
-    (side: number, fram: number): P => ({
-        x: p.x + Math.cos(r) * side + Math.sin(r) * fram,
-        z: p.z - Math.sin(r) * side + Math.cos(r) * fram,
-    });
 
 /* ---------- Sigrun på enga ---------- */
 export const sigrun1: Jobb = {
