@@ -590,7 +590,7 @@ export const oda6: Jobb = {
         {
             slag: 'kamp',
             kort: 'jis2',
-            sjef: 'Den som sov under isen',
+            sjef: 'Iskjempa',
             p: ISEN,
             r: 24,
             med: ['kokk', 'v1'],
@@ -862,7 +862,7 @@ export const leif8: Jobb = {
         {
             slag: 'kamp',
             kort: 'jtaake3',
-            sjef: 'Den som følger lyset',
+            sjef: 'Lysjegeren',
             p: UTE,
             r: 24,
             med: ['krukkemaker'],
