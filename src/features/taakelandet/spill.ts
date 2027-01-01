@@ -1090,6 +1090,10 @@ export class Spill {
         // Boka ligger over verden til eleven går inn i bildet.
         this.styring.sperret = ny;
     }
+    /** Eleven står stille mens startskjermen ligger over verden. */
+    holdIgjen(ja: boolean) {
+        this.styring.sperret = ja;
+    }
     /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
     bildeSted(x: number, y: number, hoyde = 1) {
         this.kamera.utsnitt = { x, y, hoyde };

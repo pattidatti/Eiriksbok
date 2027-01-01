@@ -157,10 +157,11 @@ export function TaakelandetPage() {
             const sp = hentSpiller('felles') ?? hentSpiller('alene');
             return sp && !paaOya(sp) ? sp : null;
         });
+    const varHer = useRef(gammel);
     const spillNaa = useCallback(() => {
         const s = spill?.s;
         if (!s) return;
-        s.styring.sperret = false;
+        s.holdIgjen(false);
         s.flyInn();
         settBla(true);
     }, [spill?.s]);
@@ -210,8 +211,8 @@ export function TaakelandetPage() {
                     lagreVerden(w, hvor);
                 };
             // Med startskjermen venter turen inn til eleven trykker «Spill».
-            const venter = !!gammel && !s.erNy;
-            if (venter) s.styring.sperret = true;
+            const venter = !!varHer.current && !s.erNy;
+            if (venter) s.holdIgjen(true);
             else {
                 settGammel(null);
                 if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
