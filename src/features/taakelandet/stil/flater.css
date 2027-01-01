@@ -194,7 +194,10 @@
 /* Fargen på metallet ligger også i kanten, så det fineste du har, er lett å se. */
 .taake-vindu
     :is(.taake-dukke, .taake-garderobe)
-    .taake-rute:is(.trinn2, .trinn3, .trinn4, .trinn5):not(.skygge, .valgt) {
+    .taake-rute:is(.trinn2, .trinn3, .trinn4, .trinn5, .trinn6, .trinn7, .trinn8, .trinn9):not(
+        .skygge,
+        .valgt
+    ) {
     border: 2px solid color-mix(in srgb, var(--farge) 80%, #fff);
 }
 .taake .taake-summen {

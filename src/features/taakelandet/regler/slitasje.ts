@@ -3,7 +3,7 @@
 // Det du har laget av tre, stein og skinn (trinn 1), slites aldri, så de nye slipper å tenke på det.
 
 import type { Spiller } from './spiller';
-import type { Utstyr } from './ting';
+import { grad, type Utstyr } from './ting';
 
 export type Slitedel = Exclude<keyof Utstyr, 'sekk' | 'belte' | 'amulett' | 'ring1' | 'ring2'>;
 /** Så mye tåler hver del: slag og hugg for våpen og redskap, skudd for buen, slag mot deg for klærne. */
@@ -78,7 +78,7 @@ export const reparasjoner = (s: Eier): Reparasjon[] =>
             const n = Number(id.slice(k.length)),
                 andel = Math.min(1, brukt / TAALER[k]),
                 dobbelt = k === 'vaapen' || k === 'tohand' || k === 'bue' ? 2 : 1;
-            return [{ k, n, igjen: 1 - andel, pris: Math.ceil(KOST[n] * dobbelt * andel) }];
+            return [{ k, n, igjen: 1 - andel, pris: Math.ceil(KOST[grad(n)] * dobbelt * andel) }];
         })
         .sort((a, b) => a.igjen - b.igjen);
 export const prisForAlt = (l: Reparasjon[]) => l.reduce((a, q) => a + q.pris, 0);

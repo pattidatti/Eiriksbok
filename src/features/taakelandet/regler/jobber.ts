@@ -17,6 +17,7 @@ import {
     type Ferdighet,
     type Tingen,
     type Utstyr,
+    grad,
 } from './ting';
 
 /** Det du må lage: en ting, eller et plagg eller redskap og trinnet det skal ha. */
@@ -191,7 +192,7 @@ export const ferdig = (s: Eier, j: Jobb) => trinnet(s, j) >= j.steg.length;
 /** Har du det du skulle lage? */
 export const harLaget = (s: Spiller, hva: Lages, n = 1) =>
     Array.isArray(hva)
-        ? s.utstyr[hva[0]] >= hva[1] ||
+        ? grad(s.utstyr[hva[0]]) >= hva[1] ||
           (hva[0] === 'sekk' && s.sekk.length >= SEKKENE[hva[1]].plasser)
         : antall(s.sekk, hva) >= n;
 export const oppskriften = (hva: Lages) =>

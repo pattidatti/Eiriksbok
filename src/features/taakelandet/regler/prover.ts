@@ -27,6 +27,7 @@ import {
     type Sekk,
     type Tingen,
     type Utstyr,
+    grad,
 } from './ting';
 
 export type Mester = 'smed' | 'snekker' | 'kokk' | 'krukkemaker' | 'marked' | 'vaktsjef';
@@ -290,7 +291,7 @@ const RADER: Record<Mester, Rad[]> = {
         ['Smi noe av en stjerne', 'vaapen5',
             ['Bak tåka ligger det stjerner på bakken.', 'Ingen i Klokkeheim har smidd av dem.'],
             'Nå er det du som er mesteren.',
-            [{ navn: 'Noe av stjernemalm', ikon: 'stjernemalm', n: 1, naa: (s) => (beste(s) >= 5 || s.utstyr.klaer >= 5 ? 1 : 0), sted: 'natur:stjernemalm' }],
+            [{ navn: 'Noe av stjernemalm', ikon: 'stjernemalm', n: 1, naa: (s) => (beste(s) >= 5 || grad(s.utstyr.klaer) >= 5 ? 1 : 0), sted: 'natur:stjernemalm' }],
             { mynter: 1000, xp: [['smi', 1300]] },
             { niva: ['smi', 33] }],
     ],

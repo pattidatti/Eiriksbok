@@ -49,5 +49,5 @@ export const paaHogd = (k: string, g: T.BufferGeometry) => {
         g.scale(1.22, 1.6, 1.34);
         for (let i = 0; i < p.count; i++) p.setY(i, Math.max(p.getY(i), SAALE));
     } else g.scale(1.1, 1.32, 1.16);
-    return kanter(g, k === 'brynje1' || k === 'hjelm1' ? MYKT : KNEKK);
+    return kanter(g, /^(brynje|hjelm)[16-9]$/.test(k) ? MYKT : KNEKK);
 };

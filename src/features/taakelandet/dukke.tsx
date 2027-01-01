@@ -7,7 +7,7 @@ import { Skattbilde } from './drakt/skattbilde';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { SLITEDELER, SLITT, helhet, utslitt, virkning, type Slitedel } from './regler/slitasje';
-import { bedre, hvor, laast, navnPaa, veien } from './oppskrift';
+import { andreVeien, bedre, hvor, laast, navnPaa, veien } from './oppskrift';
 import {
     FASTE,
     HOYRE,
@@ -33,6 +33,7 @@ import {
     antall,
     harTil,
     toppen,
+    grad,
     vernAv,
     type Oppskrift,
     type Sekk,
@@ -265,15 +266,16 @@ const Dukken = ({
 };
 const erSlitedel = (k: Utstyrsplass): k is Slitedel => (SLITEDELER as string[]).includes(k);
 /** Det neste du kan få på en plass: hva det gir, hvor du lager det, og hva du trenger. */
-const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
+const Neste = ({ s, ikon, k, andre }: Felles & { k: Utstyrsplass; andre?: boolean }) => {
     const { sp, bankVed } = s,
-        op = bedre(sp, k);
+        op = andre ? andreVeien(sp, k) : bedre(sp, k);
+    if (andre && !op) return null;
     if (!op)
         return (
             <p>
                 {!toppen(k)
                     ? 'Ikke funnet ennå.'
-                    : eid(sp, k) < toppen(k)
+                    : grad(eid(sp, k)) < grad(toppen(k))
                       ? 'Et bedre finnes, men det må du vinne.'
                       : 'Bedre finnes ikke ennå.'}
             </p>
@@ -337,7 +339,7 @@ export const Dukke = ({ s, ikon }: Felles) => {
                     <b>
                         {Math.round(
                             medBue(sp)
-                                ? skuddAv(u.bue, niva(sp, 'bue')) * virkning(sp, 'bue')
+                                ? skuddAv(u, niva(sp, 'bue')) * virkning(sp, 'bue')
                                 : naerAv(u, niva(sp, 'naerkamp')) *
                                       virkning(sp, u.tohand ? 'tohand' : 'vaapen')
                         )}
@@ -423,6 +425,7 @@ export const Dukke = ({ s, ikon }: Felles) => {
                             <Pynten key={spor} s={s} spor={spor} navn={navn} vis={settVis} />
                         ))}
                         <Neste s={s} ikon={ikon} k={valgt} />
+                        <Neste s={s} ikon={ikon} k={valgt} andre />
                     </>
                 ) : (
                     <>

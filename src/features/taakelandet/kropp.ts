@@ -10,7 +10,7 @@ import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { GANGFART, type Dyreevne } from './regler/ridedyr';
-import { HANSKER, KAPPE, STOVLER, SLIPP } from './regler/ting';
+import { HANSKER, KAPPE, STOVLER, SLIPP, klatrepust } from './regler/ting';
 import { gjor, maksLiv, niva, paaOya } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
@@ -795,7 +795,11 @@ export class Kropp {
             opp = sprang ? 1 : q.opp;
         if (!sprang)
             this.bruk(
-                (q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * (kan(s.sp, 'godtgrep') ? 0.7 : 1) * dt
+                (q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) *
+                    (kan(s.sp, 'godtgrep') ? 0.7 : 1) *
+                    // Sydde klær veier lite.
+                    klatrepust(s.sp.utstyr) *
+                    dt
             );
         if (this.slapp) return this.slipp();
         const y0 = j.y,
@@ -879,7 +883,7 @@ export class Kropp {
         const s = this.s,
             j = s.jeg,
             niv = niva(s.sp, 'klatre');
-        this.bruk((1.9 - niv * 0.01) * dt);
+        this.bruk((1.9 - niv * 0.01) * klatrepust(this.s.sp.utstyr) * dt);
         // Først når du har kommet et stykke, har du skjønt det.
         if (this.vindtid < 4 && this.vindtid + dt >= 4) gjor(s.sp, 'svevd');
         this.vindtid += dt;

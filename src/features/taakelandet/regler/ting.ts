@@ -153,7 +153,42 @@ export const LANDVARE: Record<Land, Vare> = {
 
 /* ---------- utstyr ---------- */
 /** 0 er ingenting. Så kommer tre, stein og skinn, og etter det kobber, jern, glo og stjerne. */
-export type Trinn = 0 | 1 | 2 | 3 | 4 | 5;
+export type Trinn = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+/**
+ * Rustningen finnes i to slag. 2-5 er smidd, og 6-9 er sydd på de samme fire nivåene, slik dragonhide står
+ * ved siden av plate i OSRS. Trinn 1 er skinnet alle begynner med, og det er sydd og smidd likt. Bare
+ * `klaer`, `hjelm`, `skuldre` og `bukser` har de sydde.
+ */
+export const erSydd = (n: number) => n > 5;
+/** Hvor fint noe er, fra 0 til 5, enten det er smidd eller sydd. */
+export const grad = (n: number) => (n > 5 ? n - 4 : n) as 0 | 1 | 2 | 3 | 4 | 5;
+/** Alle tallene som skiller sydd fra smidd. */
+export const SYDD = {
+    /** Så stor del av vernet til den smidde delen får du i den sydde. */
+    vern: 0.8,
+    /** Så mye mindre skade gjør buen for hver smidde del du har på. */
+    buetap: { klaer: 0.1, bukser: 0.07, hjelm: 0.04, skuldre: 0.03 },
+    /** Så mye mindre pust klatringen koster for hver sydde del. */
+    klatring: 0.05,
+} as const;
+export const RUSTPLASSER = ['klaer', 'hjelm', 'skuldre', 'bukser'] as const;
+export type Rustplass = (typeof RUSTPLASSER)[number];
+export const erRustplass = (k: string): k is Rustplass =>
+    (RUSTPLASSER as readonly string[]).includes(k);
+/** Hvor stor del av bueskaden som er igjen når du har dette på deg. */
+export const bueVirkning = (u: Partial<Utstyr>) =>
+    RUSTPLASSER.reduce((a, k) => {
+        const n = u[k] ?? 0;
+        return n > 1 && !erSydd(n) ? a - SYDD.buetap[k] : a;
+    }, 1);
+/** Så stor del av pusten klatringen koster deg. */
+export const klatrepust = (u: Utstyr) =>
+    1 - SYDD.klatring * RUSTPLASSER.filter((k) => erSydd(u[k])).length;
+/** De fire smidde (trinn 2-5), og så de sydde utgavene av dem. */
+const medSydd = (smidd: { navn: string; vern: number }[], navn: string[]) => [
+    ...smidd,
+    ...navn.map((navn, i) => ({ navn, vern: Math.round(smidd[i + 2].vern * SYDD.vern) })),
+];
 /** Det du har på deg og i hendene. Alt dette ser de andre på deg. */
 export type Utstyr = {
     vaapen: Trinn;
@@ -250,38 +285,50 @@ export const TOHAND = [
     { navn: 'Jernslagsverd', kraft: 19, metall: METALL[3], bue: '#cfe0ff' },
 ];
 /** `vern` er poeng. Alle delene legges sammen, og hvert kampnivå gir ett til. Se `slipper`. */
-export const KLAER = [
-    { navn: 'Ullkjole', vern: 0 },
-    { navn: 'Skinnvest', vern: 8 },
-    { navn: 'Kobberbrynje', vern: 15 },
-    { navn: 'Ringbrynje', vern: 27 },
-    { navn: 'Glorustning', vern: 38 },
-    { navn: 'Stjernerustning', vern: 55 },
-];
-export const BUKSER = [
-    { navn: 'Vanlig bukse', vern: 0 },
-    { navn: 'Skinnbukse', vern: 5 },
-    { navn: 'Kobberbukse', vern: 9 },
-    { navn: 'Jernbukse', vern: 16 },
-    { navn: 'Globukse', vern: 22 },
-    { navn: 'Stjernebukse', vern: 32 },
-];
-export const SKULDRE = [
-    { navn: 'Ingenting på skuldrene', vern: 0 },
-    { navn: 'Skinnskuldre', vern: 3 },
-    { navn: 'Kobberskuldre', vern: 6 },
-    { navn: 'Jernskuldre', vern: 10 },
-    { navn: 'Gloskuldre', vern: 15 },
-    { navn: 'Stjerneskuldre', vern: 22 },
-];
-export const HJELM = [
-    { navn: 'Ingen hjelm', vern: 0 },
-    { navn: 'Skinnhette', vern: 4 },
-    { navn: 'Kobberhjelm', vern: 9 },
-    { navn: 'Jernhjelm', vern: 17 },
-    { navn: 'Glohjelm', vern: 25 },
-    { navn: 'Stjernehjelm', vern: 37 },
-];
+export const KLAER = medSydd(
+    [
+        { navn: 'Ullkjole', vern: 0 },
+        { navn: 'Skinnvest', vern: 8 },
+        { navn: 'Kobberbrynje', vern: 15 },
+        { navn: 'Ringbrynje', vern: 27 },
+        { navn: 'Glorustning', vern: 38 },
+        { navn: 'Stjernerustning', vern: 55 },
+    ],
+    ['Naglevest', 'Skogsvest', 'Gloskinnvest', 'Stjerneskinnvest']
+);
+export const BUKSER = medSydd(
+    [
+        { navn: 'Vanlig bukse', vern: 0 },
+        { navn: 'Skinnbukse', vern: 5 },
+        { navn: 'Kobberbukse', vern: 9 },
+        { navn: 'Jernbukse', vern: 16 },
+        { navn: 'Globukse', vern: 22 },
+        { navn: 'Stjernebukse', vern: 32 },
+    ],
+    ['Naglebukse', 'Skogsbukse', 'Gloskinnbukse', 'Stjerneskinnbukse']
+);
+export const SKULDRE = medSydd(
+    [
+        { navn: 'Ingenting på skuldrene', vern: 0 },
+        { navn: 'Skinnskuldre', vern: 3 },
+        { navn: 'Kobberskuldre', vern: 6 },
+        { navn: 'Jernskuldre', vern: 10 },
+        { navn: 'Gloskuldre', vern: 15 },
+        { navn: 'Stjerneskuldre', vern: 22 },
+    ],
+    ['Nagleskuldre', 'Skogsskuldre', 'Gloskinnskuldre', 'Stjerneskinnskuldre']
+);
+export const HJELM = medSydd(
+    [
+        { navn: 'Ingen hjelm', vern: 0 },
+        { navn: 'Skinnhette', vern: 4 },
+        { navn: 'Kobberhjelm', vern: 9 },
+        { navn: 'Jernhjelm', vern: 17 },
+        { navn: 'Glohjelm', vern: 25 },
+        { navn: 'Stjernehjelm', vern: 37 },
+    ],
+    ['Naglehette', 'Skogshette', 'Gloskinnhette', 'Stjerneskinnhette']
+);
 export const SKJOLD = [
     { navn: 'Ikke noe skjold', vern: 0 },
     { navn: 'Treskjold', vern: 5 },
@@ -329,7 +376,10 @@ export const vernAv = (u: Utstyr, niva = 1) =>
 export const slipper = (vern: number) => 100 / (100 + vern);
 /** Er alt som gir vern, av det samme, er det et helt sett. Svarer med trinnet, eller 0. */
 export const settet = (u: Utstyr): Trinn =>
-    [u.hjelm, u.skjold, u.bukser, u.skuldre].every((n) => n === u.klaer) ? u.klaer : 0;
+    // Det finnes ikke sydde skjold, så et sydd sett er helt uten.
+    [u.hjelm, erSydd(u.klaer) ? u.klaer : u.skjold, u.bukser, u.skuldre].every((n) => n === u.klaer)
+        ? u.klaer
+        : 0;
 
 /* ---------- oppskrifter ---------- */
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -396,6 +446,23 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('sekk2',      'arbeidsbenk', 'sy',     4,  70, [['skinn', 4], ['siv', 6]], { sekk: 2 }),
     o('sekk3',      'arbeidsbenk', 'sy',     9,  140, [['skinn', 6], ['silke', 3]], { sekk: 3 }),
     o('sekk4',      'arbeidsbenk', 'sy',     18, 260, [['skinn', 10], ['silke', 8]], { sekk: 4 }),
+    // Sydd rustning: like fin som den fra smia, men buen skyter fullt i den.
+    o('hjelmsy2', 'arbeidsbenk', 'sy', 5, 40, [['skinn', 2], ['barre', 1]], paa('hjelm', 6)),
+    o('skuldresy2', 'arbeidsbenk', 'sy', 5, 25, [['skinn', 1], ['barre', 1]], paa('skuldre', 6)),
+    o('buksersy2', 'arbeidsbenk', 'sy', 6, 35, [['skinn', 2], ['barre', 1]], paa('bukser', 6)),
+    o('klaersy2', 'arbeidsbenk', 'sy', 7, 50, [['skinn', 4], ['barre', 1]], paa('klaer', 6)),
+    o('hjelmsy3', 'arbeidsbenk', 'sy', 12, 90, [['skinn', 3], ['silke', 2], ['jernbarre', 1]], paa('hjelm', 7)),
+    o('skuldresy3', 'arbeidsbenk', 'sy', 12, 50, [['skinn', 2], ['silke', 1]], paa('skuldre', 7)),
+    o('buksersy3', 'arbeidsbenk', 'sy', 13, 75, [['skinn', 3], ['silke', 2], ['jernbarre', 1]], paa('bukser', 7)),
+    o('klaersy3', 'arbeidsbenk', 'sy', 14, 120, [['skinn', 5], ['silke', 3], ['jernbarre', 2]], paa('klaer', 7)),
+    o('hjelmsy4', 'arbeidsbenk', 'sy', 17, 110, [['skinn', 3], ['silke', 2], ['varmestein', 3]], paa('hjelm', 8)),
+    o('skuldresy4', 'arbeidsbenk', 'sy', 17, 60, [['skinn', 2], ['varmestein', 2]], paa('skuldre', 8)),
+    o('buksersy4', 'arbeidsbenk', 'sy', 18, 90, [['skinn', 3], ['silke', 2], ['varmestein', 3]], paa('bukser', 8)),
+    o('klaersy4', 'arbeidsbenk', 'sy', 18, 140, [['skinn', 5], ['silke', 3], ['varmestein', 5]], paa('klaer', 8)),
+    o('hjelmsy5', 'arbeidsbenk', 'sy', 21, 180, [['skinn', 3], ['silke', 3], ['stjernemalm', 3]], paa('hjelm', 9)),
+    o('skuldresy5', 'arbeidsbenk', 'sy', 21, 90, [['skinn', 2], ['stjernemalm', 2]], paa('skuldre', 9)),
+    o('buksersy5', 'arbeidsbenk', 'sy', 22, 140, [['skinn', 3], ['silke', 3], ['stjernemalm', 2]], paa('bukser', 9)),
+    o('klaersy5', 'arbeidsbenk', 'sy', 22, 220, [['skinn', 5], ['silke', 4], ['stjernemalm', 4]], paa('klaer', 9)),
     // Ovnen.
     o('krukke',     'ovn',         'grave',  1,  14, [['leire', 2], ['tre', 1]], ting('krukke', 3)),
     o('barre',      'ovn',         'smi',    1,  16, [['kobbermalm', 2], ['tre', 1]], ting('barre')),
@@ -743,5 +810,6 @@ export const tohandAv = (trinn: number, niva = 1) => TOHAND[trinn].kraft * (1 + 
 export const naerAv = (u: Pick<Utstyr, 'vaapen' | 'tohand'>, niva = 1) =>
     u.tohand ? tohandAv(u.tohand, niva) : skadeAv(u.vaapen, niva);
 /** Ett vanlig skudd. Sverdet slår litt hardere over tid, for med bue står du på trygg avstand. */
-export const skuddAv = (bue: number, niva = 1) => BUER[bue].kraft * 1.15 * (1 + (niva - 1) * 0.01);
+export const skuddAv = (u: Partial<Utstyr>, niva = 1) =>
+    BUER[u.bue ?? 0].kraft * 1.15 * (1 + (niva - 1) * 0.01) * bueVirkning(u);
 export const livAv = (niva: number) => 60 + (niva - 1) * 2;
