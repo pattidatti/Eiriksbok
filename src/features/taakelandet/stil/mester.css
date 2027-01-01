@@ -1,20 +1,35 @@
-/* Møtet med en mester: prøven øverst, og hele rekka som medaljonger under. */
+/* Møtet med en mester: ett oppdrag i én spalte. Rekka ligger bak «Se alle oppdragene». */
+.taake-prove,
+.taake-alleoppdrag {
+    width: 100%;
+    max-width: 30em;
+    margin: 0 auto;
+}
 .taake-prove {
     display: grid;
-    grid-template-columns: 11em minmax(0, 1fr) minmax(11em, 15.5em);
-    gap: 0.2em 1.6em;
+    gap: 0.9em;
+    padding: 0.6em 0 0.7em;
+}
+.taake-prove .oppdragstopp {
+    display: flex;
     align-items: center;
-    padding: 0.5em 0 0.7em;
+    gap: 0.9em;
+}
+.taake-prove .oppdragstopp small {
+    color: var(--blekklys);
+    font-size: 0.98em;
+    font-weight: 800;
 }
 .taake-prove figure {
     position: relative;
     display: grid;
+    flex: none;
     place-items: center;
-    width: 11em;
-    height: 11em;
+    width: 5.6em;
+    height: 5.6em;
     margin: 0;
 }
-/* Rundelen bak bildet. Den lyser når prøven er klar. */
+/* Rundelen bak bildet. */
 .taake-prove figure::before,
 .taake-rekke li > :first-child::before {
     content: '';
@@ -31,25 +46,26 @@
     height: 82%;
     filter: drop-shadow(0 0.25em 0.2em #2a1c1859);
 }
-.taake-prove.klar figure::before {
-    background: var(--gull);
-    opacity: 0.95;
-    animation: taake-klar 1.8s ease-in-out infinite;
-}
-@keyframes taake-klar {
-    50% {
-        transform: scale(1.07);
-        opacity: 0.7;
-    }
-}
 .taake .taake-prove .skygge > img,
 .taake .taake-rekke .skygge img,
 .taake .taake-prove .skygge > .tegn {
     filter: brightness(0) opacity(0.5);
 }
 .taake-prove h3 {
-    margin: 0.1em 0 0.35em;
-    font-size: 2.05em;
+    margin: 0.05em 0 0;
+    font-size: 1.75em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+/* Blikkfanget: det du skal gjøre, og knappen. */
+.taake-prove .gjor {
+    display: grid;
+    gap: 0.6em;
+}
+.taake-prove .neste {
+    font-size: 1.3em;
+    font-weight: 900;
+    line-height: 1.2;
     text-wrap: balance;
 }
 .taake-prove .krav {
@@ -60,14 +76,13 @@
     display: flex;
     align-items: center;
     gap: 0.6em;
-    min-height: 2.3em;
-    border-bottom: 1.5px solid #2a1c1830;
-    font-size: 1.16em;
+    min-height: 2.2em;
+    font-size: 1.08em;
 }
 .taake-prove .krav li > :first-child {
     flex: none;
-    width: 2em;
-    height: 2em;
+    width: 1.8em;
+    height: 1.8em;
 }
 .taake-prove .krav span {
     flex: 1;
@@ -83,34 +98,45 @@
     height: 1.5em;
     color: #4d6b2c;
 }
-.taake-prove .neste {
-    display: flex;
-    align-items: center;
-    gap: 0.4em;
-    margin-top: 0.5em;
-    color: var(--rod);
-    font-size: 1.16em;
-    font-weight: 900;
-}
-.taake-prove .neste .tegn {
-    flex: none;
-    width: 1.3em;
-    height: 1.3em;
-}
 .taake-prove .liten {
-    margin-top: 0.35em;
     color: var(--blekklys);
 }
+.taake-prove .gjor button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+}
+.taake-prove .gjor button .tegn {
+    width: 1.2em;
+    height: 1.2em;
+}
 .taake-prove .faar {
-    display: grid;
-    gap: 0.5em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25em 0.9em;
+    padding: 0 0.2em;
 }
 .taake-prove h4 {
     color: var(--blekklys);
     font-family: 'IM Fell English', serif;
-    font-size: 1.2em;
+    font-size: 1.15em;
     font-weight: 400;
-    line-height: 1.1;
+}
+.taake-prove .faar .taake-lonn {
+    display: contents;
+}
+.taake-alleoppdrag {
+    border-top: 1.5px solid #2a1c1830;
+}
+.taake-alleoppdrag summary {
+    min-height: 36px;
+    padding-top: 8px;
+    color: var(--blekklys);
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
 }
 .taake-lonn {
     display: flex;
@@ -123,8 +149,9 @@
     gap: 0.3em;
     font-size: 1.08em;
 }
-.taake-lonn li.bred {
+.taake-lonn li.bred.ov {
     flex-basis: 100%;
+    font-size: 0.95em;
 }
 .taake-lonn img {
     width: 1.9em;
@@ -152,8 +179,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.7em 0.35em;
-    padding-top: 1.1em;
-    border-top: 2px solid #2a1c1838;
+    padding-top: 0.8em;
 }
 .taake-rekke li {
     display: grid;
@@ -225,18 +251,4 @@
 }
 .taake-rekke .skygge canvas.klar {
     opacity: 0.46;
-}
-
-@container vindu (max-width: 760px) {
-    .taake-prove {
-        grid-template-columns: 6em minmax(0, 1fr);
-    }
-    .taake-prove figure {
-        width: 6em;
-        height: 6em;
-    }
-    .taake-prove .faar {
-        grid-column: 1 / -1;
-        margin-top: 0.5em;
-    }
 }

@@ -1609,3 +1609,82 @@
 .taake-belte .evne.puls {
     animation: taake-vern 0.7s ease-in-out infinite alternate;
 }
+
+/* ---------- bytte oppdrag: trykk på målet oppe i hjørnet ---------- */
+.taake-maal.flere-valg {
+    z-index: 5;
+    pointer-events: auto;
+    cursor: pointer;
+}
+.taake .taake-maal .bytt {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 28px;
+    margin-top: 0.25em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gull);
+    font-size: 0.85em;
+    font-weight: 800;
+    cursor: pointer;
+}
+.taake .taake-maal .bytt .tegn {
+    width: 0.9em;
+    height: 0.9em;
+    rotate: -90deg;
+}
+.taake .taake-maal .bytt[aria-expanded='true'] .tegn {
+    rotate: 90deg;
+}
+.taake-bytt {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    display: grid;
+    gap: 4px;
+    width: min(320px, 100%, 80vw);
+    min-width: min(260px, 80vw);
+    max-height: 46vh;
+    margin: 6px 0 0;
+    padding: 6px;
+    overflow: auto;
+    border: 1px solid #b98a35;
+    border-radius: 10px;
+    background: #1d1419f2;
+    list-style: none;
+}
+.taake .taake-bytt button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid #0000;
+    border-radius: 7px;
+    background: none;
+    color: #f6ead0;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+}
+.taake .taake-bytt button.paa {
+    border-color: #e0b45a;
+    background: #e0b45a26;
+}
+.taake .taake-bytt button span {
+    flex: 1;
+    min-width: 0;
+}
+.taake .taake-bytt img,
+.taake .taake-bytt .tegn {
+    flex: none;
+    width: 28px;
+    height: 28px;
+}
+.taake .taake-bytt .tegn {
+    width: 18px;
+    height: 18px;
+}

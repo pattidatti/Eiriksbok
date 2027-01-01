@@ -43,117 +43,140 @@ const OVER: Partial<Record<Ferdighet, string>> = {
     naerkamp: 'nærkamp',
     bue: 'å skyte med bue',
 };
-/** Det du får. Myntene først, så tingene, og så det du lærer. */
-const Lonnen = ({ ikon, p }: { ikon: Ikon; p: Prove }) => {
+/** Det du får, på én rolig linje. Myntene først, så tingene, og så det du lærer. */
+const Lonnen = ({ ikon, p, fikk }: { ikon: Ikon; p: Prove; fikk: boolean }) => {
     const { mynter, ting = [], laer = [], steder = [], xp } = p.lonn;
     return (
-        <ul className="taake-lonn">
-            <li data-navn="Kobbermynter">
-                <Tegn n="mynt" />
-                <b>{mynter}</b>
-            </li>
-            {ting.map(([t, n]) => (
-                <li key={t} data-ting={t}>
-                    <img src={ikon[t]} alt={TING[t].navn} />
-                    <b>{n}</b>
+        <div className="faar">
+            <h4>{fikk ? 'Du fikk' : 'Du får'}</h4>
+            <ul className="taake-lonn">
+                <li data-navn="Kobbermynter">
+                    <Tegn n="mynt" />
+                    <b>{mynter}</b>
                 </li>
-            ))}
-            {laer.slice(0, 1).map((id) => (
-                <li key={id} className="bred">
-                    <img src={ikon[oppskriftbilde(id).ikon]} alt="" />
-                    <span>Lær å lage {oppskriftbilde(id).navn.toLowerCase()}</span>
+                {ting.map(([t, n]) => (
+                    <li key={t} data-ting={t}>
+                        <img src={ikon[t]} alt={TING[t].navn} />
+                        <b>{n}</b>
+                    </li>
+                ))}
+                {laer.slice(0, 1).map((id) => (
+                    <li key={id} className="bred">
+                        <img src={ikon[oppskriftbilde(id).ikon]} alt="" />
+                        <span>Lær å lage {oppskriftbilde(id).navn.toLowerCase()}</span>
+                    </li>
+                ))}
+                {steder.length > 0 && (
+                    <li className="bred">
+                        <Tegn n="kart" />
+                        <span>{steder.map((i) => STED[i].navn).join(' og ')}</span>
+                    </li>
+                )}
+                <li className="bred ov">
+                    Du øver på{' '}
+                    {xp.map(([f]) => OVER[f] ?? `å ${FERDIGHET[f].toLowerCase()}`).join(' og ')}.
                 </li>
-            ))}
-            {steder.length > 0 && (
-                <li className="bred">
-                    <Tegn n="kart" />
-                    <span>{steder.map((i) => STED[i].navn).join(' og ')}</span>
-                </li>
-            )}
-            <li className="bred ov">
-                Du øver på{' '}
-                {xp.map(([f]) => OVER[f] ?? `å ${FERDIGHET[f].toLowerCase()}`).join(' og ')}.
-            </li>
-        </ul>
+            </ul>
+        </div>
     );
 };
+/** Ett oppdrag: hva det heter, det ene du skal gjøre nå med knappen under, og så lønna. */
 const Prova = ({
     s,
     ikon,
     p,
     naa,
-    faar,
+    venter,
+    sier,
 }: {
     s: Spill;
     ikon: Ikon;
     p: Prove;
-    /** Prøven du er på hos denne mesteren. */
+    /** Oppdraget du er på hos denne mesteren. */
     naa: Prove | null;
-    /** Kan den gjøres nå, eller må du vente? */
-    faar: boolean;
+    /** Det som må til først, eller tomt når du kan begynne. */
+    venter: string;
+    /** Det mesteren sier om oppdraget du er på. */
+    sier: string;
 }) => {
     const { sp } = s,
         erNaa = p === naa,
         ferdig = klart(sp, p),
         f = framgang(sp, p),
-        neste = erNaa && faar ? skrittet(sp, p) : null,
+        gaar = erNaa && !venter,
+        neste = gaar ? skrittet(sp, p) : null,
         bor = erNaa ? nivakravet(sp, p) : '',
-        folges = folger(sp) === p;
+        folges = folger(sp) === p,
+        // Ett krav uten antall sier ikke mer enn linja over.
+        krav = erNaa && (p.krav.length > 1 || p.krav[0].n > 1 || !neste);
     return (
         <section className="taake-prove">
-            <figure className={erNaa || ferdig ? '' : 'skygge'}>
-                <Provebilde ikon={ikon} navn={p.ikon} />
-            </figure>
-            <div className="om">
-                <h3>{p.tekst}</h3>
-                {erNaa ? (
-                    <ul className="krav">
-                        {p.krav.map((k, i) => (
-                            <li key={k.navn} className={f[i] >= k.n ? 'har' : ''}>
-                                <Provebilde ikon={ikon} navn={k.ikon} />
-                                <span>{k.navn}</span>
-                                {f[i] >= k.n ? (
-                                    <Tegn n="hake" />
-                                ) : (
-                                    k.n > 1 && (
-                                        <b>
-                                            {f[i]} av {k.n}
-                                        </b>
-                                    )
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>{ferdig ? `«${p.takk}»` : 'Den får du når de som kommer før, er klart.'}</p>
-                )}
-                {neste && (
-                    <p className="neste">
-                        <Tegn n="naal" /> {neste.tekst}
-                        {neste.av > 1 &&
-                            !/ av \d/.test(neste.tekst) &&
-                            ` (${neste.har} av ${neste.av})`}
-                    </p>
-                )}
-                {bor && !neste?.tekst.includes('nivå') && (
-                    <p className="liten">Den er lettere når du har {bor}.</p>
-                )}
+            <div className="oppdragstopp">
+                <figure className={erNaa || ferdig ? '' : 'skygge'}>
+                    <Provebilde ikon={ikon} navn={p.ikon} />
+                </figure>
+                <div>
+                    <small>
+                        Oppdrag {rekka(p.mester).indexOf(p) + 1} av {rekka(p.mester).length}
+                    </small>
+                    <h3>{p.tekst}</h3>
+                </div>
             </div>
-            <div className="faar">
-                <h4>{ferdig ? 'Du fikk' : 'Du får'}</h4>
-                <Lonnen ikon={ikon} p={p} />
-                {erNaa && faar && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            s.mestrene.folg(p.mester);
-                            s.lukkOverste();
-                        }}
-                    >
-                        {folges ? 'Følg pila' : 'Vis meg veien'}
-                    </button>
-                )}
-            </div>
+            {erNaa ? (
+                <p className="taake-sier">{sier}</p>
+            ) : (
+                <p className="taake-sier">
+                    {ferdig ? `«${p.takk}»` : 'Gjør ferdig oppdragene før dette først.'}
+                </p>
+            )}
+            <Lonnen ikon={ikon} p={p} fikk={ferdig} />
+            {erNaa && (
+                <div className={`gjor ${gaar ? 'paa' : ''}`}>
+                    {neste && (
+                        <p className="neste">
+                            {neste.tekst}
+                            {neste.av > 1 &&
+                                !/ av \d/.test(neste.tekst) &&
+                                ` (${neste.har} av ${neste.av})`}
+                        </p>
+                    )}
+                    {erNaa && venter && <p className="neste">{venter}</p>}
+                    {krav && !venter && (
+                        <ul className="krav">
+                            {p.krav.map((k, i) => (
+                                <li key={k.navn} className={f[i] >= k.n ? 'har' : ''}>
+                                    <Provebilde ikon={ikon} navn={k.ikon} />
+                                    <span>{k.navn}</span>
+                                    {f[i] >= k.n ? (
+                                        <Tegn n="hake" />
+                                    ) : (
+                                        k.n > 1 && (
+                                            <b>
+                                                {f[i]} av {k.n}
+                                            </b>
+                                        )
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {bor && !neste?.tekst.includes('nivå') && (
+                        <p className="liten">Det er lettere når du har {bor}.</p>
+                    )}
+                    {gaar && (
+                        <button
+                            type="button"
+                            className="hoved"
+                            onClick={() => {
+                                s.mestrene.folg(p.mester);
+                                s.lukkOverste();
+                            }}
+                        >
+                            <Tegn n="naal" /> {folges ? 'Følg pila' : 'Vis meg veien'}
+                        </button>
+                    )}
+                </div>
+            )}
         </section>
     );
 };
@@ -247,12 +270,28 @@ export const Mestervindu = ({
             tittel={MESTER[m].navn}
             hvem={sover || ute ? undefined : m}
             sier={sier}
-            under={`${MESTER[m].navn} ${ute ? 'er ute' : 'har gått hjem'}. Det ligger en lapp her: «${sier}»`}
+            stille
             bred
             faner={faner}
         >
-            <Prova key={vises.id} s={s} ikon={ikon} p={vises} naa={naa} faar={!venter} />
-            <Rekka s={s} ikon={ikon} m={m} naa={naa} vises={vises} velg={velg} />
+            <Prova
+                key={vises.id}
+                s={s}
+                ikon={ikon}
+                p={vises}
+                naa={naa}
+                venter={venter}
+                sier={
+                    sover || ute
+                        ? `${MESTER[m].navn} ${ute ? 'er ute' : 'har gått hjem'}. Det ligger en lapp her: «${sier}»`
+                        : sier
+                }
+            />
+            {/* Resten av rekka ligger bak ett trykk, så øynene har ett sted å hvile. */}
+            <details className="taake-alleoppdrag">
+                <summary onClick={() => lyd('klikk')}>Se alle oppdragene</summary>
+                <Rekka s={s} ikon={ikon} m={m} naa={naa} vises={vises} velg={velg} />
+            </details>
         </Ramme>
     );
 };

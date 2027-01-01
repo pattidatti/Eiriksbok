@@ -5,29 +5,11 @@ import { useState } from 'react';
 import { bildeAv } from './drakt/bildevalg';
 import { Provebilde } from './drakt/provebilde';
 import { Tegn } from './drakt/tegn';
-import { lyd } from './lyd';
 import { gjoremaal, type Naa } from './maalene';
 import { Ramme } from './ramme';
-import { BRUA } from './regler/brutroll';
-import { GARDER } from './regler/gardene';
-import { BORGHILD } from './regler/haug';
-import {
-    ANNET,
-    GRUPPENAVN,
-    BASER,
-    SKOGEN,
-    STORE,
-    loggen,
-    stortFra,
-    type Side,
-    type Status,
-    type Steg,
-    type StortId,
-} from './regler/logg';
-import { EVENTYRET, VINGEN } from './regler/prover';
-import { DORA, STABELEN, ved, type Skogoppdrag } from './regler/skogfolk';
+import { fulgt, stortSide, visVei } from './veivalg';
+import { GRUPPENAVN, loggen, type Side, type Status, type Steg } from './regler/logg';
 import { naaMaal } from './regler/spiller';
-import { steget } from './regler/vinge';
 import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
@@ -42,94 +24,6 @@ type Valg = { fane: Status; valgt: string | null };
 let sist: Valg = { fane: 'paagaar', valgt: null };
 const husk = (q: Valg) => (sist = q);
 
-/** Siden et mål fra et eventyr hører til. Målene på Skogkanten heter «skogen:oppdrag:steg». */
-const stortSide = (q: Naa) => {
-    const n = stortFra(q.id);
-    if (n && n >= BASER) return q.id.split(':').slice(0, 2).join(':');
-    return n === SKOGEN ? `skog:${q.id.split(':')[1]}` : n ? STORE[n - 1] : null;
-};
-/** Siden som hører til det pila viser vei til nå. */
-const fulgt = (s: Spill, sider: Side[], naa: Naa[]) => {
-    const m = s.samfunn.merke;
-    if (m) return m.id?.startsWith('logg:') ? m.id.slice(5) : null;
-    const q = naa[0];
-    if (!q) return null;
-    const stort = stortSide(q);
-    if (stort) return stort;
-    if (q.hos) return `mester:${q.hos}`;
-    if (q.id === 'vinge') return 'vinge';
-    const maal = naaMaal(s.sp);
-    return (
-        sider.find(
-            (p) => p.gruppe === 'eventyr' && p.steg.some((t) => t.naa && t.tekst === maal?.tekst)
-        )?.id ?? null
-    );
-};
-/** Der den som setter deg i gang med et stort eventyr, står. */
-const giveren = (s: Spill, hvem: StortId) => {
-    if (hvem === 'tyven') {
-        const a = s.byliv.hvem('utroper');
-        return a && { x: a.x, z: a.z };
-    }
-    return hvem === 'haugen' ? BORGHILD : hvem === 'bryllupet' ? s.perpost.punkt : BRUA;
-};
-/** Der et oppdrag på Skogkanten begynner, sett fra et annet sted i landet. */
-const skogstedet = (s: Spill, o: Skogoppdrag) => {
-    if (s.sp.gjort[`skog:${o}`] && s.skogen.punkt) return null;
-    return o === 'dor' ? (s.sp.gjort['skog:dor'] ? DORA : STABELEN) : ved(0, 0);
-};
-/** Pila viser vei til denne siden fra nå av. */
-const visVei = (s: Spill, p: Side) => {
-    const v = p.vei!,
-        g = s.sp.gjort,
-        flagg = (q?: { x: number; z: number } | null) => {
-            s.samfunn.folgEventyret();
-            if (q)
-                s.samfunn.merke = {
-                    x: q.x,
-                    z: q.z,
-                    navn: p.tittel,
-                    ikon: 'merke',
-                    id: `logg:${p.id}`,
-                };
-        };
-    g['folger:stor'] = ANNET;
-    switch (v.slag) {
-        case 'eventyr':
-            g.folger = EVENTYRET;
-            flagg(null);
-            break;
-        case 'vinge':
-            g.folger = VINGEN;
-            flagg(steget(s.sp) === 'hils' ? s.falk.punkt : null);
-            break;
-        case 'mester':
-            if (g[`mott:${v.hvem}`]) s.mestrene.folg(v.hvem);
-            else flagg(s.by.arbeid.find((q) => q.rolle === v.hvem));
-            break;
-        case 'stort':
-            g['folger:stor'] = STORE.indexOf(v.hvem) + 1;
-            // Har du ikke begynt, går du til den som setter deg i gang.
-            flagg(p.status === 'ny' ? giveren(s, v.hvem) : null);
-            break;
-        case 'skog':
-            g['folger:stor'] = SKOGEN;
-            s.skogen.folg(v.hvem);
-            flagg(skogstedet(s, v.hvem));
-            break;
-        case 'base':
-            g['folger:stor'] = stortFra(v.bok)!;
-            s.historier[v.bok].folg(v.hvem);
-            flagg(s.historier[v.bok].punkt ? null : s.historier[v.bok].begynnelsen(v.hvem));
-            break;
-        case 'gard':
-            flagg(GARDER.find((q) => q.id === v.id));
-            break;
-    }
-    lyd('klikk');
-    s.tavle.endret();
-};
-
 const Bilde = ({ p, ikon }: { p: Side; ikon: Record<string, string> }) => (
     <span className="bilde">
         {bildeAv(ikon, p.ikon) || p.ikon.includes(':') ? (
@@ -142,11 +36,10 @@ const Bilde = ({ p, ikon }: { p: Side; ikon: Record<string, string> }) => (
 const Stegliste = ({ steg }: { steg: Steg[] }) => (
     <ol className="steg">
         {steg.map((q, i) => (
-            <li key={i} className={q.gjort ? 'gjort' : q.naa ? 'naa' : q.over ? 'over' : ''}>
+            <li key={i} className={q.gjort ? 'gjort' : 'naa'}>
                 {q.gjort ? <Tegn n="hake" /> : <i />}
                 <div>
                     <span>{q.tekst}</span>
-                    {q.om && q.naa && <small>{q.om}</small>}
                 </div>
                 {q.av !== undefined && (
                     <b>
@@ -157,77 +50,96 @@ const Stegliste = ({ steg }: { steg: Steg[] }) => (
         ))}
     </ol>
 );
+/** Blikkfanget på siden: det ene du skal gjøre nå, og knappen som viser veien dit. */
+const Fokus = ({ s, p, live, viser }: { s: Spill; p: Side; live?: Naa; viser: boolean }) => {
+    const over = p.steg.find((q) => q.over),
+        naa = p.steg.filter((q) => q.naa),
+        // Med et navn over (oppdraget hos en mester) er stegene under det du må klare.
+        tittel = over?.tekst ?? live?.tekst ?? naa[0]?.tekst,
+        om = over ? live?.tekst : (live?.om ?? naa[0]?.om),
+        rader = over ? naa.filter((q) => !q.kort) : naa.length > 1 ? naa : ([] as Steg[]),
+        av = !over && live && live.av > 1 ? live : !over && naa.length === 1 ? naa[0] : null;
+    if (p.status === 'ferdig' || (!tittel && !p.vei)) return null;
+    return (
+        <div className="fokus">
+            {tittel && (
+                <>
+                    <strong>Gjør dette nå</strong>
+                    <span className="stort">
+                        {tittel}
+                        {av?.av !== undefined && av.av > 1 && (
+                            <b>
+                                {' '}
+                                {av.har}/{av.av}
+                            </b>
+                        )}
+                    </span>
+                </>
+            )}
+            {om && om !== tittel && <small>{om}</small>}
+            {rader.length > 0 && <Stegliste steg={rader} />}
+            {p.vei &&
+                (viser ? (
+                    <p className="viser">
+                        <Tegn n="naal" /> Pila viser vei hit
+                    </p>
+                ) : (
+                    <button type="button" className="hoved bredt" onClick={() => visVei(s, p)}>
+                        Vis vei
+                    </button>
+                ))}
+        </div>
+    );
+};
 const Sida = ({
     s,
     ikon,
     p,
     live,
     viser,
-}: Felles & { p: Side; live: Naa | undefined; viser: boolean }) => (
-    <article>
-        <div className="hode">
-            <Bilde p={p} ikon={ikon} />
-            <div>
-                <h3>{p.tittel}</h3>
-                {p.start && (
-                    <p>
-                        {p.status === 'ny' ? 'Begynner hos: ' : 'Fra: '}
-                        {p.start}
-                    </p>
-                )}
-            </div>
-        </div>
-        {p.laast && <p className="laast">{p.laast}</p>}
-        {/* Det du skal gjøre akkurat nå, slik det også står oppe på skjermen. */}
-        {live && (
-            <div className="akkurat">
-                <strong>Akkurat nå</strong>
-                <span>
-                    {live.tekst}
-                    {live.av > 1 && (
-                        <b>
-                            {' '}
-                            {live.har}/{live.av}
-                        </b>
+}: Felles & { p: Side; live: Naa | undefined; viser: boolean }) => {
+    const gjort = p.steg.filter((q) => q.gjort);
+    return (
+        <article>
+            <div className="hode">
+                <Bilde p={p} ikon={ikon} />
+                <div>
+                    <h3>{p.tittel}</h3>
+                    {p.start && (
+                        <p>
+                            {p.status === 'ny' ? 'Begynner hos: ' : 'Fra: '}
+                            {p.start}
+                        </p>
                     )}
-                </span>
-                {live.om && <small>{live.om}</small>}
+                </div>
             </div>
-        )}
-        {p.steg.length > 0 && <Stegliste steg={p.steg} />}
-        {p.skjult > 0 && p.status === 'paagaar' && (
-            <p className="liten">
-                {p.skjult === 1 ? 'Ett steg til' : `${p.skjult} steg til`} venter lenger fram.
-            </p>
-        )}
-        {p.sagt && (
-            <details>
-                <summary>Det som ble sagt</summary>
-                {p.sagt.map(([hvem, tekst], i) => (
-                    <p key={i}>
-                        <b>{hvem}:</b> {tekst}
-                    </p>
-                ))}
-            </details>
-        )}
-        {p.lonn && (
-            <p className="lonn">
-                {p.status === 'ferdig' ? 'Du fikk: ' : 'Belønning: '}
-                {p.lonn}
-            </p>
-        )}
-        {p.vei &&
-            (viser ? (
-                <p className="viser">
-                    <Tegn n="naal" /> Pila viser vei hit
+            {p.laast && <p className="laast">{p.laast}</p>}
+            {p.lonn && (
+                <p className="lonn">
+                    {p.status === 'ferdig' ? 'Du fikk: ' : 'Du får: '}
+                    {p.lonn}
                 </p>
-            ) : (
-                <button type="button" className="hoved bredt" onClick={() => visVei(s, p)}>
-                    Vis vei
-                </button>
-            ))}
-    </article>
-);
+            )}
+            <Fokus s={s} p={p} live={live} viser={viser} />
+            {gjort.length > 0 && (
+                <details open={p.status === 'ferdig'}>
+                    <summary>Det du har gjort ({gjort.length})</summary>
+                    <Stegliste steg={gjort} />
+                </details>
+            )}
+            {p.sagt && (
+                <details>
+                    <summary>Det som ble sagt</summary>
+                    {p.sagt.map(([hvem, tekst], i) => (
+                        <p key={i}>
+                            <b>{hvem}:</b> {tekst}
+                        </p>
+                    ))}
+                </details>
+            )}
+        </article>
+    );
+};
 
 export const Loggvindu = ({ s, ikon }: Felles) => {
     const [valg, settValg] = useState(sist),
@@ -245,6 +157,7 @@ export const Loggvindu = ({ s, ikon }: Felles) => {
                 ? undefined
                 : naa.find((q) => {
                       const stort = stortSide(q);
+                      if (q.hos) return p.id === `mester:${q.hos}`;
                       return stort
                           ? p.id === stort
                           : p.gruppe === 'eventyr' && !!q.om && q.id === naaMaal(s.sp)?.id;

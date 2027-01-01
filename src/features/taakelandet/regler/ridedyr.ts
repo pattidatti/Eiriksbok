@@ -125,11 +125,11 @@ export const RIDEDYR: Record<Ridedyrid, Ridedyr> = {
         sjelden: 1,
         sal: 1,
         gammel: 2,
-        hint: 'Klar en prøve hos en mester',
+        hint: 'Klar et oppdrag hos en mester',
         // Den som har slått Haugkallen, har vist hva han kan.
         krav: [
             {
-                tekst: 'Klar en prøve hos en mester',
+                tekst: 'Klar et oppdrag hos en mester',
                 ikon: 'tegn:rang',
                 n: 1,
                 naa: (s) => Math.max(teller(s, 'prove'), s.gjort['kjempe:dal'] ? 1 : 0),

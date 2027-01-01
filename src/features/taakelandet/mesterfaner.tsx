@@ -21,7 +21,7 @@ export const useMesterfaner = <F extends string>(
                 ? 'prover'
                 : andre[0][0]
         ),
-        alle: [F | 'prover', string][] = her ? [['prover', 'Prøver'], ...andre] : andre,
+        alle: [F | 'prover', string][] = her ? [['prover', 'Oppdrag'], ...andre] : andre,
         knapper =
             alle.length > 1
                 ? alle.map(([f, navn]) => (
