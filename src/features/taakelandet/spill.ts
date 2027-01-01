@@ -77,7 +77,7 @@ import { ARTER, breddeAv, erHulesjef, PILDYTT, type Kryp, type Treff } from './r
 import { nivaVed, nivaene } from './regler/nivaer';
 import { TRINN } from './scene/malmsteiner';
 import { EDELSJANSE, HENT, erStein, hentingAv, type Ting } from './regler/natur';
-import { godkjennGamle, laeresAv, MESTER, type Mester, mine, trengs } from './regler/prover';
+import { godkjennGamle, laeresAv, MESTER, type Mester, mine } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
 import { nykommer } from './regler/rolig';
 import {
@@ -198,6 +198,7 @@ import { Aasene } from './hendelser/aasene';
 import { Elva } from './hendelser/elva';
 import { Jon } from './hendelser/jon';
 import { Huset } from './hendelser/huset';
+import { Tomtebesok, Vakthjelp } from './hendelser/besok';
 import { Jobber } from './hendelser/jobb';
 import { Rothula } from './hendelser/rothula';
 import type { Fortelling } from './hendelser/fortelling';
@@ -372,7 +373,15 @@ export class Spill {
     };
     /** Prøvene der mesteren er ute i landet og trenger deg. */
     readonly jobber = new Jobber(this);
-    private historiene = [...Object.values(this.historier), ...this.jobber.liste];
+    /** Vaktene til Sigrun, som slåss sammen med deg, og Tyra, som kommer på besøk på tomta. */
+    readonly vakthjelp = new Vakthjelp(this);
+    readonly tomtebesok = new Tomtebesok(this);
+    private historiene = [
+        ...Object.values(this.historier),
+        ...this.jobber.liste,
+        this.vakthjelp,
+        this.tomtebesok,
+    ] as Fortelling<string>[];
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Mørkvard i grått. Bare med ?by=ny. */
@@ -1517,7 +1526,6 @@ export class Spill {
                     p.t !== for_ &&
                     !bruker.some(([t]) => t === p.t) &&
                     TING[p.t].slag === 'vare' &&
-                    !trengs(this.sp, p.t) &&
                     !this.iHistorien(p.t) &&
                     plassTil(bank, p.t) >= p.n
                         ? [i]
@@ -1543,7 +1551,7 @@ export class Spill {
         // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
         // Der du aldri mister sekken, går alt annet også dit. På øya tar de andre vare på det for deg.
         const paaOya_ = this.oya.egen,
-            viktig = this.rolig || TING[t].slag !== 'vare' || trengs(this.sp, t),
+            viktig = this.rolig || TING[t].slag !== 'vare',
             igjen = rest && viktig ? legg(this.sp.bank, t, rest) : rest;
         if (igjen < n) {
             this.plukket = this.naa - this.plukktid < 1.2 ? this.plukket + 1 : 0;
@@ -4023,7 +4031,9 @@ export class Spill {
     opptatt = false;
     /** Er hen ute i landet nå, og ikke på plassen sin i byen? */
     readonly erUte = (rolle: string) =>
-        (rolle === 'smed' && this.dagen.emblaUte) || this.jobber.borte(rolle);
+        (rolle === 'smed' && this.dagen.emblaUte) ||
+        (rolle === 'snekker' && !!this.tomtebesok.tyra) ||
+        this.jobber.borte(rolle);
     /** Stedet du står ved. Er det flere, er det det du er nærmest. */
     private sonen() {
         const j = this.jeg;

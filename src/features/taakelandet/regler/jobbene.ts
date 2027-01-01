@@ -3,6 +3,7 @@
 import type { Jobb } from './jobber';
 import type { P } from './fortelling';
 import { embla2, sigrun1, solveig1, solveig2, tyra2 } from './jobbrundt';
+import { embla5, embla8, leif8, oda4, oda6, tyra6, tyra8 } from './jobbfjernt';
 import {
     embla3,
     embla4,
@@ -394,4 +395,16 @@ export const JOBBER: readonly Jobb[] = [
     leif7,
     solveig4,
     solveig5,
+    embla5,
+    embla8,
+    leif8,
+    oda4,
+    oda6,
+    tyra6,
+    tyra8,
 ];
+/** Er dette midt i en jobb? Da skal ikke villdyr og leirer ligge her. */
+export const iJobb = (x: number, z: number, d: number) =>
+    JOBBER.some((j) =>
+        [j.sted, ...j.rydd.map(([p]) => p)].some((p) => Math.hypot(p.x - x, p.z - z) < d)
+    );

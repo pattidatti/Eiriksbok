@@ -71,6 +71,23 @@ const RADER: [id: string, niva: number, valg: Flokkvalg][] = [
     ['jgjem2', 5, { kom: [['tusse', 'tusse', 'tusse'], ['tusseleder', 'skjold', 'tusse']], ut: 17 }],
     ['jkara', 8, { kom: [['tusse', 'kaster', 'tusse'], ['tusse', 'skjold', 'tusse']], ut: 15 }],
     ['jkara2', 8, { kom: [['tusseleder', 'tusse', 'kaster', 'tusse']], ut: 15 }],
+    /* Langt borte: Skogkanten, Havna, Passet, Isen, Ildlandet og Tåka. */
+    ['jreir', 14, { kom: [['edderkopp', 'edderkopp', 'edderkopp'], ['edderkopp', 'edderkopp']], ut: 11 }],
+    ['jreir2', 14, { kom: [['edderkoppleder', 'edderkopp', 'edderkopp'], ['edderkopp', 'edderkopp']], ut: 13 }],
+    ['jhav', 22, { kom: [['draug', 'draug', 'draug']], ut: 12 }],
+    ['jhav2', 22, { kom: [['ormleder'], ['draug', 'draug']], ut: 10 }],
+    ['jskip', 35, { kom: [['draug', 'draug', 'draug', 'draug']], ut: 16 }],
+    ['jskip2', 35, { kom: [['draug', 'draug', 'draug'], ['draugleder', 'draug', 'draug']], ut: 17, maal: 420 }],
+    ['jpass', 35, { kom: [['ork', 'kaster', 'ork'], ['ulv', 'ulv', 'ulv']], ut: 13 }],
+    ['jpass2', 35, { kom: [['ork', 'ork', 'kaster'], ['skjold', 'ork', 'ork']], ut: 14, maal: 420 }],
+    ['jpass3', 36, { kom: [['trollleder', 'ork'], ['ork', 'ork']], ut: 13 }],
+    ['jis', 51, { kom: [['ulv', 'ulv', 'ulv', 'ulv']], ut: 13 }],
+    ['jis2', 52, { kom: [['kjempe'], ['ulv', 'ulv', 'ulv']], ut: 13 }],
+    ['jglo', 57, { kom: [['ork', 'gast', 'ork'], ['ork', 'gast']], ut: 15, maal: 600 }],
+    ['jglo2', 58, { kom: [['ork', 'ork', 'gast', 'ork'], ['orkleder', 'gast', 'ork']], ut: 15, maal: 700 }],
+    ['jtaake', 78, { kom: [['gast', 'gast', 'draug']], ut: 12 }],
+    ['jtaake2', 78, { kom: [['gast', 'draug', 'gast'], ['draug', 'gast', 'draug']], ut: 13 }],
+    ['jtaake3', 79, { kom: [['gastleder', 'gast'], ['draug', 'draug']], ut: 12 }],
 ];
 export const JOBBKAMPER: Record<string, Flokkvalg> = Object.fromEntries(
     RADER.map(([id, , valg]) => [id, valg])

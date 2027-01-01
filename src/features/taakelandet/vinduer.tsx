@@ -7,7 +7,6 @@ import { useSpill, useVelg } from './brukspill';
 import { useMesterfaner } from './mesterfaner';
 import { Mestervindu } from './mestervindu';
 import { HULER, ryktene } from './regler/huler';
-import { trengs } from './regler/prover';
 import { nykommer } from './regler/rolig';
 import { SEKKSALG, TING, antall, plassTil, type Tingen } from './regler/ting';
 import { Pause } from './pause';
@@ -113,7 +112,7 @@ const Marked = ({ s, ikon }: Felles) => {
         // fingeren din.
         [har] = useState(() => [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))]),
         // Den første dagen selger de det du kan bruke nå. Resten kommer når du har hatt det i hendene.
-        tilSalgs = nykommer(sp) ? SALG.filter((t) => sp.gjort[t] || trengs(sp, t)) : SALG,
+        tilSalgs = nykommer(sp) ? SALG.filter((t) => sp.gjort[t]) : SALG,
         [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
     if (fane === 'prover') return <Mestervindu s={s} ikon={ikon} m="marked" faner={faner} />;
     if (fane === 'hall')

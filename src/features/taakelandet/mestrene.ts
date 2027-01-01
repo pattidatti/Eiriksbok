@@ -11,7 +11,6 @@ import {
     folg,
     fullfor,
     kanLeveres,
-    maaLeveres,
     merketHos,
     mine,
     moett,
@@ -40,8 +39,6 @@ export const VED_BENKEN = {
 export class Mestrene {
     private s: Spill;
     private sjekk = 0;
-    /** Prøvene du alt har fått vite at er klare. Null til den første sjekken, så ingen ramser opp gamle. */
-    private klare: Set<string> | null = null;
     /** Lønna kommer litt etter litt, mens kameraet ser på deg. */
     private kommer: { om: number; gjor: () => void }[] = [];
     constructor(s: Spill) {
@@ -49,7 +46,8 @@ export class Mestrene {
     }
     /** Der mesteren står, ute i landet eller i byen. */
     hvor(m: Mester) {
-        return this.s.jobber.ute(m) ?? this.s.by.arbeid.find((q) => q.rolle === m) ?? null;
+        const tyra = m === 'snekker' ? this.s.tomtebesok.tyra : null;
+        return tyra ?? this.s.jobber.ute(m) ?? this.s.by.arbeid.find((q) => q.rolle === m) ?? null;
     }
     /** Mesteren har gått hjem for natta. Prøvene ligger på benken, så du kan hente og levere likevel. */
     sover(m: Mester) {
@@ -62,14 +60,12 @@ export class Mestrene {
         if (paaOya(sp) || (m === 'smed' && dagen.emblaUte && !sp.gjort.mottatt)) return null;
         return merketHos(this.s.sp, m);
     }
-    /** Det E gjør hos mesteren når det er noe nytt eller noe å levere. */
+    /** Det E gjør hos mesteren når det er noe nytt. */
     tilbud(m: Mester) {
         const q = this.merket(m),
             { navn } = MESTER[m];
         if (!q || this.s.jobber.borte(m)) return '';
-        return this.sover(m)
-            ? `${q === 'klar' ? 'Legg igjen til' : 'Les lappen fra'} ${navn}`
-            : `${q === 'klar' ? 'Lever til' : 'Snakk med'} ${navn}`;
+        return this.sover(m) ? `Les lappen fra ${navn}` : `Snakk med ${navn}`;
     }
     /** Det samme ved en benk. Tomt når det bare er benken som gjelder. */
     vedBenken(b: keyof typeof VED_BENKEN) {
@@ -110,12 +106,10 @@ export class Mestrene {
             rang = rangen(sp),
             opp = fullfor(sp, p);
         if (!opp) return lyd('nei');
-        // Har du alt gjort det neste hen ville be deg om, er det bestått i samme slengen. Det du må gi fra deg,
-        // spør hen om først.
+        // Har du alt gjort det neste hen ville be deg om, er det bestått i samme slengen.
         const alle = [p];
         for (let q = provaHos(sp, p.mester); q; q = provaHos(sp, p.mester)) {
             begynn(sp, p.mester);
-            if (maaLeveres(q)) break;
             for (const [f] of q.lonn.xp) if (!for_.has(f)) for_.set(f, niva(sp, f));
             const mer = fullfor(sp, q);
             if (!mer) break;
@@ -206,21 +200,12 @@ export class Mestrene {
         if (paaOya(s.sp)) return;
         // Når Leif har hjulpet deg, begynner prøven hos Embla av seg selv.
         for (const m of MESTRENE) begynn(s.sp, m);
-        const alle = mine(s.sp).filter((p) => kanLeveres(s.sp, p)),
-            her = this.rolig && alle.find((p) => !maaLeveres(p));
+        const her =
+            this.rolig &&
+            mine(s.sp).find(
+                (p) => kanLeveres(s.sp, p) && !(p.mester === 'vaktsjef' && s.vakthjelp.venter)
+            );
         if (her) this.lever(her);
-        const klare = alle.filter(maaLeveres);
-        if (this.klare)
-            for (const p of klare) {
-                if (this.klare.has(p.id)) continue;
-                // Står du hos mesteren, ser du det selv.
-                const h = this.hvor(p.mester);
-                lyd('fro', 0.6);
-                if (h && Math.hypot(h.x - s.jeg.x, h.z - s.jeg.z) > 9)
-                    s.tavle.si(`${MESTER[p.mester].navn} venter på deg i Klokkeheim`, 'god');
-                s.tavle.endret();
-            }
-        this.klare = new Set(klare.map((p) => p.id));
     }
     /** Er du i byen, der mestrene er? Ute i skogen lager du ting alene. */
     get iByen() {

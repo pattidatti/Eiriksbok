@@ -130,7 +130,10 @@ export const HISTORIESTEDER = (): [P, number][] => [
     [BRYGGA, 60],
     [KNAUSEN, 45],
     [ENGA, 55],
-    ...JOBBER.map((j): [P, number] => [j.sted, 40]),
+    ...JOBBER.flatMap((j): [P, number][] => [
+        [j.sted, 42],
+        ...j.rydd.map(([p]): [P, number] => [p, 40]),
+    ]),
     ...HULER.map((h): [P, number] => [h, 48]),
     ...GARDER.map((g): [P, number] => [g, 75]),
     ...veiposter().map((v): [P, number] => [v, 40]),

@@ -46,6 +46,7 @@ import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './sto
 import { iAasoppdrag } from './aasfolk';
 import { iElvoppdrag } from './elvfolk';
 import { iHusoppdrag } from './husfolk';
+import { iJobb } from './jobbene';
 import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
 import { paaFeltet } from './tomter';
@@ -134,6 +135,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         iAasoppdrag(x, z, 20) ||
         iElvoppdrag(x, z, 20) ||
         iHusoppdrag(x, z, 20) ||
+        iJobb(x, z, 42) ||
         gardVed(x, z, 60) ||
         paaFeltet(x, z, 14)
     )
@@ -277,7 +279,8 @@ export const flokkI = (i: number, j: number): Vandring | null => {
         if (
             iAasoppdrag(x, z, RUNDE + 15) ||
             iElvoppdrag(x, z, RUNDE + 15) ||
-            iHusoppdrag(x, z, RUNDE + 15)
+            iHusoppdrag(x, z, RUNDE + 15) ||
+            iJobb(x, z, RUNDE + 15)
         )
             return null;
         for (let a = -1; a <= 1; a++)

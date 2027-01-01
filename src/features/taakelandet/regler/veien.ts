@@ -3,10 +3,8 @@
 
 import { synligOppskrift } from './oppdragsting';
 import {
-    MESTER,
     kanLeveres,
     laeresAv,
-    maaLeveres,
     mangler,
     framgang,
     type Krav,
@@ -177,7 +175,6 @@ const hvor = (k: Krav) =>
           : ((k.sted && DIT[k.sted]) ?? k.navn);
 const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
     const q =
-        (k.lever && mot(s, k.lever, k.n)) ||
         (k.paa && utstyret(s, ...k.paa)) ||
         (k.lag &&
             lage(
@@ -189,19 +186,10 @@ const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
         k.bruk?.reduce<Skritt | null>((a, t) => a ?? mot(s, t, 1), null);
     return q || { ikon: k.ikon, tekst: k.raad?.(s, har) || hvor(k), sted: k.sted, har, av: k.n };
 };
-/** Det neste du skal gjøre i en prøve. Er alt gjort, er det å gå tilbake til mesteren. */
+/** Det neste du skal gjøre i en prøve. */
 export const skrittet = (s: Spiller, p: Prove): Skritt => {
     // Alt er gjort. Den er bestått så snart du får igjen pusten, og da trenger du ikke gå noe sted.
-    if (kanLeveres(s, p) && !maaLeveres(p))
-        return { ikon: p.ikon, tekst: p.tekst, har: 1, av: 1 };
-    if (kanLeveres(s, p))
-        return {
-            ikon: p.ikon,
-            tekst: `Gå til ${MESTER[p.mester].navn}`,
-            sted: `mester:${p.mester}`,
-            har: 1,
-            av: 1,
-        };
+    if (kanLeveres(s, p)) return { ikon: p.ikon, tekst: p.tekst, har: 1, av: 1 };
     const k = mangler(s, p) ?? p.krav[0];
     return forKravet(s, k, framgang(s, p)[p.krav.indexOf(k)]);
 };

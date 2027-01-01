@@ -114,6 +114,8 @@ export type Jobbting = {
     blir?: true;
     /** Borte når du har gjort jobben på dette stedet i skrittet `fra`-`til` handler om: nummeret i `p`. */
     bit?: [steg: number, nr: number];
+    /** Kommer når du har gjort jobben på dette stedet. Du har bygd det. */
+    bygd?: [steg: number, nr: number];
 };
 /** Her finner du det du trenger. Det vokser fram igjen etter en stund. */
 export type Kilde = {

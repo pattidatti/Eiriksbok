@@ -21,9 +21,7 @@ import { BYGG, SKJOTEPRIS, type Teig } from './teig';
 import {
     FERDIGHET,
     TING,
-    antall,
     legg,
-    ta,
     type Ferdighet,
     type Oppskrift,
     type Sekk,
@@ -87,8 +85,6 @@ export type Krav = {
     naa: (s: Spiller) => number;
     /** Teller bare det du gjør etter at du fikk prøven. */
     fra?: boolean;
-    /** Noe du gir fra deg når du er ferdig. */
-    lever?: Tingen;
     sted?: Provested;
     /** Utstyret du skal ha, oppskriften du skal bruke, eller krukka du trenger for å klare det. */
     paa?: [keyof Utstyr, number];
@@ -139,15 +135,6 @@ const har = (navn: string, ikon: string, hva: string, n = 1, sted?: Provested): 
 const naa = (navn: string, ikon: string, hva: string, n: number, sted?: Provested): Krav => ({
     ...har(navn, ikon, hva, n, sted),
     fra: true,
-});
-const lever = (t: Tingen, n: number, sted?: Provested): Krav => ({
-    navn: TING[t].navn,
-    ikon: t,
-    n,
-    naa: (s) => antall(s.sekk, t) + antall(s.bank, t),
-    lever: t,
-    sted,
-    gammel: (s) => (s.gjort[t] ?? 0) + (s.gjort[`lagd:${t}`] ?? 0) >= n,
 });
 /** Har utstyr som er minst så godt. Den som har noe bedre, skal ikke gå baklengs. */
 const paa = (navn: string, del: keyof Utstyr, trinn: number, sted?: Provested): Krav => ({
@@ -243,7 +230,7 @@ const GLO = [
 ];
 const beste = (s: Spiller) =>
     Math.max(s.utstyr.vaapen, s.utstyr.oks, s.utstyr.hakke, s.utstyr.hjelm, s.utstyr.skjold);
-/** Et skille mellom det du gjør på vei til mesteren, og det du leverer: `lever` tas fra sekken eller banken. */
+/** Prøvene, i rekkefølge hos hver mester. `jobb` er en hendelse ute i landet, se jobbene.ts. */
 // prettier-ignore
 const RADER: Record<Mester, Rad[]> = {
     smed: [
@@ -270,10 +257,10 @@ const RADER: Record<Mester, Rad[]> = {
             medJobb('smed4', 'Steinkasterne er jaget', 'hjelm2', paa('Kobberhjelm', 'hjelm', 2, 'benk:smie'), paa('Kobberskjold', 'skjold', 2, 'benk:smie')),
             { mynter: 70, xp: [['smi', 160], ['grave', 120]] },
             { niva: ['smi', 7] }],
-        ['Hent åtte jernmalm fra Passet', 'jern',
-            ['Nord for Klokkeheim ligger Passet.', 'Der er det jern i berget. Ta varme klær.'],
+        ['Smelt jern i gruva på Passet', 'jern',
+            ['Nord for Klokkeheim ligger Passet.', 'Der er det jern i berget. Møt meg der oppe!'],
             'Kjenn så tung den er! Nå viser jeg deg noe.',
-            [lever('jern', 8, 'natur:jern')],
+            [jobb('smed5', 'Ditt første jern', 'jernbarre')],
             { mynter: 110, xp: [['smi', 180], ['grave', 150]], laer: ['jernbarre'], steder: [8] },
             { forst: ['prove:smed2'], niva: ['grave', 12] }],
         ['Smi et sverd av jern', 'vaapen3',
@@ -288,10 +275,10 @@ const RADER: Record<Mester, Rad[]> = {
             [paa('Jernhjelm', 'hjelm', 3, 'benk:smie'), paa('Jernskjold', 'skjold', 3, 'benk:smie'), paa('Jernbrynje', 'klaer', 3, 'benk:smie')],
             { mynter: 300, xp: [['smi', 460], ['grave', 460]], steder: [11] },
             { niva: ['smi', 24] }],
-        ['Hent ti varmesteiner fra Ildlandet', 'varmestein',
-            ['Øst for fjellene er bakken varm.', 'Steinen der slutter aldri å gløde.'],
+        ['Hold smia i Ildlandet varm', 'varmestein',
+            ['Øst for fjellene slutter steinen aldri å gløde.', 'Det står ei smie der. Hjelp meg å tenne den!'],
             'Den blir aldri kald. Nå skal du lære hemmeligheten.',
-            [lever('varmestein', 10, 'natur:varmestein')],
+            [jobb('smed8', 'Smia i Ildlandet', 'varmestein')],
             { mynter: 380, xp: [['smi', 580]], laer: GLO, steder: [12] },
             { niva: ['grave', 24] }],
         ['Smi et våpen som gløder', 'vaapen4',
@@ -342,10 +329,10 @@ const RADER: Record<Mester, Rad[]> = {
             [eldre(jobb('snekker5', 'Trollet på tømmerveien', 'oks2'), (s) => (s.gjort.hogd ?? 0) > 60)],
             { mynter: 80, xp: [['hogge', 210]], ting: [['aate', 2]] },
             { niva: ['hogge', 5] }],
-        ['Skaff åtte silke fra Skogkanten', 'silke',
-            ['Vest for Klokkeheim er skogen full av tråd.', 'Det er edderkopper der. Store.'],
+        ['Redd folkene i edderkoppreiret', 'silke',
+            ['Jegerne på Skogkanten er borte.', 'Det er edderkopper der. Store. Møt meg der!'],
             'Så sterk! Den bruker vi i brua.',
-            [lever('silke', 8, 'natur:silke')],
+            [jobb('snekker6', 'Jegerne er fri', 'silke')],
             { mynter: 110, xp: [['snekre', 210]], laer: ['tauSilke'], steder: [3] }],
         ['Bygg i stein, med portbue', 'kloss:steindor',
             ['Tre råtner. Stein blir stående.', 'Vis meg en vegg som varer.'],
@@ -353,10 +340,10 @@ const RADER: Record<Mester, Rad[]> = {
             [har('Steinvegger', 'kloss:steinvegg', 'bygd:steinvegg', 10, 'teig'), har('Portbue', 'kloss:steindor', 'bygd:steindor', 1, 'teig')],
             { mynter: 160, xp: [['snekre', 320]], ting: [['stein', 40]] },
             { forst: ['teig'], niva: ['snekre', 7] }],
-        ['Skaff det havna trenger til skipet', 'tegn:baat',
-            ['Havna bygger et skip. Et stort et.', 'De mangler ved, tau og jern.'],
+        ['Bygg ferdig skipet i Havna', 'tegn:baat',
+            ['Jeg bygger et skip i Havna. Et stort et.', 'Kom og hjelp meg før uværet kommer!'],
             'En dag seiler det. Med ditt jern i.',
-            [lever('tre', 40, 'tre'), lever('tau', 8, 'benk:arbeidsbenk'), lever('jernbarre', 4, 'benk:ovn')],
+            [jobb('snekker8', 'Skipet er ferdig', 'tegn:baat')],
             { mynter: 360, xp: [['snekre', 580], ['hogge', 280]], steder: [6] },
             { forst: ['prove:smed5'], niva: ['smi', 15] }],
         ['Bygg et tårn med trapp og spir', 'kloss:spir',
@@ -390,10 +377,10 @@ const RADER: Record<Mester, Rad[]> = {
             [har('Urteåker', 'bygg:aaker', 'bygd:aaker', 1, 'teig'), eldre(naa('Høstet', 'urt', 'host', 1, 'teig'), (s) => (s.gjort['bygd:aaker'] ?? 0) > 0)],
             { mynter: 50, xp: [['dyrke', 120]], ting: [['urt', 8]] },
             { forst: ['teig'], niva: ['snekre', 2] }],
-        ['Fisk fem fisker i havet', 'fisk',
+        ['Fisk i havet med folk i Havna', 'fisk',
             ['Elvefisk smaker elv. Jeg vil ha hav!', 'Følg veien sørover til Havna.'],
             'Den lukter salt og eventyr.',
-            [eldre(naa('Fra havet', 'fisk', 'fisket:kyst', 5, 'hav'), (s) => (s.gjort.fisket ?? 0) > 25), lever('fisk', 5, 'hav')],
+            [eldre(jobb('kokk4', 'Fangsten er i land', 'fisk'), (s) => (s.gjort['fisket:kyst'] ?? 0) > 25)],
             { mynter: 95, xp: [['fiske', 200], ['koke', 100]], steder: [6] }],
         ['Kok mat til vaktene midt i kampen', 'suppe',
             ['Vaktleiren i øst blir angrepet hele tida.', 'De må ha mat for å holde ut. Kom!'],
@@ -401,10 +388,10 @@ const RADER: Record<Mester, Rad[]> = {
             [jobb('kokk5', 'Leiren holder stand', 'suppe')],
             { mynter: 130, xp: [['koke', 220]] },
             { forst: ['prove:vaktsjef2'], niva: ['koke', 4] }],
-        ['Hent iskrystaller til kjelleren', 'iskrystall',
-            ['Maten min blir dårlig om sommeren.', 'Høyt i fjellet ligger is som aldri smelter.'],
+        ['Bygg et iskammer på Isen', 'iskrystall',
+            ['Maten min blir dårlig om sommeren.', 'På Isen kan vi bygge et rom som aldri smelter.'],
             'Så kaldt! Nå varer maten i ukevis.',
-            [lever('iskrystall', 10, 'sted:10')],
+            [jobb('kokk6', 'Iskammeret står', 'iskrystall')],
             { mynter: 170, xp: [['koke', 320], ['grave', 200]], steder: [10] },
             { forst: ['prove:smed2'], niva: ['grave', 8] }],
         ['Få tre åkre til å gro', 'urt',
@@ -466,10 +453,10 @@ const RADER: Record<Mester, Rad[]> = {
             [eldre(jobb('krukkemaker7', 'Gruvefolkene er ute', 'ild'), (s) => niva(s, 'grave') > 14)],
             { mynter: 220, xp: [['brygge', 460], ['grave', 320]], ting: [['krukke', 9]] },
             { niva: ['grave', 6] }],
-        ['Lag glasuren som aldri slokner', 'varmestein',
-            ['Jeg drømmer om en krukke som lyser.', 'Da må jeg ha stein fra ild og tåke.'],
+        ['Brenn krukka som lyser i Tåka', 'varmestein',
+            ['Jeg drømmer om ei krukke som lyser.', 'Jeg drar til Sørtåka for å lage den. Finn meg!'],
             'Se! Den lyser. Den er din, mester.',
-            [lever('varmestein', 6, 'natur:varmestein'), lever('stjernemalm', 4, 'natur:stjernemalm')],
+            [jobb('krukkemaker8', 'Krukka som lyser', 'varmestein')],
             { mynter: 800, xp: [['brygge', 1160]] },
             { forst: ['prove:smed8'], niva: ['grave', 32] }],
     ],
@@ -626,8 +613,6 @@ export const framgang = (s: Spiller, p: Prove) =>
 /** Alt er gjort. Nå kan du gå til mesteren. */
 export const kanLeveres = (s: Spiller, p: Prove) =>
     igang(s, p) && framgang(s, p).every((n, i) => n >= p.krav[i].n);
-/** Skal du gi fra deg noe, må mesteren ta imot det. Alle de andre er bestått der du gjorde jobben. */
-export const maaLeveres = (p: Prove) => p.krav.some((k) => k.lever);
 /** Det første kravet som ikke er oppfylt. Det er det pila viser. */
 export const mangler = (s: Spiller, p: Prove): Krav | null => {
     const f = framgang(s, p);
@@ -650,12 +635,11 @@ export const begynn = (s: Spiller, m: Mester) => {
     });
     return nytt;
 };
-/** Merket over hodet: noe nytt å høre om, eller noe du kan levere. */
-export const merketHos = (s: Spiller, m: Mester): 'ny' | 'klar' | null => {
+/** Merket over hodet: noe nytt å høre om. */
+export const merketHos = (s: Spiller, m: Mester): 'ny' | null => {
     const p = provaHos(s, m);
     if (!p) return null;
-    if (kanLeveres(s, p)) return maaLeveres(p) ? 'klar' : null;
-    if (venterPaa(s, p) || s.gjort[`sett:${p.id}`]) return null;
+    if (kanLeveres(s, p) || venterPaa(s, p) || s.gjort[`sett:${p.id}`]) return null;
     // Den første dagen roper bare én mester om gangen, ellers vet du ikke hvor du skal begynne.
     if (nykommer(s) && (s.gjort.prove ?? 0) < 3) {
         const neste = s.gjort['prove:smed1'] ? nyMester(s) : 'smed';
@@ -678,17 +662,11 @@ const merk = (s: Spiller, p: Prove) => {
     if (!provaHos(s, p.mester)) s.gjort[FERDIGMERKE(p.mester)] = 1;
 };
 /**
- * Leverer prøven: tar det som skal leveres, og gir trening, oppskrifter og steder. Myntene og tingene deler
+ * Består prøven, og gir trening, oppskrifter og steder. Myntene og tingene deler
  * spillet ut, så de kan fly bort til deg. Svarer med ferdighetene som gikk opp, eller null hvis noe mangler.
  */
 export const fullfor = (s: Spiller, p: Prove): [Ferdighet, number][] | null => {
     if (!kanLeveres(s, p)) return null;
-    for (const k of p.krav) {
-        if (!k.lever) continue;
-        const fraSekk = Math.min(k.n, antall(s.sekk, k.lever));
-        ta(s.sekk, k.lever, fraSekk);
-        ta(s.bank, k.lever, k.n - fraSekk);
-    }
     merk(s, p);
     return p.lonn.xp.flatMap(([f, n]): [Ferdighet, number][] => {
         const opp = tren(s, f, n);
@@ -724,9 +702,6 @@ export const mine = (s: Spiller) =>
         const p = provaHos(s, m);
         return p && !venterPaa(s, p) ? [p] : [];
     });
-/** Skal du levere dette til en mester, blir det aldri liggende igjen på bakken. */
-export const trengs = (s: Spiller, t: Tingen) =>
-    mine(s).some((p) => p.krav.some((k) => k.lever === t));
 /** Tallet i `folger` når du heller vil følge eventyret enn en prøve. */
 export const EVENTYRET = 99;
 /** Og tallet når det er vingen du vil følge. */

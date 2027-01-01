@@ -627,6 +627,8 @@ export class Jobben extends Fortelling<string> {
         const nr = this.trinnNaa;
         if (ferdig(this.s.sp, this.j) && !this.etterpaa) return !!t.blir;
         if (t.bit && (nr > t.bit[0] || (nr === t.bit[0] && this.gjort.has(t.bit[1])))) return false;
+        const b = t.bygd;
+        if (b && (nr < b[0] || (nr === b[0] && !this.gjort.has(b[1])))) return false;
         return nr >= (t.fra ?? 0) && nr < (t.til ?? 1e9);
     }
     private tingene(dt: number) {
@@ -816,13 +818,18 @@ export class Jobben extends Fortelling<string> {
                     v.ikon
                 );
             }
-            case 'gjor':
+            case 'gjor': {
+                // Mangler du noe til jobben, og det ligger her, går pila dit først.
+                const v = (q.bruk ?? []).find(([x, n]) => antall(s.sp.sekk, x) < n)?.[0],
+                    k = v && this.kilden(v);
+                if (k) return m(k, j.kilder!.find((q) => q.ting === v)!.knapp, v);
                 return m(
                     q.p
                         .filter((_, i) => !this.gjort.has(i))
                         .sort((a, b) => L(a, s.jeg) - L(b, s.jeg))[0],
                     q.p.length > 1 ? `${q.skal} (${this.gjort.size} av ${q.p.length})` : q.skal
                 );
+            }
             case 'folg':
                 return m(flat(this.figuren(q.hvem)));
             case 'selg': {
