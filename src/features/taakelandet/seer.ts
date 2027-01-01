@@ -19,6 +19,13 @@ export type Vist = {
     selv: Selv;
     elev?: Annen;
 };
+export const elevVist = (a: Annen): Vist => ({
+    navn: a.navn,
+    f: a.f,
+    utstyr: a.utstyr,
+    selv: a,
+    elev: a,
+});
 const P = new T.Vector3(),
     /** Så langt unna kan du trykke på noen, i meter. */
     LANGT = 26,
@@ -30,13 +37,7 @@ const P = new T.Vector3(),
         utstyr: q.f.utstyr!,
         selv: { utseende: q.utseende, utstyr: q.f.utstyr! },
     }),
-    elev = (a: Annen): Vist => ({
-        navn: a.navn,
-        f: a.f,
-        utstyr: a.utstyr,
-        selv: a,
-        elev: a,
-    });
+    elev = (a: Annen): Vist => elevVist(a);
 /** De du kan se på nå. Har noen maske, får du ikke vite hvem det er. */
 const alle = (s: Spill): Vist[] => [
     ...[...(s.nett?.andre.liste.values() ?? [])].filter((a) => a.navn).map(elev),

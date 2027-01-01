@@ -1,0 +1,238 @@
+/* Følget: de du går sammen med, spørsmål du må svare på, og veien ut. */
+.taake-folge {
+    width: 17em;
+    gap: 0.4em;
+}
+/* Er dere mange og skjermen lav, kan lista dras. */
+.taake-folge .flokk {
+    max-height: calc(100dvh - 17em);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.taake-folge > section {
+    pointer-events: auto;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e3b25a66;
+    border-radius: 0.8em;
+    background: #151118d9;
+    color: var(--krem);
+    box-shadow: 0 3px 14px #100b1166;
+    text-align: left;
+    font-weight: 700;
+}
+.taake-folge > .venter,
+.taake-folge > .borte {
+    text-shadow: var(--skygge);
+}
+.taake-folge button {
+    pointer-events: auto;
+    min-height: 2.4em;
+    padding: 0.25em 0.8em;
+    border: 1px solid #f1e4c659;
+    border-radius: 999px;
+    background: #f1e4c61a;
+    color: var(--krem);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+.taake-folge button:hover:not(:disabled) {
+    background: #f1e4c633;
+}
+.taake-folge button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.taake-folge button.ja {
+    border-color: var(--gull);
+    background: var(--gull);
+    color: var(--blekk);
+}
+.taake-folge .ansikt {
+    flex: none;
+    width: 2.9em;
+    height: 2.9em;
+    border: 2px solid #e3b25a99;
+    border-radius: 50%;
+    background: radial-gradient(#6b5a62, #2c222a);
+}
+/* Noen spør deg. Det skal du ikke kunne overse. */
+.taake-folge .spor {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.5em 0.7em;
+    padding: 0.7em;
+    border: 2px solid var(--gull);
+}
+.taake-folge .spor p {
+    margin: 0;
+    line-height: 1.25;
+}
+.taake-folge .spor > svg,
+.taake-folge .spor > span:not(.om) {
+    width: 2.2em;
+    height: 2.2em;
+}
+.taake-folge .spor div {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.5em;
+}
+.taake-folge .spor div button {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    white-space: nowrap;
+}
+.taake .taake-folge .spor kbd {
+    width: 1.6em;
+    height: 1.6em;
+    font-size: 0.85em;
+}
+.taake-folge .flokk {
+    padding: 0.35em;
+}
+.taake-folge .flokk header {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0 0.15em 0.25em 0.45em;
+}
+.taake-folge .flokk h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 0.95em;
+    color: var(--gull);
+}
+.taake-folge .flokk header button {
+    min-height: 2em;
+    min-width: 2em;
+    font-size: 0.85em;
+}
+.taake-folge .sikker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    padding: 0.2em 0.45em 0.6em;
+}
+.taake-folge .sikker p {
+    width: 100%;
+    margin: 0;
+}
+.taake-folge .venn + .venn {
+    border-top: 1px solid #f1e4c626;
+}
+.taake-folge .venn .hvem {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: 100%;
+    padding: 0.3em 0.45em;
+    border: 0;
+    border-radius: 0.6em;
+    background: none;
+    text-align: left;
+}
+.taake-folge .venn.valgt .hvem {
+    background: #f1e4c61f;
+}
+.taake-folge .om {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.15em;
+}
+.taake-folge .om strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.taake-folge .liv {
+    height: 0.4em;
+    border-radius: 1em;
+    background: #f1e4c633;
+    overflow: hidden;
+}
+.taake-folge .liv i {
+    display: block;
+    height: 100%;
+    background: var(--god);
+    transition: width 0.3s;
+}
+.taake-folge .liv.lavt i {
+    background: var(--rodlys);
+}
+.taake-folge .vei {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 0.85em;
+    color: var(--kremsvak);
+    white-space: nowrap;
+}
+.taake-folge .vei svg {
+    flex: none;
+    width: 0.95em;
+    height: 0.95em;
+    fill: var(--gull);
+}
+.taake-folge .nede .vei {
+    color: #ff9d86;
+}
+.taake-folge .venn.nede .ansikt {
+    border-color: var(--rodlys);
+    filter: grayscale(0.8);
+}
+.taake-folge .valg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em;
+    padding: 0.3em 0.45em 0.5em;
+    font-size: 0.9em;
+}
+.taake-folge .valg small {
+    width: 100%;
+    color: var(--kremsvak);
+}
+/* Midt i slaget holder det med ansikt og liv. */
+.kamp .taake-folge .flokk header,
+.kamp .taake-folge .venter,
+.kamp .taake-folge .valg {
+    display: none;
+}
+/* På en smal eller lav skjerm blir følget mindre, og lista kan dras. */
+@media (max-height: 480px) {
+    .taake-folge .venn .hvem {
+        padding-block: 0.15em;
+    }
+}
+@media (max-width: 560px), (max-height: 480px) {
+    .taake-folge {
+        width: 13em;
+        font-size: 0.9em;
+    }
+    .taake-folge .ansikt {
+        width: 2.3em;
+        height: 2.3em;
+    }
+    .taake-folge .flokk {
+        max-height: 46dvh;
+    }
+}
+/* Står det et råd under knappene, viker følget. */
+.taake-hud:has(.taake-byhint) .taake-folge {
+    margin-top: 2.8em;
+}
+/* På en høy, smal skjerm står målet øverst til venstre, så følget begynner under det. */
+@media (max-width: 560px) and (min-height: 481px) {
+    .taake-folge,
+    .beroring .taake-folge,
+    .taake-hud:has(.taake-byhint) .taake-folge {
+        top: calc(var(--t) + 196px);
+        margin-top: 0;
+    }
+}
