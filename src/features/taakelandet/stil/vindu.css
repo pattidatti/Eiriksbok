@@ -29,11 +29,11 @@
     position: absolute;
     display: flex;
     flex-direction: column;
-    width: min(340px, 100% - 24px);
-    max-height: min(580px, 100% - 164px);
+    width: min(372px, 100% - 24px);
+    max-height: min(600px, 100% - 164px);
     margin-top: 18px;
     border-radius: 9px;
-    font-size: 14px;
+    font-size: 14.5px;
     pointer-events: auto;
     animation: taake-aapne 0.18s ease-out;
 }
@@ -41,23 +41,28 @@
 .taake-speil::after {
     content: '';
     position: absolute;
-    inset: -3px;
+    inset: -8px;
     z-index: 5;
-    border-radius: 11px;
+    border-radius: 16px;
     background: #bfa9a4;
     mix-blend-mode: multiply;
     opacity: var(--demp);
     pointer-events: none;
 }
-.taake .taake-vindu {
+/* Permen: lyst beslag innerst, brunt skinn med en søm av messing, og en mørk kant ytterst. */
+.taake .taake-vindu,
+.taake .taake-speil {
     box-shadow:
-        0 0 0 1px #c9a462,
-        0 0 0 4px #3a2015,
-        0 0 0 5px #160a05,
-        0 8px 22px 2px #00000080;
+        inset 0 0 34px #7a4a2030,
+        0 0 0 1px #d8b673,
+        0 0 0 3px #2a140b,
+        0 0 0 6px #5b3320,
+        0 0 0 7px #8f6a3a,
+        0 0 0 8px #160a05,
+        0 12px 28px 4px #0000008c;
 }
 .taake-vindu.bred {
-    height: min(500px, 100% - 164px);
+    height: min(560px, 100% - 164px);
 }
 .taake-vindu.utbrett.bred {
     width: min(800px, 100% - 24px);
@@ -71,7 +76,7 @@
     touch-action: none;
 }
 .taake-kant:is(.v, .h) {
-    top: 34px;
+    top: 40px;
     bottom: 0;
     width: 12px;
     cursor: ew-resize;
@@ -127,48 +132,68 @@
     height: auto;
 }
 .taake-vindu.medfaner {
-    margin-bottom: 34px;
+    margin-bottom: 42px;
 }
 /* Tittellinja. Ta tak i den for å flytte vinduet. */
-.taake-vindu header {
+:is(.taake-vindu, .taake-speil) header {
     position: relative;
     display: flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    height: 34px;
-    padding: 0 40px 0 52px;
+    gap: 10px;
+    height: 40px;
+    padding: 0 44px 0 58px;
     border-bottom: 2px solid #c9a462;
     border-radius: 8px 8px 0 0;
-    background: linear-gradient(#6d2a1f, #45170f);
+    background:
+        repeating-linear-gradient(45deg, #ffffff08 0 1px, #0000 1px 6px),
+        repeating-linear-gradient(-45deg, #0000001f 0 1px, #0000 1px 6px),
+        linear-gradient(#7c2f22, #491810);
     color: #f6e3bd;
     cursor: move;
     touch-action: none;
 }
-.taake-vindu header h2 {
+:is(.taake-vindu, .taake-speil) header h2 {
     overflow: hidden;
     font-family: 'IM Fell English', serif;
-    font-size: 18px;
+    font-size: 21px;
     font-weight: 400;
-    line-height: 1.2;
+    line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+/* En strek av messing på hver side av navnet. Den krymper når navnet er langt. */
+:is(.taake-vindu, .taake-speil) header::before,
+:is(.taake-vindu, .taake-speil) header::after {
+    content: '';
+    flex: 1 1 0;
+    max-width: 74px;
+    height: 7px;
+    background:
+        radial-gradient(circle at 100% 50%, #e3bd74 0 3px, #0000 3.5px),
+        linear-gradient(90deg, #c9a46200, #c9a462) center / 100% 1.5px no-repeat;
+}
+:is(.taake-vindu, .taake-speil) header::after {
+    transform: scaleX(-1);
+}
 .taake-portrett {
     position: absolute;
-    left: -12px;
-    top: -16px;
+    left: -14px;
+    top: -18px;
+    z-index: 1;
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    width: 62px;
+    height: 62px;
     overflow: hidden;
     border: 3px solid #c9a462;
     border-radius: 50%;
-    background: #ead7a8;
+    background: radial-gradient(circle at 50% 35%, #fbeec8, #cfae6f);
     box-shadow:
         0 0 0 2px #241109,
-        0 3px 6px #0008;
+        inset 0 2px 6px #4b2a1a66,
+        0 4px 8px #0009;
     color: var(--blekk);
 }
 .taake-portrett .tegn {
@@ -177,41 +202,42 @@
 }
 .taake-portrett .taake-person {
     position: absolute;
-    left: calc(25px - var(--x) * 118px);
-    top: calc(26px - var(--y) * 135px);
-    width: 118px;
-    height: 135px;
+    left: calc(28px - var(--x) * 131px);
+    top: calc(29px - var(--y) * 150px);
+    width: 131px;
+    height: 150px;
     max-width: none;
     -webkit-user-drag: none;
 }
-.taake-vindu .lukk {
+:is(.taake-vindu, .taake-speil) .lukk {
     position: absolute;
-    right: 5px;
-    top: 5px;
+    right: 7px;
+    top: 6px;
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border: 1px solid #c9a462;
-    border-radius: 4px;
+    border-radius: 6px;
     background: linear-gradient(#a8382b, #6d1c14);
     color: #ffe4cc;
 }
-.taake-vindu .lukk .tegn {
+:is(.taake-vindu, .taake-speil) .lukk .tegn {
     width: 14px;
     height: 14px;
 }
 .taake-vindu .taake-sier {
     flex: none;
-    padding: 6px 12px 6px 52px;
-    border-bottom: 1px solid #2a1c1830;
-    color: var(--blekklys);
-    font-size: 13px;
-    line-height: 1.3;
+    padding: 7px 14px 8px 58px;
+    border-bottom: 1px solid #7a4a2040;
+    background: linear-gradient(#fff6dc8c, #fff6dc1f);
+    color: #4a3325;
+    font-size: 14px;
+    line-height: 1.25;
 }
 .taake-vindu .taake-innhold {
-    gap: 8px;
-    padding: 10px 12px 12px;
+    gap: 9px;
+    padding: 12px 13px 14px;
     mask-image: none;
 }
 .taake-vindu .taake-pung {
@@ -235,7 +261,6 @@
         transform: translateY(1em) scale(0.97);
     }
 }
-.taake-speil h2,
 .taake-forord h2 {
     display: flex;
     align-items: flex-end;
@@ -264,22 +289,6 @@
     font-weight: 400;
     line-height: 1.1;
 }
-.taake-speil .lukk {
-    position: absolute;
-    right: 0.7em;
-    top: 0.7em;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    background: var(--segl) center / contain no-repeat;
-    color: #ffe4cc;
-}
-.taake-speil .lukk .tegn {
-    width: 20px;
-    height: 20px;
-}
 .taake-innhold {
     display: flex;
     flex: 1 1 auto;
@@ -304,18 +313,21 @@
     position: relative;
     min-height: max(2.7em, 44px);
     padding: 0.35em 1.05em;
-    border: 1px solid #8a6a3a;
-    border-radius: 5px;
-    background: linear-gradient(#fbefcb, #e0c78b);
+    border: 1px solid #7d5c30;
+    border-radius: 7px;
+    background: linear-gradient(#fdf3d3, #e3ca8f);
     box-shadow:
-        inset 0 1px 0 #fff8e0,
-        0 1px 2px #2a1c1855;
+        inset 0 1px 0 #fffbe9,
+        inset 0 0 0 1px #fff3cc66,
+        0 2px 0 #7d5c30,
+        0 3px 5px #2a1c1859;
     color: var(--blekk);
     font-weight: 800;
     line-height: 1.1;
     text-decoration: none;
     transition:
         filter 0.12s,
+        box-shadow 0.08s,
         transform 0.08s;
 }
 .taake-knapperad a,
@@ -327,11 +339,13 @@
 .taake-speil button.hoved.hoved.hoved,
 .taake-forord button.hoved.hoved.hoved,
 .taake-tips-kort button {
-    border-color: #d9b56a;
-    background: linear-gradient(#a83a2c, #6d1c14);
+    border-color: #4a0f09;
+    background: linear-gradient(#b94233, #7c2118);
     box-shadow:
-        inset 0 1px 0 #ffffff33,
-        0 1px 3px #0007;
+        inset 0 1px 0 #ffffff47,
+        inset 0 0 0 1px #e9b87859,
+        0 2px 0 #4a0f09,
+        0 3px 6px #0006;
     color: #fdebcb;
     text-shadow: 0 1px 1px #0008;
 }
@@ -347,7 +361,7 @@
 .taake-vindu button:active:not(:disabled),
 .taake-speil button:active:not(:disabled),
 .taake-forord form button:active {
-    transform: translateY(1px);
+    transform: translateY(2px);
     box-shadow: inset 0 1px 3px #2a1c1866;
 }
 .taake-vindu button.fare.fare {
@@ -388,26 +402,29 @@
     right: 4px;
     display: flex;
     align-items: flex-start;
-    gap: 2px;
-    margin-top: 4px;
+    gap: 3px;
+    margin-top: 7px;
 }
 .taake-vindu > .taake-faner button:not(.lukk, .taake-rute, .naken) {
     min-width: 0;
-    min-height: 27px;
-    padding: 2px 9px 3px;
-    border: 1px solid #c9a462aa;
+    min-height: 29px;
+    padding: 2px 10px 4px;
+    border: 1px solid #a8834a;
     border-image: none;
     border-top: 0;
-    border-radius: 0 0 6px 6px;
-    background: #3a2015;
-    color: #d8c39a;
-    font-size: 12.5px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(#22110a, #47281a 60%);
+    box-shadow: 0 3px 6px #0007;
+    color: #e6d3aa;
+    font-size: 14px;
     white-space: nowrap;
 }
 .taake-vindu > .taake-faner button.paa.paa:not(.lukk) {
-    min-height: 31px;
-    background: #6d2a1f;
-    color: #ffe9bf;
+    min-height: 34px;
+    border-color: #d8b673;
+    background: linear-gradient(#5a1d14, #8a3426 70%);
+    box-shadow: 0 4px 8px #0008;
+    color: #fff0cd;
 }
 .taake-faner button i {
     position: absolute;
@@ -427,9 +444,12 @@
     display: flex;
     gap: 0.6em;
 }
-.taake-vindu .taake-innhold button.paa.paa:not(.naken) {
+:is(.taake-vindu .taake-innhold, .taake-speil) button.paa.paa:not(.naken) {
     border-color: var(--rod);
-    box-shadow: 0 0 0 1px var(--rod);
+    background: linear-gradient(#fffaea, #f4e0b0);
+    box-shadow:
+        0 0 0 1px var(--rod),
+        0 2px 6px #8f241c59;
     color: var(--rod);
 }
 
@@ -807,17 +827,17 @@
     .taake-vindu > .taake-faner button:not(.lukk, .taake-rute, .naken) {
         min-height: 40px;
     }
-    .taake-vindu header {
-        height: 40px;
+    :is(.taake-vindu, .taake-speil) header {
+        height: 44px;
     }
-    .taake-vindu .lukk {
+    :is(.taake-vindu, .taake-speil) .lukk {
         width: 32px;
         height: 32px;
-        top: 4px;
+        top: 5px;
     }
     .taake-vindu.medfaner {
-        margin-bottom: 46px;
-        max-height: min(580px, 100% - 200px);
+        margin-bottom: 52px;
+        max-height: min(600px, 100% - 200px);
     }
 }
 /* Stående telefon og Fold: spaken og knappene nederst skal være fri. */
@@ -839,7 +859,7 @@
 /* Ligger telefonen, er det bare plass til selve vinduet. */
 @media (max-height: 480px) {
     .taake .taake-bak .taake-vindu {
-        max-height: calc(100% - 70px);
+        max-height: calc(100% - 72px);
     }
     .taake .taake-bak .taake-vindu.bred {
         height: calc(100% - 70px);
@@ -950,7 +970,7 @@
 }
 
 /* ---------- finpuss ---------- */
-.taake-vindu header {
+:is(.taake-vindu, .taake-speil) header {
     box-shadow:
         inset 0 1px 0 #ffffff2e,
         inset 0 -3px 6px #0005;
@@ -968,14 +988,14 @@
     border: 1px solid #c9a46299;
     box-shadow: inset 0 1px 4px #0008;
 }
-.taake-vindu .lukk:hover {
+:is(.taake-vindu, .taake-speil) .lukk:hover {
     filter: brightness(1.2);
 }
-.taake-vindu .lukk:active {
+:is(.taake-vindu, .taake-speil) .lukk:active {
     transform: scale(0.92);
 }
 @media (pointer: coarse) {
-    .taake-vindu .lukk .tegn {
+    :is(.taake-vindu, .taake-speil) .lukk .tegn {
         width: 18px;
         height: 18px;
     }

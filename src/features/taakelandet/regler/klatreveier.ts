@@ -66,13 +66,13 @@ export const KLATREVEIER: Klatrevei[] = [
     {
         // Ei hånd opp av jorda, med pekefingeren høyest.
         id: 'kv1', x: -50, z: -134, h: 11, rad: 7, form: 'haand',
-        kropp: [d('kropp', 0, -0.4, 3, -1, 1.1)],
+        kropp: [d('kropp', 0, -0.4, 3.3, -1, 2)],
         rute: [
             d('tak', 2.6, 3.4, 1.3, -1, 3.2),
-            d('trinn', -2.6, 3.3, 1.3, -1, 5, { fot: [-2, 2.4] }),
-            d('trinn', -4.5, 0, 1.35, -1, 7, { fot: [-3.3, 0] }),
-            d('trinn', -2.3, -3.8, 1.4, -1, 9, { fot: [-1.7, -2.6] }),
-            d('trinn', 2.3, -3.9, 1.8, -1, 11, { fot: [1.7, -2.6] }),
+            d('trinn', -2.6, 3.3, 1.3, -1, 5, { fot: [-1.3, 1.7] }),
+            d('trinn', -4.5, 0, 1.35, -1, 7, { fot: [-2.2, 0] }),
+            d('trinn', -2.3, -3.8, 1.4, -1, 9, { fot: [-1.2, -1.9] }),
+            d('trinn', 2.3, -3.9, 1.8, -1, 11, { fot: [1.2, -1.9] }),
         ],
         ned: [5.4, -5],
         slag: 'urter', ting: [['urt', 6]], kobber: 0, daglig: true, xp: 40, knapp: 'Plukk urtene',
@@ -112,7 +112,7 @@ export const KLATREVEIER: Klatrevei[] = [
             d('kropp', -8.4, -0.5, 1.7, 13, 27.5), d('kropp', 7.6, -0.5, 1.7, 26.5, 36.4),
         ],
         rute: [
-            d('trinn', -8.6, 5.4, 1.4, -1, 1.8),
+            d('trinn', -9.8, 4.4, 1.4, -1, 1.8),
             d('trinn', -5.6, 8, 1.35, -1, 3.6),
             d('tak', -4.6, 3.9, 1.5, 3, 8.4),
             d('glir', 0, 5, 1.3, 8.6, 9.3, { glir: [1.9, 0, 0], tid: 5 }),

@@ -116,7 +116,9 @@ export const Ramme = ({
                                 onError={() => settBorte(true)}
                             />
                         ) : (
-                            <Tegn n={IKON[gruppen(id)]} />
+                            <Tegn
+                                n={id === 'bytte' || id === 'folk' ? 'folk' : IKON[gruppen(id)]}
+                            />
                         )}
                     </span>
                     <h2>{tittel}</h2>

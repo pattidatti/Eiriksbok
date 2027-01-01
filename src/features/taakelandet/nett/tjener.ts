@@ -104,6 +104,7 @@ import {
     type Ikkesagt,
     type Inn,
     type Innedata,
+    type Vennedata,
     type Ut,
 } from './pakker';
 
@@ -150,6 +151,9 @@ type Inne = {
     serTeig: Set<number>;
     serHaug: Set<number>;
     folge: number;
+    /** Livet i prosent, og det eleven sist fikk vite om de andre i følget. */
+    helse: number;
+    flokk: string;
     spurt: Map<number, number>;
     kom: number;
     /** Når den får klokka neste gang, og hvor mange ganger den har fått den. */
@@ -360,6 +364,8 @@ export class Tjener {
             serTeig: new Set(),
             serHaug: new Set(),
             folge: 0,
+            helse: -1,
+            flokk: '',
             spurt: new Map(),
             kom: this.naa,
             ur: this.naa + 2,
@@ -855,6 +861,13 @@ export class Tjener {
                     if (!a.l.venner.includes(b.id)) a.l.venner = [...a.l.venner, b.id].slice(-40);
                 return this.sendFolge(f);
             }
+            case 'helse':
+                if (nummer(p[1])) j.helse = klem(Math.round(p[1]), 0, 100);
+                return;
+            case 'neitakk': {
+                if (!j.spurt.delete(p[1])) return;
+                return void this.inne.get(p[1])?.ko.push(['neitakk', j.id, s.navn]);
+            }
             case 'forlat': {
                 const f = j.folge;
                 j.folge = 0;
@@ -984,7 +997,23 @@ export class Tjener {
         );
         if (l.length === 1 && !venter) l[0].folge = 0;
         const liste = l.length > 1 ? l.map((o) => [o.id, o.l.s.navn] as [number, string]) : [];
-        for (const o of l) o.ko.push(['folge', liste]);
+        for (const o of l) {
+            o.ko.push(['folge', liste]);
+            o.flokk = '';
+        }
+    }
+    /** Liv og sted for dem du går med. Sendes bare når noe er nytt. */
+    private tellFolgene(alle: Inne[]) {
+        for (const j of alle) {
+            if (!j.folge) continue;
+            const l = alle
+                    .filter((o) => o !== j && o.folge === j.folge)
+                    .map((o): Vennedata => [o.id, o.l.s.utseende, this.stedet(o), o.helse]),
+                merke = JSON.stringify(l);
+            if (merke === j.flokk) continue;
+            j.flokk = merke;
+            j.ko.push(['flokk', l]);
+        }
     }
     private fulle: string[] = [];
     /** Ble en grend full, eller ledig igjen, får alle vite det. Da går pila aldri til en grend uten plass. */
@@ -1676,6 +1705,7 @@ export class Tjener {
         if (this.runde % 4 === 0) {
             this.hvemErNaer(alle);
             this.handel.steg();
+            this.tellFolgene(alle);
         }
         for (const [rom, f] of this.felt) this.stegFelt(rom, f, dt);
         this.sidenVerden += dt;

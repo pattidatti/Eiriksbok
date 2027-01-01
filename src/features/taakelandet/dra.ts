@@ -17,7 +17,7 @@ const start = (el: HTMLElement, gruppe: Gruppe, marg: number) => {
         hoyde = rom.clientHeight - el.offsetHeight - marg;
     // På berøring ligger spaken og knappene nederst. Der starter vinduene øverst.
     const beroring = matchMedia('(pointer: coarse)').matches;
-    if (gruppe === 'sekk') return { x: bredde - 12, y: beroring ? 56 : hoyde - 12 };
+    if (gruppe === 'sekk') return { x: bredde - 16, y: beroring ? 56 : hoyde - 16 };
     if (!PAA_RAD.includes(gruppe)) return { x: bredde / 2, y: hoyde / 2 };
     let x = 20;
     // Står det alt et vindu der, stiller dette seg til høyre for det.
@@ -26,7 +26,7 @@ const start = (el: HTMLElement, gruppe: Gruppe, marg: number) => {
         .sort((a, b) => a.offsetLeft - b.offsetLeft);
     for (const q of andre)
         if (x < q.offsetLeft + q.offsetWidth && x + el.offsetWidth > q.offsetLeft)
-            x = q.offsetLeft + q.offsetWidth + 14;
+            x = q.offsetLeft + q.offsetWidth + 26;
     return { x, y: beroring ? 56 : 108 };
 };
 
@@ -62,7 +62,7 @@ export const useDra = (id: Vinduslag) => {
         const el = boks.current!,
             rom = el.parentElement!,
             marg = margen(el),
-            klem = (v: number, maks: number) => Math.max(6, Math.min(v, maks - 6));
+            klem = (v: number, maks: number) => Math.max(10, Math.min(v, maks - 10));
         const p = {
             x: klem(x, rom.clientWidth - el.offsetWidth),
             y: klem(y, rom.clientHeight - el.offsetHeight - marg),

@@ -162,6 +162,25 @@ describe('tjeneren', () => {
         kjor(t, 0.5);
         expect(a.siste('hvem')![2]).toBe(b.siste('hei')![2]!.navn);
     });
+    it('sier fra om nei takk, og viser liv og sted for dem du går med', () => {
+        const { t } = ny(),
+            [a, b] = [1, 2].map((id) => elev(t, id));
+        a.si(['spor', b.id]);
+        b.si(['neitakk', a.id]);
+        kjor(t, 0.5);
+        expect(a.siste('neitakk')![1]).toBe(b.id);
+        kjor(t, 9);
+        a.si(['spor', b.id]);
+        b.si(['ja', a.id]);
+        b.si(['helse', 40]);
+        kjor(t, 1);
+        const [id, , sted, liv] = a.siste('flokk')![1][0];
+        expect([id, liv]).toEqual([b.id, 40]);
+        expect(typeof sted).toBe('string');
+        b.si(['forlat']);
+        kjor(t, 1);
+        expect(a.siste('folge')![1]).toHaveLength(0);
+    });
     it('samler følger, og svarer ja når to spør hverandre', () => {
         const { t } = ny(),
             [a, b, c, d] = [1, 2, 3, 4].map((id) => elev(t, id)),

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { dempet } from './brukspill';
 import { Tegn } from './drakt/tegn';
-import { Tittel } from './drakt/tittel';
 import { tilfeldigeKlaer } from './klaer';
 import { Klesvalg } from './klesvalg';
 import { KAPPER, harKappe, klespris, nyeKlaer, pakkUtseende, type Valg } from './regler/utseende';
@@ -46,7 +45,10 @@ export const Speil = ({ s }: { s: Spill }) => {
             aria-label="Hår og klær"
         >
             <header>
-                <Tittel>Hår og klær</Tittel>
+                <span className="taake-portrett">
+                    <Tegn n="deg" />
+                </span>
+                <h2>Hår og klær</h2>
                 <button
                     type="button"
                     className="lukk"

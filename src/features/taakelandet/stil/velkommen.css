@@ -1,0 +1,125 @@
+/* Teksten til den som har spilt før. Rett på bildet, langs kanten. */
+.taake-velkommen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    font-family: 'IM Fell English', serif;
+    animation: taake-inn 0.4s both;
+}
+.taake-velkommen p {
+    margin: 0;
+}
+.taake-velkommen small {
+    display: block;
+    color: #ffd98a;
+    font-size: 0.8em;
+}
+.taake-velkommen .nytt {
+    position: absolute;
+    top: 28px;
+    right: 30px;
+    max-width: min(19em, 38%);
+    text-align: right;
+    font-size: 19px;
+    line-height: 1.3;
+    animation: taake-inn 0.6s both;
+}
+.taake-velkommen .nytt :is(b, span) {
+    display: block;
+    font-weight: 400;
+}
+.taake-velkommen .nytt span {
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+.taake-velkommen .meg {
+    position: absolute;
+    left: 34px;
+    bottom: 30px;
+    max-width: min(20em, 100% - 210px);
+    font-size: 27px;
+    line-height: 1.2;
+}
+.taake-velkommen button {
+    position: absolute;
+    z-index: 3;
+    right: 34px;
+    bottom: 30px;
+    width: 128px;
+    height: 128px;
+    border: 3px solid #5c140f;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #c4463a, #7d1e17 70%);
+    box-shadow:
+        0 0 0 7px #9c2a20,
+        0 10px 26px #000a,
+        0 0 40px #ff8a3a88;
+    color: #fff4d6;
+    font:
+        400 36px 'IM Fell English',
+        serif;
+    cursor: pointer;
+}
+.taake-velkommen button:is(:hover, :focus-visible) {
+    filter: brightness(1.18);
+    outline: 2px solid #ffd98a;
+    outline-offset: 12px;
+}
+.taake-velkommen button[aria-busy='true'] {
+    font-size: 22px;
+}
+/* Streken kommer bare etter et trykk, og står tydelig nederst. Da flytter resten seg opp. */
+.taake-velkommen.venter :is(.meg, button) {
+    translate: 0 -42px;
+}
+.taake-velkommen .taake-lasting {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: min(30em, 100% - 32px);
+    font-size: 18px;
+}
+.taake-velkommen .taake-lasting i {
+    height: 14px;
+    border: 2px solid #ffd98a;
+    border-radius: 9px;
+    background: #000a;
+}
+/* Smalt eller lavt, som en Fold. */
+@media (max-width: 900px), (max-height: 480px) {
+    .taake-velkommen .nytt {
+        top: 18px;
+        right: 18px;
+        font-size: 15px;
+    }
+    .taake-velkommen .nytt span {
+        display: none;
+    }
+    .taake-velkommen .meg {
+        left: 18px;
+        bottom: 22px;
+        max-width: calc(100% - 160px);
+        font-size: 20px;
+    }
+    .taake-velkommen button {
+        right: 20px;
+        bottom: 22px;
+        width: 96px;
+        height: 96px;
+        font-size: 28px;
+    }
+    .taake-velkommen button[aria-busy='true'] {
+        font-size: 17px;
+    }
+}
+/* Sammenlagt Fold: nyheten står under navnet på spillet. */
+@media (max-width: 560px) {
+    .taake-velkommen .nytt {
+        top: 15vw;
+        left: 18px;
+        right: auto;
+        max-width: 80%;
+        text-align: left;
+    }
+}
