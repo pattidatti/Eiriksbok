@@ -16,6 +16,7 @@ import { baseVed } from './regler/baser';
 import { borgVed, skrogbredde, tilPlan } from './regler/borgplan';
 import { UTKIKKEN, bakke, elvVed, markdel, veiVed, type Land } from './regler/kart';
 import { formerNaer, fossAv } from './regler/former';
+import { vedKlatrevei } from './regler/klatreveier';
 import { klem } from './regler/tall';
 import type { Spill } from './spill';
 
@@ -203,7 +204,10 @@ export class Lydbilde {
         }
         h.underlag =
             y > b + 0.35
-                ? 'tre'
+                ? // Oppe på et troll av stein klinger det i stein.
+                  vedKlatrevei(x, z)
+                    ? 'stein'
+                    : 'tre'
                 : Math.hypot(x, z) < 34 || h.land === 'ild' || (h.land === 'fjell' && b > 90)
                   ? 'stein'
                   : vei.d < vei.bred * 0.5 + 0.6 || (h.land === 'kyst' && b < 3.5)
