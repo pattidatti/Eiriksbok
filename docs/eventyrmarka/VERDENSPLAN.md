@@ -253,6 +253,21 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 6. **Det beste fra festninger og kjemper kan ikke selges.** Det viser hva du har klart.
 7. **Oppdrag som sier «lag», må du lage selv.** Oppdrag som sier «skaff», kan du kjøpe til.
 
+### Pengesluk
+
+Eieren vil at penger skal forsvinne ut av spillet mange steder, så prisene ikke løper løpsk.
+
+Lagt ut 1. januar 2027: slitasje på utstyr som smeden reparerer, og klær og hår som koster mer for hver gang.
+
+**Bestilt 1. januar 2027**, alle fire, etter hvert:
+
+1. Skyss som koster penger.
+2. Pynt til hus og tomt.
+3. Rom på vertshuset.
+4. Fôr til ridedyr.
+
+Skyss og pynt bygges først.
+
 ## 7. Tomtene
 
 _Godkjent av eieren 30. desember 2026. Nybyggerfeltet og grendene ved Åsene, Elva og Skogkanten er bygd. Resten av grendene, perlene, leia og eiendomsmarkedet er ikke bygd ennå._
@@ -398,6 +413,8 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 ## 12. For den som bygger
 
 **Før du lager noe nytt, svar på dette:** Hvilken base hører det til? Hvilket nivå er eleven på? Hva henter og lager eleven? Hva fører det til? Har du ikke svar på alle fire, hører det ikke hjemme ennå. Nytt innhold legges ikke rundt Klokkeheim.
+
+**Tenk klatring hver gang** (Eirik 1.1.2027). Alt nytt skal ta hensyn til klatring og ha noe knyttet til den: en vei opp, noe å hente i høyden, eller en snarvei. Sjekk også at det nye ikke kan hoppes over ved å klatre, og at knappen «Klatre» ikke kommer der den ikke skal. Klatreveiene står i `regler/klatreveier.ts`.
 
 **Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 10. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
 

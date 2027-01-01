@@ -11,6 +11,7 @@ import { lagreLydvalg, lagrePlasser } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
 import { Ramme } from './ramme';
 import { taalerRikt } from './scene/grafikk';
+import { kanTrolle } from './regler/trolldom';
 import type { Spill } from './spill';
 import { byttSkjerm, erFull, kanFylle, kanRiste, settRist } from './telefon';
 
@@ -227,7 +228,14 @@ const Styringen = ({ s }: { s: Spill }) => {
                     ...(s.sp.utstyr.skjold > 0 ? [['R', 'Løft skjoldet']] : []),
                     ['E', 'Bruk det du står ved'],
                     ['C', 'Gå av deg selv'],
-                    ['1 – 6', 'Kast en krukke'],
+                    ['1 – 3', 'Evnene til våpenet'],
+                    ['4', 'Kast krukka. Hold inne for å sikte'],
+                    ...(kanTrolle(s.sp)
+                        ? [
+                              ['5 – 7', 'Formlene dine'],
+                              ['N', 'Svartboka'],
+                          ]
+                        : []),
                     ['Q', 'Spis'],
                     ['B', 'Bygg'],
                     ['I', 'Sekken'],

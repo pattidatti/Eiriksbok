@@ -5,11 +5,12 @@ import { lyd } from './lyd';
 import { UTKIKKEN, bakke as jord, bruVed, vannflate, veiVed } from './regler/kart';
 import { borgVed, borgloft } from './regler/borgplan';
 import { motAapningen, vedMunning } from './regler/munning';
+import { vedKlatrevei } from './regler/klatreveier';
 import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { GANGFART, type Dyreevne } from './regler/ridedyr';
-import { HANSKER, KAPPE, STOVLER, SLIPP } from './regler/ting';
+import { HANSKER, KAPPE, STOVLER, SLIPP, klatrepust } from './regler/ting';
 import { gjor, maksLiv, niva, paaOya } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
@@ -189,6 +190,10 @@ export class Kropp {
     /** Har du brukt vindkastet siden du sist sto på bakken? */
     /** Så mange vindkast du har brukt i dette svevet. */
     private blaast = 0;
+    /** Spranget er over, og du er på vei ned igjen. */
+    get synker() {
+        return this.vy < 1.5;
+    }
     /** Du er på vei rett ned med et stupslag. */
     stuper = false;
     stup() {
@@ -434,7 +439,7 @@ export class Kropp {
         j.kvetsj = klem(fart / 60, 0.06, 0.3);
         if (this.stuper) {
             this.stuper = false;
-            s.smell(klem(fall, 1, 14));
+            if (!s.aktive.landet(fall)) s.smell(klem(fall, 1, 14));
             this.fallFra = y;
             return;
         }
@@ -454,7 +459,13 @@ export class Kropp {
         const taaler = (7 + niva(s.sp, 'klatre') * 0.12) * (kan(s.sp, 'kattefot') ? 2 : 1);
         // Noen dyr lander mykt, samme hvor høyt dere falt.
         const myk = this.ritt?.evne === 'myk' || this.ritt?.evne === 'svever';
-        if (fall > taaler && fart > 17 && !myk) {
+        // Ved en klatrevei fanger tauet deg.
+        if (
+            fall > taaler &&
+            fart > 17 &&
+            !myk &&
+            !(!s.hule && (vedKlatrevei(j.x, j.z) || s.by.vedTaarnet(j.x, j.z)))
+        ) {
             // Et fall alene slår deg aldri ut. Fra en topp er det alltid en vei ned, også uten vinge.
             const u = s.usaarbar,
                 n = Math.min(maksLiv(s.sp) * 0.75, 6 + (fall - taaler) * 3.4, s.sp.liv - 1);
@@ -686,6 +697,48 @@ export class Kropp {
         }
     }
     private sagt = -99;
+    /** Veggen eller skrenten rett foran deg, om den er høy nok og går an å ta tak i nå. */
+    private foran() {
+        const s = this.s,
+            j = s.jeg;
+        if (this.modus !== 'gaa' || s.hule || this.slapp || this.slaass || this.ritt) return null;
+        if (paaOya(s.sp) || j.rull > 0 || vedMunning(j.x, j.z)) return null;
+        const dx = Math.sin(j.r),
+            dz = Math.cos(j.r),
+            v = s.hoyder.naer(j, 1.1, j.y + 0.25);
+        if (v && !v.lav && v.topp - j.y > 1.6 && -(v.nx * dx + v.nz * dz) > 0.6)
+            return { vegg: true, x: -v.nx, z: -v.nz };
+        const g = this.helling(j.x + dx * 0.9, j.z + dz * 0.9);
+        if (
+            g.m > BRATT &&
+            (g.x * dx + g.z * dz) / g.m > 0.6 &&
+            bakke(j.x + dx * 2, j.z + dz * 2) - j.y > 1.8
+        )
+            return { vegg: false, x: dx, z: dz };
+        return null;
+    }
+    kanTaTak() {
+        return !!this.foran();
+    }
+    /** «Klatre»-knappen: gå det siste skrittet inn til veggen, og ta tak. */
+    klatreHer() {
+        const q = this.foran(),
+            s = this.s,
+            j = s.jeg;
+        if (!q) return;
+        for (let i = 0; i < 12 && q.vegg && !s.hoyder.naer(j, 0.55, j.y + 0.02); i++) {
+            j.x += q.x * 0.08;
+            j.z += q.z * 0.08;
+        }
+        j.r = j.vilR = Math.atan2(q.x, q.z);
+        this.taTak();
+    }
+    /** Satt rett ned på bakken, uten å falle. */
+    landet() {
+        this.modus = 'gaa';
+        this.v.x = this.v.z = this.vy = 0;
+        this.fallFra = this.s.jeg.y;
+    }
     /** Slik spaken sto da du tok tak. Så lenge du holder den slik, er det rett opp. */
     private grep = { x: 0, y: 1 };
     private taTak() {
@@ -740,13 +793,23 @@ export class Kropp {
             j = s.jeg,
             q = this.spaken(),
             niv = niva(s.sp, 'klatre'),
-            sprang = this.takk > 0;
+            sprang = this.takk > 0,
+            // Et tau fra buen, eller tak som er tryllet fram.
+            tak = s.takene.ved(j.x, j.z);
         this.takk -= dt;
-        const fart = (2.5 + niv * 0.022) * (kan(s.sp, 'fjellgeit') ? 1.7 : 1) * (sprang ? 3.4 : 1),
+        const fart =
+                (2.5 + niv * 0.022) *
+                (kan(s.sp, 'fjellgeit') ? 1.7 : 1) *
+                (sprang ? 3.4 : 1) *
+                (tak === 'tau' ? 2.3 : tak ? 1.5 : 1),
             opp = sprang ? 1 : q.opp;
-        if (!sprang)
+        if (!sprang && !tak)
             this.bruk(
-                (q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * (kan(s.sp, 'godtgrep') ? 0.7 : 1) * dt
+                (q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) *
+                    (kan(s.sp, 'godtgrep') ? 0.7 : 1) *
+                    // Sydde klær veier lite.
+                    klatrepust(s.sp.utstyr) *
+                    dt
             );
         if (this.slapp) return this.slipp();
         const y0 = j.y,
@@ -807,8 +870,8 @@ export class Kropp {
         const steg = Math.abs(j.y - y0);
         j.fase += steg * 3.2 + (q.l > 0.2 && steg < 0.004 ? dt * 5 : 0);
         this.ovd(j.x, j.y, j.z, y0);
-        if (this.klatret > 3) {
-            this.klatret -= 3;
+        if (this.klatret > 1.5) {
+            this.klatret -= 1.5;
             s.gaXpStille('klatre', 3);
             gjor(s.sp, 'klatret', 3);
             s.stov(j.x, j.y, j.z, 2);
@@ -830,7 +893,7 @@ export class Kropp {
         const s = this.s,
             j = s.jeg,
             niv = niva(s.sp, 'klatre');
-        this.bruk((1.9 - niv * 0.01) * dt);
+        this.bruk((1.9 - niv * 0.01) * klatrepust(this.s.sp.utstyr) * dt);
         // Først når du har kommet et stykke, har du skjønt det.
         if (this.vindtid < 4 && this.vindtid + dt >= 4) gjor(s.sp, 'svevd');
         this.vindtid += dt;

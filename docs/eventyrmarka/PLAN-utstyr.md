@@ -197,3 +197,12 @@ Steg 1 og 2 passer inn i steg 3 og 4 i verdensplanen.
 1. De 16 plassene er slik de står i tabellen øverst.
 2. Utstyr blir ditt når du tar det på. Etterpå kan det smeltes om, men ikke selges.
 3. Hele stigen skal ta rundt 4 til 10 timer hakking. Trengs det mer, øker vi prisen på forsterking.
+
+## Sydd og smidd (bestemt 1.1.2027)
+
+Brynje, hjelm, skuldre og bukse finnes i to slag på de samme fire nivåene, som dragonhide ved siden av plate i OSRS.
+
+- Sydd (Nagleskinn, Skogsskinn, Gloskinn, Stjerneskinn) gir 80 % av vernet til den smidde delen, full skade med bue, og hver del gjør klatringen 5 % billigere i pust.
+- Smidd (trinn 2-5) gir mest vern, men buen gjør mindre skade: brynje 10 %, bukse 7 %, hjelm 4 % og skuldre 3 %.
+- Skinnet på trinn 1 er bunnen av begge. Tallene står samlet i `SYDD` i `regler/ting.ts`.
+

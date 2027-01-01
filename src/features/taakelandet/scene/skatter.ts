@@ -445,6 +445,13 @@ export class Skattene {
         if (lesUtseende(sp.utseende)?.kappe) sp.paa = pakkPaa({ ...lesPaa(sp.paa), kappe: 0 });
         this.kledd();
     }
+    /** Slik ville du sett ut. Ingenting lagres, og de andre ser det ikke. */
+    prov(utseende: number) {
+        const { s } = this;
+        kle(s.jeg, elevUtseende(utseende));
+        pynt(s.jeg, s.sp.paa);
+        s.jeg.kvetsj = 0.34;
+    }
     private kledd() {
         const { s } = this;
         kle(s.jeg, elevUtseende(s.sp.utseende));

@@ -4,7 +4,7 @@
 import { sjefsdeler } from './sjefsdeler';
 import { slektdeler } from './slektmodeller';
 import * as T from 'three';
-import { gryta, kappa, klokke } from './krimsdeler';
+import { gryta, kappa, kolv } from './krimsdeler';
 import { krimskrone } from './stashatter';
 import { fro, ny, stoffhint, tilf, type Bygg } from './bygg';
 import { EMNE } from './emner';
@@ -19,7 +19,7 @@ const krimskrams = (d: Record<string, Bygg>) => {
     d.kjkrone = krimskrone();
     d.kjgryte = gryta();
     d.kjkappe = kappa();
-    d.kjklokke = klokke(undefined, 0.42);
+    d.kjklokke = kolv(0.5);
 };
 const speil = (f: (s: 1 | -1) => void) => {
     f(-1);

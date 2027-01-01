@@ -9,7 +9,7 @@ import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '.
 import { gangtakt } from '../scene/gang';
 import type { Lapp } from '../scene/navnelapper';
 import type { Spill } from '../spill';
-import { FLAGG, lesVend, type Folkdata } from './pakker';
+import { FLAGG, lesVend, type Folkdata, type Tryllet } from './pakker';
 
 export type Annen = {
     id: number;
@@ -163,6 +163,15 @@ export class Andre {
             a.f.vilR = Math.atan2(x - a.f.x, z - a.f.z);
         }
         this.s.slippKrukke(k, x, z, a?.f.x ?? fx, a?.f.z ?? fz);
+    }
+    /** Noen brukte en formel, eller skjøt et tau opp på en kant. */
+    trylte(id: number, slag: Tryllet, x: number, z: number, fx: number, fz: number) {
+        const a = this.liste.get(id);
+        if (a) {
+            a.f.kast = 0.34;
+            a.f.vilR = Math.atan2(x - a.f.x, z - a.f.z);
+        }
+        this.s.formler.fraAndre(slag, x, z, a?.f.x ?? fx, a?.f.z ?? fz);
     }
     ropte(id: number, t: string) {
         const a = this.liste.get(id);

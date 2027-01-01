@@ -1,5 +1,7 @@
 // Det som går mellom elevene og tjeneren. Hver pakke er en liste av korte beskjeder.
 
+import type { Evneslag } from '../regler/aktiv';
+import type { Formel } from '../regler/trolldom';
 import { SLEKTENE, SLEKTER } from '../regler/slekter';
 import type { Bunke } from '../regler/bytte';
 import type { Budslag, Kasse } from '../regler/hallen';
@@ -41,12 +43,15 @@ export const lesVend = (flagg: number) => {
 };
 /** Så mange kan slå følge. */
 export const FOLGE_MAKS = 8;
+export type Tryllet = Formel | 'taupil';
 export type Inn =
     /** `y` er bare med når du ikke står rett på bakken. */
     | ['p', x: number, z: number, r: number, fart: number, flagg: number, y?: number]
     | ['s', kombo: number, holder: number]
-    | ['t', kryp: number, skade: number, fx: number, fz: number, dytt: number]
+    | ['t', kryp: number, skade: number, fx: number, fz: number, dytt: number, evne?: Evneslag]
     | ['k', slag: Krukke, x: number, z: number, fx: number, fz: number]
+    /** En formel eller en taupil, så de andre ser den, og så ilden og isen blir til. `y` er hvor høyt taket når. */
+    | ['f', slag: Tryllet, x: number, z: number, fx: number, fz: number, y?: number]
     | ['rop', n: number]
     /** Noe eleven skrev i chatten. */
     | ['sa', tekst: string]
@@ -83,6 +88,10 @@ export type Inn =
     | ['spor', id: number]
     | ['ja', id: number]
     | ['forlat']
+    /** Nei takk til den som spurte om å slå følge. */
+    | ['neitakk', id: number]
+    /** Så mye liv har jeg igjen, i prosent. Sendes bare i et følge. */
+    | ['helse', prosent: number]
     | ['pvp', id: number, skade: number]
     | ['fall', x: number, z: number, innhold: Sekk]
     | ['ta', haug: number]
@@ -156,6 +165,8 @@ export type Folkdata = [
 ];
 /** En som er inne nå. `sted` er en landsdel, 'by', 'hule', eller tomt når ingen skal vite det. */
 export type Innedata = [id: number, navn: string, utseende: number, sted: string];
+/** En du går sammen med. `liv` er i prosent, og -1 når hen ikke har sagt det. */
+export type Vennedata = [id: number, utseende: number, sted: string, liv: number];
 /** Hvorfor det eleven skrev, ikke ble sendt. `fort`: for mye på en gang. `stum`: for mange stygge ord. */
 export type Ikkesagt = 'tegn' | 'ord' | 'kontakt' | 'fort' | 'stum';
 export type Ut =
@@ -211,6 +222,7 @@ export type Ut =
     | ['au', fra: number, skade: number, x: number, z: number, kast: number]
     | ['s', id: number, kombo: number, holder: number]
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
+    | ['f', id: number, slag: Tryllet, x: number, z: number, fx: number, fz: number, y: number]
     | ['rop', id: number, n: number]
     /** Chatten er på. Kommer ikke denne, er den av. */
     | ['chat']
@@ -228,6 +240,10 @@ export type Ut =
     | ['nei', hvorfor: string]
     | ['spor', id: number, navn: string]
     | ['folge', l: [number, string][]]
+    /** Hvordan det står til med de andre i følget. Et eldre spill hopper over den. */
+    | ['flokk', l: Vennedata[]]
+    /** Den du spurte, sa nei takk. */
+    | ['neitakk', id: number, navn: string]
     | ['haug', id: number, x: number, z: number]
     | ['haugborte', id: number]
     | ['gi', innhold: Sekk]

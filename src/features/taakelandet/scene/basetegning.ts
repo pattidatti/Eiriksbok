@@ -22,7 +22,7 @@ const FARGER = ['#c8503a', '#ffcf5a', '#3f7fa8', '#5f9a63', '#4f8a7a', '#8a5a94'
     HOYT = ['hoyt', 'hoyt2', 'hoyt3'],
     VIMPLER = ['#c8503a', '#ffcf5a', '#3f7fa8', '#5f9a63', '#fff4dc'];
 /** Hvem som jobber ved hver benk. */
-const HOS: Record<Benk, Rolle> = {
+const HOS: Partial<Record<Benk, Rolle>> = {
     arbeidsbenk: 'snekker',
     gryte: 'kokk',
     ovn: 'krukkemaker',

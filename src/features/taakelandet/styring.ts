@@ -26,7 +26,9 @@ export type Trykk =
     | 'hoyreklikk'
     | 'vern'
     | 'evne'
-    | `kast${number}`;
+    | 'svartbok'
+    /** Rute 1 til 7 på linja nederst. */
+    | `rute${number}`;
 type Lytt = <K extends keyof WindowEventMap>(
     m: HTMLElement | Window,
     n: K,
@@ -56,6 +58,7 @@ const TAST: Record<string, Trykk> = {
     KeyL: 'logg',
     KeyR: 'vri',
     KeyX: 'evne',
+    KeyN: 'svartbok',
     KeyT: 'rop',
     Enter: 'chat',
     NumpadEnter: 'chat',
@@ -108,7 +111,7 @@ export class Styring {
     /** Hvor mye blikket er dratt siden sist. */
     readonly blikk = { x: 0, y: 0, zoom: 0 };
     sistDratt = -9;
-    /** Tallet som holdes inne for å sikte med en krukke. */
+    /** Rute 4 holdes inne for å sikte med krukka. */
     sikter = 0;
     /** Slagknappen holdes inne, så slagene kommer etter hverandre. */
     holdSlag = false;
@@ -160,20 +163,22 @@ export class Styring {
                 (e.code !== 'Escape' && (e.target as HTMLElement).closest?.('input, textarea'))
             )
                 return;
-            const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
+            const tall = /^(Digit|Numpad)([1-7])$/.exec(e.code);
             if (e.repeat) {
                 if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
                 return;
             }
             const t = TAST[e.code];
             if (this.sperret) {
-                if (t && ['sekk', 'deg', 'kart', 'lukk', 'bruk'].includes(t)) trykk(t);
+                if (t && ['sekk', 'deg', 'kart', 'svartbok', 'lukk', 'bruk'].includes(t)) trykk(t);
                 return;
             }
             this.nede.add(e.code);
             if (AUTO.includes(e.code)) this.auto = !this.auto;
             else if (['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown'].includes(e.code)) this.auto = false;
-            if (tall) this.sikter = +tall[2];
+            // Krukka kan du sikte med mens du holder. Alt annet virker med en gang.
+            if (tall?.[2] === '4') this.sikter = 4;
+            else if (tall) trykk(`rute${+tall[2]}`);
             else if (t) {
                 if (t === 'slag') this.holdSlag = true;
                 if (t === 'hopp') {
@@ -196,10 +201,9 @@ export class Styring {
             this.nede.delete(e.code);
             if (TAST[e.code] === 'slag') this.holdSlag = false;
             if (TAST[e.code] === 'hopp') this.holdHopp = false;
-            const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
-            if (tall && this.sikter === +tall[2]) {
+            if (/^(Digit|Numpad)4$/.test(e.code) && this.sikter) {
                 this.sikter = 0;
-                if (!this.sperret) trykk(`kast${+tall[2]}`);
+                if (!this.sperret) trykk('rute4');
             }
         });
         paa(window, 'blur', () => this.slipp());

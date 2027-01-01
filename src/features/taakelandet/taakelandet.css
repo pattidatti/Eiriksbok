@@ -4,6 +4,7 @@
 @import './stil/oya.css';
 @import './stil/verden.css';
 @import './stil/chat.css';
+@import './stil/folge.css';
 @import './stil/vindu.css';
 @import './stil/spill.css';
 @import './stil/ferdigheter.css';
@@ -19,3 +20,7 @@
 @import './stil/hallen.css';
 @import './stil/beroring.css';
 @import './stil/nivaer.css';
+@import './stil/evner.css';
+@import './stil/slitasje.css';
+@import './stil/flater.css';
+@import './stil/velkommen.css';

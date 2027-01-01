@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { bakke } from '../../regler/kart';
 import type { Benk } from '../../regler/ting';
+import type { Verkbenk } from '../../regler/ting';
 import type { Bystedid } from '../../regler/byfolk';
 import { tilf, undertak, type Bygg } from '../bygg';
 import { stang, toy } from '../former';
@@ -23,7 +24,7 @@ export type Modell = {
     /** Et saltak du kan stå på. Mønet går langs x, eller langs z med `snudd`. */
     tak?: { l: number; b: number; h: number; y: number; snudd?: boolean };
 };
-export type Bruksting = 'skyss' | 'marked' | 'bank' | Benk;
+export type Bruksting = 'skyss' | 'marked' | 'bank' | Verkbenk;
 type Skiltvalg = [slag: Skiltplass['slag'], dx: number, dz: number, h: number, side?: 1 | -1];
 type Bruksvalg = {
     /** Hvor langt foran du står. */

@@ -1,6 +1,6 @@
 // Styrespak og knapper for mobil, Fold og nettbrett.
 
-import { Vaapenbilder } from './skjerm/knapper';
+import { Vaapenbilder } from './skjerm/evnelinje';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { urolig, useFramme, useNy, useSpill, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
@@ -60,8 +60,8 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
         start = useRef({ x: 0, y: 0, tid: 0, langt: 0 }),
         [midt, settMidt] = useState<{ x: number; y: number } | null>(null),
         u = s.sp.utstyr,
-        evne = useVelg(s, (q) => q.aktive.evne),
-        evneNy = useVelg(s, (q) => q.aktive.ny),
+        evner = useVelg(s, (q) => q.aktive.evner.join()),
+        evneNy = useVelg(s, (q) => q.aktive.evner.find((e) => q.aktive.ny(e)) ?? ''),
         framme = useFramme(
             s,
             (q) => q.tavle.s.slaar,
@@ -190,17 +190,20 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                                 <Vent s={s} />
                             </Trykknapp>
                         )}
-                        {evne && kanSlaa && (
-                            <Trykknapp
-                                navn={EVNER[evne].navn}
-                                className="f evne"
-                                ned={() => s.trykk('evne')}
-                                puls={evneNy ? EVNER[evne].navn : undefined}
-                            >
-                                <Tegn n={evne} />
-                                <Vent s={s} hva="evne" />
-                            </Trykknapp>
-                        )}
+                        {evner &&
+                            kanSlaa &&
+                            s.aktive.evner.map((e, i) => (
+                                <Trykknapp
+                                    key={e}
+                                    navn={EVNER[e].navn}
+                                    className={`${'fgh'[i]} evne`}
+                                    ned={() => s.trykk(`rute${i + 1}`)}
+                                    puls={evneNy === e ? EVNER[e].navn : undefined}
+                                >
+                                    <Tegn n={e} />
+                                    <Vent s={s} hva={e} />
+                                </Trykknapp>
+                            ))}
                         {u.bue > 0 && kanSlaa && (
                             <Trykknapp
                                 navn="Bytt våpen"

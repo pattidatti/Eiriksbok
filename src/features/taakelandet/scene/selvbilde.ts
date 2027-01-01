@@ -156,7 +156,9 @@ export const selvbilde = (
     { utseende, utstyr, paa, bue }: Selv,
     b: number,
     h: number,
-    vis?: Vis
+    vis?: Vis,
+    /** Bare hodet og skuldrene, til de små bildene av dem du går med. */
+    ansikt?: boolean
 ) => {
     const p = lesPaa(paa),
         svever = vis === 'vinge',
@@ -170,6 +172,7 @@ export const selvbilde = (
             bak,
             b,
             h,
+            ansikt,
         ].join(),
         spart = ferdige.get(nokkel);
     if (spart) return spart;
@@ -189,7 +192,7 @@ export const selvbilde = (
         f.svever = f.m.ut = svever ? 1 : 0;
         // Bakfra bæres våpenet og skjoldet på ryggen. Forfra holder du dem.
         f.holder =
-            bak || (!utstyr.vaapen && !utstyr.tohand && !bue)
+            ansikt || bak || (!utstyr.vaapen && !utstyr.tohand && !bue)
                 ? null
                 : bue
                   ? 'bue'
@@ -217,10 +220,12 @@ export const selvbilde = (
         const topp = svever ? 2.6 : p.hatt ? 2.62 : folge || utstyr.hjelm > 3 ? 2.3 : 2.1,
             hoyde = topp + 0.16,
             vidde = svever ? 3.6 : folge ? 1.62 : utstyr.skjold || utstyr.klaer > 3 ? 1.36 : 1.1,
-            d = Math.max(hoyde, (vidde * h) / b) / (2 * Math.tan(Math.PI / 18)),
+            d =
+                Math.max(ansikt ? 0.66 : hoyde, ((ansikt ? 0.66 : vidde) * h) / b) /
+                (2 * Math.tan(Math.PI / 18)),
             // Er bildet høyt og smalt, står figuren likevel nederst.
-            midt = svever ? 1.35 : d * Math.tan(Math.PI / 18) - 0.16;
-        k.position.set(0, (midt + 0.36) * G, d * G);
+            midt = ansikt ? 1.56 : svever ? 1.35 : d * Math.tan(Math.PI / 18) - 0.16;
+        k.position.set(0, (midt + (ansikt ? 0.08 : 0.36)) * G, d * G);
         k.lookAt(0, midt * G, 0);
         k.updateProjectionMatrix();
         k.updateMatrixWorld();
@@ -228,7 +233,7 @@ export const selvbilde = (
         bakken = ((1 - v.y) / 2) * h;
         meter = h / (2 * d * Math.tan(Math.PI / 18));
     });
-    if (!svever) {
+    if (!svever && !ansikt) {
         // Skyggen på bakken, som en klatt med tynnet tusj.
         const g = c.getContext('2d')!,
             B = meter * 1.15,
@@ -239,7 +244,7 @@ export const selvbilde = (
     }
     // Ble bildet tomt, var ikke tegneren klar. Da prøver den som spurte, igjen.
     if (rute[2] < 2) return null;
-    if (ferdige.size > 8) ferdige.clear();
+    if (ferdige.size > 24) ferdige.clear();
     ferdige.set(nokkel, c);
     return c;
 };

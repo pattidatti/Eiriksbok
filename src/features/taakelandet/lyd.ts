@@ -450,6 +450,12 @@ const LYD = {
         for (let i = 0; i < 4; i++)
             sus(1600 - i * 250, 0.05, 0.35 * v, 4, 'bandpass', 0, i * 0.07 + Math.random() * 0.03);
     },
+    /** Stein som glir gjennom lufta: et dypt skrap og en tone av trolldom. */
+    glid: (v: number) => {
+        sus(240, 0.9, 0.24 * v, 1.4, 'bandpass', 460);
+        tone(196, 1, 0.05 * v, 'sine', 262);
+        tone(392, 0.8, 0.025 * v, 'sine', 523, 0.1);
+    },
     stein: (v: number) => {
         sus(2400, 0.06, 0.4 * v, 3);
         tone(620, 0.09, 0.16 * v, 'square', 380);

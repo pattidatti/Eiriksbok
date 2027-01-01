@@ -6,7 +6,8 @@ import { Meg, Utstyrsbilde } from './drakt/meg';
 import { Skattbilde } from './drakt/skattbilde';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
-import { bedre, hvor, laast, navnPaa, veien } from './oppskrift';
+import { SLITEDELER, SLITT, helhet, utslitt, virkning, type Slitedel } from './regler/slitasje';
+import { andreVeien, bedre, hvor, laast, navnPaa, veien } from './oppskrift';
 import {
     FASTE,
     HOYRE,
@@ -32,6 +33,7 @@ import {
     antall,
     harTil,
     toppen,
+    grad,
     vernAv,
     type Oppskrift,
     type Sekk,
@@ -215,6 +217,13 @@ const Dukken = ({
                                         <Omriss k={k} />
                                     )}
                                     {kan.includes(k) && <i className="kan" />}
+                                    {erSlitedel(k) && !tom && helhet(s.sp, k, n) < 1 && (
+                                        <span
+                                            className={`hold ${helhet(s.sp, k, n) <= SLITT ? 'lite' : ''}`}
+                                        >
+                                            <b style={{ width: `${helhet(s.sp, k, n) * 100}%` }} />
+                                        </span>
+                                    )}
                                 </button>
                             </li>
                             {k === 'bue' && (
@@ -255,16 +264,18 @@ const Dukken = ({
         </div>
     );
 };
+const erSlitedel = (k: Utstyrsplass): k is Slitedel => (SLITEDELER as string[]).includes(k);
 /** Det neste du kan få på en plass: hva det gir, hvor du lager det, og hva du trenger. */
-const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
+const Neste = ({ s, ikon, k, andre }: Felles & { k: Utstyrsplass; andre?: boolean }) => {
     const { sp, bankVed } = s,
-        op = bedre(sp, k);
+        op = andre ? andreVeien(sp, k) : bedre(sp, k);
+    if (andre && !op) return null;
     if (!op)
         return (
             <p>
                 {!toppen(k)
                     ? 'Ikke funnet ennå.'
-                    : eid(sp, k) < toppen(k)
+                    : grad(eid(sp, k)) < grad(toppen(k))
                       ? 'Et bedre finnes, men det må du vinne.'
                       : 'Bedre finnes ikke ennå.'}
             </p>
@@ -328,8 +339,9 @@ export const Dukke = ({ s, ikon }: Felles) => {
                     <b>
                         {Math.round(
                             medBue(sp)
-                                ? skuddAv(u.bue, niva(sp, 'bue'))
-                                : naerAv(u, niva(sp, 'naerkamp'))
+                                ? skuddAv(u, niva(sp, 'bue')) * virkning(sp, 'bue')
+                                : naerAv(u, niva(sp, 'naerkamp')) *
+                                      virkning(sp, u.tohand ? 'tohand' : 'vaapen')
                         )}
                     </b>
                 </span>
@@ -347,6 +359,13 @@ export const Dukke = ({ s, ikon }: Felles) => {
                             <p className="har">
                                 <strong>{UTSTYRNAVN(valgt, u[valgt])}</strong>
                                 <span>{verdien(u, valgt, niva(sp, stilFor(valgt)))}</span>
+                                {erSlitedel(valgt) && helhet(sp, valgt) < 1 && (
+                                    <span className={utslitt(sp, valgt) ? 'utslitt' : ''}>
+                                        {utslitt(sp, valgt)
+                                            ? 'Utslitt. Smeden reparerer den.'
+                                            : `Holder ${Math.ceil(helhet(sp, valgt) * 100)} %`}
+                                    </span>
+                                )}
                                 {valgt === 'hjelm' && (
                                     <button
                                         type="button"
@@ -406,6 +425,7 @@ export const Dukke = ({ s, ikon }: Felles) => {
                             <Pynten key={spor} s={s} spor={spor} navn={navn} vis={settVis} />
                         ))}
                         <Neste s={s} ikon={ikon} k={valgt} />
+                        <Neste s={s} ikon={ikon} k={valgt} andre />
                     </>
                 ) : (
                     <>

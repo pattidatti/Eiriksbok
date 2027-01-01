@@ -1,5 +1,6 @@
 // Hvem som bor hvor ute i verden, og hva som skjer når de slår, faller og dør.
 
+import type { Evneslag } from './regler/aktiv';
 import { taktikk } from './regler/taktikk';
 import { utfor } from './regler/haug';
 import { trygtHer } from './regler/baser';
@@ -240,11 +241,20 @@ export class Fiender {
         return rekkeAv(k);
     }
     /** Du treffer et monster. Svarer med hvor mye det gjorde. */
-    slaa(k: Kryp, skade: number, x: number, z: number, dytt: number, hendt: Treff[]) {
+    slaa(
+        k: Kryp,
+        skade: number,
+        x: number,
+        z: number,
+        dytt: number,
+        hendt: Treff[],
+        navn?: Evneslag
+    ) {
         k.avAndre = false;
-        if (!this.speiler) return skad(k, skade, x, z, dytt, hendt);
+        if (!this.speiler) return skad(k, skade, x, z, dytt, hendt, navn);
         k.truffet = 0.16;
-        this.s.nett?.si(['t', k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt], true);
+        const p = [k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt] as const;
+        this.s.nett?.si(navn ? ['t', ...p, navn] : ['t', ...p], true);
         return virkning(k, skade, x, z, dytt);
     }
     private stegSelv(dt: number, hendt: Treff[]) {
@@ -558,7 +568,7 @@ export class Fiender {
                     if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);
                     break;
                 }
-                s.gaKampXp(xpMot(k, niva(s.sp, 'slaas')), k);
+                s.gaKampXp(Math.ceil(xpMot(k, niva(s.sp, 'slaas')) * s.jobber.kampxp), k);
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
                 // Det du lærte av krukkemakeren: ild, is, og olje som brenner.

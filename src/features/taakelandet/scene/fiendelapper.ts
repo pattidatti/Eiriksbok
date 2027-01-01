@@ -1,5 +1,6 @@
 // Navnet og nivået over fiendene i nærheten: «Ulv 4». Livsstripa under tegnes i effekter.ts.
 
+import { SKRIVEREN } from '../regler/trollfolk';
 import * as T from 'three';
 import { bukken } from '../regler/bukk';
 import { ARTER, erLeder, nivaAv, sjefen, type Kryp } from '../regler/kryp';
@@ -28,15 +29,17 @@ const LEDERNAVN = {
 } as const;
 const VERVNAVN = { vakt: 'Tussevakt', kaster: 'Steinkaster', skjold: 'Skjoldtusse' } as const;
 export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv' | 'slekt'>) =>
-    sjefen(k)?.navn ??
-    bukken(k)?.navn ??
-    (erLeder(k)
-        ? (slekten(k)?.leder ?? LEDERNAVN[k.dyr])
-        : k.slekt
-          ? slekten(k)!.navn
-          : k.verv
-            ? VERVNAVN[k.verv as keyof typeof VERVNAVN]
-            : ARTER[k.dyr].navn);
+    k.dyr === 'draug' && (k.stor ?? 1) > SKRIVEREN.stor - 0.02
+        ? SKRIVEREN.navn
+        : (sjefen(k)?.navn ??
+          bukken(k)?.navn ??
+          (erLeder(k)
+              ? (slekten(k)?.leder ?? LEDERNAVN[k.dyr])
+              : k.slekt
+                ? slekten(k)!.navn
+                : k.verv
+                  ? VERVNAVN[k.verv as keyof typeof VERVNAVN]
+                  : ARTER[k.dyr].navn));
 export const farlig = (k: Pick<Kryp, 'styrke'>, mitt: number) => nivaAv(k) - mitt >= FARLIG;
 
 const V = new T.Vector3();

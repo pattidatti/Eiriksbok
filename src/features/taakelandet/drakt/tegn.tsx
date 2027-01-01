@@ -453,6 +453,60 @@ const TEGN = {
             <path d="M16 7L28 16L16 25L19 16Z" fill="currentColor" strokeWidth="2" />
         </>
     ),
+    // Et sprang i bue, og klinga rett ned.
+    fallhugg: (
+        <>
+            <path
+                d="M3 21C4 9 11 4 19 5"
+                fill="none"
+                strokeWidth="2.4"
+                strokeDasharray="3.500 3.500"
+            />
+            <path d="M20 4H27M23.500 4V9" fill="none" strokeWidth="2.800" />
+            <path d="M20.600 9H26.400L23.500 24Z" fill="currentColor" strokeWidth="2" />
+            <path
+                d="M14 28H30M17 23.500L15 21.500M29 23.500L31 21.500"
+                fill="none"
+                strokeWidth="2.400"
+            />
+        </>
+    ),
+    // Et bredt sveip som deler alt foran seg.
+    flerrehugg: (
+        <>
+            <path d="M3 21C6 8 21 3 29 12C22 9 12 12 3 21Z" fill="currentColor" strokeWidth="2" />
+            <path
+                d="M6 27C12 19 22 17 29 20M13 29C17 25.500 23 24.500 28 26"
+                fill="none"
+                strokeWidth="2.400"
+            />
+        </>
+    ),
+    // En pil som har dratt et tau opp på kanten.
+    taupil: (
+        <>
+            <path d="M18 9H30M18 9V15M18 9L8 3" fill="none" strokeWidth="2.800" />
+            <path d="M8 3L14 2.500M8 3L10 8.500" fill="none" strokeWidth="2.400" />
+            <path
+                d="M18 12C12 15 15 19 11 21C7 23.500 11 27 7 30"
+                fill="none"
+                strokeWidth="2.400"
+            />
+        </>
+    ),
+    // En bok med en rune på permen.
+    svartbok: (
+        <>
+            <path
+                d="M7 5.500C7 4 8 3.500 9.500 3.500H25V25H9.500C8 25 7 25.800 7 27C7 28.300 8 29 9.500 29H25"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2.200"
+            />
+            <path d="M7 6V27" fill="none" strokeWidth="2.200" />
+            <path d="M16 8V20.500M12 9.500L16 13.500L20 9.500" fill="none" strokeWidth="2.400" />
+        </>
+    ),
     // Noe tungt i bakken, og det spruter til sidene.
     bakkesmell: (
         <>

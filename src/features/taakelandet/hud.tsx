@@ -7,7 +7,9 @@ import { Byggerad } from './byggerad';
 import { Falt, Nivaafeiring, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
 import { Byhint } from './skjerm/byhint';
 import { Chat } from './skjerm/chat';
-import { Belte, Bruk, Folge, Knapper, Rop } from './skjerm/knapper';
+import { Folge } from './skjerm/folge';
+import { Evnelinje } from './skjerm/evnelinje';
+import { Bruk, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
 import { Lagestrek } from './skjerm/lagestrek';
 import { Temmer } from './skjerm/temmer';
@@ -67,7 +69,7 @@ export const Hud = ({
                     </div>
                 )}
                 <div className="taake-topp">
-                    <Liv s={s} />
+                    <Liv s={s} ikon={ikon} />
                     <Skilt s={s} />
                     {!kjempe && !bygger && <Maal s={s} ikon={ikon} />}
                 </div>
@@ -90,7 +92,7 @@ export const Hud = ({
                 {!beroring && !lager && <Vink s={s} />}
                 {!vindu && !bygger && !nede && !lager && <Bruk s={s} beroring={beroring} />}
                 {!vindu && <Lagestrek s={s} ikon={ikon} />}
-                {!bygger && <Belte s={s} ikon={ikon} beroring={beroring} />}
+                {!bygger && <Evnelinje s={s} ikon={ikon} beroring={beroring} />}
                 {beroring && !vindu && !nede && !temmer && <Beroring s={s} ikon={ikon} />}
                 <Falt s={s} />
             </div>

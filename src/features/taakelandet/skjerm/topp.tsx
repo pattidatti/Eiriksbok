@@ -4,11 +4,13 @@ import { useEffect, useRef } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
+import { Utstyrsbilde } from '../drakt/meg';
 import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal, skyssVei } from '../maalene';
 import type { Mester } from '../regler/prover';
 import { harFaatt, maksLiv } from '../regler/spiller';
-import { MAKSNIVA, kampnivaFor, kampxpFor } from '../regler/ting';
+import { SLITEDELER, SLITT, helhet, utslitt, type Slitedel } from '../regler/slitasje';
+import { MAKSNIVA, UTSTYRNAVN, kampnivaFor, kampxpFor } from '../regler/ting';
 import type { Spill } from '../spill';
 
 const klokka = (s: Spill) => {
@@ -54,8 +56,31 @@ const XpLinje = ({ s }: { s: Spill }) => {
         </div>
     );
 };
+/** Det du har på deg og snart må til smeden med. Svarer med det verste først. */
+const slitne = (s: Spill) =>
+    SLITEDELER.filter((k) => s.sp.utstyr[k] >= 2 && helhet(s.sp, k) <= SLITT)
+        .sort((a, b) => helhet(s.sp, a) - helhet(s.sp, b))
+        .map((k) => `${k} ${s.sp.utstyr[k]} ${utslitt(s.sp, k) ? 1 : 0}`);
+const Slitt = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
+    const verst = useVelg(s, (q) => slitne(q)[0]);
+    if (!verst) return null;
+    const [k, n, borte] = verst.split(' ') as [Slitedel, string, string],
+        navn = UTSTYRNAVN(k, Number(n)),
+        tekst = borte === '1' ? 'Utslitt' : 'Slitt';
+    return (
+        <button
+            type="button"
+            className={`taake-slitt ${borte === '1' ? 'utslitt' : ''}`}
+            aria-label={`${navn}: ${tekst.toLowerCase()}. Vis veien til smia`}
+            onClick={() => s.visSmia()}
+        >
+            <Utstyrsbilde s={s} k={k} n={Number(n)} utseende={s.sp.utseende} ikon={ikon} />
+            {tekst}
+        </button>
+    );
+};
 /** Livet er borte når du er hel og trygg. Det kommer fram når du blir slått eller noe farlig er nær. */
-export const Liv = ({ s }: { s: Spill }) => {
+export const Liv = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const liv = useVelg(s, livet),
         maks = useVelg(s, (q) => maksLiv(q.sp)),
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
@@ -76,6 +101,7 @@ export const Liv = ({ s }: { s: Spill }) => {
                 </div>
             </section>
             <XpLinje s={s} />
+            <Slitt s={s} ikon={ikon} />
         </>
     );
 };

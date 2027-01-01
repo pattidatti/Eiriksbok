@@ -11,6 +11,7 @@ import {
     URO,
     gjorLeder,
     gjorSjef,
+    livFor,
     nyttKryp,
     sjefen,
     skad,
@@ -22,7 +23,9 @@ import {
     type Sjef,
     type Treff,
 } from './kryp';
+import { JOBBKAMPER, type Flokkvalg, type Kjempende } from './jobbkamper';
 import { klem, lagTilfeldig, vinkel, type Tilfeldig } from './tall';
+import { SKRIVEREN } from './trollfolk';
 
 export type Manus = {
     /** Kortet i scener.ts, og et nummer ingen andre hendelser har. */
@@ -755,23 +758,6 @@ const vevvakt: Skrift = {
 };
 
 /* ---------- kampene i historiene: flokker som kommer etter hverandre ---------- */
-type Kjempende = Dyr | 'skjold' | 'kaster' | 'vakt' | `${Dyr}leder`;
-type Flokkvalg = {
-    /** Hvem som kommer, én liste for hver gang. Høyst tolv til sammen. */
-    kom: Kjempende[][];
-    /** Så langt fra midten kommer de. */
-    ut?: number;
-    /** De første står her, i meter fra midten, og venter til noen kommer. */
-    plasser?: [number, number][];
-    /** De første går i ring rundt midten til noen er så nær. */
-    ring?: number;
-    /** De går etter det som står i midten. Så mye tåler det. */
-    maal?: number;
-    /** Så svake er de, ganger resten. */
-    ganger?: number;
-    /** Den første sover til noen løper, bråker eller slår. Først da kommer resten. */
-    sover?: true;
-};
 /** Er dere flere, kommer det flere av disse. Et troll får med seg tusser. */
 const KOMMERFLERE: Dyr[] = ['ulv', 'edderkopp', 'draug', 'gloso'];
 /** Ødelagt: det du skulle passe på, falt. Kampen er tapt, og du kan prøve igjen. */
@@ -940,7 +926,35 @@ const sjefskamp = (
     },
 });
 
+/** Skriveren som ropte på Svartboka. Han er en diger draug, og vekker flere når han blir redd. */
+const bokskriver: Skrift = {
+    lag(q) {
+        const k = q.ny('draug', [q.m.x, q.m.z], { stor: SKRIVEREN.stor });
+        k.liv = k.maks = Math.round(
+            livFor(k) * SKRIVEREN.liv * (1 + 0.35 * (Math.min(q.folk.length, 6) - 1))
+        );
+        k.sint = 30;
+    },
+    steg(q) {
+        const { m, levende: l } = q,
+            k = l.find((p) => (p.stor ?? 1) >= SKRIVEREN.stor - 0.02);
+        if (!k) {
+            for (const p of l) p.redd ??= 1.2 + (p.rolle![1] % 3) * 0.5;
+            return !l.length;
+        }
+        if (m.fase < 2 && k.liv < k.maks * (m.fase ? 0.33 : 0.66)) {
+            for (let i = 0; i < 1 + m.fase; i++) {
+                const a = i * 2.4 + m.fase;
+                q.ny('draug', [k.x + Math.sin(a) * 7, k.z + Math.cos(a) * 7], {}).sint = 14;
+            }
+            q.bytt(m.fase + 1);
+        }
+        for (const p of l) if (p !== k && !p.redd) paaPlass(p);
+    },
+};
+
 const SKRIFT: Record<string, Skrift> = {
+    ...Object.fromEntries(Object.entries(JOBBKAMPER).map(([id, q]) => [id, flokkene(q)])),
     aasvogn: flokkene({
         kom: [
             ['tusse', 'tusse', 'tusse'],
@@ -1044,6 +1058,38 @@ const SKRIFT: Record<string, Skrift> = {
         ut: 14,
     }),
     anders: sjefskamp('anders', 'tusse', []),
+    bokbaal: flokkene({
+        kom: [
+            ['tusse', 'kaster', 'tusse', 'tusse'],
+            ['tusse', 'skjold', 'tusseleder'],
+        ],
+        ganger: 0.82,
+        ring: 15,
+        ut: 16,
+    }),
+    bokgrav: flokkene({
+        kom: [
+            ['draug', 'draug'],
+            ['draug', 'draug', 'draug'],
+        ],
+        ut: 8,
+    }),
+    bokhaand: flokkene({
+        kom: [
+            ['edderkopp', 'edderkopp', 'edderkopp'],
+            ['edderkopp', 'edderkopp', 'edderkoppleder'],
+        ],
+        ganger: 0.72,
+        ut: 12,
+    }),
+    bokring: flokkene({
+        kom: [
+            ['draug', 'draug', 'draug'],
+            ['draug', 'gloso', 'draug'],
+        ],
+        ut: 8,
+    }),
+    bokskriver,
     husport: flokkene({
         kom: [
             ['edderkopp', 'edderkopp', 'edderkopp'],

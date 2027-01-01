@@ -34,7 +34,7 @@ describe('buen og kampstilene', () => {
         const lett = OPPSKRIFTER.filter((o) => ['bue1', 'piler'].includes(o.id));
         expect(lett.map((o) => o.niva)).toEqual([1, 1]);
         // Tre skudd tar 2,4 sekunder, tre hugg 1,4.
-        const bue = (skuddAv(1) * 3.6) / 2.4,
+        const bue = (skuddAv({ bue: 1 }) * 3.6) / 2.4,
             sverd = (skadeAv(2) * 3.7) / 1.4;
         expect(bue).toBeLessThan(sverd);
         expect(bue).toBeGreaterThan(sverd * 0.5);

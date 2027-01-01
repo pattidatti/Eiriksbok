@@ -331,6 +331,10 @@ export class Byliv {
     }
     /** Disse går ikke hjem for natta. Noen har stjålet fra dem. */
     vaakne = new Set<string>();
+    /** Noe braker løs over byen, og alle duene letter. */
+    skremDuene() {
+        for (const q of this.duer) if (q.opp <= 0) q.opp = 0.001 + this.r() * 0.05;
+    }
     /** Den som jobber her, og hvor hen står når alt er som vanlig. */
     hvem(id: string) {
         return this.folk.find((a) => a.id === id) ?? null;
@@ -362,9 +366,9 @@ export class Byliv {
         this.boble = null;
     }
     /** Embla er ute og tar imot deg. Da står det ingen ved ambolten. */
-    private smedUte = false;
-    steg(dt: number, jeg: Jeg, klokke: number, smedUte = false) {
-        this.smedUte = smedUte;
+    private ute: (rolle: string) => boolean = () => false;
+    steg(dt: number, jeg: Jeg, klokke: number, ute = this.ute) {
+        this.ute = ute;
         if (this.boble && (this.boble.igjen -= dt) <= 0) this.stille();
         this.naer = Math.hypot(jeg.x, jeg.z) < 130;
         if (!this.naer) return;
@@ -487,9 +491,9 @@ export class Byliv {
             borte = (p: { x: number; z: number }) => !!o && Math.hypot(p.x - o.x, p.z - o.z) > syn;
         for (const a of this.folk)
             if (
-                a.slag === 'smed'
-                    ? !this.smedUte
-                    : !sent || a.slag === 'sitte' || this.vaakne.has(a.id)
+                this.ute(a.id)
+                    ? false
+                    : a.slag === 'smed' || !sent || a.slag === 'sitte' || this.vaakne.has(a.id)
             )
                 folk.tegn(a.f);
         if (!sent) for (const f of this.unger) folk.tegn(f);

@@ -6,7 +6,8 @@ import { Trengs } from './dukke';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { useMesterfaner } from './mesterfaner';
-import { VED_BENKEN } from './mestrene';
+import { hosBenken } from './mestrene';
+import { Reparer } from './reparer';
 import { Mestervindu } from './mestervindu';
 import { eies, laast, navnPaa, veien } from './oppskrift';
 import { synligOppskrift } from './regler/oppdragsting';
@@ -135,7 +136,7 @@ const trengs = (s: Spill, o: Oppskrift) =>
     s.haug.trenger(o.id) || s.bryllup.trenger(o.id) || s.brutroll.trenger(o.id);
 const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
-        alle = OPPSKRIFTER.filter((o) => o.benk === benk && synligOppskrift(sp, o.id)),
+        alle = OPPSKRIFTER.filter((o) => paaBenken(o, benk) && synligOppskrift(sp, o.id)),
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
         igjen = (o: Oppskrift) => xpTil(o.ferdighet, o.niva) - sp.xp[o.ferdighet],
         // Det oppdraget ditt venter på, ligger øverst.
@@ -162,7 +163,7 @@ const oppskriftene = (s: Spill, benk: Benk) => {
 /** Ferdighetene du øver på her, som en strek øverst. */
 const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
     <ul className="taake-strekene">
-        {[...new Set(OPPSKRIFTER.filter((o) => o.benk === benk).map((o) => o.ferdighet))].map(
+        {[...new Set(OPPSKRIFTER.filter((o) => paaBenken(o, benk)).map((o) => o.ferdighet))].map(
             (f) => {
                 const n = niva(s.sp, f),
                     neste = belonninger(f).find((q) => q.niva > n);
@@ -177,11 +178,16 @@ const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
         )}
     </ul>
 );
+/** På steinen på toppen kan du risse alle runene, også de enkle. */
+const paaBenken = (o: Oppskrift, b: Benk) =>
+    o.benk === b || (b === 'toppstein' && o.benk === 'runestein');
 const OMBENK: Record<Benk, string> = {
     arbeidsbenk: 'Her fyller du krukker og syr klær.',
     ovn: 'Her blir leire til krukker og malm til metall.',
     smie: 'Her blir metall til verktøy og våpen.',
     gryte: 'Her lager du mat. Mat gir liv når du er ute.',
+    runestein: 'Her risser du runer. En rune brukes opp når du sier formelen.',
+    toppstein: 'Her oppe biter risset dypere. Steinen klarer alle runene.',
 };
 /** Du har det som trengs, men ingenting av det du kan lage, får plass. */
 const trangt = (s: Spill, naa: Oppskrift[]) => {
@@ -233,12 +239,12 @@ export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
             </Ramme>
         );
     if (fane === 'prover')
-        return <Mestervindu s={s} ikon={ikon} m={VED_BENKEN[benk]} faner={faner} />;
+        return <Mestervindu s={s} ikon={ikon} m={hosBenken(benk)!} faner={faner} />;
     return (
         <Ramme
             s={s}
             tittel={BENKNAVN[benk]}
-            hvem={VED_BENKEN[benk]}
+            hvem={hosBenken(benk)!}
             under={OMBENK[benk]}
             bred
             faner={faner}
@@ -251,6 +257,7 @@ export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
                 </>
             }
         >
+            {benk === 'smie' && <Reparer s={s} ikon={ikon} />}
             <Laerer s={s} benk={benk} />
             <ul className="taake-liste">{naa.map(rad)}</ul>
             {snart.length > 0 && (

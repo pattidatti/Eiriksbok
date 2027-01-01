@@ -48,6 +48,29 @@ describe('tjeneren', () => {
         a.si(['lagre', { ...s, penger: 44 }]);
         expect(elev(t, 1).siste('hei')![2]).toMatchObject({ navn: s.navn, penger: 44 });
     });
+    it('viser formlene dine til dem som er nær, og husker hvor de ligger på linja', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!,
+            { x, z } = NYBYGGERTOMTER[0];
+        a.gaa(x, z);
+        b.gaa(x + 12, z);
+        kjor(t, 1.2);
+        a.si(['f', 'gnist', x + 6, z, x, z]);
+        kjor(t, 0.2);
+        expect(b.siste('f')!.slice(0, 5)).toEqual(['f', 1, 'gnist', x + 6, z]);
+        // Det som ikke finnes, og det som er for langt unna, blir ikke sendt videre.
+        a.si(['f', 'toString' as never, x, z, x, z], ['f', 'gnist', x + 400, z, x, z]);
+        kjor(t, 0.2);
+        expect(b.siste('f')![3]).toBe(x + 6);
+        a.si(['lagre', { ...s, gjort: { ...s.gjort, svartbok: 1 }, linje: [null, 'gnist', null] }]);
+        t.gikk(1);
+        expect(elev(t, 1).siste('hei')![2]).toMatchObject({
+            gjort: { svartbok: 1 },
+            linje: [null, 'gnist', null],
+        });
+    });
     it('tar ikke imot rikdom ingen kan ha tjent', () => {
         const { t } = ny(),
             a = elev(t, 1),
@@ -161,6 +184,25 @@ describe('tjeneren', () => {
         a.gaa(TAAKE.x + 10, TAAKE.z);
         kjor(t, 0.5);
         expect(a.siste('hvem')![2]).toBe(b.siste('hei')![2]!.navn);
+    });
+    it('sier fra om nei takk, og viser liv og sted for dem du går med', () => {
+        const { t } = ny(),
+            [a, b] = [1, 2].map((id) => elev(t, id));
+        a.si(['spor', b.id]);
+        b.si(['neitakk', a.id]);
+        kjor(t, 0.5);
+        expect(a.siste('neitakk')![1]).toBe(b.id);
+        kjor(t, 9);
+        a.si(['spor', b.id]);
+        b.si(['ja', a.id]);
+        b.si(['helse', 40]);
+        kjor(t, 1);
+        const [id, , sted, liv] = a.siste('flokk')![1][0];
+        expect([id, liv]).toEqual([b.id, 40]);
+        expect(typeof sted).toBe('string');
+        b.si(['forlat']);
+        kjor(t, 1);
+        expect(a.siste('folge')![1]).toHaveLength(0);
     });
     it('samler følger, og svarer ja når to spør hverandre', () => {
         const { t } = ny(),

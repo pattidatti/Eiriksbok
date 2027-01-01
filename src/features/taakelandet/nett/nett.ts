@@ -7,7 +7,7 @@ import { landsdel } from '../regler/kart';
 import { klem, vinkel } from '../regler/tall';
 import type { Kryp, Treff } from '../regler/kryp';
 import { ROP } from '../regler/navn';
-import { paaOya, type Spiller } from '../regler/spiller';
+import { paaOya, type Spiller, maksLiv } from '../regler/spiller';
 import type { Teig } from '../regler/teig';
 import { legg, tomSekk, type Sekk } from '../regler/ting';
 import type { Verden } from '../regler/verden';
@@ -47,6 +47,11 @@ export class Nett {
     fulle: string[] = [];
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
+    /** Liv og sted for dem du går med, fra tjeneren. */
+    flokk = new Map<number, { utseende: number; sted: string; liv: number }>();
+    /** De du har spurt og venter på svar fra. */
+    venter = new Map<number, { navn: string; til: number }>();
+    private sagtHelse = -1;
     /** Hvor mange som er inne, deg selv medregnet. */
     antall = 1;
     /** De andre som er inne. Hentes bare når eleven vil se dem. */
@@ -252,6 +257,12 @@ export class Nett {
             this.spor = null;
             s.tavle.endret();
         }
+        for (const [id, v] of this.venter)
+            if (v.til < na) {
+                this.venter.delete(id);
+                s.tavle.endret();
+            }
+        if (this.folge.length) this.sierHelse();
         if (!this.oppe) return;
         const fart = s.farten,
             r = fart > 0.3 ? s.fartsretning : j.vilR,
@@ -314,6 +325,15 @@ export class Nett {
         if (this.sidenLagring > LAGREHVERT) return this.lagre();
         const vent = this.haster ? (this.naer ? this.takt * 0.85 : 0.12) : this.naer ? 0.8 : 4;
         if (na - this.sist > vent) this.send();
+    }
+    /** De i følget ser hvor mye liv du har. Rundes til hver tiende prosent, så det blir lite prat. */
+    private sierHelse() {
+        const s = this.s,
+            andel = s.nede > 0 ? 0 : s.sp.liv / maksLiv(s.sp),
+            p = klem(Math.ceil(andel * 10) * 10, 0, 100);
+        if (p === this.sagtHelse) return;
+        this.sagtHelse = p;
+        this.si(['helse', p]);
     }
     /* ---------- klokka på himmelen ---------- */
     /** Klokka de andre har fått vite om, og den vi er på vei mot. */
@@ -483,6 +503,8 @@ export class Nett {
                 return this.andre.slo(u[1], u[2], u[3]);
             case 'kast':
                 return this.andre.kastet(u[1], u[2], u[3], u[4], u[5], u[6]);
+            case 'f':
+                return this.andre.trylte(u[1], u[2], u[3], u[4], u[5], u[6]);
             case 'rop':
                 return this.andre.ropte(u[1], ROP[u[2]]);
             case 'chat':
@@ -514,7 +536,8 @@ export class Nett {
             case 'spor':
                 this.spor = { id: u[1], navn: u[2], til: s.naa + 25 };
                 lyd('lur', 0.4);
-                return s.tavle.si(`${u[2]} vil slå følge med deg.`, 'nyhet');
+                if (!this.andre.liste.has(u[1])) this.hentFolk();
+                return s.tavle.endret();
             case 'folge':
                 if (u[1].length > this.folge.length && u[1].length) {
                     s.tavle.nyttSted(
@@ -524,7 +547,18 @@ export class Nett {
                     lyd('niva');
                 }
                 this.folge = u[1];
+                for (const [id] of u[1]) this.venter.delete(id);
+                // Nye i følget skal få vite hvordan det står til med deg.
+                this.sagtHelse = -1;
                 return s.tavle.endret();
+            case 'flokk':
+                this.flokk = new Map(
+                    u[1].map(([id, utseende, sted, liv]) => [id, { utseende, sted, liv }])
+                );
+                return s.tavle.endret();
+            case 'neitakk':
+                this.venter.delete(u[1]);
+                return s.tavle.si(`${u[2]} vil ikke slå følge akkurat nå.`);
             case 'antall':
                 this.antall = u[1];
                 // På øya begynner gjerne en hel klasse på likt. Da blir det for mange navn på rad.
@@ -584,6 +618,10 @@ export class Nett {
     harSpurt(id: number) {
         return this.s.naa - (this.spurt.get(id) ?? -99) < 12;
     }
+    /** Utseendet til den som spør, når hen er for langt unna til å ses. */
+    spurteUtseende(id: number) {
+        return this.inne.find(([i]) => i === id)?.[2];
+    }
     iFolge(id: number) {
         return this.folge.some(([i]) => i === id);
     }
@@ -606,9 +644,18 @@ export class Nett {
     sporOm(id: number, navn: string) {
         if (this.harSpurt(id)) return;
         this.spurt.set(id, this.s.naa);
+        this.venter.set(id, { navn, til: this.s.naa + 25 });
+        this.s.tavle.endret();
         this.si(['spor', id], true);
         lyd('klikk');
         this.s.tavle.si(`Du spurte ${navn} om å slå følge.`);
+    }
+    neiTakk() {
+        if (!this.spor) return;
+        this.si(['neitakk', this.spor.id], true);
+        this.spor = null;
+        lyd('klikk');
+        this.s.tavle.endret();
     }
     /** De du kan spørre på én gang. Er dere flere enn det er plass til i et følge, må du velge selv. */
     kanSporre() {
@@ -620,8 +667,9 @@ export class Nett {
     sporAlle() {
         const l = this.kanSporre();
         if (!l.length) return;
-        for (const [id] of l) {
+        for (const [id, navn] of l) {
             this.spurt.set(id, this.s.naa);
+            this.venter.set(id, { navn, til: this.s.naa + 25 });
             this.si(['spor', id], true);
         }
         lyd('klikk');
@@ -658,6 +706,7 @@ export class Nett {
     forlat() {
         this.si(['forlat'], true);
         this.folge = [];
+        this.flokk.clear();
         this.s.tavle.endret();
     }
     rop(n: number) {

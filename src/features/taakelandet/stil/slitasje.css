@@ -1,0 +1,108 @@
+/* Slitasje: holdbarhetsstreken på rutene, varselet oppe til venstre og smedens liste. */
+.taake-rute .hold,
+.taake-reparer i {
+    display: block;
+    height: 0.34em;
+    overflow: hidden;
+    background: rgb(12 14 24 / 70%);
+    border-radius: 99px;
+}
+.taake-rute .hold {
+    position: absolute;
+    right: 0.15em;
+    bottom: 0.1em;
+    left: 0.15em;
+}
+.taake-rute .hold b,
+.taake-reparer i b {
+    display: block;
+    height: 100%;
+    background: #8fd66a;
+}
+.taake-rute .hold.lite b,
+.taake-reparer li.utslitt i {
+    background: var(--rod);
+}
+.taake-reparer {
+    margin: 0 0 0.9em;
+    padding: 0.6em 0.7em;
+    border: 1px solid rgb(0 0 0 / 14%);
+    border-radius: 0.6em;
+}
+.taake-reparer .topp {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1em;
+}
+.taake-reparer h3 {
+    margin: 0;
+}
+.taake-reparer ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13em, 1fr));
+    gap: 0.4em 1em;
+    margin: 0.5em 0 0;
+    padding: 0;
+    list-style: none;
+}
+.taake-reparer li {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+.taake-reparer li img {
+    width: 2.4em;
+    height: 2.4em;
+}
+.taake-reparer li span {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+}
+.taake-reparer li strong {
+    display: block;
+}
+.taake-reparer .pung,
+.taake-reparer button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    white-space: nowrap;
+}
+.taake-reparer button.alt {
+    width: 100%;
+    margin-top: 0.6em;
+}
+.taake-reparer button svg,
+.taake-reparer .pung svg {
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.2em;
+}
+.taake-reparer button:disabled {
+    opacity: 0.45;
+}
+/* Noe du har på deg, er snart utslitt. Trykk, og merket viser veien til smeden. */
+.taake .taake-slitt {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0 0 0.4em 0.3em;
+    padding: 0.25em 0.7em 0.25em 0.4em;
+    color: #fff;
+    font-weight: 800;
+    background: rgb(12 14 24 / 72%);
+    border: 2px solid #ffb347;
+    border-radius: 99px;
+    pointer-events: auto;
+    cursor: pointer;
+}
+.taake .taake-slitt.utslitt {
+    border-color: #ff5d73;
+}
+.taake-slitt img {
+    width: 1.9em;
+    height: 1.9em;
+}

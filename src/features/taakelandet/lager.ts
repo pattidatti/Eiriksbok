@@ -13,7 +13,16 @@ const FORSTE = 2.4,
     STORT = 3.2,
     NESTE = 1.3;
 /** Så lenge varer ett slag, ett rør eller ett tak med veden. */
-const TAKT: Record<Benk, number> = { smie: 0.75, arbeidsbenk: 0.6, ovn: 0.9, gryte: 1.1 };
+const TAKT: Record<Benk, number> = {
+    smie: 0.75,
+    arbeidsbenk: 0.6,
+    ovn: 0.9,
+    gryte: 1.1,
+    runestein: 0.8,
+    toppstein: 0.8,
+};
+/** Runene risses med hammer og meisel mot steinen. */
+const rissing = (b: Benk) => b === 'runestein' || b === 'toppstein';
 /** Så lang tid tar det å gå de siste skrittene bort til det du jobber ved. */
 const BORT = 0.35;
 /** Så langt ut i taket det smeller. Figuren slår i samme øyeblikk, i scene/stilling.ts. */
@@ -22,9 +31,21 @@ export const SMELL = 0.7;
 export const bildetAv = (op: Oppskrift) =>
     'ting' in op.ut ? op.ut.ting : 'piler' in op.ut ? 'pil' : utstyrFra(op)!.join('');
 
+/** Noe annet enn en oppskrift som tar tid: å fyre opp en ovn, hogge en stokk eller feste et tau. */
+export type Arbeid = {
+    navn: string;
+    ikon: string;
+    tid: number;
+    figur: 'smi' | 'snekre' | 'fyre' | 'rore' | 'baere' | 'trylle';
+    holder?: 'hammer' | 'oks' | 'hakke';
+    lyd?: 'hugg' | 'stein' | 'brann' | 'tre';
+    ferdig: () => void;
+};
+
 export class Lager {
     private s: Spill;
     private op: Oppskrift | null = null;
+    private arbeid: Arbeid | null = null;
     private t = 0;
     private tid = 0;
     private nr = 0;
@@ -46,7 +67,18 @@ export class Lager {
         this.s = s;
     }
     get naa() {
-        return !!this.op;
+        return !!this.op || !!this.arbeid;
+    }
+    /** Begynner på et arbeid der du står. */
+    jobb(a: Arbeid) {
+        const j = this.s.jeg;
+        this.avbryt();
+        this.arbeid = a;
+        this.fra = this.til = { x: j.x, z: j.z };
+        this.x = j.x;
+        this.z = j.z;
+        this.gaatt = BORT;
+        this.ny(a.tid);
     }
     /** Begynner å lage `n` av noe, så langt det du har, rekker. */
     start(op: Oppskrift, n = 1) {
@@ -91,7 +123,7 @@ export class Lager {
                       foran: { x, z },
                       naer: 1.1,
                   }))
-                : s.by.soner.flatMap((q) =>
+                : [...s.by.soner, ...s.jobber.soner].flatMap((q) =>
                       q.slag === 'benk' && q.benk === benk && q.mot
                           ? [{ ...q.mot, foran: { x: q.x, z: q.z } }]
                           : []
@@ -107,22 +139,23 @@ export class Lager {
         this.vis();
     }
     private vis() {
-        const op = this.op;
+        const { op, arbeid: a } = this;
+        if (a) return this.s.tavle.sett({ lager: { navn: a.navn, ikon: a.ikon, nr: 1, av: 1 } });
         this.s.tavle.sett({
             lager: op && { navn: navnPaa(op), ikon: bildetAv(op), nr: this.nr, av: this.av },
         });
     }
     avbryt() {
-        if (!this.op) return;
-        this.op = null;
+        if (!this.naa) return;
+        this.op = this.arbeid = null;
         const j = this.s.jeg;
         j.gjor = null;
         j.holder = null;
         this.vis();
     }
     steg(dt: number) {
-        const { s, op } = this;
-        if (!op) return;
+        const { s, op, arbeid: a } = this;
+        if (!op && !a) return;
         const j = s.jeg,
             g = s.styring.gaa;
         if (
@@ -146,14 +179,21 @@ export class Lager {
             this.x = j.x;
             this.z = j.z;
         }
-        const takt = TAKT[op.benk],
+        const takt = op ? TAKT[op.benk] : 0.7,
             for_ = (this.t / takt) % 1;
         this.t += dt;
         const q = (this.t / takt) % 1;
-        this.figur(op, q);
-        if (for_ < SMELL && q >= SMELL) this.smell(op.benk);
+        if (op) this.figur(op, q);
+        else if (a) Object.assign(j, { gjor: a.figur, holder: a.holder ?? null, takt: q });
+        if (for_ < SMELL && q >= SMELL) {
+            if (op) this.smell(op.benk);
+            else if (a?.lyd) lyd(a.lyd, 0.5);
+        }
         if (this.strek) this.strek.style.transform = `scaleX(${Math.min(1, this.t / this.tid)})`;
-        if (this.t >= this.tid) this.ferdig(op);
+        if (this.t < this.tid) return;
+        if (op) return this.ferdig(op);
+        this.avbryt();
+        a!.ferdig();
     }
     private figur(op: Oppskrift, takt: number) {
         const j = this.s.jeg,
@@ -161,6 +201,7 @@ export class Lager {
             // Verktøy, våpen og skjold hamres sammen. Klær og krukker lages med hendene.
             hammer =
                 op.benk === 'smie' ||
+                rissing(op.benk) ||
                 (op.benk === 'arbeidsbenk' &&
                     (paa ? ['vaapen', 'oks', 'hakke', 'skjold'].includes(paa[0]) : false));
         j.gjor =
@@ -182,6 +223,9 @@ export class Lager {
         } else if (benk === 'arbeidsbenk') {
             lyd('hugg', 0.35);
             sprut(1, 6, ['#f0d2a0', '#c99a5b'], false, 3);
+        } else if (rissing(benk)) {
+            lyd('stein', 0.4);
+            sprut(1, 9, ['#8fe0ff', '#ffffff'], true, 3);
         } else if (benk === 'ovn') {
             lyd('brann', 0.25);
             sprut(0.9, 12, ['#ff7a2f', '#ffd873'], true, 5);

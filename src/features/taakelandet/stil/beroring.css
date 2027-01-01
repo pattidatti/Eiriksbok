@@ -121,6 +121,11 @@
     font-weight: 900;
     white-space: nowrap;
 }
+/* Over den første evnen ligger den andre, så navnet står under. */
+.taake-trykk.f span {
+    top: calc(100% + 0.4em);
+    bottom: auto;
+}
 /* Over slagknappen ligger hoppknappen. Teksten får plass nederst i ringen i stedet. */
 .taake-trykk.stor span {
     right: 50%;
@@ -296,26 +301,15 @@
     .beroring.kamp .taake-folge {
         top: calc(var(--t) + 6em);
     }
-    .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
-        display: none;
-    }
-    .taake-folge .flere {
-        display: block;
-    }
     .beroring .taake-belte {
         left: auto;
         right: calc(var(--h) + 2px);
-        bottom: calc(var(--b) + 186px);
-        flex-flow: column-reverse wrap-reverse;
-        height: 200px;
+        bottom: calc(var(--b) + 232px);
         translate: none;
-    }
-    .beroring .taake-belte .mat {
-        order: -1;
     }
     .beroring .taake-bruk.taake-bruk {
         left: calc(50% - 52px);
-        bottom: calc(var(--b) + 190px);
+        bottom: calc(var(--b) + 290px);
         width: max-content;
         max-width: calc(100% - 130px);
     }
@@ -427,17 +421,6 @@
     .beroring .taake-folge {
         right: calc(var(--h) + 240px);
         top: var(--t);
-    }
-    /* Et spørsmål er bredere enn et navn, og får plassen under knappene. */
-    .beroring .taake-folge:has(> button) {
-        right: var(--h);
-        top: calc(var(--t) + 46px);
-    }
-    .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
-        display: none;
-    }
-    .taake-folge .flere {
-        display: block;
     }
 }
 /* Når åsen ligger øverst, er den lav, og navnet står foran den. */

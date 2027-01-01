@@ -40,6 +40,10 @@ export const lesUtseende = (n: number): Valg | null => {
 };
 export const harKappe = (gjort: Spiller['gjort'], nr: number) =>
     nr === 0 || !!gjort[KAPPER[nr - 1]?.krever];
+/** Det koster å skifte klær og hår, og mer for hver gang: 25, 50, 100, 200 og så videre. Kappa er tjent og gratis. */
+export const klespris = (gjort: Spiller['gjort']) => Math.min(1600, 25 * 2 ** (gjort.nyklaer ?? 0));
+/** Er noe annet enn kappa byttet? */
+export const nyeKlaer = (a: Valg, b: Valg) => DELER.some((d) => d !== 'kappe' && a[d] !== b[d]);
 /** Kan eleven se slik ut? Kappa må være tjent. */
 export const lovligUtseende = (s: Pick<Spiller, 'utseende' | 'gjort'>) => {
     const v = lesUtseende(s.utseende);

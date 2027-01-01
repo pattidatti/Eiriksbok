@@ -6,6 +6,8 @@ import {
     PLASSER,
     eid,
     eide,
+    harSaaGod,
+    nesteI,
     gevinsten,
     neste,
     oppskriften,
@@ -27,9 +29,14 @@ import {
     spennBelte,
     STORSTABEL,
     TOMT,
+    RUSTPLASSER,
+    SYDD,
+    erRustplass,
+    klatrepust,
+    skuddAv,
+    vernAv,
     tomSekk,
     toppen,
-    vernAv,
     xpTil,
     type Trinn,
     type Utstyr,
@@ -44,7 +51,11 @@ describe('det neste du kan få', () => {
     it('finnes på hver plass, hele veien til toppen', () => {
         for (const k of PLASSER) {
             for (let n = 1; n <= toppen(k); n++) {
-                const op = neste({ ...TOMT, [k]: n - 1 }, k)!;
+                // Den sydde stigen begynner rett over skinnet.
+                const op =
+                    n === 6
+                        ? nesteI({ utstyr: { ...TOMT, [k]: 1 } }, k, true)!
+                        : neste({ ...TOMT, [k]: n - 1 }, k)!;
                 // Nøstebeltet får du i historien om huset som forsvant. Det kan ikke lages.
                 if (k === 'belte' && n === 2) {
                     expect(op).toBeNull();
@@ -56,7 +67,31 @@ describe('det neste du kan få', () => {
                 expect(navnPaa(op).length).toBeGreaterThan(3);
             }
             expect(neste({ ...TOMT, [k]: toppen(k) }, k)).toBeNull();
+            if (erRustplass(k)) expect(neste({ ...TOMT, [k]: 5 }, k)).toBeNull();
         }
+    });
+    it('har et sydd motstykke til hver smidde del, med litt mindre vern og full bueskade', () => {
+        for (const k of RUSTPLASSER)
+            for (let n = 2; n <= 5; n++) {
+                const smidd = { ...TOMT, bue: 1 as Trinn, [k]: n },
+                    sydd = { ...TOMT, bue: 1 as Trinn, [k]: n + 4 };
+                expect(vernAv(sydd)).toBe(Math.round(vernAv(smidd) * SYDD.vern));
+                expect(skuddAv(sydd)).toBe(skuddAv({ bue: 1 }));
+                expect(skuddAv(smidd)).toBeLessThan(skuddAv(sydd));
+                expect(klatrepust(sydd)).toBeLessThan(klatrepust(smidd));
+            }
+    });
+    it('holder de to stigene fra hverandre', () => {
+        // Glosydd brynje skal ikke stenge for kobberbrynja, og omvendt.
+        const s = { utstyr: { ...TOMT, klaer: 8 as Trinn }, garderobe: {} };
+        expect(harSaaGod(s, 'klaer', 2)).toBe(false);
+        expect(harSaaGod(s, 'klaer', 7)).toBe(true);
+        expect(nesteI(s, 'klaer', false)?.id).toBe('klaer1');
+        expect(nesteI(s, 'klaer', true)?.id).toBe('klaersy5');
+        taPaa(s, 'klaer', 3);
+        expect(nesteI(s, 'klaer', false)?.id).toBe('klaerglo');
+        expect(eid(s, 'klaer')).toBe(8);
+        expect(eide(s, 'klaer')).toEqual([8, 3]);
     });
     it('sier alltid hva det gir, i forhold til det du har', () => {
         const u = { ...TOMT, klaer: 1 as Trinn, oks: 1 as Trinn, vaapen: 1 as Trinn };

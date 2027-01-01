@@ -6,6 +6,7 @@ import { KLOSS, KLOSSER } from './klosser';
 import { gruveMed } from './gruver';
 import { HENT, type Vekst } from './natur';
 import { niva, type Spiller } from './spiller';
+import { FORMLENE, FORMLER } from './trolldom';
 import { FLYNIVA, arvet } from './vinge';
 import {
     SEKKENE,
@@ -64,9 +65,12 @@ export const EVNER = {
     virvel:     { f: 'naerkamp', niva: 9, ikon: 'vaapen5', navn: 'Virvel', om: 'Det tredje slaget treffer alle rundt deg.' },
     stormlop:   { f: 'naerkamp', niva: 10, ikon: 'vaapen3', navn: 'Stormløp', om: 'Ny knapp med sverd: løp rett inn i fienden, så den blir svimmel.' },
     bakkesmell: { f: 'naerkamp', niva: 10, ikon: 'vaapen4', navn: 'Bakkesmell', om: 'Ny knapp med tohåndsvåpen: alle rundt deg går i bakken.' },
+    fallhugg:   { f: 'naerkamp', niva: 22, ikon: 'vaapen5', navn: 'Fallhugg', om: 'Ny knapp med sverd: hopp ned på fienden. Jo høyere du hopper fra, jo hardere.' },
+    flerrehugg: { f: 'naerkamp', niva: 22, ikon: 'vaapen5', navn: 'Flerrehugg', om: 'Ny knapp med tohåndsvåpen: ett bredt sveip som slår hele flokken bakover.' },
     rullehugg:  { f: 'naerkamp', niva: 14, ikon: 'vaapen3', navn: 'Rullehugg', om: 'Et slag rett etter en rull er dobbelt så hardt.' },
     hurtigskudd: { f: 'bue', niva: 5, ikon: 'bue1', navn: 'Hurtigskudd', om: 'Du spenner buen raskere.' },
     bindepil:   { f: 'bue', niva: 10, ikon: 'bue2', navn: 'Bindepil', om: 'Ny knapp med bue: pila holder fienden fast i bakken.' },
+    taupil:     { f: 'bue', niva: 22, ikon: 'tau', navn: 'Taupil', om: 'Ny knapp med bue: skyt et tau opp på en kant, og klatre opp i full fart.' },
     gjennomslag: { f: 'bue', niva: 11, ikon: 'bue2', navn: 'Gjennomslag', om: 'Det tredje skuddet går tvers gjennom.' },
     livsgnist:  { f: 'slaas', niva: 20, ikon: 'vaapen5', navn: 'Livsgnist', om: 'Du får igjen litt liv når du slår ned et monster.' },
     kattefot:   { f: 'klatre', niva: 3, ikon: 'klaer1', navn: 'Kattefot', om: 'Du tåler å falle dobbelt så langt.' },
@@ -121,6 +125,16 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
             ikon: 'vinge',
             evne: true,
         });
+        for (const f of FORMLENE) {
+            const { navn, niva, om, rune } = FORMLER[f];
+            legg('trolldom', {
+                niva,
+                navn,
+                om: rune ? `${om} Bruker en ${TING[rune].navn.toLowerCase()}.` : om,
+                ikon: `formel:${f}`,
+                evne: true,
+            });
+        }
         for (const o of OPPSKRIFTER.filter((q) => !tilOppdrag(q.id)))
             legg(
                 o.ferdighet,
@@ -204,4 +218,5 @@ export const LITT: Record<Ferdighet, string> = {
     naerkamp: '+1 % skade med sverd og klubbe',
     bue: '+1 % skade med bue',
     klatre: 'Du klatrer fortere og orker mer',
+    trolldom: '+1 % skade med formler',
 };

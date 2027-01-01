@@ -1,0 +1,576 @@
+/*
+ * Flatene inni vinduene: ruter, kort, overskrifter, tall og lister. Lastes sist, så alle vinduer ser like ut.
+ * Lager du et nytt vindu, holder det å bruke .taake-rute, .taake-varer.en.rader, .taake-skifte og h3.
+ */
+.taake-vindu,
+.taake-speil {
+    --kort: linear-gradient(#fff8e2a6, #fdeec47a);
+    --kortkant: #8a6a3a73;
+    --kortskygge: inset 0 1px 0 #fffbe9b3, 0 1px 3px #5a3a2233;
+    --god: #3d5a24;
+}
+
+/* Beslag av messing i de fire hjørnene på permen. */
+.taake-vindu::before,
+.taake-speil::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 24px solid #0000;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3Cg id='h'%3E%3Cpath d='M1 23V12Q1 1 12 1H23L19 7H13Q7 7 7 13V19Z' fill='%23d9b063' stroke='%23210f07' stroke-width='1.4'/%3E%3Cpath d='M2.6 18V12Q2.600 2.600 12 2.600H18' fill='none' stroke='%23fbe6b0' stroke-width='1.1'/%3E%3Ccircle cx='6.200' cy='6.200' r='1.700' fill='%236b4519'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23h'/%3E%3Cuse href='%23h' transform='matrix(-1 0 0 1 72 0)'/%3E%3Cuse href='%23h' transform='matrix(1 0 0 -1 0 72)'/%3E%3Cuse href='%23h' transform='matrix(-1 0 0 -1 72 72)'/%3E%3C/svg%3E")
+        24 / 24px stretch;
+    pointer-events: none;
+}
+
+/* ---------- overskrifter: navnet, og en blekkstrek ut resten av linja ---------- */
+.taake-vindu :is(.taake-innhold, .taake-to > div, .taake-pause section) > h3,
+.taake-speil .taake-klaer h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 2px;
+    font-size: 20px;
+}
+.taake-vindu :is(.taake-innhold, .taake-to > div, .taake-pause section) > h3::after,
+.taake-speil .taake-klaer h3::after {
+    content: '';
+    flex: 1;
+    height: 5px;
+    background:
+        radial-gradient(circle at 2.5px 50%, #8f241c 0 2px, #0000 2.5px),
+        linear-gradient(90deg, #7a4a20a6, #7a4a2000) center / 100% 1.5px no-repeat;
+}
+
+/* Det valgte håret har den samme røde kanten som alt annet du velger. */
+.taake .taake-speil .taake-hoder.taake-hoder button.paa {
+    border-image: none;
+}
+/* På smale skjermer står fargene på samme linje som navnet, og da er det ikke plass til streken. */
+@media (max-height: 480px), (max-aspect-ratio: 11/10) {
+    .taake-speil .taake-klaer h3 {
+        flex: none;
+        margin-right: 8px;
+    }
+    .taake-speil .taake-farger h3::after {
+        display: none;
+    }
+    .taake-speil footer {
+        gap: 6px;
+    }
+    .taake-speil footer .pung {
+        flex: 1;
+        justify-content: center;
+        white-space: nowrap;
+    }
+    .taake-vindu:not(.utbrett) .taake-bytte ul {
+        min-height: 0;
+    }
+}
+/* ---------- rutene: små brønner i mørkt tre, med lys bak tingen ---------- */
+.taake-vindu .taake-rute.taake-rute,
+.taake-vindu .taake-plasser button.taake-rute,
+.taake-vindu .taake-rad > img,
+.taake-vindu .taake-valget .hva img,
+.taake-vindu .taake-valget .trengs > span {
+    border: 1px solid #2a140b;
+    border-image: none;
+    border-radius: 7px;
+    background: radial-gradient(
+        circle at 50% 42%,
+        color-mix(in srgb, var(--farge, #7a6a4a) 42%, #f8e6b6),
+        color-mix(in srgb, var(--farge, #7a6a4a) 72%, #4a2c18) 88%
+    );
+    box-shadow:
+        inset 0 2px 5px #1a0d06a6,
+        inset 0 0 0 1px #1a0d0640,
+        0 0 0 1px #d8b67380,
+        0 1px 0 1px #fff3cc59;
+}
+.taake-vindu .taake-rute.taake-rute::before {
+    display: none;
+}
+.taake-vindu .taake-rute.taake-rute > img {
+    filter: drop-shadow(0 2px 1.5px #1a0d0680);
+}
+/* Tallet i hjørnet: lyst med mørk kant, så det kan leses oppå alle ting. */
+.taake-vindu .taake-rute.taake-rute > b,
+.taake-vindu .taake-dukke .taake-rute.piler em,
+.taake-vindu .taake-valget .trengs > span {
+    color: #fff6dc;
+    font-weight: 900;
+    text-shadow:
+        0 0 2px #1a0d06,
+        0 0 3px #1a0d06,
+        0 1px 3px #1a0d06,
+        0 0 4px #1a0d06;
+}
+.taake-vindu .taake-rute.taake-rute > b {
+    right: 3px;
+    bottom: 1px;
+    font-size: 14px;
+}
+.taake-vindu .taake-plasser button.taake-rute.tom,
+.taake-vindu .taake-dukke .taake-rute.skygge {
+    background: #4b2a1a26;
+    box-shadow:
+        inset 0 2px 5px #1a0d0659,
+        0 0 0 1px #d8b67340;
+    opacity: 1;
+}
+.taake-vindu .taake-plasser button.taake-rute.tom {
+    border-color: #4b2a1a66;
+}
+.taake-vindu .taake-plasser button.taake-rute:disabled:not(.tom) {
+    filter: grayscale(0.7);
+    opacity: 0.5;
+}
+.taake-vindu .taake-rute.taake-rute.valgt,
+.taake-vindu .taake-plasser button.taake-rute.valgt {
+    border: 1px solid #2a140b;
+    border-image: none;
+    box-shadow:
+        inset 0 2px 5px #1a0d0680,
+        0 0 0 2px #ffe3a0,
+        0 0 0 4px var(--rod),
+        0 3px 9px 2px #8f241c80;
+}
+@media (hover: hover) {
+    .taake-vindu button.taake-rute.taake-rute:hover:not(.tom, .valgt, :disabled) {
+        box-shadow:
+            inset 0 1px 4px #1a0d0680,
+            0 0 0 2px #ffe3a0,
+            0 3px 9px #1a0d0680;
+        filter: brightness(1.08);
+    }
+}
+.taake-vindu .taake-plasser {
+    gap: 6px;
+}
+.taake-vindu.sekk .taake-plasser {
+    grid-template-columns: repeat(5, 46px);
+    gap: 6px;
+}
+.taake-vindu.sekk.bred {
+    width: min(300px, 100% - 24px);
+}
+
+/* ---------- deg selv: figuren i en nisje, med utstyret rundt ---------- */
+.taake-dukke {
+    --rute: 46px;
+    grid-template: 'venstre figur hoyre' 'under under under' / var(--rute) minmax(0, 1fr) var(
+            --rute
+        );
+    gap: 10px;
+    margin: 0;
+}
+.taake-dukke figure {
+    height: calc(var(--rute) * 6 + 30px);
+}
+.taake-dukke ul {
+    gap: 6px;
+}
+.taake-vindu .taake-dukke .taake-figur {
+    overflow: hidden;
+    border-radius: 110px 110px 10px 10px;
+    background:
+        radial-gradient(60% 9% at 50% 91%, #4b2a1a66, #0000),
+        radial-gradient(75% 55% at 50% 42%, #fff3c9, #e0bf7e 62%, #b58a4c);
+    box-shadow:
+        inset 0 3px 12px #4b2a1a80,
+        inset 0 0 0 1px #6b4a26,
+        0 0 0 2px #e6c88c,
+        0 0 0 3px #7d5c30;
+}
+.taake-dukke .under {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+}
+.taake-dukke .under .taake-rute {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+/* Fargen på metallet ligger også i kanten, så det fineste du har, er lett å se. */
+.taake-vindu
+    :is(.taake-dukke, .taake-garderobe)
+    .taake-rute:is(.trinn2, .trinn3, .trinn4, .trinn5, .trinn6, .trinn7, .trinn8, .trinn9):not(
+        .skygge,
+        .valgt
+    ) {
+    border: 2px solid color-mix(in srgb, var(--farge) 80%, #fff);
+}
+.taake .taake-summen {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 2px 0 0;
+    border: 1px solid var(--kortkant);
+    border-radius: 8px;
+    background: var(--kort);
+    box-shadow: var(--kortskygge);
+    color: var(--blekklys);
+    font-size: 13px;
+    line-height: 1.15;
+    text-align: center;
+}
+.taake-summen span {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 4px 2px 5px;
+}
+.taake-summen span + span {
+    border-left: 1px solid #8a6a3a4d;
+}
+.taake-summen b {
+    color: var(--blekk);
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.05;
+}
+.taake-om {
+    padding: 2px 2px 0;
+}
+
+/* ---------- kort: det du har valgt, avtalen i et bytte, ting å reparere ---------- */
+.taake-vindu :is(.taake-valget, .taake-reparer, .taake-bytte section, .taake-hallkasse),
+.taake-vindu .taake-varer li,
+.taake-vindu .taake-rykter li {
+    border: 1px solid var(--kortkant);
+    border-radius: 8px;
+    background: var(--kort);
+    box-shadow: var(--kortskygge);
+}
+.taake-vindu.taake-vindu .taake-hallkasse,
+.taake-vindu.taake-vindu .taake-bytte section.ja {
+    border-color: #5b7f38;
+    background: linear-gradient(#eef3cba6, #dfe8ad8c);
+    box-shadow:
+        inset 0 1px 0 #fffbe9b3,
+        0 0 0 1px #5b7f38;
+}
+.taake-vindu .taake-rykter li {
+    padding: 8px 12px;
+    border-left: 4px solid #b98a35;
+}
+.taake-vindu .taake-valget {
+    margin: 0 10px 10px;
+    padding: 10px;
+}
+.taake-valget .hva strong {
+    font-size: 20px;
+}
+.taake-valget .hva span {
+    font-size: 14px;
+}
+.taake-vindu .taake-valget button.hoved {
+    min-width: 92px;
+    min-height: 38px;
+    font-size: 17px;
+}
+
+/* ---------- varene: bilde, navn og knapp på hver sin linje ---------- */
+.taake-vindu .taake-varer.rader {
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+.taake-vindu .taake-varer.rader li:not(.tomt) {
+    grid-template-columns: 42px minmax(0, 1fr) auto auto;
+    gap: 6px 8px;
+    min-height: 54px;
+    padding: 5px 8px 7px 6px;
+}
+.taake-vindu .taake-varer li > .taake-rute {
+    width: 42px;
+    height: 42px;
+}
+.taake-vindu .taake-varer.rader li > div {
+    grid-column: 2;
+}
+.taake-vindu .taake-varer li > div strong {
+    font-size: 15.5px;
+}
+.taake-vindu .taake-varer li > div :is(span, em) {
+    font-size: 13.5px;
+}
+.taake-vindu .taake-varer li > div em {
+    display: inline;
+}
+.taake-vindu .taake-varer.rader li > button,
+.taake-vindu .taake-varer.rader li > button:only-of-type {
+    grid-column: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 66px;
+    min-height: 34px;
+    font-size: 14px;
+}
+/* Navnene på de andre elevene kan være lange, så lista trenger hele bredden. */
+.taake-vindu.meny:has(.taake-varer.folk) {
+    width: min(372px, 100% - 24px);
+}
+.taake-vindu .taake-alle {
+    width: 100%;
+    min-height: 40px;
+}
+.taake-vindu .taake-varer.rader.kjop li > button {
+    min-width: 92px;
+}
+.taake-vindu .taake-varer.hall li:not(.tomt) {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 6px 8px 8px 6px;
+}
+.taake-vindu .taake-varer li.tomt {
+    padding: 16px 14px;
+    border: 1.5px dashed #8a6a3a80;
+    background: #fff8e240;
+    box-shadow: none;
+    text-align: center;
+}
+.taake-vindu .taake-pris.taake-pris {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: inherit;
+    font-size: inherit;
+    font-weight: 900;
+}
+.taake-vindu .taake-pris .tegn {
+    display: inline;
+    width: 16px;
+    height: 16px;
+}
+
+.taake-vindu .taake-bytte section {
+    padding: 7px 9px;
+}
+/* Mynten er av kobber, og skal se slik ut overalt. */
+:is(.taake-vindu, .taake-speil) .tegn.mynt {
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe0a0, #e0954a 55%, #a85a24);
+    color: #5a2a0e;
+}
+.taake-vindu .taake-hallhandel {
+    display: grid;
+    gap: 9px;
+}
+.taake-vindu .taake-hallhandel .tingen {
+    margin: 0;
+}
+.taake-vindu .taake-hallhandel .bredt.bredt {
+    min-height: 40px;
+    margin: 2px 0;
+    font-size: 16px;
+}
+.taake-vindu .taake-hallhandel .fot {
+    text-align: center;
+}
+
+/* ---------- lønna for en prøve ---------- */
+.taake-vindu .taake-prove .faar {
+    padding: 8px 10px 11px;
+    border: 1px solid var(--kortkant);
+    border-radius: 8px;
+    background: var(--kort);
+    box-shadow: var(--kortskygge);
+}
+.taake-vindu .taake-prove .faar button {
+    min-height: 36px;
+    font-size: 15.5px;
+}
+
+/* ---------- oppdragsboka ---------- */
+.taake-vindu.logg {
+    width: min(660px, 100% - 24px);
+}
+.taake-vindu .taake-logg {
+    font-size: 15px;
+}
+.taake-vindu .taake-logg > :is(nav, .sida) {
+    padding: 12px 14px 16px;
+}
+.taake-vindu .taake-logg h4 {
+    font-size: 17px;
+}
+.taake-vindu .taake-logg nav button {
+    min-height: 44px;
+}
+.taake-vindu .taake-logg nav button.paa {
+    border-color: #b98a35;
+    background: linear-gradient(#fffaea, #f6e3b4);
+    box-shadow: 0 1px 4px #5a3a224d;
+}
+.taake-vindu .taake-logg .hode .bilde {
+    width: 50px;
+    height: 50px;
+}
+.taake-vindu .taake-logg .hode h3 {
+    font-size: 22px;
+}
+.taake-logg :is(.hode p, .lonn, .laast, .liten, small, .akkurat strong, details p) {
+    font-size: 14px;
+}
+.taake-vindu .taake-logg .steg {
+    padding: 4px 11px;
+    border: 1px solid var(--kortkant);
+    border-radius: 8px;
+    background: var(--kort);
+    box-shadow: var(--kortskygge);
+}
+.taake-vindu .taake-logg .steg li:last-child {
+    border-bottom: 0;
+}
+.taake-vindu .taake-logg .akkurat {
+    background: var(--kort);
+}
+
+/* ---------- skiftet: to eller tre valg i samme skinnstykke ---------- */
+.taake-hallvalg {
+    gap: 3px;
+    margin: 0;
+    padding: 4px;
+    border-radius: 10px;
+    background: linear-gradient(#2a140b, #47281a);
+    box-shadow:
+        inset 0 2px 4px #0009,
+        0 0 0 1px #c9a462;
+}
+.taake-vindu .taake-hallvalg button:not(.naken, .paa) {
+    border-color: #0000;
+    background: none;
+    box-shadow: none;
+    color: #e6d3aa;
+}
+.taake-vindu .taake-innhold .taake-hallvalg button.paa.paa:not(.naken) {
+    border-color: #2a140b;
+    box-shadow: inset 0 1px 0 #fffbe9;
+}
+
+/* ---------- listene ved benkene ---------- */
+.taake-vindu .taake-rad {
+    min-height: 40px;
+    padding: 3px 10px 3px 5px;
+    border-radius: 7px;
+}
+.taake-vindu .taake-rad > img {
+    width: 34px;
+    height: 34px;
+    padding: 2px;
+}
+.taake-rad > span {
+    font-size: 15px;
+}
+/* Hvor mange du kan lage nå. */
+.taake-vindu .taake-rad > b {
+    min-width: 26px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: #4f7330;
+    box-shadow: inset 0 1px 2px #0005;
+    color: #f6fbe2;
+    font-size: 13px;
+    text-align: center;
+}
+.taake-vindu .taake-rad.valgt {
+    border-color: #b98a35;
+    background: linear-gradient(#fffaea, #f6e3b4);
+    box-shadow: 0 1px 4px #5a3a224d;
+}
+.taake-vindu .taake-valget .hva img {
+    width: 52px;
+    height: 52px;
+}
+.taake-vindu .taake-valget .trengs > span {
+    width: 46px;
+    height: 46px;
+    font-size: 13px;
+}
+.taake-vindu .taake-valget .trengs img {
+    inset: 3px;
+    width: 38px;
+    height: 38px;
+}
+.taake-vindu .taake-valget .trengs > .mangler {
+    border-color: var(--rod);
+    color: #ffc2b4;
+}
+
+/* ---------- strekene som fylles ---------- */
+.taake-vindu .oving,
+.taake-vindu .taake-strekene .oving,
+.taake-vindu .taake-reparer i {
+    height: 9px;
+    border: 1px solid #2a140b;
+    border-radius: 99px;
+    background: #2a140bb3;
+    box-shadow:
+        inset 0 1px 3px #000a,
+        0 1px 0 #fff3cc80;
+    overflow: hidden;
+}
+.taake-vindu .oving b {
+    background: linear-gradient(#e0705a, #a02c20 55%, #7c2118);
+}
+.taake-vindu .taake-reparer i b {
+    background: linear-gradient(#b4e68c, #5f9a3c 60%);
+}
+
+/* ---------- pungen: alltid i samme hjørne ---------- */
+.taake-vindu .taake-pung {
+    margin: 2px 10px 9px;
+    padding: 3px 11px;
+    border-radius: 99px;
+    background: linear-gradient(#22110a, #47281a);
+    font-size: 16px;
+}
+
+/* ---------- knapper med tegn ---------- */
+.taake-vindu .taake-menyen > :is(button, a) {
+    gap: 8px;
+    min-height: 36px;
+    font-size: 15.5px;
+}
+
+@media (pointer: coarse) {
+    .taake-dukke {
+        --rute: 46px;
+    }
+    .taake-vindu .taake-rad,
+    .taake-vindu .taake-varer.rader li > button,
+    .taake-vindu .taake-varer.rader li > button:only-of-type {
+        min-height: 42px;
+    }
+}
+@media (max-height: 480px) {
+    .taake-dukke {
+        --rute: 36px;
+        grid-template: 'venstre figur hoyre under' / var(--rute) minmax(0, 1fr) var(--rute) auto;
+        gap: 6px;
+    }
+    .taake-dukke figure {
+        height: calc(var(--rute) * 6 + 15px);
+    }
+    .taake-dukke ul {
+        gap: 3px;
+    }
+    .taake-dukke .under {
+        grid-template-columns: repeat(2, var(--rute));
+        gap: 3px;
+    }
+    .taake-summen span {
+        flex-direction: row-reverse;
+        align-items: baseline;
+        justify-content: center;
+        gap: 5px;
+        padding: 1px;
+    }
+    .taake-summen b {
+        font-size: 17px;
+    }
+    .taake-vindu .taake-rad {
+        min-height: 40px;
+    }
+}

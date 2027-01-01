@@ -63,6 +63,8 @@ import { BYGG, TEIGSIDE, besokTeig, nyTeig, type Bygd, type Teig } from '../regl
 import { FLYTTEPRIS, flyttBort, flyttTeig } from '../regler/flytting';
 import { fulleGrender, hvorforIkkeTa } from '../regler/tomter';
 import { Stoffer } from '../regler/stoffer';
+import { evneslag, type Evneslag } from '../regler/aktiv';
+import { FORMLER, GNISTFART } from '../regler/trolldom';
 import { erRyddet, tattIDag } from '../regler/festninger';
 import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
 import { PALISADE, storleirNaer } from '../regler/storleirer';
@@ -104,6 +106,7 @@ import {
     type Ikkesagt,
     type Inn,
     type Innedata,
+    type Vennedata,
     type Ut,
 } from './pakker';
 
@@ -150,6 +153,9 @@ type Inne = {
     serTeig: Set<number>;
     serHaug: Set<number>;
     folge: number;
+    /** Livet i prosent, og det eleven sist fikk vite om de andre i følget. */
+    helse: number;
+    flokk: string;
     spurt: Map<number, number>;
     kom: number;
     /** Når den får klokka neste gang, og hvor mange ganger den har fått den. */
@@ -360,6 +366,8 @@ export class Tjener {
             serTeig: new Set(),
             serHaug: new Set(),
             folge: 0,
+            helse: -1,
+            flokk: '',
             spurt: new Map(),
             kom: this.naa,
             ur: this.naa + 2,
@@ -582,7 +590,8 @@ export class Tjener {
                     +p[3] || 0,
                     +p[4] || 0,
                     klem(+p[5] || 0, 0, 12),
-                    hendt
+                    hendt,
+                    evneslag(p[6]) ? (p[6] as Evneslag) : undefined
                 );
                 this.erMed(k, j);
                 return this.hendt(f, j.rom, hendt);
@@ -605,6 +614,24 @@ export class Tjener {
                     gjor: () => f.stoffer.kast(slag, x, z, fx, fz),
                 });
                 return void this.naere(j, 90, ['kast', j.id, p[1], p[2], p[3], p[4], p[5]]);
+            }
+            case 'f': {
+                // En formel: de andre ser den, og ilden og isen legger seg på bakken som fra en krukke.
+                const [, slag, x, z, fx, fz, y] = p;
+                if (
+                    !(slag === 'taupil' || Object.hasOwn(FORMLER, slag)) ||
+                    ![x, z, fx, fz].every(nummer) ||
+                    Math.hypot(x - j.x, z - j.z) > 26
+                )
+                    return;
+                const f = this.felt.get(j.rom);
+                if (f && (slag === 'gnist' || slag === 'frostpust'))
+                    f.kast.push({
+                        tid: this.naa + GNISTFART * Math.hypot(x - fx, z - fz),
+                        gjor: () =>
+                            slag === 'gnist' ? f.stoffer.ild(x, z, 0.75) : f.stoffer.is(x, z, 2),
+                    });
+                return void this.naere(j, 90, ['f', j.id, slag, x, z, fx, fz, nummer(y) ? y : 0]);
             }
             case 'rop':
                 return void this.naere(j, 70, ['rop', j.id, klem(p[1] | 0, 0, ROP.length - 1)]);
@@ -855,6 +882,13 @@ export class Tjener {
                     if (!a.l.venner.includes(b.id)) a.l.venner = [...a.l.venner, b.id].slice(-40);
                 return this.sendFolge(f);
             }
+            case 'helse':
+                if (nummer(p[1])) j.helse = klem(Math.round(p[1]), 0, 100);
+                return;
+            case 'neitakk': {
+                if (!j.spurt.delete(p[1])) return;
+                return void this.inne.get(p[1])?.ko.push(['neitakk', j.id, s.navn]);
+            }
             case 'forlat': {
                 const f = j.folge;
                 j.folge = 0;
@@ -984,7 +1018,23 @@ export class Tjener {
         );
         if (l.length === 1 && !venter) l[0].folge = 0;
         const liste = l.length > 1 ? l.map((o) => [o.id, o.l.s.navn] as [number, string]) : [];
-        for (const o of l) o.ko.push(['folge', liste]);
+        for (const o of l) {
+            o.ko.push(['folge', liste]);
+            o.flokk = '';
+        }
+    }
+    /** Liv og sted for dem du går med. Sendes bare når noe er nytt. */
+    private tellFolgene(alle: Inne[]) {
+        for (const j of alle) {
+            if (!j.folge) continue;
+            const l = alle
+                    .filter((o) => o !== j && o.folge === j.folge)
+                    .map((o): Vennedata => [o.id, o.l.s.utseende, this.stedet(o), o.helse]),
+                merke = JSON.stringify(l);
+            if (merke === j.flokk) continue;
+            j.flokk = merke;
+            j.ko.push(['flokk', l]);
+        }
     }
     private fulle: string[] = [];
     /** Ble en grend full, eller ledig igjen, får alle vite det. Da går pila aldri til en grend uten plass. */
@@ -1676,6 +1726,7 @@ export class Tjener {
         if (this.runde % 4 === 0) {
             this.hvemErNaer(alle);
             this.handel.steg();
+            this.tellFolgene(alle);
         }
         for (const [rom, f] of this.felt) this.stegFelt(rom, f, dt);
         this.sidenVerden += dt;
