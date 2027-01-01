@@ -79,6 +79,7 @@ const VirkemiddelverkstedetPage = React.lazy(routeFactories.Virkemiddelverkstede
 const MiniGamesPage = React.lazy(routeFactories.MiniGamesPage);
 const GamePage = React.lazy(routeFactories.GamePage);
 const BryggenGraboksPage = React.lazy(routeFactories.BryggenGraboksPage);
+const SakPage = React.lazy(routeFactories.SakPage);
 const BryggenGardPage = React.lazy(routeFactories.BryggenGardPage);
 const GamesPage = React.lazy(routeFactories.GamesPage);
 const NettverkPage = React.lazy(routeFactories.NettverkPage);
@@ -181,6 +182,7 @@ const router = createBrowserRouter([
       { path: "oving/spill/:gameId", element: <GamePage /> },
       // Motorprøve for Bryggen-spillet. Bevisst ikke lenket fra galleriet.
       { path: "test/bryggen-graboks", element: <BryggenGraboksPage /> },
+      { path: "test/saken", element: <SakPage /> },
       { path: "test/bryggen-gard", element: <BryggenGardPage /> },
       { path: "spill", element: <GamesPage /> },
       // Kjøpmannen (src/games/nettverk). Den gamle adressen virker fortsatt.
