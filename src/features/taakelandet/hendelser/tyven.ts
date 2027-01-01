@@ -423,6 +423,8 @@ export class Tyven {
     private til(trinn: number) {
         const { s } = this;
         if (!videre(s.sp, trinn)) return;
+        // Hintet oppe i hjørnet følger oppdraget du nettopp gjorde noe i.
+        s.sp.gjort['folger:stor'] = 1;
         lyd('fro', 0.6);
         s.tavle.endret();
         s.lagre?.();
@@ -990,7 +992,8 @@ export class Tyven {
                     opp: 4,
                     s: 0.16,
                     liv: 1.6,
-                    g: 3,
+                    // Over 5, ellers tegnes bitene som voksende røykdotter og ikke som konfetti.
+                    g: 6,
                 }
             );
         }

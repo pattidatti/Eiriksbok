@@ -23,7 +23,7 @@ const HILSENER: Record<Rolle, string[]> = {
         'Mørkt ute? Bli her til det blir morgen.',
     ],
     tomt: [
-        'Klar tre prøver, så får du et stykke land.',
+        'Klar tre oppdrag, så får du et stykke land.',
         'På tomta di kan du bygge akkurat som du vil.',
         'Bygg nær en vei, så går det flere forbi.',
         'Et øyeblikk, jeg må bare ha mer blekk.',

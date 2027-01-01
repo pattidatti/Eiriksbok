@@ -1844,7 +1844,7 @@ export class Tjener {
             for (const h of this.hauger.values())
                 if (!j.serHaug.has(h.id) && Math.hypot(h.x - j.x, h.z - j.z) < 170) {
                     j.serHaug.add(h.id);
-                    j.ko.push(['haug', h.id, h.x, h.z]);
+                    j.ko.push(['haug', h.id, h.x, h.z, h.innhold]);
                 }
             for (const o of alle) {
                 if (o === j || o.rom || !o.tid) continue;

@@ -4,7 +4,7 @@ import { VERNTID } from '../regler/motvern';
 import { lyd } from '../lyd';
 import { RANGER } from '../regler/rang';
 import { klem, vinkel } from '../regler/tall';
-import { KRUKKER, heltUtstyr, type Krukke, type Utstyr } from '../regler/ting';
+import { KRUKKER, TUNG, heltUtstyr, medRedskap, type Krukke, type Utstyr } from '../regler/ting';
 import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
 import { gangtakt } from '../scene/gang';
 import type { Lapp } from '../scene/navnelapper';
@@ -231,7 +231,11 @@ export class Andre {
             f.rull = Math.max(0, f.rull - dt);
             f.kast = Math.max(0, f.kast - dt);
             f.ned += ((a.flagg & FLAGG.nede ? 1 : 0) - f.ned) * Math.min(1, dt * 6);
-            if (f.slag >= 0 && (f.slag += dt / 0.42) >= 1) f.slag = -1;
+            if (
+                f.slag >= 0 &&
+                (f.slag += dt / (medRedskap(f.holder) ? 0.42 * TUNG.tid : 0.42)) >= 1
+            )
+                f.slag = -1;
             a.boble -= dt;
             if (a.boble < VINKET && f.gjor === 'vinke') f.gjor = null;
             this.sitter(a, dt);

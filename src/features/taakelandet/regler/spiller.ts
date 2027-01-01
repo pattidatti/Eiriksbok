@@ -17,6 +17,7 @@ import {
     nivaI,
     nyKampxp,
     seigereKampxp,
+    hardereKampxp,
     seigereXp,
     nullXp,
     sekktrinn,
@@ -219,7 +220,7 @@ export const MAAL: Maal[] = [
     // Byen og mestrene. Embla ser deg fra knausen, og det første sverdet smir du av malm du har hakket selv.
     til('by', 'Gå mot Klokkeheim. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
     til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['prove:smed1', 'skjote', 'teig', 'kjempe:dal']),
-    til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
+    til('prover', 'Klar tre oppdrag hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
     til('bue', 'Lag deg en bue', 'bue1', 'lagd:bue1', 1, 'bue', ['skjote', 'teig', 'hule', 'kjempe:dal']),
     til('skjote', 'Torkel har et stykke land til deg', 'skilt:tomt', 'skjote', 1, 'mester:tomt', ['teig']),
     // `tomtfull` står bare mens hver eneste tomt i landet er tatt. Da går historien videre uten et hjem.
@@ -258,8 +259,8 @@ export const MAALNIVA: Record<string, number> = {
     elva: 6,
     hule: 3,
     rom: 3,
-    kjempe: 9,
-    skogkanten: 9,
+    kjempe: 8,
+    skogkanten: 8,
     svartboka: BOKNIVA,
     huset: HUSNIVA,
     lysene: 45,
@@ -291,8 +292,8 @@ const nyeTrinn = (s: Spiller) => {
         for (const k of ['iland', 'landet', 'stang', 'vinge']) g[k] ??= 1;
     else Object.assign(s, nySpiller(s.navn, s.utseende));
 };
-/** Stigen for kamp er byttet to ganger. Den som spilte før, har samme nivå som hen hadde. */
-const KAMPUTGAVE = 2;
+/** Stigen for kamp er byttet tre ganger. Den som spilte før, har samme nivå som hen hadde. */
+const KAMPUTGAVE = 3;
 export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
     // Ferdighetene ble også seigere. Nivået i hver av dem blir stående.
     if (!s.gjort.seig) {
@@ -303,7 +304,12 @@ export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
     const utgave = s.gjort.kampxp ?? 0;
     if (utgave < KAMPUTGAVE) {
         s.gjort.kampxp = KAMPUTGAVE;
-        s.xp.slaas = utgave ? seigereKampxp(s.xp.slaas) : nyKampxp(s.xp.slaas);
+        const flytt = utgave === 2 ? hardereKampxp : utgave ? seigereKampxp : nyKampxp;
+        s.xp.slaas = flytt(s.xp.slaas);
+        // De andre måtene å slåss på går på den samme stigen.
+        if (utgave)
+            for (const f of ['naerkamp', 'bue', 'trolldom'] as const)
+                if (s.xp[f] !== undefined) s.xp[f] = flytt(s.xp[f]);
     }
     // Før fantes bare sverdet, så alt du har slåss, var nærkamp. Buen begynner alle på bunnen med.
     s.xp.naerkamp ??= s.xp.slaas;

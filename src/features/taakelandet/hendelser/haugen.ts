@@ -195,6 +195,8 @@ export class Borghild {
     private til(trinn: number) {
         const { s } = this;
         if (!videre(s.sp, trinn)) return;
+        // Hintet oppe i hjørnet følger oppdraget du nettopp gjorde noe i.
+        s.sp.gjort['folger:stor'] = 2;
         lyd('fro', 0.6);
         s.tavle.endret();
         s.lagre?.();

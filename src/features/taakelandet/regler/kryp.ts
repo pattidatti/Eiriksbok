@@ -15,7 +15,7 @@ import { VAKLER, VAKLER_STOR, VERNDYTT } from './motvern';
 import { klem, vinkel, type Tilfeldig } from './tall';
 import { naerLinje, type Stoffer } from './stoffer';
 import type { Land } from './kart';
-import { KAMPXP, type Tingen } from './ting';
+import { KAMPXP, kampxpFor, type Tingen } from './ting';
 import { KNEP, KNEPENE, type Knep } from './knep';
 import type { Plass } from './taktikk';
 import { KASTERE, VIKER, slekten, type Slektsnavn } from './slekter';
@@ -408,6 +408,10 @@ export const xpMot = (
         ? xpAv(k)
         : Math.max(1, Math.round(xpAv(k) * (UNDER[under] ?? 0.05)));
 };
+/** Tussene på øya gir akkurat nok til nivå 2 når alle fire er slått, og lite til overs. */
+const OYLITEN = 15;
+export const oyXp = (k: Parameters<typeof xpMot>[0] & Pick<Kryp, 'bo'>, niva: number) =>
+    k.bo !== 'oya' ? xpMot(k, niva) : erLeder(k) ? kampxpFor(2) + 5 - 3 * OYLITEN : OYLITEN;
 /** Hvor mye det hjelper stedet at den er borte. */
 export const jaktverdi = (k: Pick<Kryp, 'styrke'>) => 0.35 * k.styrke;
 /** Hvor bred den er og hvor langt den når. Trollene er store fra før, så der teller ikke størrelsen. */

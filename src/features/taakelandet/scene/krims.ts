@@ -3,7 +3,7 @@
 // og hva som skjer når, bestemmes i ../krims.ts.
 
 import * as T from 'three';
-import { gulvI, type Hule } from '../regler/hule';
+import { gulvI, inne, type Hule } from '../regler/hule';
 import {
     KLOKKER,
     SUPPA,
@@ -314,9 +314,9 @@ export class Krimsscene {
         this.sleiv = this.mesh(form('sleiv'), k);
         // Sølet på gulvet når den velter.
         this.solt = new T.Mesh(
-            new T.CircleGeometry(1, 26).rotateX(-Math.PI / 2),
+            soel(),
             rent({
-                color: '#86b832',
+                color: '#5c7a24',
                 transparent: true,
                 opacity: 0.8,
                 depthWrite: false,
@@ -385,7 +385,10 @@ export class Krimsscene {
                 this.gryta.rotation.x = f * 1.72;
                 this.gryta.position.set(0, KRONE + f * 0.35, f * 0.95);
                 const s = klem((this.velt - VELT * 0.6) / 1.1, 0, 1);
-                this.solt.visible = s > 0;
+                // Så trekker gulvet den til seg, så det ikke blir liggende en grønn flekk der.
+                const borte = klem((this.velt - SUGES) / 5, 0, 1);
+                this.solt.visible = s > 0 && borte < 1;
+                (this.solt.material as T.MeshBasicMaterial).opacity = 0.85 * (1 - borte);
                 this.solt.position.set(0, 0.05, 2.1 + s * 1.3);
                 this.solt.scale.set(0.3 + s * 1.9, 1, 0.3 + (1 - (1 - s) ** 2) * 2.5);
                 this.suppen.visible = this.velt < VELT * 0.75;
@@ -560,6 +563,12 @@ export class Krimsscene {
             q.vy -= 18 * dt;
             const p = q.m.position,
                 y = gulvI(this.h, p.x, p.z) + 0.12;
+            // Treffer den veggen, spretter den tilbake. Ellers forsvinner den ut av rommet.
+            const vegg = inne(this.h, p.x + q.vx * dt, p.z + q.vz * dt);
+            if (vegg > -1.2 && vegg > inne(this.h, p.x, p.z)) {
+                q.vx *= -0.5;
+                q.vz *= -0.5;
+            }
             p.x += q.vx * dt;
             p.y += q.vy * dt;
             p.z += q.vz * dt;
@@ -636,3 +645,28 @@ export class Krimsscene {
     }
 }
 const V = new T.Vector3();
+/** Sekunder etter at klokka veltet begynner sølet å trekke ned i gulvet. */
+const SUGES = 7;
+/** Et søl har ujevn kant og noen sprut utenfor, og er ikke en pen sirkel. */
+const soel = () => {
+    const f = new T.Shape(),
+        N = 48;
+    for (let i = 0; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2,
+            r =
+                0.78 +
+                0.13 * Math.sin(a * 3 + 1) +
+                0.1 * Math.sin(a * 7) +
+                0.05 * Math.sin(a * 13 + 2);
+        if (i) f.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        else f.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    const sprut = [
+        [1.08, 0.2, 0.09],
+        [0.5, 1.02, 0.07],
+        [-0.98, 0.55, 0.11],
+        [-0.72, -0.86, 0.06],
+        [0.86, -0.74, 0.1],
+    ].map(([x, z, r]) => new T.Shape().absarc(x, z, r, 0, Math.PI * 2, false));
+    return new T.ShapeGeometry([f, ...sprut], 8).rotateX(-Math.PI / 2);
+};

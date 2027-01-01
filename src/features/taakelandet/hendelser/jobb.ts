@@ -1154,6 +1154,8 @@ export class Jobber {
     aktiv(m: Mester) {
         const { sp } = this.s;
         if (!klart(sp, proven('smed1')!) || paaOya(sp)) return null;
+        // Så lenge Embla tar imot deg, er hun der. Hun kan ikke være i Kobbergruva samtidig.
+        if (m === 'smed' && this.s.dagen.vert) return null;
         const p = provaHos(sp, m);
         if (!p || venterPaa(sp, p)) return null;
         const q = this.liste.find(({ j }) => j.id === p.id || j.ogsaa === p.id);

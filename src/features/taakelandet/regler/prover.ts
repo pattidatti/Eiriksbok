@@ -640,15 +640,18 @@ export const begynn = (s: Spiller, m: Mester) => {
     });
     return nytt;
 };
+/** Mesteren har bedt deg om dette. */
+export const hort = (s: Pick<Spiller, 'gjort'>, p: Prove) => !!s.gjort[`sett:${p.id}`];
 /** Merket over hodet: noe nytt å høre om. */
 export const merketHos = (s: Spiller, m: Mester): 'ny' | null => {
     const p = provaHos(s, m);
     if (!p) return null;
     if (kanLeveres(s, p) || venterPaa(s, p) || s.gjort[`sett:${p.id}`]) return null;
     // Den første dagen roper bare én mester om gangen, ellers vet du ikke hvor du skal begynne.
-    if (nykommer(s) && (s.gjort.prove ?? 0) < 3) {
+    // Den du selv har valgt å følge, får alltid si fra. Og er det ingen nye igjen, får de du kjenner det.
+    if (nykommer(s) && (s.gjort.prove ?? 0) < 3 && MESTRENE[(s.gjort.folger ?? 0) - 1] !== m) {
         const neste = s.gjort['prove:smed1'] ? nyMester(s) : 'smed';
-        if (m !== neste) return null;
+        if (neste && m !== neste) return null;
     }
     return 'ny';
 };
