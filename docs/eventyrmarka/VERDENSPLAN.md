@@ -399,6 +399,8 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 **Før du lager noe nytt, svar på dette:** Hvilken base hører det til? Hvilket nivå er eleven på? Hva henter og lager eleven? Hva fører det til? Har du ikke svar på alle fire, hører det ikke hjemme ennå. Nytt innhold legges ikke rundt Klokkeheim.
 
+**Tenk klatring hver gang** (Eirik 1.1.2027). Alt nytt skal ta hensyn til klatring og ha noe knyttet til den: en vei opp, noe å hente i høyden, eller en snarvei. Sjekk også at det nye ikke kan hoppes over ved å klatre, og at knappen «Klatre» ikke kommer der den ikke skal. Klatreveiene står i `regler/klatreveier.ts`.
+
 **Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 10. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
 
 - **Steder og veier:** Ikke endre rekkefølgen i `STED` eller `VEI` i `regler/kart.ts`. Verden på tjeneren er lagret etter numrene, og svingene på veiene regnes ut fra dem. Nye reisemåter (flåte, båt, tunnel) legges utenfor de to listene.
