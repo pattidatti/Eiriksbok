@@ -10,7 +10,7 @@ import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { GANGFART, type Dyreevne } from './regler/ridedyr';
-import { HANSKER, KAPPE, STOVLER, SLIPP, klatrepust } from './regler/ting';
+import { HANSKER, KAPPE, STOVLER, SLIPP, TUNG, klatrepust } from './regler/ting';
 import { gjor, maksLiv, niva, paaOya } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
@@ -1031,7 +1031,9 @@ export class Kropp {
                     ? SLAGTID * (kan(s.sp, 'hurtigskudd') ? 1.3 : 1.5)
                     : j.holder === 'tohand'
                       ? SLAGTID * 1.6
-                      : SLAGTID;
+                      : s.tungtHugg()
+                        ? SLAGTID * TUNG.tid
+                        : SLAGTID;
             j.slag += (dt * grep) / (j.kombo === 3 ? tid * 1.25 : tid);
             const slipp = j.holder === 'bue' ? SLIPP : 0.4;
             if (t < slipp && j.slag >= slipp) s.treff();

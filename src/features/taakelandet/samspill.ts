@@ -7,7 +7,7 @@ import type { Bragd } from './nett/pakker';
 import { GARDER } from './regler/gardene';
 import { HENT, type Ting } from './regler/natur';
 import { felte, gjor, maksLiv, paaOya } from './regler/spiller';
-import { REDSKAP } from './regler/ting';
+import { TUNG, REDSKAP } from './regler/ting';
 import { FLAGG } from './nett/pakker';
 import { erTre } from './scene/natur';
 import type { Bruk, Spill } from './spill';
@@ -183,7 +183,7 @@ export class Samspill {
             const mitt = s.naa - (this.mine.get(t.id) ?? -99) < ILAG;
             s.natur.ryst(t, 0.2, v);
             lyd('hugg', Math.max(0, 0.7 - this.avstand(a) / 40));
-            if (mitt) s.delHugg(t, REDSKAP[a.utstyr.oks].kraft);
+            if (mitt) s.delHugg(t, REDSKAP[a.utstyr.oks].kraft * TUNG.kraft);
         }, 190);
     }
     /** Du hogde i et tre. */
@@ -242,7 +242,7 @@ export class Samspill {
         s.natur.fell(t, vei, s.naa + HENT[t.slag]!.tilbake);
         lyd('knak', Math.max(0, 1 - Math.hypot(x - s.jeg.x, z - s.jeg.z) / 60));
         if (!mitt) return;
-        s.gaXp(HENT[t.slag]!.ferdighet, HENT[t.slag]!.xp);
+        s.gaSankeXp(HENT[t.slag]!.ferdighet, HENT[t.slag]!.xp);
         felte(s.sp);
         gjor(s.sp, 'hentet');
         this.felteSammen(t, h?.navn ?? '');

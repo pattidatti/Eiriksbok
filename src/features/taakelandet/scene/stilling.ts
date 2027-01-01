@@ -1,6 +1,6 @@
 // Hvordan kroppen står akkurat nå: hvor mye hvert ledd er bøyd når folk går, slår, hopper, sitter og prater.
 
-import { SLIPP } from '../regler/ting';
+import { SLIPP, medRedskap } from '../regler/ting';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import type { Figur } from './figur';
 import { gang, regnGang } from './gang';
@@ -354,6 +354,15 @@ const iHugget = (fra: number, a: number, b: number, e: number, s: number) => {
     return bland(e, fra, jevn(s, 0.62, 1));
 };
 
+/** Øksa og hakka: et langt spenn, et kort og hardt hugg, og så sitter bladet fast et øyeblikk før det dras ut. */
+const iTungtHugg = (fra: number, a: number, b: number, e: number, s: number) => {
+    if (s < 0.3) return bland(fra, a, jevn(Math.max(0, s), 0, 0.3));
+    if (s < 0.4) return bland(a, b, ((s - 0.3) / 0.1) ** 3);
+    // Bladet spretter litt tilbake, og blir stående.
+    if (s < 0.58) return bland(b, e, Math.sin(((s - 0.4) / 0.18) * Math.PI) * 0.35);
+    return bland(b, fra, jevn(s, 0.58, 1));
+};
+
 /** Det de som ikke har noe å gjøre, finner på mens de står. */
 const TIDSFORDRIV: Partial<Stilling>[] = [
     // Klør seg i nakken.
@@ -642,16 +651,27 @@ export const stilling = (f: Figur, t: number, M: Maal, dt: number) => {
         mot(p({ vl: -0.35, vk: 0.3, hl: 0.3, hk: 0.2, hf: 0.45 }), s * ro);
     } else if (f.slag >= 0) {
         const s = f.slag,
-            [a, b, e] = hugget(f);
+            [a, b, e] = hugget(f),
+            tungt = medRedskap(f.holder),
+            vei = tungt ? iTungtHugg : iHugget;
         for (const l in a) {
             const n = l as keyof Stilling;
             if (n === 'senk') continue;
-            Z[n] = iHugget(Z[n], a[n]!, b[n] ?? a[n]!, e[n] ?? a[n]!, s + (FORAN[n] ?? 0));
+            Z[n] = vei(Z[n], a[n]!, b[n] ?? a[n]!, e[n] ?? a[n]!, s + (FORAN[n] ?? 0));
         }
         // Hofta snur seg før skuldrene, og hele kroppen legger seg inn i hugget.
-        const hofte = iHugget(0, a.vri!, b.vri!, e.vri!, s + 0.07),
-            inn = jevn(s, 0.2, 0.4) * (1 - jevn(s, 0.62, 0.98)),
-            spenn = jevn(s, 0, 0.2) * (1 - jevn(s, 0.24, 0.36));
+        const hofte = vei(0, a.vri!, b.vri!, e.vri!, s + 0.07),
+            inn = tungt
+                ? jevn(s, 0.3, 0.4) * (1 - jevn(s, 0.62, 0.98))
+                : jevn(s, 0.2, 0.4) * (1 - jevn(s, 0.62, 0.98)),
+            spenn = tungt
+                ? jevn(s, 0, 0.28) * (1 - jevn(s, 0.3, 0.4))
+                : jevn(s, 0, 0.2) * (1 - jevn(s, 0.24, 0.36));
+        // Med tungt redskap lener du deg langt bakover, og kaster hele vekta inn i hugget.
+        if (tungt) {
+            Z.boy += inn * 0.22 - spenn * 0.26;
+            Z.vri *= 1 + 0.25 * (inn + spenn);
+        }
         Z.bv = Z.bv * 0.4 + hofte * 0.5;
         Z.bt += inn * 0.14 - spenn * 0.05;
         Z.hell += -hofte * 0.22;
