@@ -134,6 +134,8 @@ export type Stand = {
     vink: Vink | null;
     /** Sist skjoldet ble løftet: nummeret, og hvor lenge det er til neste gang. */
     vern: { nr: number; sek: number } | null;
+    /** Det samme for den aktive evnen. */
+    evne: { nr: number; sek: number } | null;
     /** Det slagknappen vil treffe. */
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
     /** Det hånda plukker nå. */
@@ -171,6 +173,7 @@ export class Tavle {
         lager: null,
         vink: null,
         vern: null,
+        evne: null,
         slaar: 'vaapen',
         haand: 'urt',
         rop: false,

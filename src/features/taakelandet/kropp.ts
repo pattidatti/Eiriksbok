@@ -292,7 +292,11 @@ export class Kropp {
             paaVei = !s.hule && !luft && veiVed(j.x, j.z).d < 4;
         let vx = 0,
             vz = 0;
-        if (j.rull > 0) {
+        const storm = s.aktive.fart();
+        if (storm) {
+            vx = this.v.x = storm.x;
+            vz = this.v.z = storm.z;
+        } else if (j.rull > 0) {
             j.rull -= dt;
             vx = Math.sin(j.r) * 10.5;
             vz = Math.cos(j.r) * 10.5;

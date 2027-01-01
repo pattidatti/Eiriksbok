@@ -529,3 +529,16 @@
 .taake-trykk.bue img {
     filter: brightness(1.8) drop-shadow(0 0 2px #100b11) drop-shadow(0 0 1px #fff6);
 }
+
+/* Den aktive evnen, til venstre for klyngen. */
+.taake-trykk.f {
+    right: 172px;
+    bottom: 52px;
+    width: 62px;
+    height: 62px;
+}
+.taake .taake-trykk.evne .tegn {
+    width: 36px;
+    height: 36px;
+    color: #fff;
+}
