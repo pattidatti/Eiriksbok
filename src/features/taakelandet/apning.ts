@@ -71,20 +71,8 @@ export class Apning {
     bruk() {
         const k = this.kista,
             j = this.s.jeg;
-        if (this.s.dagen.kassaPaaEnga && Math.hypot(ENGA.x - j.x, ENGA.z - j.z) < REKKE)
-            return { tekst: 'Ta pengekassa', gjor: () => this.taKassa() };
         if (!k || this.apnes || Math.hypot(k.x - j.x, k.z - j.z) > REKKE) return null;
-        // Tyvene på enga slipper den ikke før de er jaget.
-        if (this.s.dagen.tyveneHolder) return null;
         return { tekst: 'Åpne kista', gjor: () => this.apne(k) };
-    }
-    private taKassa() {
-        const s = this.s;
-        gjor(s.sp, 'kassa');
-        lyd('kiste');
-        s.tall.vis('Pengekassa!', ENGA.x, bakke(ENGA.x, ENGA.z) + 2.2, ENGA.z, 'ord', 1.4, 1.6);
-        s.tavle.endret();
-        s.nett?.lagre();
     }
     private apne(k: { x: number; z: number; r: number }) {
         this.apnes = { ...k, t: 0 };
@@ -105,34 +93,12 @@ export class Apning {
             j = s.jeg,
             k = this.kista,
             aa = this.apnes,
-            // Hjelper du en ny en mot tyvene, ser du kista de drar i.
-            paaEnga = s.dagen.tyveneHolder || s.dagen.kassaPaaEnga,
-            v = aa ?? k ?? (paaEnga ? { ...ENGA, r: 1.2 } : null),
-            baer = s.dagen.baerKassa;
-        this.g.visible =
-            !s.hule && (!!v || baer || this.ringer.some((r) => r.tatt > 0 && r.tatt < 1));
+            v = aa ?? k;
+        this.g.visible = !s.hule && (!!v || this.ringer.some((r) => r.tatt > 0 && r.tatt < 1));
         if (!this.g.visible) return;
         this.kister.tom();
         this.lokk.tom();
-        this.lys.visible = !!(aa ?? k) || s.dagen.kassaPaaEnga;
-        // Liten, og på ryggen. Lokket er igjen.
-        if (baer) {
-            const st = 0.55,
-                x = j.x - Math.sin(j.r) * 0.45,
-                z = j.z - Math.cos(j.r) * 0.45,
-                y = j.y + 0.85;
-            this.kister.legg(x, y, z, j.r, st, 0, 0, this.tre);
-            this.lokk.legg(
-                x - Math.sin(j.r) * 0.41 * st,
-                y + 0.66 * st,
-                z - Math.cos(j.r) * 0.41 * st,
-                j.r,
-                st,
-                0,
-                0,
-                this.tre
-            );
-        }
+        this.lys.visible = !!v;
         if (v) {
             const y = bakke(v.x, v.z),
                 c = s.kamera.c.position,

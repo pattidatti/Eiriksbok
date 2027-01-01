@@ -5,6 +5,7 @@
 // `kanLigge`. Flytter du noe i landet og testen blir rød, må lista rettes. Ta bort eller legg til tomter fritt:
 // den som alt bor et sted, beholder tomta si uansett hva som står her.
 
+import { JOBBER } from './jobber';
 import { KLATREVEIER } from './klatreveier';
 import { iAasoppdrag, nedtraakketAas } from './aasfolk';
 import { BASERADIUS, LYKTESTAD } from './baser';
@@ -129,6 +130,10 @@ export const HISTORIESTEDER = (): [P, number][] => [
     [BRYGGA, 60],
     [KNAUSEN, 45],
     [ENGA, 55],
+    ...JOBBER.flatMap((j): [P, number][] => [
+        [j.sted, 42],
+        ...j.rydd.map(([p]): [P, number] => [p, 40]),
+    ]),
     ...HULER.map((h): [P, number] => [h, 48]),
     ...GARDER.map((g): [P, number] => [g, 75]),
     ...veiposter().map((v): [P, number] => [v, 40]),

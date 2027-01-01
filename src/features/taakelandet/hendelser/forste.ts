@@ -426,7 +426,7 @@ export const mottaket: Scene = {
                     if (s.feiring.naa || s.lager.naa || s.tavle.s.vindu) t = 0;
                     if (klart(s.sp, sverdet)) bytt('ferdig');
                     else if (harSverd()) {
-                        if (t > 0.6) si1(3, 'Se på deg! Vis meg det.', 3);
+                        if (t > 0.6) si1(3, 'Se på deg! Det glimter helt hit.', 3);
                     } else {
                         const [, benk] = neste();
                         if (benk === 'ovn') si1(0, 'Smelt malmen i ovnen her.', 3);

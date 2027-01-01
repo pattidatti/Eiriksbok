@@ -3,14 +3,12 @@
 // Fører ikke regnskap med noe eget: alt som er gjort, står i `gjort`, så det tåler at siden lastes på nytt.
 
 import { lyd } from './lyd';
-import { EMBLAPLASS, ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
+import { EMBLAPLASS, MOTTAKET, mottaket } from './hendelser/forste';
 import type { Rom } from './hendelser/rom';
 import type { Baal } from './hendelser/rom';
-import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
 import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
-import { igang, proven } from './regler/prover';
 import { solfart } from './regler/rolig';
 import { LYSENE, gjor, paaOya } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
@@ -55,48 +53,6 @@ export class Dagen {
             return v && Math.hypot(v.x - s.jeg.x, v.z - s.jeg.z) < 12 ? v.p : null;
         };
     }
-    /* ---------- tyvene på enga ---------- */
-    private get tyver() {
-        const n = this.s.villmark.leder.naa;
-        return n?.k === ENGTYVER ? n.rom : null;
-    }
-    /** Så lenge noen av tyvene er der, får du ikke åpnet kista. */
-    get tyveneHolder() {
-        return !!this.tyver?.levende.length;
-    }
-    /** Tyvene på enga er der når Sigrun har bedt deg jage dem. */
-    get tyvejakt() {
-        const g = this.s.sp.gjort;
-        return !g.tyver && igang(this.s.sp, proven('vaktsjef1')!);
-    }
-    /** Tussene er jaget, men kassa står igjen i gresset til noen tar den. */
-    get kassaPaaEnga() {
-        const g = this.s.sp.gjort;
-        return !!g.tyver && !g.kassa && igang(this.s.sp, proven('vaktsjef1')!);
-    }
-    /** Du har kassa på ryggen til Sigrun har fått den. */
-    get baerKassa() {
-        return !!this.s.sp.gjort.kassa && igang(this.s.sp, proven('vaktsjef1')!);
-    }
-    private enga() {
-        const { s } = this,
-            g = s.sp.gjort,
-            j = s.jeg;
-        if (g.tyver || this.tyver || !this.tyvejakt) return;
-        const d = Math.hypot(j.x - ENGA.x, j.z - ENGA.z);
-        if (d > 95) return;
-        // Er dere flere her, kan noen andre holde på med dem alt. Da blir du med på det, og prøver igjen litt
-        // etter litt hvis det ikke skjer.
-        if (s.naa < this.tyveprove) return;
-        this.tyveprove = s.naa + 3.5;
-        // Fikk du ingen tyver etter noen forsøk, har de stukket av. Kista skal aldri vente på noe som ikke kommer.
-        const nok = s.villmark.leder.gammelTjener ? 1 : 4;
-        if (d < 16 && ++this.tyveforsok > nok)
-            return void (gjor(s.sp, 'tyver') && s.tavle.endret());
-        s.villmark.leder.spillEgen(ENGTYVER, engtyvene, [ENGA.x, ENGA.z]);
-    }
-    private tyveprove = 0;
-    private tyveforsok = 0;
     /* ---------- byen tar imot deg ---------- */
     /** Hun som vinker ved porten, mens hun er der. */
     get vert() {
@@ -377,7 +333,6 @@ export class Dagen {
         this.siden5 = siden5;
         this.musa(dt);
         if (paaOya(s.sp)) return;
-        this.enga();
         this.byen();
         this.natta(dt);
         this.sittNed(dt);

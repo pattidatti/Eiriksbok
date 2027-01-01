@@ -3,7 +3,6 @@
 
 import { synligOppskrift } from './oppdragsting';
 import {
-    MESTER,
     kanLeveres,
     laeresAv,
     mangler,
@@ -12,6 +11,7 @@ import {
     type Prove,
     type Provested,
 } from './prover';
+import { HJELPES } from './jobber';
 import { STED } from './kart';
 import { HENT } from './natur';
 import { niva, type Spiller } from './spiller';
@@ -34,7 +34,7 @@ export type Skritt = {
     har: number;
     av: number;
 };
-const VED: Record<Benk, string> = {
+export const VED: Record<Benk, string> = {
     arbeidsbenk: 'Lag det på arbeidsbenken',
     ovn: 'Bruk ovnen',
     smie: 'Bruk smia',
@@ -103,7 +103,8 @@ const oving = (s: Spiller, f: Ferdighet, n: number, dybde: number): Skritt => {
 };
 /** Det neste for å lage noe `ganger` ganger. */
 const lage = (s: Spiller, op: Oppskrift, ganger: number, dybde: number): Skritt | null => {
-    if (niva(s, op.ferdighet) < op.niva) return oving(s, op.ferdighet, op.niva, dybde);
+    if (niva(s, op.ferdighet) < op.niva && !HJELPES.has(op.id))
+        return oving(s, op.ferdighet, op.niva, dybde);
     for (const [t, n] of op.inn) {
         const q = mot(s, t, n * ganger, dybde + 1);
         if (q) return q;
@@ -176,7 +177,6 @@ const hvor = (k: Krav) =>
           : ((k.sted && DIT[k.sted]) ?? k.navn);
 const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
     const q =
-        (k.lever && mot(s, k.lever, k.n)) ||
         (k.paa && utstyret(s, ...k.paa)) ||
         (k.lag &&
             lage(
@@ -188,16 +188,10 @@ const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
         k.bruk?.reduce<Skritt | null>((a, t) => a ?? mot(s, t, 1), null);
     return q || { ikon: k.ikon, tekst: k.raad?.(s, har) || hvor(k), sted: k.sted, har, av: k.n };
 };
-/** Det neste du skal gjøre i en prøve. Er alt gjort, er det å gå tilbake til mesteren. */
+/** Det neste du skal gjøre i en prøve. */
 export const skrittet = (s: Spiller, p: Prove): Skritt => {
-    if (kanLeveres(s, p))
-        return {
-            ikon: p.ikon,
-            tekst: `Gå til ${MESTER[p.mester].navn}`,
-            sted: `mester:${p.mester}`,
-            har: 1,
-            av: 1,
-        };
+    // Alt er gjort. Den er bestått så snart du får igjen pusten, og da trenger du ikke gå noe sted.
+    if (kanLeveres(s, p)) return { ikon: p.ikon, tekst: p.tekst, har: 1, av: 1 };
     const k = mangler(s, p) ?? p.krav[0];
     return forKravet(s, k, framgang(s, p)[p.krav.indexOf(k)]);
 };

@@ -558,7 +558,7 @@ export class Fiender {
                     if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);
                     break;
                 }
-                s.gaKampXp(xpMot(k, niva(s.sp, 'slaas')), k);
+                s.gaKampXp(Math.ceil(xpMot(k, niva(s.sp, 'slaas')) * s.jobber.kampxp), k);
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
                 // Det du lærte av krukkemakeren: ild, is, og olje som brenner.

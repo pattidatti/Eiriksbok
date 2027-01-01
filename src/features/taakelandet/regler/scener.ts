@@ -1,5 +1,6 @@
 // Alle scenene hendelseslederen kan velge mellom. Hva som skjer i dem, står i hendelser/.
 import type { Kort } from './regissor';
+import { JOBBKORT } from './jobbkamper';
 import { klem } from './tall';
 
 // prettier-ignore
@@ -96,4 +97,5 @@ export const EGNE_KORT = [
     HUSSTI,
     HUSSNELLE,
     NOSTEMOR,
+    ...JOBBKORT,
 ];

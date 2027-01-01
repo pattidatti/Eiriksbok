@@ -13,7 +13,6 @@ import {
     folger,
     framgang,
     hjelperen,
-    kanLeveres,
     klart,
     nivakravet,
     provaHos,
@@ -97,12 +96,11 @@ const Prova = ({
         erNaa = p === naa,
         ferdig = klart(sp, p),
         f = framgang(sp, p),
-        klar = erNaa && kanLeveres(sp, p),
-        neste = erNaa && faar && !klar ? skrittet(sp, p) : null,
+        neste = erNaa && faar ? skrittet(sp, p) : null,
         bor = erNaa ? nivakravet(sp, p) : '',
         folges = folger(sp) === p;
     return (
-        <section className={`taake-prove ${klar ? 'klar' : ''}`}>
+        <section className="taake-prove">
             <figure className={erNaa || ferdig ? '' : 'skygge'}>
                 <Provebilde ikon={ikon} navn={p.ikon} />
             </figure>
@@ -144,24 +142,16 @@ const Prova = ({
             <div className="faar">
                 <h4>{ferdig ? 'Du fikk' : 'Du får'}</h4>
                 <Lonnen ikon={ikon} p={p} />
-                {klar ? (
-                    <button type="button" className="hoved" onClick={() => s.mestrene.lever(p)}>
-                        {s.mestrene.sover(p.mester) ? 'Legg igjen til' : 'Lever til'}{' '}
-                        {MESTER[p.mester].navn}
+                {erNaa && faar && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            s.mestrene.folg(p.mester);
+                            s.lukkOverste();
+                        }}
+                    >
+                        {folges ? 'Følg pila' : 'Vis meg veien'}
                     </button>
-                ) : (
-                    erNaa &&
-                    faar && (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                s.mestrene.folg(p.mester);
-                                s.lukkOverste();
-                            }}
-                        >
-                            {folges ? 'Følg pila' : 'Vis meg veien'}
-                        </button>
-                    )
                 )}
             </div>
         </section>
@@ -241,7 +231,8 @@ export const Mestervindu = ({
         vises = valg ?? naa ?? l[l.length - 1],
         venter = naa ? venterPaa(sp, naa) : '',
         hjelper = naa && hjelperen(sp, naa),
-        [sover] = useState(() => s.mestrene.sover(m));
+        [sover] = useState(() => s.mestrene.sover(m)),
+        [ute] = useState(() => s.jobber.borte(m));
     useEffect(() => s.mestrene.moet(m), [s, m]);
     const sier = !naa
         ? 'Nå kan du alt jeg kan. Du er mesteren her.'
@@ -249,18 +240,14 @@ export const Mestervindu = ({
           ? `Snakk med ${MESTER[hjelper].navn} først. Så kommer du til meg.`
           : venter
             ? `${venter}. Så har jeg noe til deg.`
-            : kanLeveres(sp, naa)
-              ? sover
-                  ? 'Legg det på benken, så er lønna di.'
-                  : 'Har du det med deg? La meg få se!'
-              : naa.sier.join(' ');
+            : naa.sier.join(' ');
     return (
         <Ramme
             s={s}
             tittel={MESTER[m].navn}
-            hvem={sover ? undefined : m}
+            hvem={sover || ute ? undefined : m}
             sier={sier}
-            under={`${MESTER[m].navn} har gått hjem. Det ligger en lapp her: «${sier}»`}
+            under={`${MESTER[m].navn} ${ute ? 'er ute' : 'har gått hjem'}. Det ligger en lapp her: «${sier}»`}
             bred
             faner={faner}
         >

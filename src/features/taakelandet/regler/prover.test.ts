@@ -30,13 +30,13 @@ import {
     rekka,
     taLonn,
     venterPaa,
-    verdt,
     type Prove,
 } from './prover';
 import { RANGER, rangen } from './rang';
 import { felte, gjor, niva, nySpiller, tren, type Spiller } from './spiller';
 import { BYGG, nyTeig, type Byggting } from './teig';
 import { SKATTER } from './skatter';
+import { jobben } from './jobber';
 import { skrittet } from './veien';
 import {
     OPPSKRIFTER,
@@ -251,11 +251,30 @@ class Robot {
         gjor(this.s, `solgt:${t}`);
         this.s.penger += TING[t].pris;
     }
+    /** Mesteren er ute: gjør hvert skritt i jobben, og lager det som skal lages. */
+    private jobb(id: string) {
+        const { s } = this,
+            j = jobben(id)!;
+        for (const q of j.steg) {
+            this.n++;
+            if (q.slag === 'kamp') for (let i = 0; i < 5; i++) this.slaa('tusse');
+            if (q.slag === 'hent') this.skaff(q.ting, q.n);
+            if (q.slag === 'lag')
+                if (Array.isArray(q.hva)) this.utstyr(q.hva[0], q.hva[1]);
+                else this.skaff(q.hva as Tingen, q.n ?? 1);
+            if (q.slag === 'gjor') {
+                for (const [t, n] of q.bruk ?? []) this.bruk(t, n);
+                for (const [t, n] of q.faa ?? []) this.faa(t, n);
+            }
+            if (q.slag === 'selg') for (const k of q.kunder) this.solgt(k.vil);
+        }
+        s.gjort[`jobb:${id}`] = j.steg.length;
+    }
     /** Ett skritt mot det kravet som gjenstår. */
     skritt(p: Prove) {
         const s = this.s,
             k = mangler(s, p)!;
-        if (k.lever) return this.skaff(k.lever, k.n);
+        if (k.sted?.startsWith('jobb:')) return this.jobb(k.sted.slice(5));
         const del = /^(vaapen|oks|hakke|klaer|hjelm|skjold|sekk)(\d)$/.exec(k.ikon);
         if (del && k.n === 1 && !/^Truffet$/.test(k.navn))
             return this.utstyr(del[1] as keyof Utstyr, +del[2]);
@@ -337,7 +356,7 @@ class Robot {
             this.dybde = 0;
             this.skritt(p);
         }
-        expect(merketHos(s, p.mester)).toBe('klar');
+        expect(merketHos(s, p.mester)).toBeNull();
         fullfor(s, p);
         taLonn(s, p);
         this.rydd();
@@ -421,14 +440,6 @@ describe('prøvene hos mestrene', () => {
         }
         expect(new Set(PROVER.map((p) => p.tekst)).size).toBe(PROVER.length);
     });
-    it('gir alltid mer igjen enn det du leverer', () => {
-        for (const p of PROVER) {
-            const ut = verdt(
-                p.krav.flatMap((k): [Tingen, number][] => (k.lever ? [[k.lever, k.n]] : []))
-            );
-            expect(p.lonn.mynter + verdt(p.lonn.ting ?? []), p.id).toBeGreaterThan(ut * 1.25);
-        }
-    });
     it('blir bedre betalt utover i rekka', () => {
         for (const m of MESTRENE) {
             const l = rekka(m).map((p) => p.lonn.mynter);
@@ -463,7 +474,6 @@ describe('prøvene hos mestrene', () => {
         for (const p of PROVER) {
             const ut = new Set<string>();
             for (const k of p.krav) {
-                if (k.lever) trenger(k.lever, ut);
                 const o = OPPSKRIFTER.find(
                     (q) => 'utstyr' in q.ut && `${q.ut.utstyr}${q.ut.trinn}` === k.ikon
                 );
@@ -512,30 +522,18 @@ describe('prøvene hos mestrene', () => {
     });
     it('teller bare det du gjør etter at du fikk prøven', () => {
         const s = fraOya(),
-            p = proven('krukkemaker7')!;
-        for (let i = 1; i < 7; i++) s.gjort[`prove:krukkemaker${i}`] = 1;
-        gjor(s, 'sprengt', 40);
-        gjor(s, 'mott:krukkemaker');
-        begynn(s, 'krukkemaker');
-        expect(framgang(s, p)).toEqual([0]);
-        gjor(s, 'sprengt', 7);
-        expect(framgang(s, p)).toEqual([7]);
+            p = proven('kokk7')!;
+        for (let i = 1; i < 7; i++) s.gjort[`prove:kokk${i}`] = 1;
+        gjor(s, 'host', 40);
+        gjor(s, 'mott:kokk');
+        s.gjort.teig = 1;
+        begynn(s, 'kokk');
+        expect(framgang(s, p)[1]).toBe(0);
+        gjor(s, 'host', 4);
+        expect(framgang(s, p)).toEqual([0, 4]);
         expect(fullfor(s, p)).toBeNull();
-        gjor(s, 'sprengt', 4);
-        expect(framgang(s, p)).toEqual([10]);
-        expect(kanLeveres(s, p)).toBe(true);
-    });
-    it('tar det du leverer, fra sekken først og så fra banken', () => {
-        const s = fraOya(),
-            p = proven('snekker1')!;
-        gjor(s, 'mott:snekker');
-        legg(s.sekk, 'tau', 1);
-        legg(s.bank, 'tau', 3);
-        expect(fullfor(s, p)).not.toBeNull();
-        expect(antall(s.sekk, 'tau')).toBe(0);
-        expect(antall(s.bank, 'tau')).toBe(2);
-        expect(fullfor(s, p)).toBeNull();
-        expect(s.gjort.prove).toBe(1);
+        gjor(s, 'host', 4);
+        expect(framgang(s, p)).toEqual([0, 6]);
     });
     it('følger den prøven du velger, og ellers den du kan levere', () => {
         const s = fraOya();
@@ -545,7 +543,7 @@ describe('prøvene hos mestrene', () => {
         gjor(s, 'mott:kokk');
         expect(mine(s).map((p) => p.id)).toEqual(['smed1', 'kokk1']);
         expect(folger(s)!.id).toBe('smed1');
-        legg(s.sekk, 'stekfisk', 2);
+        s.gjort['jobb:kokk1'] = 99;
         expect(folger(s)!.id).toBe('kokk1');
         folg(s, 'smed');
         expect(folger(s)!.id).toBe('smed1');
@@ -576,9 +574,9 @@ describe('prøvene hos mestrene', () => {
         expect(klar(11)).toEqual(['snekker6']);
         expect(klar(20)).toEqual(['snekker6', 'kokk4']);
         expect(klar(33)).toEqual(['smed5', 'snekker6', 'kokk4']);
-        // Har du alt med deg, skal du få levere det samme hvilket nivå du er på.
+        // Har du alt gjort jobben, teller den samme hvilket nivå du er på.
         s.xp.slaas = 0;
-        legg(s.sekk, 'silke', 8);
+        s.gjort['jobb:snekker6'] = 99;
         expect(folger(s)?.id).toBe('snekker6');
     });
     it('sender deg til Sigrun rett etter sverdet, og bytter mellom kamp og arbeid', () => {
@@ -621,7 +619,9 @@ describe('prøvene hos mestrene', () => {
         s.gjort['sett:smed1'] = s.gjort['mott:smed'] = 1;
         expect(merketHos(s, 'smed')).toBeNull();
         s.utstyr.vaapen = 2;
-        expect(merketHos(s, 'smed')).toBe('klar');
+        // Sverdet er smidd. Den prøven er bestått på stedet, så ingen roper etter deg.
+        expect(kanLeveres(s, proven('smed1')!)).toBe(true);
+        expect(merketHos(s, 'smed')).toBeNull();
     });
     it('lar bare én mester rope om gangen den første dagen', () => {
         const s = fraOya(),

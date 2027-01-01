@@ -106,6 +106,8 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
     if (slag === 'oy') return s.oya.pila(navn);
     if (slag === 'mester') {
+        const ute = s.jobber.punktFor(navn as Mester);
+        if (ute) return ute;
         // `y` i lista er hvor høyt over gulvet hen står, ikke hvor i verden.
         // Er Embla ute og viser deg vei, er det henne du skal til, ikke den tomme ambolten.
         const m = (navn === 'smed' && s.dagen.embla) || s.by.arbeid.find((q) => q.rolle === navn);
@@ -300,11 +302,23 @@ const eventyret = (s: Spill, m: Maal): Naa => {
     };
 };
 const somProve = (s: Spill, p: Prove): Naa => {
-    const q = skrittet(s.sp, p);
+    const jobb = kanLeveres(s.sp, p) ? null : s.jobber.maaletFor(p.id),
+        q = skrittet(s.sp, p);
+    if (jobb)
+        return {
+            id: `prove:${p.id}`,
+            tekst: p.tekst,
+            om: jobb.om,
+            ikon: jobb.ikon || p.ikon,
+            sted: q.sted,
+            har: 0,
+            av: 1,
+            hos: p.mester,
+        };
     return {
         id: `prove:${p.id}`,
         tekst: p.tekst,
-        om: q.tekst,
+        om: q.tekst === p.tekst ? '' : q.tekst,
         // Skal du lage flere ting, er det den du mangler som vises.
         ikon: (p.krav.length > 1 && mangler(s.sp, p)?.ikon) || p.ikon,
         sted: q.sted,
@@ -314,12 +328,13 @@ const somProve = (s: Spill, p: Prove): Naa => {
     };
 };
 /** En mester du ikke har snakket med. */
-const hilsPaa = (m: Mester): Naa => {
-    const q = BYSTEDER.find((b) => b.rolle === m)!;
+const hilsPaa = (s: Spill, m: Mester): Naa => {
+    const q = BYSTEDER.find((b) => b.rolle === m)!,
+        lokk = s.jobber.lokk(m);
     return {
         id: `hils:${m}`,
-        tekst: `Hils på ${MESTER[m].navn}`,
-        om: q.gjor,
+        tekst: `${lokk ? 'Finn' : 'Hils på'} ${MESTER[m].navn}`,
+        om: lokk || q.gjor,
         ikon: `skilt:${q.id}`,
         sted: `mester:${m}`,
         har: 0,
@@ -335,7 +350,7 @@ const deTreForste = (s: Spill): Naa[] => {
             l.find((q) => kanLeveres(sp, q)) ??
             l.find((q) => !rekka(q.mester).some((r) => klart(sp, r))),
         ny = nyMester(sp);
-    return p ? [somProve(s, p)] : ny ? [hilsPaa(ny)] : l.slice(0, 1).map((q) => somProve(s, q));
+    return p ? [somProve(s, p)] : ny ? [hilsPaa(s, ny)] : l.slice(0, 1).map((q) => somProve(s, q));
 };
 /** Hvor du finner det Falk mangler. */
 const HENTES: Partial<Record<Tingen, Provested>> = {
@@ -366,6 +381,14 @@ const vingen = (s: Spill): Naa[] => {
  * gangen. Når den første natta er over, er det prøven du følger som står først, og eventyret rett etter.
  */
 export const gjoremaal = (s: Spill): Naa[] => {
+    const l = alleMaal(s),
+        id = s.hule || s.nede > 0 ? null : s.jobber.midtI,
+        p = id && mine(s.sp).find((q) => q.id === id);
+    // Midt i en prøve ute i landet er det den som gjelder, samme hva annet som skjer.
+    if (!p || (l[0] && NATTA.includes(l[0].id)) || l[0]?.id === `prove:${id}`) return l;
+    return [somProve(s, p), ...l.filter((q) => q.id !== `prove:${id}`)];
+};
+const alleMaal = (s: Spill): Naa[] => {
     const l = andreMaal(s),
         gjor = s.krims.gjoremaal;
     // Nede i hula til Kong Krimskrams er det rommet du står i som gjelder.
@@ -468,7 +491,7 @@ const andreMaal = (s: Spill): Naa[] => {
                     sted: 'port',
                 },
             ];
-        return [moett(sp, 'smed') ? somProve(s, proven('smed1')!) : hilsPaa('smed')];
+        return [moett(sp, 'smed') ? somProve(s, proven('smed1')!) : hilsPaa(s, 'smed')];
     }
     if (m?.id === 'prover') return deTreForste(s);
     if (paaOya(sp) || (m && FASTE.includes(m.id))) return m ? [eventyret(s, m)] : [];
@@ -491,7 +514,7 @@ const andreMaal = (s: Spill): Naa[] => {
                 ? [eventyret(s, m)]
                 : [],
         falk = vingen(s);
-    if (ny) prover.unshift(hilsPaa(ny));
+    if (ny) prover.unshift(hilsPaa(s, ny));
     // Kampene i historien bytter med prøvene, med mindre du har valgt selv eller har noe å levere.
     if (
         !sp.gjort.folger &&
