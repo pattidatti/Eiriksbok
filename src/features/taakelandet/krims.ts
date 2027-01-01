@@ -19,8 +19,11 @@ import {
     RULL,
     RUNDER,
     SPEIL,
+    SUPPA,
+    SUPPEVEI,
     TONNER,
     TRINN,
+    trinnet,
     aapnePorter,
     huskPort,
     lysveien,
@@ -31,12 +34,14 @@ import {
     type Lysvei,
     type P,
 } from './regler/krims';
-import { harGryta, harKappa, kongenRoper, ungeneRommer, type Kryp } from './regler/kryp';
+import { harGryta, harKappa, kongenRoper, nyttKryp, ungeneRommer, type Kryp } from './regler/kryp';
 import { antall, legg, ta, type Krukke } from './regler/ting';
 import { klem, vinkel } from './regler/tall';
 import { Krimsscene } from './scene/krims';
 import { ROLIG } from './scene/kamera';
+import type { Flokk, Syn } from './scene/monstre';
 import type { Bruk, Spill } from './spill';
+import { villyd } from './villyd';
 
 const L = (a: P, x: number, z: number) => Math.hypot(a.x - x, a.z - z),
     /** Tonene klokkene slår, fra den store til den lille. */
@@ -70,6 +75,17 @@ export class Krims {
         this.h = h;
         this.scene = new Krimsscene(h);
         s.hule!.scene.rot.add(this.scene.rot);
+        const koker = trinnet(s.sp) < TRINN.lever;
+        this.scene.kokes(koker);
+        s.hule!.scene.fakler.push(this.scene.ild);
+        this.kokker = koker
+            ? this.scene.kokker.map((p, i) => {
+                  const k = nyttKryp('tusse', p.x, p.z, 1);
+                  k.stor = 0.9;
+                  k.r = p.r;
+                  return { k, v: { y: p.y, fase: i * 2, vis: 1, helling: 0 }, flukt: 0 };
+              })
+            : [];
         for (const p of h.porter) p.aapen = false;
         for (const id of aapnePorter(s.sp, h.fro)) {
             h.porter.find((p) => p.id === id)!.aapen = true;
@@ -101,6 +117,84 @@ export class Krims {
         }
     }
     private fro = 0;
+    /** Ligger tårnklokka her ennå? Da har du den ikke på ryggen. */
+    get klokkaStaar() {
+        return !!this.scene?.klokkaStaar;
+    }
+
+    /* ---------- kokkene ---------- */
+    /** To små tusser som rører i suppa. De slåss ikke, og stikker når kongen våkner. */
+    private kokker: { k: Kryp; v: Syn; flukt: number }[] = [];
+    private boblelyd = 0;
+    private kokkene(dt: number) {
+        const { s, scene } = this,
+            j = s.jeg,
+            d = L(SUPPA, j.x, j.z);
+        if (scene!.klokkaStaar && d < 24 && (this.boblelyd -= dt) < 0) {
+            this.boblelyd = 1.1;
+            villyd(s, 'suppe', SUPPA.x, SUPPA.z, 0.5, 26);
+        }
+        this.kokker = this.kokker.filter((q, i) => {
+            const { k, v } = q;
+            if (!q.flukt) {
+                // De vugger i takt med sleiva, og ser opp når du kommer nær.
+                const p = scene!.kokker[i],
+                    ser = d < 9 ? Math.atan2(j.x - k.x, j.z - k.z) : p.r;
+                k.r += vinkel(k.r, ser) * Math.min(1, dt * 6);
+                v.y = p.y + Math.abs(Math.sin(s.naa * 3 + i * 1.6)) * 0.07;
+                v.helling = Math.sin(s.naa * 1.5 + i * 3) * 0.12;
+                if (this.intro === 0 && this.kongen) return true;
+                q.flukt = 0.001;
+                if (!i) this.rop(KONGEN.kokk, k, 3.2);
+                lyd('puff', 0.3);
+            }
+            q.flukt += dt;
+            // Ned fra krakken og langs veggen, bort fra deg.
+            const bort = Math.atan2(k.x - j.x, k.z - j.z) + (i ? 0.5 : -0.5),
+                p = { x: k.x + Math.sin(bort) * 5 * dt, z: k.z + Math.cos(bort) * 5 * dt };
+            if (inne(this.h!, p.x, p.z) < -0.6) Object.assign(k, p);
+            k.r += vinkel(k.r, bort) * Math.min(1, dt * 12);
+            k.fart = 1.1;
+            v.fase += dt * 15;
+            v.helling = 0;
+            const g = s.gulv(k.x, k.z);
+            v.y += (g - v.y) * Math.min(1, dt * 9);
+            if (q.flukt < 1.9) return true;
+            s.effekter.sprut(k.x, g + 0.6, k.z, 14, STOV, { fart: 3, opp: 3, s: 0.32, liv: 0.7 });
+            return false;
+        });
+    }
+    /** Kokkene tegnes sammen med monstrene, men ingen kan slå dem. */
+    tegnKokker(flokk: Flokk) {
+        if (this.scene && L(SUPPA, this.s.jeg.x, this.s.jeg.z) < 44)
+            for (const q of this.kokker) flokk.tegn(q.k, q.v);
+    }
+    /** Klokka velter, suppa renner ut, og så hopper den opp på ryggen din. */
+    private hentKlokka(om: number) {
+        const { s } = this;
+        this.om(om, () => {
+            this.scene?.velter();
+            villyd(s, 'suppe', SUPPA.x, SUPPA.z, 1, 40);
+        });
+        this.om(om + 0.85, () => {
+            villyd(s, 'tarnklokke', SUPPA.x, SUPPA.z, 0.55, 60);
+            s.kamera.stot(0.25);
+            const y = s.gulv(SUPPA.x, SUPPA.z),
+                v = SUPPEVEI,
+                x = SUPPA.x + Math.sin(v) * 2.6,
+                z = SUPPA.z + Math.cos(v) * 2.6;
+            s.effekter.sprut(x, y + 0.5, z, 44, ['#9ccc3a', '#c8f06a', '#6f9a26'], {
+                fart: 6,
+                opp: 5,
+                s: 0.24,
+                liv: 1,
+            });
+        });
+        this.om(om + 2.1, () => {
+            const p = this.scene?.klokkaStaar && this.scene.taKlokka();
+            if (p) s.tyven.faarKlokka(p);
+        });
+    }
     gikkUt() {
         this.scene?.dispose();
         this.scene = this.h = null;
@@ -651,7 +745,10 @@ export class Krims {
     private faaTingene(om: number) {
         const { s } = this;
         if (!videre(s.sp, TRINN.lever)) return;
-        this.om(om, () => s.tavle.si('Du tok med klokka, gryta og kappa.', 'god'));
+        this.hentKlokka(om - 2.4 > 0 ? om - 2.4 : 0.3);
+        this.om(Math.max(om, 2.6), () =>
+            s.tavle.si('Du tok med tårnklokka, gryta og kappa.', 'god')
+        );
         s.nett?.lagre();
         s.tavle.endret();
     }
@@ -687,7 +784,11 @@ export class Krims {
             },
             konge = this.s.fiender.liste.some((k) => k.konge && k.t !== 'dod');
         if (rom === ROM.konge)
-            return konge ? 'Få kongen til å løpe i veggen' : 'Åpne den store kista';
+            return konge
+                ? 'Få kongen til å løpe i veggen'
+                : this.s.hule!.tatt.has('kH')
+                  ? 'Klatre opp med klokka'
+                  : 'Åpne den store kista';
         if (rom in port && (this.apen(port[rom]) || this.paaVei.has(port[rom]))) return 'Gå videre';
         if (rom === ROM.bakhold && !this.apen(ROM.bakhold)) return 'Slå tussene';
         if (rom === ROM.lunta) return this.luntemaal();
@@ -729,6 +830,7 @@ export class Krims {
         this.steinene();
         this.lunta(dt);
         this.kampen(dt);
+        this.kokkene(dt);
         scene.steg(dt, j, {
             veier: SPEIL.map((p, i) => p.vei + this.snudd[i]),
             lys: q.i === ROM.speil || Math.abs(j.x - RULL.x) < 22 ? this.lys : null,

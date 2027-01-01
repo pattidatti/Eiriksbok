@@ -669,6 +669,67 @@ const LYDER = {
                     ]
                 );
     },
+    /** Tårnklokka: et dypt slag som blir hengende i lufta over hele byen. */
+    tarnklokke: (o: Ut) => {
+        // Kolven treffer bronsen.
+        sus(
+            o,
+            [
+                [0, 2600],
+                [0.09, 900],
+            ],
+            [
+                [0.003, 0.3],
+                [0.1, 0],
+            ],
+            1.4
+        );
+        // Deltonene i ei ekte kirkeklokke. Den lille tersen er det som gjør den alvorlig.
+        for (const [f, v, l] of [
+            [98, 0.3, 4.9],
+            [196, 0.34, 4.2],
+            [197.3, 0.16, 4.2],
+            [233, 0.22, 3],
+            [294, 0.14, 2.3],
+            [392, 0.24, 1.9],
+            [588, 0.12, 1.1],
+            [790, 0.08, 0.7],
+            [1046, 0.05, 0.4],
+        ])
+            glid(
+                o,
+                'sine',
+                [
+                    [0, f],
+                    [l, f],
+                ],
+                [
+                    [0.005, v * 0.6],
+                    [l * 0.25, v * 0.27],
+                    [l * 0.6, v * 0.08],
+                    [l, 0],
+                ]
+            );
+    },
+    /** Suppa som koker: store, late bobler. */
+    suppe: (o: Ut) => {
+        for (let i = 0; i < 5; i++) {
+            const t = i * 0.19 + Math.random() * 0.12,
+                f = 120 + Math.random() * 130;
+            glid(
+                { ...o, t: o.t + t },
+                'sine',
+                [
+                    [0, f],
+                    [0.1, f * 2.1],
+                ],
+                [
+                    [0.03, 0.3],
+                    [0.1, 0],
+                ]
+            );
+        }
+    },
     /** Ei stor klokke av is: noe er i veien for deg. */
     hjerte: (o: Ut) => {
         for (const t of [0, 0.24])

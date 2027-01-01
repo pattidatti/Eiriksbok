@@ -155,7 +155,7 @@ const store = (s: Eier): Record<StortId, Stort> => {
             kan: krims.kanBegynne(s),
             laast: 'Smi ditt første sverd først.',
             steg: [
-                ['Rolf fortalte at klokka hans var stjålet', 'Snakk med Rolf', k >= K.spor],
+                ['Rolf fortalte at klokka i tårnet var stjålet', 'Snakk med Rolf', k >= K.spor],
                 [
                     'Fant spor hos Oda ved gryta',
                     'Se etter spor hos Oda ved gryta',
@@ -170,11 +170,11 @@ const store = (s: Eier): Record<StortId, Stort> => {
                 ['Avslørte tyven på torget', 'Finn tyven på torget', k >= K.jakt],
                 ['Løp etter tyven til hula', 'Løp etter tyven', k >= K.hule],
                 [
-                    'Slo Kong Krimskrams og tok tingene tilbake',
-                    'Ta tingene tilbake i hula',
+                    'Slo Kong Krimskrams og tok klokka tilbake',
+                    'Ta klokka tilbake i hula',
                     k >= K.lever,
                 ],
-                ['Ga tingene til Rolf', 'Gå til Rolf med tingene', k >= K.ferdig],
+                ['Hengte klokka opp i tårnet', 'Heng klokka opp i tårnet', k >= K.ferdig],
             ],
             sagt: sagt(krims.SIER.start),
         },
