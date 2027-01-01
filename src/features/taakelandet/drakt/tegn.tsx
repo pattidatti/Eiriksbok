@@ -446,6 +446,32 @@ const TEGN = {
             />
         </>
     ),
+    // Et løp fram mot et treff.
+    stormlop: (
+        <>
+            <path d="M3 10H12M2 16H14M4 22H12" fill="none" strokeWidth="2.6" />
+            <path d="M16 7L28 16L16 25L19 16Z" fill="currentColor" strokeWidth="2" />
+        </>
+    ),
+    // Noe tungt i bakken, og det spruter til sidene.
+    bakkesmell: (
+        <>
+            <path d="M16 3V17M10 12L16 19L22 12" fill="none" strokeWidth="3" />
+            <path
+                d="M3 27H29M7 22L3 18M25 22L29 18M11 24L10 21M21 24L22 21"
+                fill="none"
+                strokeWidth="2.4"
+            />
+        </>
+    ),
+    // En pil som står i bakken, med en ring rundt.
+    bindepil: (
+        <>
+            <path d="M25 3L15 23M21 3L25 3L27 8" fill="none" strokeWidth="2.6" />
+            <path d="M12 19L14 26L20 23Z" fill="currentColor" strokeWidth="1.6" />
+            <path d="M8 23C3 24.5 5 29 16 29C27 29 29 24.5 24 23" fill="none" strokeWidth="2.4" />
+        </>
+    ),
 } satisfies Record<string, ReactNode>;
 export type Tegnet = keyof typeof TEGN;
 

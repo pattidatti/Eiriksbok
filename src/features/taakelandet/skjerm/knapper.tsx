@@ -5,6 +5,7 @@ import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { useByhint } from '../byhint';
 import { Tegn } from '../drakt/tegn';
 import { Vent } from './vent';
+import { EVNER } from '../regler/evner';
 import { ROP, kanRope } from '../regler/navn';
 import { harFaatt, maksLiv, paaOya, medBue, vaapenvalget, naerVaapen } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
@@ -160,6 +161,8 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
     const skjold = useVelg(s, (q) => (!beroring && q.motvern.har ? q.sp.utstyr.skjold : 0)),
         vern = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'vern');
     useVelg(s, vaapenvalget);
+    const evne = useVelg(s, (q) => (beroring ? null : q.aktive.evne)),
+        evneNy = useVelg(s, (q) => q.aktive.ny);
     // Vises når du har to å velge mellom, eller piler å holde øye med.
     const vaapen = !beroring && s.sp.utstyr.bue > 0;
     const mat = useVelg(s, maten),
@@ -176,9 +179,25 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
             // Kaster du en krukke du ikke har, vises plassen dens et øyeblikk, og dirrer.
             (q) => q.n || q.k === tomt?.k
         );
-    if (!krukker.length && !mat && !skjold && !vaapen) return null;
+    if (!krukker.length && !mat && !skjold && !vaapen && !evne) return null;
     return (
-        <div className={`taake-belte ${framme || vern ? 'framme' : ''}`}>
+        <div className={`taake-belte ${framme || vern || evneNy ? 'framme' : ''}`}>
+            {evne && (
+                <button
+                    type="button"
+                    className={`taake-rute evne ${evneNy ? 'puls' : ''}`}
+                    aria-label={EVNER[evne].navn}
+                    data-navn={EVNER[evne].navn}
+                    onClick={(e) => {
+                        s.trykk('evne');
+                        e.currentTarget.blur();
+                    }}
+                >
+                    <Tegn n={evne} />
+                    <kbd>X</kbd>
+                    <Vent s={s} hva="evne" />
+                </button>
+            )}
             {vaapen && (
                 <button
                     type="button"

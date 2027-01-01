@@ -10,6 +10,7 @@ import {
     type Bukkeslag,
 } from './bukk';
 import { DRONN, TVIST } from './haug';
+import { EVNESLAG, evneslag } from './aktiv';
 import { VAKLER, VAKLER_STOR, VERNDYTT } from './motvern';
 import { klem, vinkel, type Tilfeldig } from './tall';
 import { naerLinje, type Stoffer } from './stoffer';
@@ -205,6 +206,8 @@ export type Kryp = {
     tvist?: boolean;
     /** Den ble dyttet så hardt at den glir litt før den får feste igjen. */
     glir?: number;
+    /** En aktiv evne holder den nede så lenge, og vanlige slag vekker den ikke. */
+    lammet?: number;
     /** Sekunder til han stuper igjen, og hvor mange ganger han har ropt på hjelp. */
     ladd?: number;
     hjelp?: number;
@@ -878,10 +881,13 @@ export const skad = (
 ) => {
     if (k.t === 'dod') return 0;
     // Slaget traff skjoldet til eleven. Da vakler den, og blir ikke dyttet så langt.
-    const vern = Math.abs(dytt - VERNDYTT) < 0.01;
+    const vern = Math.abs(dytt - VERNDYTT) < 0.01,
+        evne = evneslag(dytt),
+        // De aktive evnene går forbi skjold, så skaden regnes før dyttet byttes ut.
+        s = virkning(k, skade, fraX, fraZ, dytt);
     if (vern) dytt = 2;
-    const dekket = !vern && dekker(k, dytt, fraX, fraZ),
-        s = virkning(k, skade, fraX, fraZ, dytt),
+    if (evne) dytt = bukken(k) ? 6 : 2;
+    const dekket = !vern && !evne && dekker(k, dytt, fraX, fraZ),
         blaaste = blaaser(k);
     if (bukken(k)) return skadBukk(k, s, fraX, fraZ, dytt, hendt);
     if (dekket) hendt.push({ slag: 'blokk', fra: k });
@@ -922,6 +928,14 @@ export const skad = (
         k.t = 'pust';
         k.tid = sjefen(k) || tung > 2 ? VAKLER_STOR : VAKLER;
         k.slag = 0;
+    } else if (evne && !k.konge && !k.tvist && !k.haug && !sjefen(k) && k.dyr !== 'kjempe') {
+        // Sjefene lar seg ikke stoppe. De store kommer seg fortere.
+        if (evne === EVNESLAG.stormlop) hendt.push({ slag: 'svimmel', fra: k });
+        k.t = evne.t;
+        k.tid = k.lammet = evne.tid * (tung > 2 ? 0.5 : 1);
+        k.sover = false;
+        k.sint = 8;
+        k.slag = k.vx = k.vz = 0;
     } else if (k.tvist && Math.abs(dytt - DRONN) < 0.01) {
         // Trommehinna drønner, og han ruller over på ryggen.
         if (k.t !== 'nede') hendt.push({ slag: 'svimmel', fra: k });
@@ -929,7 +943,13 @@ export const skad = (
         k.tid = TVIST.velt;
         k.slag = 0;
         k.vx = k.vz = 0;
-    } else if (tung < 2 && dytt > 0 && (dytt > 5 || blaaste) && k.t !== 'slag') {
+    } else if (
+        tung < 2 &&
+        dytt > 0 &&
+        (dytt > 5 || blaaste) &&
+        k.t !== 'slag' &&
+        !((k.lammet ?? 0) > 0)
+    ) {
         k.t = 'pust';
         // Et tungt slag i skjoldet gjør at den mister det et øyeblikk.
         k.tid = k.verv === 'skjold' ? 1.4 : 0.35;
@@ -1007,6 +1027,7 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         return;
     }
     k.tid -= dt;
+    if (k.lammet) k.lammet = Math.max(0, k.lammet - dt);
     const so = stormer(k),
         sl = sjefen(k) || k.konge || k.tvist ? null : slekten(k),
         kn = sl && sl.knep !== 'storm' ? sl.knep : null;
