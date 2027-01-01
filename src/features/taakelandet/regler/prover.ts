@@ -2,6 +2,7 @@
 // viser mesteren deg den neste. Rekkene henger sammen: smia trenger krukker, og kokken vil ha fisk fra kysten.
 // Bare rene regler her. Vinduet er mestervindu.tsx, og `Prover` i mestrene.ts kobler dem til spillet.
 
+import type { Benk } from './ting';
 import { nykommer } from './rolig';
 import * as brua from './brutroll';
 import * as krims from './krims';
@@ -9,6 +10,7 @@ import * as skog from './skogfolk';
 import { ferdig as jobbFerdig, jobben, raadet } from './jobber';
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import { SVARTBOKA } from './trollfolk';
 import { HUSBOKA } from './husfolk';
 import { ferdige } from './fortelling';
 import { BASER } from './baser';
@@ -52,7 +54,7 @@ export const erMester = (r: string): r is Mester => r in MESTER;
 /** Hvor pila skal peke mens du holder på. Noen steder finnes bare for prøvene. */
 export type Provested =
     | Sted
-    | `benk:${'smie' | 'ovn' | 'arbeidsbenk' | 'gryte'}`
+    | `benk:${Benk}`
     | `natur:${'kobber' | 'jern' | 'leire' | 'urt' | 'siv' | 'stein' | 'is' | 'varmestein' | 'silke' | 'stjernemalm'}`
     | `dyr:${'ulv' | 'tusse' | 'troll'}`
     | 'vann'
@@ -71,6 +73,7 @@ export type Provested =
     /** Historiene i Åsene og ved Elva. */
     | 'aas'
     | 'elv'
+    | 'svart'
     | 'hus'
     /** Tråden nede i Rothulen. */
     | 'rot'
@@ -205,6 +208,7 @@ const HJULPET: Krav = {
         ).length +
         ferdige(s, AASBOKA) +
         ferdige(s, ELVBOKA) +
+        ferdige(s, SVARTBOKA) +
         ferdige(s, HUSBOKA),
     sted: 'krims',
     raad: () => 'Hjelp Rolf på torget',

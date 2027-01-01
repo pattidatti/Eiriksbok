@@ -19,9 +19,12 @@ export type Vare =
     | 'varmestein'
     | 'stjernemalm';
 export type Krukke = 'ild' | 'olje' | 'is' | 'aate' | 'royk' | 'tau';
+/** Runene risses ved en runestein, og blir borte når du bruker dem. */
+export type Rune = 'leirrune' | 'skinnrune' | 'silkerune' | 'jernrune';
 export type Tingen =
     | Vare
     | Krukke
+    | Rune
     | 'krukke'
     | 'barre'
     | 'jernbarre'
@@ -71,7 +74,8 @@ export type Ferdighet =
     | 'slaas'
     | 'naerkamp'
     | 'bue'
-    | 'klatre';
+    | 'klatre'
+    | 'trolldom';
 
 export type Info = {
     navn: string;
@@ -79,7 +83,7 @@ export type Info = {
     stabel: number;
     pris: number;
     om: string;
-    slag: 'vare' | 'krukke' | 'mat' | 'skatt';
+    slag: 'vare' | 'krukke' | 'mat' | 'skatt' | 'rune';
 };
 // prettier-ignore
 export const TING: Record<Tingen, Info> = {
@@ -140,8 +144,13 @@ export const TING: Record<Tingen, Info> = {
     baerestol:   { navn: 'Bærestol', stabel: 1, pris: 20, slag: 'vare', om: 'Til ryggen din. Den som sitter, ser bakover.' },
     krukkekurv:  { navn: 'Krukkekurv', stabel: 1, pris: 26, slag: 'vare', om: 'Krukkene til Eilif, pakket i siv. Den klirrer ikke.' },
     snelle:      { navn: 'Diger snelle', stabel: 1, pris: 24, slag: 'vare', om: 'Med sveiv. Passer til en tråd så tykk som et tau.' },
+    leirrune:    { navn: 'Leirrune', stabel: 10, pris: 9, slag: 'rune', om: 'Til Hjemgang. Den smuldrer når du bruker den.' },
+    skinnrune:   { navn: 'Skinnrune', stabel: 10, pris: 20, slag: 'rune', om: 'Til Berggrep. Skinn rundt en bit kobber.' },
+    silkerune:   { navn: 'Silkerune', stabel: 10, pris: 30, slag: 'rune', om: 'Til Veihopp og Vennekall. Tråden peker dit du vil.' },
+    jernrune:    { navn: 'Jernrune', stabel: 10, pris: 62, slag: 'rune', om: 'Til Lynslag og Steinham. Tung og kald.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
+export const RUNER: Rune[] = ['leirrune', 'skinnrune', 'silkerune', 'jernrune'];
 export const LANDVARE: Record<Land, Vare> = {
     dal: 'leire',
     skog: 'silke',
@@ -382,7 +391,10 @@ export const settet = (u: Utstyr): Trinn =>
         : 0;
 
 /* ---------- oppskrifter ---------- */
-export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
+/** `toppstein` er runesteinen på toppen av en klatrevei. De sterkeste runene kan bare risses der. */
+export type Runebenk = 'runestein' | 'toppstein';
+export type Verkbenk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
+export type Benk = Verkbenk | Runebenk;
 export type Oppskrift = {
     id: string;
     benk: Benk;
@@ -535,6 +547,11 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('stek',       'gryte',       'koke',   1,  12, [['kjott', 1]], ting('stek')),
     o('fiskesuppe', 'gryte',       'koke',   3,  18, [['fisk', 2], ['urt', 1]], ting('fiskesuppe')),
     o('suppe',      'gryte',       'koke',   4,  24, [['kjott', 1], ['urt', 2]], ting('suppe')),
+    // Runesteinen. De dyre runene trenger en billig, så varene fra begynnelsen alltid er verdt noe.
+    o('leirrune',   'runestein',   'trolldom', 1,  20, [['stein', 2], ['leire', 2], ['urt', 1]], ting('leirrune')),
+    o('skinnrune',  'runestein',   'trolldom', 10, 45, [['kobbermalm', 3], ['skinn', 2]], ting('skinnrune')),
+    o('silkerune',  'toppstein',   'trolldom', 16, 70, [['silke', 3], ['leirrune', 1]], ting('silkerune')),
+    o('jernrune',   'toppstein',   'trolldom', 32, 140, [['jern', 3], ['fett', 2], ['skinnrune', 1]], ting('jernrune')),
 ];
 const STEINTING = ['', 'Stein', 'Kobber', 'Jern', 'Glo', 'Stjerne'];
 /** Alt som finnes på hver plass, i rekkefølge fra ingenting til det beste. Øks og hakke deler REDSKAP. */
@@ -571,6 +588,8 @@ export const BENKNAVN: Record<Benk, string> = {
     ovn: 'Ovnen',
     smie: 'Smia',
     gryte: 'Gryta',
+    runestein: 'Runesteinen',
+    toppstein: 'Runesteinen på toppen',
 };
 
 /* ---------- sekken ---------- */
@@ -696,6 +715,7 @@ export const FERDIGHET: Record<Ferdighet, string> = {
     naerkamp: 'Nærkamp',
     bue: 'Bue',
     klatre: 'Klatre',
+    trolldom: 'Trolldom',
 };
 export const MAKSNIVA = 99;
 /** Så mye trening trenger du for å komme til et nivå. Hvert nivå krever ti prosent mer enn det forrige. */
@@ -765,7 +785,8 @@ const seighet = (f: Ferdighet, niva: number) =>
         ([0, 0, 0.3, 0.5, 0.75][niva] ?? 1) *
         Math.min(1, Math.max(0, (40 - niva) / 25));
 /** Kampnivået, og de to måtene å slåss på, har samme stige. Den er ikke den samme som håndverkene har. */
-export const erKamp = (f: Ferdighet) => f === 'slaas' || f === 'naerkamp' || f === 'bue';
+export const erKamp = (f: Ferdighet) =>
+    f === 'slaas' || f === 'naerkamp' || f === 'bue' || f === 'trolldom';
 export const xpTil = (f: Ferdighet, niva: number) =>
     erKamp(f) ? kampxpFor(niva) : Math.ceil(xpFor(niva) * seighet(f, niva));
 export const nivaI = (f: Ferdighet, xp: number) => {

@@ -8,7 +8,8 @@ import { Falt, Nivaafeiring, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm
 import { Byhint } from './skjerm/byhint';
 import { Chat } from './skjerm/chat';
 import { Folge } from './skjerm/folge';
-import { Belte, Bruk, Knapper, Rop } from './skjerm/knapper';
+import { Evnelinje } from './skjerm/evnelinje';
+import { Bruk, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
 import { Lagestrek } from './skjerm/lagestrek';
 import { Temmer } from './skjerm/temmer';
@@ -91,7 +92,7 @@ export const Hud = ({
                 {!beroring && !lager && <Vink s={s} />}
                 {!vindu && !bygger && !nede && !lager && <Bruk s={s} beroring={beroring} />}
                 {!vindu && <Lagestrek s={s} ikon={ikon} />}
-                {!bygger && <Belte s={s} ikon={ikon} beroring={beroring} />}
+                {!bygger && <Evnelinje s={s} ikon={ikon} beroring={beroring} />}
                 {beroring && !vindu && !nede && !temmer && <Beroring s={s} ikon={ikon} />}
                 <Falt s={s} />
             </div>

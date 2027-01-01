@@ -2,6 +2,10 @@
 // Legg til en linje når noe legges ut, skrevet så en 14-åring skjønner den.
 export const NYTT: { tittel: string; tekst: string }[] = [
     {
+        tittel: 'Trolldom og Svartboka',
+        tekst: 'Noen roper nord for Elva på nivå 12. Hjelp Haldis, så lærer du formler.',
+    },
+    {
         tittel: 'Nye prøver ute i landet',
         tekst: 'Mestrene er ute på jobb. Hjelp dem mens monstrene kommer.',
     },

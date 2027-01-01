@@ -33,6 +33,8 @@ const VED: Record<Benk, string> = {
         ovn: 'i ovnen',
         smie: 'i smia',
         gryte: 'i gryta',
+        runestein: 'ved en runestein',
+        toppstein: 'ved en runestein på en topp',
     },
     FLERE: Partial<Record<Tingen, string>> = {
         krukke: 'tomme krukker',

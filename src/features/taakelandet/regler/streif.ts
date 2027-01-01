@@ -29,6 +29,7 @@ import type { Dyr } from './kryp';
 import { iAasoppdrag } from './aasfolk';
 import { iElvoppdrag } from './elvfolk';
 import { iHusoppdrag } from './husfolk';
+import { iBokoppdrag } from './trollfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { HULER } from './huler';
 import { storleirNaer } from './storleirer';
@@ -101,6 +102,7 @@ const opptatt = (x: number, z: number) =>
     iAasoppdrag(x, z, 18) ||
     iElvoppdrag(x, z, 18) ||
     iHusoppdrag(x, z, 18) ||
+    iBokoppdrag(x, z, 18) ||
     (historier ??= HISTORIESTEDER()).some(([p, r]) => Math.hypot(p.x - x, p.z - z) < r * 0.7 + 8);
 
 /** Kan de stå her? */

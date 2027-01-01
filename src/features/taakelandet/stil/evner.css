@@ -1,0 +1,376 @@
+/* Linja nederst: grupper av ruter, menyen over en rute, og Svartboka. */
+
+/* ---------- linja ---------- */
+.taake-belte {
+    gap: 0.9em;
+    align-items: flex-end;
+}
+.taake-belte .gruppe {
+    display: flex;
+    gap: 0.3em;
+}
+.taake-belte .plass {
+    position: relative;
+}
+.taake-belte .taake-rute:is(.evne, .vern, .vaapenvalg, .mat) {
+    margin: 0;
+}
+.taake-belte button.formel {
+    --farge: #4a3a78;
+}
+.taake-belte button.formel::before,
+.taake-belte button.evne::before {
+    opacity: 0.55;
+}
+.taake-belte.framme button:is(.formel, .evne)::before {
+    opacity: 0.9;
+}
+.taake-belte button.formel.tom::before {
+    opacity: 0.28;
+}
+.taake-belte button.formel.tom::after {
+    content: '';
+    position: absolute;
+    inset: 24% 20%;
+    border: 2px dashed #fff8e070;
+    border-radius: 0.5em;
+}
+.taake-belte button.formel.mangler img {
+    filter: grayscale(0.85) brightness(0.62);
+}
+.taake-belte button.formel.mangler b {
+    color: #ff9a86;
+}
+.taake-belte button.formel.puls {
+    animation: taake-vern 0.7s ease-in-out infinite alternate;
+}
+/* Den lille pila som sier at det er mer å velge i. */
+.taake .taake-belte button.bytt {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    bottom: calc(100% - 0.35em);
+    display: grid;
+    place-items: end center;
+    width: 100%;
+    height: 1.15em;
+    padding-bottom: 0.15em;
+    opacity: 0.55;
+}
+.taake-belte button.bytt::before {
+    content: none;
+}
+.taake-belte button.bytt svg {
+    width: 1em;
+    height: 0.5em;
+    overflow: visible;
+    fill: none;
+    stroke: #fff8e0;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 1px #100b11);
+}
+@media (hover: hover) {
+    .taake .taake-belte button.bytt:hover {
+        opacity: 1;
+    }
+}
+/* ---------- menyen over ruta ---------- */
+.taake-rutemeny {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    bottom: calc(100% + 1em);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    width: max-content;
+    min-width: 11em;
+    max-height: min(26em, 62vh);
+    padding: 0.4em;
+    overflow-y: auto;
+    translate: -50% 0;
+    border: 1px solid #fff8e02e;
+    border-radius: 0.7em;
+    background: #1a141ceb;
+    box-shadow: 0 6px 22px #0009;
+    animation: taake-rutemeny 0.13s ease-out;
+}
+@keyframes taake-rutemeny {
+    from {
+        opacity: 0;
+        transform: translateY(0.5em);
+    }
+}
+.taake .taake-belte .taake-rutemeny button {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: 100%;
+    height: 2.7em;
+    padding: 0 0.6em 0 0.35em;
+    border-radius: 0.45em;
+    color: #fff8e0;
+    font-size: 1em;
+    font-weight: 800;
+    text-align: left;
+}
+.taake-belte .taake-rutemeny button::before {
+    content: none;
+}
+.taake-belte .taake-rutemeny button.valgt {
+    background: #fff8e024;
+}
+@media (hover: hover) {
+    .taake .taake-belte .taake-rutemeny button:hover {
+        transform: none;
+        background: #fff8e033;
+    }
+}
+.taake-rutemeny :is(img, .ingen, .tegn) {
+    flex: none;
+    width: 2.1em;
+    height: 2.1em;
+    object-fit: contain;
+}
+.taake-rutemeny .tegn {
+    padding: 0.25em;
+}
+.taake-rutemeny .ingen {
+    border: 2px dashed #fff8e060;
+    border-radius: 0.5em;
+    scale: 0.8;
+}
+.taake-rutemeny span {
+    flex: 1;
+}
+.taake-rutemeny b.null {
+    color: #ff9a86;
+}
+.taake .taake-belte .taake-rutemeny kbd {
+    position: static;
+    min-width: 1.3em;
+    opacity: 0.65;
+    text-align: center;
+}
+.taake-rutemeny .bok {
+    border-top: 1px solid #fff8e02e;
+}
+/* Mange formler står i to kolonner, så menyen ikke dekker hele figuren. */
+.taake-rutemeny.to {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-width: 21em;
+}
+.taake-rutemeny.to .bok {
+    grid-column: 1 / -1;
+}
+/* ---------- fingre ---------- */
+.beroring .taake-belte {
+    gap: 8px;
+}
+.beroring .taake-belte .gruppe {
+    gap: 4px;
+}
+.beroring .taake-belte .taake-rutemeny button {
+    width: 100%;
+    height: 44px;
+}
+.taake-trykk.g {
+    right: 158px;
+    bottom: 122px;
+    width: 58px;
+    height: 58px;
+}
+.taake-trykk.h {
+    right: 96px;
+    bottom: 164px;
+    width: 58px;
+    height: 58px;
+}
+.taake-belte .taake-rute {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+.taake-belte .taake-rute img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/* ---------- Svartboka ---------- */
+.taake-formler {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.4em, 1fr));
+    gap: 0.6em;
+}
+.taake .taake-formler button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15em;
+    width: 100%;
+    padding: 0.4em 0.3em 0.3em;
+    border: 1px solid var(--kortkant);
+    border-radius: 0.6em;
+    background: var(--kort);
+    box-shadow: var(--kortskygge);
+    text-align: center;
+}
+.taake .taake-formler button.valgt {
+    outline: 3px solid var(--gull);
+    outline-offset: -1px;
+}
+.taake-formler .bilde {
+    position: relative;
+    width: 3.5em;
+    height: 3.5em;
+}
+.taake-formler .bilde img {
+    width: 100%;
+    height: 100%;
+}
+.taake-formler .bilde kbd {
+    position: absolute;
+    right: -0.5em;
+    bottom: -0.2em;
+}
+.taake-formler .laast .bilde img,
+.taake-formel .stor.laast {
+    filter: grayscale(0.9) opacity(0.5);
+}
+.taake-formler strong {
+    line-height: 1.15;
+}
+.taake-formler small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    font-weight: 700;
+}
+.taake-formler small img {
+    width: 1.5em;
+    height: 1.5em;
+}
+.taake-formel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 0.9em;
+    padding: 0.5em 0.8em 0.3em;
+}
+.taake-formel .stor {
+    flex: none;
+    width: 3.8em;
+    height: 3.8em;
+}
+.taake-formel .om {
+    flex: 1;
+    min-width: 0;
+}
+.taake-formel .om > strong {
+    font-size: 1.3em;
+}
+.taake-formel .om p {
+    margin: 0.1em 0 0;
+}
+.taake-formel > .taake-runa,
+.taake-formel > small {
+    flex: 1;
+    min-width: 11em;
+}
+.taake-formel .ruter {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.9em;
+    margin-left: auto;
+}
+.taake-formel .ruter > div {
+    display: flex;
+    gap: 0.5em;
+}
+.taake-formel .ruter .taake-rute {
+    width: 3.4em;
+    height: 3.4em;
+}
+.taake .taake-formel .ruter .taake-rute kbd {
+    position: absolute;
+    z-index: 2;
+    inset: -0.6em auto auto -0.4em;
+    background: #f6e7c4;
+}
+.taake-formel .laas {
+    padding: 0.5em 0.8em;
+    border: 1px dashed var(--kortkant);
+    border-radius: 0.6em;
+    font-weight: 800;
+}
+.taake-runa {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+.taake-runa > img {
+    width: 2.8em;
+    height: 2.8em;
+}
+.taake-runa .av {
+    display: inline-flex;
+    gap: 0.5em;
+    margin-left: 0.6em;
+}
+.taake-runa .av i {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.6;
+    font-style: normal;
+    font-weight: 800;
+}
+.taake-runa .av i.har {
+    opacity: 1;
+}
+.taake-runa .av img {
+    width: 1.8em;
+    height: 1.8em;
+}
+.taake-runa small {
+    display: block;
+}
+.taake-runa b.null {
+    color: #a8402e;
+}
+@media (max-width: 620px) {
+    .taake-formler {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+/* Ligger telefonen, står formlene til venstre og den du har valgt til høyre. */
+@media (max-height: 480px) {
+    .taake .taake-bak .taake-vindu.svartbok {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 17em;
+        width: min(42em, 100% - 24px);
+    }
+    .taake-vindu.svartbok .taake-formler {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .taake-vindu.svartbok > header {
+        grid-column: 1 / -1;
+    }
+    .taake-vindu.svartbok .taake-formel {
+        align-content: center;
+        overflow-y: auto;
+    }
+    .taake-formel .ruter {
+        margin: 0.3em auto 0;
+    }
+}
+/* Liggende telefon: alle valgene skal få plass uten å rulle. */
+@media (max-height: 480px) {
+    .beroring .taake-belte .taake-rutemeny button {
+        height: 38px;
+    }
+}

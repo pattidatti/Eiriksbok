@@ -3,13 +3,12 @@
 
 import { useState } from 'react';
 import { lyd } from './lyd';
-import type { VED_BENKEN } from './mestrene';
 import { SLITT, reparasjoner } from './regler/slitasje';
 import type { Spill } from './spill';
 
 export const useMesterfaner = <F extends string>(
     s: Spill,
-    benk: keyof typeof VED_BENKEN,
+    benk: string,
     andre: [fane: F, navn: string][]
 ) => {
     const [her] = useState(() => s.mestrene.iByen),

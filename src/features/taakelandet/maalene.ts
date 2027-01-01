@@ -31,6 +31,7 @@ import {
 } from './regler/prover';
 import { AASBOKA, AASENE, VOGNA } from './regler/aasfolk';
 import { ELVA } from './regler/elvfolk';
+import { HYTTA } from './regler/trollfolk';
 import { trinnet } from './regler/fortelling';
 import { SKOGKANTEN } from './regler/skogfolk';
 import { ANNET } from './regler/logg';
@@ -96,6 +97,7 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
     if (sted === 'aas')
         return s.aasene.punkt ?? (trinnet(s.sp, AASBOKA, 'varde') ? STED[AASENE] : VOGNA);
     if (sted === 'elv') return s.elva.punkt ?? STED[ELVA];
+    if (sted === 'svart') return s.svartboka.punkt ?? HYTTA;
     if (sted === 'jon') return s.jon.punkt;
     if (sted === 'hus') return s.huset.punkt ?? STED[SKOGKANTEN];
     if (sted === 'rot') return s.rothula.punkt;
@@ -271,7 +273,12 @@ const TRENGS: Record<string, [Tingen, number][]> = {
     kast: [['ild', 1]],
 };
 /** Historiene i basene. Målet i eventyret er da det neste skrittet i historien. */
-const HISTORIER: Record<string, string> = { aasene: 'aas', elva: 'elv', huset: 'hus' };
+const HISTORIER: Record<string, string> = {
+    aasene: 'aas',
+    elva: 'elv',
+    svartboka: 'svart',
+    huset: 'hus',
+};
 const eventyret = (s: Spill, m: Maal): Naa => {
     const h = HISTORIER[m.id] && s.historier[HISTORIER[m.id]].maal;
     if (h) return h;
@@ -439,7 +446,7 @@ const NATTA = ['baal', 'natt', 'stille', 'sov'];
 /** Det store eventyret du har valgt, eller det første som er i gang. */
 const stortMaal = (s: Spill): Naa | null => {
     // Rekkefølgen er den samme som i `stortFra`. Oppdragene på stedet du er, går foran de andre.
-    const [tyven, haugen, bryllup, brutroll, skogen, aasene, elva, huset] = [
+    const [tyven, haugen, bryllup, brutroll, skogen, aasene, elva, huset, , svart] = [
         s.tyven.maal,
         s.borghild.maal,
         s.perpost.maal,
@@ -448,11 +455,24 @@ const stortMaal = (s: Spill): Naa | null => {
         s.aasene.maal,
         s.elva.maal,
         s.huset.maal,
+        null,
+        s.svartboka.maal,
     ];
-    const valgt = [tyven, haugen, bryllup, brutroll, skogen, aasene, elva, huset][
+    const valgt = [tyven, haugen, bryllup, brutroll, skogen, aasene, elva, huset, null, svart][
         (s.sp.gjort['folger:stor'] ?? 0) - 1
     ];
-    return valgt ?? huset ?? skogen ?? aasene ?? elva ?? tyven ?? haugen ?? bryllup ?? brutroll;
+    return (
+        valgt ??
+        huset ??
+        svart ??
+        skogen ??
+        aasene ??
+        elva ??
+        tyven ??
+        haugen ??
+        bryllup ??
+        brutroll
+    );
 };
 const andreMaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];

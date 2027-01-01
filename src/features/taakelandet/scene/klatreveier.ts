@@ -1,5 +1,7 @@
 // Klatreveiene slik de ser ut: troll som ble til stein, med gress på alt du kan stå på og lyse tak der du klatrer.
 
+import { runesteinform } from './trolldeler';
+import { kanTrolle } from '../regler/trolldom';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { lyd } from '../lyd';
@@ -887,6 +889,12 @@ const stigeform = (h: number) => {
 };
 
 /** Det som ligger på toppen. Det ligger ved siden av stanga og forsvinner når du har tatt det. */
+/** Steinen står ytterst på toppen, så det er plass til deg også. */
+const steinplass = (
+    p: { x: number; z: number },
+    r: number,
+    y: number
+): [number, number, number] => [p.x + r - 0.35, y, p.z];
 const byttet = (k: Klatrevei) => {
     const r = lagTilfeldig(k.h * 31),
         deler: T.BufferGeometry[] = [],
@@ -950,6 +958,8 @@ type Troll = {
     a: number;
     topp: { x: number; z: number; r: number };
     bytte: T.Mesh;
+    /** Runesteinen på toppen. Den ser du når du kan trolldom. */
+    rune: T.Mesh;
     lose: Losdel[];
     stiger: Stige[];
     vimpel: T.Mesh;
@@ -1004,6 +1014,7 @@ export class Klatreveiene {
                 y,
                 a,
                 topp: { ...p, r: oppe.r },
+                rune: ny(runesteinform(1.5), ...steinplass(p, oppe.r, y + k.h), a + 0.6),
                 bytte: ny(byttet(k), b.x, y + k.h, b.z),
                 vimpel: ny(vimpelform(), stang.x, y + k.h + 2.55, stang.z),
                 paa: -1,
@@ -1156,6 +1167,7 @@ export class Klatreveiene {
         const { jeg: j, naa } = this.s;
         for (const t of this.liste) {
             t.bytte.visible = !this.tatt(t.k);
+            t.rune.visible = kanTrolle(this.s.sp);
             const d = Math.hypot(j.x - t.k.x, j.z - t.k.z),
                 naer = d < LIV;
             for (const g of t.stiger) if (naer || g.ute < 0) this.stigen(t, g, dt);
@@ -1365,6 +1377,10 @@ export class Klatreveiene {
             )
                 continue;
             if (!this.tatt(k)) return { tekst: k.knapp, gjor: () => this.ta(t) };
+            // Steinen på toppen. Der risses de sterkeste runene.
+            const [sx, , sz] = steinplass(topp, topp.r, 0);
+            if (kanTrolle(s.sp) && Math.hypot(j.x - sx, j.z - sz) < 1.25)
+                return { tekst: 'Riss runer', gjor: () => s.vindu('toppstein') };
             return {
                 tekst: 'Fir deg ned',
                 gjor: () => {

@@ -503,6 +503,8 @@ export class Nett {
                 return this.andre.slo(u[1], u[2], u[3]);
             case 'kast':
                 return this.andre.kastet(u[1], u[2], u[3], u[4], u[5], u[6]);
+            case 'f':
+                return this.andre.trylte(u[1], u[2], u[3], u[4], u[5], u[6]);
             case 'rop':
                 return this.andre.ropte(u[1], ROP[u[2]]);
             case 'chat':

@@ -14,6 +14,10 @@ export type Vindu =
     | 'ovn'
     | 'smie'
     | 'gryte'
+    | 'runestein'
+    | 'toppstein'
+    | 'svartbok'
+    | 'veihopp'
     | 'marked'
     | 'mester'
     | 'bank'
@@ -38,9 +42,9 @@ export type Vindu =
     | 'bytte';
 export type Vinduslag = Exclude<Vindu, null>;
 /** Ett vindu fra hver gruppe kan være oppe samtidig. */
-export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny' | 'logg';
+export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny' | 'logg' | 'svartbok';
 export const gruppen = (v: Vinduslag): Gruppe =>
-    v === 'sekk' || v === 'logg'
+    v === 'sekk' || v === 'logg' || v === 'svartbok'
         ? v
         : v === 'deg' || v === 'krukkebok'
           ? 'deg'
@@ -134,8 +138,10 @@ export type Stand = {
     vink: Vink | null;
     /** Sist skjoldet ble løftet: nummeret, og hvor lenge det er til neste gang. */
     vern: { nr: number; sek: number } | null;
-    /** Det samme for den aktive evnen. */
-    evne: { nr: number; sek: number } | null;
+    /** Det samme for hver evne og hver formel. */
+    venter: Record<string, { nr: number; sek: number; til: number }>;
+    /** Menyen over en rute på linja: krukkene, eller formelen i en av de frie rutene. */
+    rutemeny: 'krukke' | number | null;
     /** Det slagknappen vil treffe. */
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
     /** Det hånda plukker nå. */
@@ -173,7 +179,8 @@ export class Tavle {
         lager: null,
         vink: null,
         vern: null,
-        evne: null,
+        venter: {},
+        rutemeny: null,
         slaar: 'vaapen',
         haand: 'urt',
         rop: false,
@@ -398,6 +405,17 @@ export class Tavle {
         setTimeout(this.visStort, 150);
     }
     /** Du har ikke den krukka. Beltet dirrer litt, og det holder. */
+    /** Ventetida på en evne eller en formel begynner nå. */
+    vent(navn: string, sek: number) {
+        this.ventenr++;
+        this.sett({
+            venter: {
+                ...this.s.venter,
+                [navn]: { nr: this.ventenr, sek, til: performance.now() + sek * 1000 },
+            },
+        });
+    }
+    private ventenr = 0;
     mangler(k: Krukke) {
         const id = ++this.nr;
         this.sett({ tomt: { k, id } });

@@ -418,6 +418,7 @@ const SYSLER = [
         'snekre',
         'fyre',
         'rore',
+        'trylle',
     ],
     HOLDER = [null, 'oks', 'hakke', 'sverd', 'klubbe', 'hammer', 'kost', 'bue', 'tohand'],
     naa = new Float32Array(NOKLER);
@@ -1045,6 +1046,24 @@ const syssel = (f: Figur, t: number, u: number) => {
                 boy: 0.36 + inn * 0.14,
                 senk: 0.24,
                 nikk: 0.1,
+            }),
+            1
+        );
+    } else if (f.gjor === 'trylle') {
+        // Armene løftes mot himmelen, og hendene tegner i lufta.
+        const v = (f.takt ?? 0) * Math.PI * 2;
+        mot(
+            p({
+                hs: -2.25 + Math.sin(v) * 0.16,
+                hr: 0.3 + Math.cos(v) * 0.22,
+                hu: -0.35,
+                ha: -0.55,
+                vs: -2.25 - Math.sin(v) * 0.16,
+                vr: -0.3 - Math.cos(v) * 0.22,
+                vu: 0.35,
+                va: -0.55,
+                nikk: -0.28,
+                boy: -0.06,
             }),
             1
         );

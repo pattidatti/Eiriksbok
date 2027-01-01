@@ -13,7 +13,16 @@ const FORSTE = 2.4,
     STORT = 3.2,
     NESTE = 1.3;
 /** Så lenge varer ett slag, ett rør eller ett tak med veden. */
-const TAKT: Record<Benk, number> = { smie: 0.75, arbeidsbenk: 0.6, ovn: 0.9, gryte: 1.1 };
+const TAKT: Record<Benk, number> = {
+    smie: 0.75,
+    arbeidsbenk: 0.6,
+    ovn: 0.9,
+    gryte: 1.1,
+    runestein: 0.8,
+    toppstein: 0.8,
+};
+/** Runene risses med hammer og meisel mot steinen. */
+const rissing = (b: Benk) => b === 'runestein' || b === 'toppstein';
 /** Så lang tid tar det å gå de siste skrittene bort til det du jobber ved. */
 const BORT = 0.35;
 /** Så langt ut i taket det smeller. Figuren slår i samme øyeblikk, i scene/stilling.ts. */
@@ -27,7 +36,7 @@ export type Arbeid = {
     navn: string;
     ikon: string;
     tid: number;
-    figur: 'smi' | 'snekre' | 'fyre' | 'rore' | 'baere';
+    figur: 'smi' | 'snekre' | 'fyre' | 'rore' | 'baere' | 'trylle';
     holder?: 'hammer' | 'oks' | 'hakke';
     lyd?: 'hugg' | 'stein' | 'brann' | 'tre';
     ferdig: () => void;
@@ -192,6 +201,7 @@ export class Lager {
             // Verktøy, våpen og skjold hamres sammen. Klær og krukker lages med hendene.
             hammer =
                 op.benk === 'smie' ||
+                rissing(op.benk) ||
                 (op.benk === 'arbeidsbenk' &&
                     (paa ? ['vaapen', 'oks', 'hakke', 'skjold'].includes(paa[0]) : false));
         j.gjor =
@@ -213,6 +223,9 @@ export class Lager {
         } else if (benk === 'arbeidsbenk') {
             lyd('hugg', 0.35);
             sprut(1, 6, ['#f0d2a0', '#c99a5b'], false, 3);
+        } else if (rissing(benk)) {
+            lyd('stein', 0.4);
+            sprut(1, 9, ['#8fe0ff', '#ffffff'], true, 3);
         } else if (benk === 'ovn') {
             lyd('brann', 0.25);
             sprut(0.9, 12, ['#ff7a2f', '#ffd873'], true, 5);

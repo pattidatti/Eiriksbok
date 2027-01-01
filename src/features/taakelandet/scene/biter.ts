@@ -1,5 +1,6 @@
 // De små funnene i verden (regler/biter.ts): tegner dem, lar dem glimte, og gir deg det som ligger der.
 
+import { kanTrolle } from '../regler/trolldom';
 import * as T from 'three';
 import { lyd } from '../lyd';
 import { BITSLAG, biterRundt, type Bit, type Bitslag } from '../regler/biter';
@@ -276,6 +277,13 @@ export class Biter {
         const j = this.s.jeg;
         for (const b of this.naere) {
             const i = BITSLAG[b.slag];
+            // Den som kan trolldom, risser runene sine her.
+            if (
+                b.slag === 'rune' &&
+                kanTrolle(this.s.sp) &&
+                Math.hypot(b.x - j.x, b.z - j.z) < i.rad + 1.5
+            )
+                return { tekst: 'Riss runer', gjor: () => this.s.vindu('runestein') };
             if (!i.tekst || this.tatt.has(b.id) || Math.hypot(b.x - j.x, b.z - j.z) > i.rad + 1.5)
                 continue;
             if (Math.abs(bakke(b.x, b.z) - j.y) > 2) continue;

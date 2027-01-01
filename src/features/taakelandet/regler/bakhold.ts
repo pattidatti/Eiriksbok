@@ -35,6 +35,7 @@ import { nivaVed } from './nivaer';
 import { iAasoppdrag } from './aasfolk';
 import { iElvoppdrag } from './elvfolk';
 import { iHusoppdrag } from './husfolk';
+import { iBokoppdrag } from './trollfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { storleirNaer } from './storleirer';
 import { nykommer } from './rolig';
@@ -107,6 +108,7 @@ const ledig = (x: number, z: number) =>
     !iAasoppdrag(x, z, 30) &&
     !iElvoppdrag(x, z, 30) &&
     !iHusoppdrag(x, z, 30) &&
+    !iBokoppdrag(x, z, 30) &&
     !funnRundt(x, z, 22).length &&
     // Folk som jobber ved veien, skal få gjøre det i fred.
     !veiposter().some((p) => Math.hypot(p.x - x, p.z - z) < 34);

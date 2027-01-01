@@ -37,6 +37,7 @@ const IKON = {
     kart: 'kart',
     meny: 'meny',
     logg: 'bok',
+    svartbok: 'svartbok',
 } as const;
 
 export const Ramme = ({

@@ -136,6 +136,7 @@ export type Figur = {
         | 'snekre'
         | 'fyre'
         | 'rore'
+        | 'trylle'
         | null;
     /** 0-1 gjennom ett slag eller tak ved benken. */
     takt?: number;

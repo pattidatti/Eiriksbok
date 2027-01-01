@@ -63,6 +63,8 @@ import { BYGG, TEIGSIDE, besokTeig, nyTeig, type Bygd, type Teig } from '../regl
 import { FLYTTEPRIS, flyttBort, flyttTeig } from '../regler/flytting';
 import { fulleGrender, hvorforIkkeTa } from '../regler/tomter';
 import { Stoffer } from '../regler/stoffer';
+import { evneslag, type Evneslag } from '../regler/aktiv';
+import { FORMLER, GNISTFART } from '../regler/trolldom';
 import { erRyddet, tattIDag } from '../regler/festninger';
 import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
 import { PALISADE, storleirNaer } from '../regler/storleirer';
@@ -588,7 +590,8 @@ export class Tjener {
                     +p[3] || 0,
                     +p[4] || 0,
                     klem(+p[5] || 0, 0, 12),
-                    hendt
+                    hendt,
+                    evneslag(p[6]) ? (p[6] as Evneslag) : undefined
                 );
                 this.erMed(k, j);
                 return this.hendt(f, j.rom, hendt);
@@ -611,6 +614,24 @@ export class Tjener {
                     gjor: () => f.stoffer.kast(slag, x, z, fx, fz),
                 });
                 return void this.naere(j, 90, ['kast', j.id, p[1], p[2], p[3], p[4], p[5]]);
+            }
+            case 'f': {
+                // En formel: de andre ser den, og ilden og isen legger seg på bakken som fra en krukke.
+                const [, slag, x, z, fx, fz, y] = p;
+                if (
+                    !(slag === 'taupil' || Object.hasOwn(FORMLER, slag)) ||
+                    ![x, z, fx, fz].every(nummer) ||
+                    Math.hypot(x - j.x, z - j.z) > 26
+                )
+                    return;
+                const f = this.felt.get(j.rom);
+                if (f && (slag === 'gnist' || slag === 'frostpust'))
+                    f.kast.push({
+                        tid: this.naa + GNISTFART * Math.hypot(x - fx, z - fz),
+                        gjor: () =>
+                            slag === 'gnist' ? f.stoffer.ild(x, z, 0.75) : f.stoffer.is(x, z, 2),
+                    });
+                return void this.naere(j, 90, ['f', j.id, slag, x, z, fx, fz, nummer(y) ? y : 0]);
             }
             case 'rop':
                 return void this.naere(j, 70, ['rop', j.id, klem(p[1] | 0, 0, ROP.length - 1)]);
