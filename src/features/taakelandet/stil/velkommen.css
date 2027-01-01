@@ -1,166 +1,114 @@
-/* Startskjermen til den som har spilt før. Ligger over trollskogen. */
-.taake-start.velkommen strong {
-    top: 3%;
-    font-size: min(11vw, 4.4em, 12vh);
-}
-.taake-start.velkommen .taake-fakkel {
-    display: none;
-}
+/* Teksten til den som har spilt før. Rett på bildet, langs kanten. */
 .taake-velkommen {
     position: absolute;
+    inset: 0;
     z-index: 2;
-    left: 50%;
-    top: calc(6% + min(11vw, 4.4em, 12vh));
-    translate: -50% 0;
-    box-sizing: border-box;
-    width: min(700px, 100% - 40px);
-    max-height: calc(94% - min(11vw, 4.4em, 12vh) - 16px);
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 12px 22px;
-    padding: 18px 22px;
-    border-radius: 9px;
-    background: var(--papirark), var(--papir);
-    box-shadow:
-        inset 0 0 34px #7a4a2030,
-        0 0 0 1px #d8b673,
-        0 0 0 3px #2a140b,
-        0 0 0 6px #5b3320,
-        0 0 0 7px #8f6a3a,
-        0 0 0 8px #160a05,
-        0 12px 28px 4px #0000008c;
-    text-align: left;
-    text-shadow: none;
-    animation: taake-inn 0.3s both;
-}
-.taake-velkommen section {
-    min-height: 0;
-    overflow: auto;
-}
-.taake-velkommen .meg {
-    grid-row: 1 / 3;
-    display: flex;
-    flex-direction: column;
-    text-align: center;
-    overflow: hidden;
-}
-.taake-velkommen figure {
-    flex: 1;
-    min-height: 90px;
-    height: 190px;
-    margin: 0;
-}
-.taake-velkommen canvas {
-    width: 100%;
-    height: 100%;
-}
-.taake-velkommen :is(h2, h3, p, ul) {
-    margin: 0;
-    padding: 0;
-}
-.taake-velkommen h2,
-.taake-velkommen h3 {
     font-family: 'IM Fell English', serif;
+    animation: taake-inn 0.4s both;
+}
+.taake-velkommen p {
+    margin: 0;
+}
+.taake-velkommen small {
+    display: block;
+    color: #ffd98a;
+    font-size: 0.8em;
+}
+.taake-velkommen .nytt {
+    position: absolute;
+    top: 28px;
+    right: 30px;
+    max-width: min(19em, 38%);
+    text-align: right;
+    font-size: 19px;
+    line-height: 1.3;
+    animation: taake-inn 0.6s both;
+}
+.taake-velkommen .nytt :is(b, span) {
+    display: block;
     font-weight: 400;
 }
-.taake-velkommen h2 {
-    font-size: 26px;
+.taake-velkommen .nytt span {
+    font-size: 0.85em;
+    opacity: 0.8;
 }
-.taake-velkommen h3 {
-    font-size: 20px;
-    border-bottom: 1.5px solid #7a4a2066;
-    margin-bottom: 6px;
-}
-.taake-velkommen .maal {
-    font-size: 16px;
-}
-.taake-velkommen ul {
-    list-style: none;
-}
-.taake-velkommen li {
-    margin-bottom: 7px;
-    font-size: 14px;
-    line-height: 1.3;
-}
-.taake-velkommen li :is(b, span) {
-    display: block;
+.taake-velkommen .meg {
+    position: absolute;
+    left: 34px;
+    bottom: 30px;
+    max-width: min(20em, 100% - 210px);
+    font-size: 27px;
+    line-height: 1.2;
 }
 .taake-velkommen button {
-    grid-column: 1 / -1;
-    position: relative;
-    overflow: hidden;
-    padding: 10px;
-    border: 2px solid #2a140b;
-    border-radius: 8px;
-    background: #8f241c;
+    position: absolute;
+    z-index: 3;
+    right: 34px;
+    bottom: 30px;
+    width: 128px;
+    height: 128px;
+    border: 3px solid #5c140f;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #c4463a, #7d1e17 70%);
+    box-shadow:
+        0 0 0 7px #9c2a20,
+        0 10px 26px #000a,
+        0 0 40px #ff8a3a88;
     color: #fff4d6;
     font:
-        400 26px 'IM Fell English',
+        400 36px 'IM Fell English',
         serif;
     cursor: pointer;
 }
+.taake-velkommen button:is(:hover, :focus-visible) {
+    filter: brightness(1.18);
+    outline: 2px solid #ffd98a;
+    outline-offset: 12px;
+}
 .taake-velkommen button.bygges {
-    background: #6b4a3a;
+    filter: saturate(0.45) brightness(0.8);
 }
-.taake-velkommen button i {
-    position: absolute;
-    inset: 0;
-    background: #8f241c;
-    transform-origin: 0 50%;
-    transition: transform 5s cubic-bezier(0.1, 0.6, 0.25, 1);
+.taake-velkommen button[aria-busy='true'] {
+    font-size: 22px;
 }
-.taake-velkommen button span {
-    position: relative;
+/* Streken nederst trenger ikke ordene her. Knappen sier det som trengs. */
+.taake-velkommen .taake-lasting span {
+    display: none;
 }
-/* Sammenlagt Fold: alt under hverandre, og lavt nok til at trollet synes under. */
-@media (max-width: 560px) {
-    .taake-velkommen {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto minmax(0, 1fr) auto;
-        gap: 8px;
-        padding: 12px 16px;
-        /* Bare så høy at den lille med fakkelen og hodet til trollet synes under. */
-        max-height: 56%;
+/* Smalt eller lavt, som en Fold. */
+@media (max-width: 900px), (max-height: 480px) {
+    .taake-velkommen .nytt {
+        top: 18px;
+        right: 18px;
+        font-size: 15px;
+    }
+    .taake-velkommen .nytt span {
+        display: none;
     }
     .taake-velkommen .meg {
-        grid-row: auto;
-    }
-    .taake-velkommen figure {
-        flex: none;
-        height: 120px;
-    }
-    .taake-velkommen li span,
-    .taake-velkommen li:nth-child(n + 3) {
-        display: none;
-    }
-}
-/* Lav skjerm, som en Fold på siden: tre spalter ved siden av hverandre. */
-@media (max-height: 480px) {
-    .taake-start.velkommen strong {
-        display: none;
-    }
-    .taake-velkommen {
-        top: 12px;
-        max-height: calc(100% - 24px);
-        grid-template-columns: 130px 1fr 1fr;
-        grid-template-rows: minmax(0, 1fr) auto;
-        gap: 8px 18px;
-        padding: 10px 16px;
-    }
-    .taake-velkommen .meg {
-        grid-row: auto;
-    }
-    .taake-velkommen figure {
-        flex: none;
-        min-height: 0;
-        height: 90px;
-    }
-    .taake-velkommen li span {
-        display: none;
+        left: 18px;
+        bottom: 22px;
+        max-width: calc(100% - 160px);
+        font-size: 20px;
     }
     .taake-velkommen button {
-        padding: 4px;
-        font-size: 21px;
+        right: 20px;
+        bottom: 22px;
+        width: 96px;
+        height: 96px;
+        font-size: 28px;
+    }
+    .taake-velkommen button[aria-busy='true'] {
+        font-size: 17px;
+    }
+}
+/* Sammenlagt Fold: nyheten står under navnet på spillet. */
+@media (max-width: 560px) {
+    .taake-velkommen .nytt {
+        top: 15vw;
+        left: 18px;
+        right: auto;
+        max-width: 80%;
+        text-align: left;
     }
 }

@@ -255,7 +255,7 @@ export function TaakelandetPage() {
                     <Navnelapp />
                 </>
             )}
-            <Start ferdig={bla} velkommen={!!gammel && !feil}>
+            <Start ferdig={bla}>
                 {gammel && !feil && (
                     <Velkommen s={spill?.s ?? null} sp={spill?.s.sp ?? gammel} spill={spillNaa} />
                 )}

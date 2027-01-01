@@ -1,55 +1,49 @@
-// Startskjermen til den som har spilt før: figuren din, målet ditt og det som er nytt, mens
-// verden bygges bak. «Spill» står der med en gang, og fylles mens landet blir til.
+// Det som står på startskjermen til den som har spilt før: navnet, målet, det som er nytt og «Spill».
+// Alt ligger langs kanten, så trollet får stå i fred. Verden bygges bak imens.
 
 import { useEffect, useState } from 'react';
-import { Meg } from '../drakt/meg';
 import { useLasting } from '../lasting';
 import { gjoremaal } from '../maalene';
 import { NYTT } from '../nytt';
 import { niva, type Spiller } from '../regler/spiller';
 import type { Spill } from '../spill';
+import { Lasting } from './start';
 
 export const Velkommen = ({
     s,
     sp,
     spill,
 }: {
-    /** Tomt til verden er begynt på. Da kommer figuren og målet. */
+    /** Tomt til verden er begynt på. Da kommer målet. */
     s: Spill | null;
     sp: Spiller;
     spill: () => void;
 }) => {
-    const { mot, del, hva } = useLasting(),
+    const klar = useLasting().del >= 1,
         [trykket, settTrykket] = useState(false),
-        klar = del >= 1,
-        maal = s ? gjoremaal(s)[0] : undefined;
+        [nr, settNr] = useState(0),
+        maal = s ? gjoremaal(s)[0] : undefined,
+        nytt = NYTT.slice(0, 3)[nr];
     useEffect(() => {
         if (trykket && klar) spill();
     }, [trykket, klar, spill]);
+    useEffect(() => {
+        const id = setInterval(() => settNr((n) => (n + 1) % Math.min(3, NYTT.length)), 5000);
+        return () => clearInterval(id);
+    }, []);
     return (
         <div className="taake-velkommen">
-            <section className="meg">
-                {s ? <Meg s={s} /> : <figure />}
-                <h2>{sp.navn}</h2>
-                <p>
-                    Nivå <b>{niva(sp, 'slaas')}</b> · Klatring <b>{niva(sp, 'klatre')}</b>
-                </p>
-            </section>
-            <section className="maalet">
-                <h3>Målet ditt</h3>
-                <p className="maal">{maal?.tekst ?? '…'}</p>
-            </section>
-            <section className="nytt">
-                <h3>Nytt i Eventyrmarka</h3>
-                <ul>
-                    {NYTT.slice(0, 3).map((n) => (
-                        <li key={n.tittel}>
-                            <b>{n.tittel}</b>
-                            <span>{n.tekst}</span>
-                        </li>
-                    ))}
-                </ul>
-            </section>
+            <p className="nytt" key={nr}>
+                <small>Nytt</small>
+                <b>{nytt.tittel}</b>
+                <span>{nytt.tekst}</span>
+            </p>
+            <div className="meg">
+                <small>
+                    {sp.navn}, nivå {niva(sp, 'slaas')}
+                </small>
+                <p>{maal?.tekst}</p>
+            </div>
             <button
                 type="button"
                 autoFocus
@@ -57,9 +51,9 @@ export const Velkommen = ({
                 aria-busy={trykket && !klar}
                 onClick={() => settTrykket(true)}
             >
-                <i style={{ transform: `scaleX(${mot})` }} />
-                <span>{trykket && !klar ? `${hva} …` : 'Spill'}</span>
+                {trykket && !klar ? 'Vent litt …' : 'Spill'}
             </button>
+            {!klar && <Lasting />}
         </div>
     );
 };

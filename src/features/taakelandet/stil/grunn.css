@@ -144,13 +144,17 @@
 }
 
 /* ---------- lasteskjermen ---------- */
+/* Startskjermen er natt. Bildet tegnes i drakt/nattbilde.ts. */
 .taake-start {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: var(--papir);
-    color: var(--blekk);
-    text-align: center;
+    background: #0c1a2e;
+    color: var(--krem);
+    text-align: left;
+    text-shadow:
+        0 2px 3px #000c,
+        0 0 18px #0009;
     transform-origin: 0 50%;
     transition: transform 1.25s cubic-bezier(0.5, 0.02, 0.6, 1);
     backface-visibility: hidden;
@@ -159,16 +163,6 @@
 .taake-start.ut {
     transform: perspective(190vmax) rotateY(-96deg);
     pointer-events: none;
-}
-.taake-start::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(120% 90% at 50% 45%, #0000 55%, #7a4a2059);
-    transition: background-color 0.8s;
-}
-.taake-start.ut::after {
-    background-color: #2a160a38;
 }
 .taake-skoger {
     position: absolute;
@@ -180,43 +174,59 @@
 .taake-start strong {
     position: absolute;
     z-index: 1;
-    left: 0;
-    right: 0;
-    top: 9%;
+    left: 0.4em;
+    top: 0.25em;
     font-family: 'IM Fell English', serif;
-    font-size: min(17vw, 7.4em, 21vh);
+    font-size: min(11.5vw, 5.6em, 17vh);
     font-weight: 400;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
 }
-/* Fakkelen blafrer og tåka driver selv om resten av maskinen har det travelt. */
+/* Øyet, fakkelen, tåka og ildfluene rører seg selv om resten av maskinen har det travelt. */
+.taake-oyelokk {
+    position: absolute;
+    border-radius: 50%;
+    background: #17100f;
+    translate: -50% -50%;
+    transform: scaleY(0);
+    animation: taake-blunk 6.5s 1.5s infinite;
+}
 .taake-fakkel {
     position: absolute;
-    width: 11em;
-    height: 11em;
-    margin: -5.5em;
+    aspect-ratio: 1;
+    translate: -50% -50%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, #ffb14a8c, #f5963a40 45%, #f5963a00);
+    background: radial-gradient(closest-side, #ffc56a8c, #f5963a33 45%, #f5963a00);
+    mix-blend-mode: screen;
     animation: taake-blafre 1.7s infinite;
 }
 .taake-dis {
     position: absolute;
     left: -60%;
-    bottom: 2%;
     width: 220%;
-    height: 34%;
+    height: 20%;
     background:
-        radial-gradient(22% 50% at 18% 60%, #ecdcb6e6, #ecdcb600),
-        radial-gradient(26% 26% at 44% 74%, #ecdcb6cc, #ecdcb600),
-        radial-gradient(20% 50% at 70% 56%, #ecdcb6e6, #ecdcb600),
-        radial-gradient(24% 24% at 90% 76%, #ecdcb6cc, #ecdcb600);
+        radial-gradient(22% 40% at 18% 60%, #9dc4bc47, #9dc4bc00),
+        radial-gradient(26% 30% at 44% 64%, #9dc4bc38, #9dc4bc00),
+        radial-gradient(20% 40% at 70% 56%, #9dc4bc47, #9dc4bc00),
+        radial-gradient(24% 30% at 90% 66%, #9dc4bc38, #9dc4bc00);
     animation: taake-drive 26s linear infinite alternate;
 }
 .taake-dis.to {
-    bottom: 22%;
     opacity: 0.6;
     animation-duration: 41s;
     animation-direction: alternate-reverse;
+}
+.taake-flue {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff0b8;
+    box-shadow:
+        0 0 6px 2px #ffd97aaa,
+        0 0 16px 5px #ffd97a44;
+    animation: taake-flue 8s ease-in-out infinite;
 }
 .taake-start > p {
     position: absolute;
@@ -227,40 +237,35 @@
     translate: -50% 0;
     padding: 0.9em 1.2em;
     background: var(--papirlys);
-    box-shadow: 0 2px 8px #0005;
+    color: var(--blekk);
+    text-shadow: none;
 }
-/* Streken som fylles mens landet bygges. Den står nederst, under trollet. */
+/* Streken som fylles mens landet bygges. Den ligger helt nederst på skjermen. */
 .taake-lasting {
     position: absolute;
     z-index: 2;
-    left: 50%;
-    /* Rett under navnet, der himmelen er tom. */
-    top: calc(9% + min(17vw, 7.4em, 21vh) * 1.2);
-    width: min(20em, 70%);
-    translate: -50% 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    text-align: center;
     font-family: 'IM Fell English', serif;
-    font-size: 1.35em;
+    font-size: 1.15em;
     animation: taake-inn 0.4s both;
 }
 .taake-lasting span {
     display: block;
     margin-bottom: 0.35em;
-    text-shadow:
-        0 0 0.4em var(--papir),
-        0 0 0.8em var(--papir);
 }
 .taake-lasting i {
     display: block;
-    height: 0.34em;
-    border: 1.5px solid var(--blekk);
-    border-radius: 1em;
-    background: var(--papirlys);
+    height: 6px;
+    background: #0008;
     overflow: hidden;
 }
 .taake-lasting b {
     display: block;
     height: 100%;
-    background: var(--blekk);
+    background: linear-gradient(90deg, #c8641e, #ffd36a);
     transform-origin: 0 50%;
     /* Lang og rolig, så streken beveger seg hele tida. Nettleseren flytter den selv når siden står stille. */
     transition: transform 5s cubic-bezier(0.1, 0.6, 0.25, 1);
@@ -280,6 +285,42 @@
     .taake-start.ut {
         opacity: 0;
         transform: none;
+    }
+    .taake-oyelokk,
+    .taake-fakkel,
+    .taake-dis,
+    .taake-flue {
+        animation: none;
+    }
+}
+@keyframes taake-blunk {
+    0%,
+    92%,
+    100% {
+        transform: scaleY(0);
+    }
+    95%,
+    96% {
+        transform: scaleY(1);
+    }
+}
+@keyframes taake-flue {
+    0%,
+    100% {
+        transform: translate(0, 0);
+        opacity: 0.2;
+    }
+    25% {
+        transform: translate(18px, -22px);
+        opacity: 1;
+    }
+    50% {
+        transform: translate(-6px, -40px);
+        opacity: 0.5;
+    }
+    75% {
+        transform: translate(-22px, -14px);
+        opacity: 0.9;
     }
 }
 @keyframes taake-blafre {
